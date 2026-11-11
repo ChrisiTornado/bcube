@@ -15,7 +15,9 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+# Personal IDE state stays local; only the shared Maven/JDK link is tracked.
+**/.idea/*
+!bcube-services/.idea/misc.xml
 *.iws
 *.iml
 *.ipr
@@ -31,7 +33,10 @@ build/
 !**/src/test/**/build/
 
 ### VS Code ###
-.vscode/
+# Personal IDE state stays local; only the shared frontend config is tracked.
+**/.vscode/*
+!bcube-web/.vscode/settings.json
+!bcube-web/.vscode/extensions.json
 
 # === ANGULAR / FRONTEND ===
 # node modules
@@ -43,10 +48,6 @@ bcube-web/src/environments/environment.ts
 # build output
 bcube-web/dist/
 bcube-web/.angular/
-
-# IDE/project settings
-bcube-web/.vscode/
-bcube-web/.idea/
 
 # test coverage
 bcube-web/coverage/
