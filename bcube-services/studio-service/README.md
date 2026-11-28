@@ -5,7 +5,7 @@ Studio data (address, price, geocoding) and the studio image gallery.
 | | |
 | --- | --- |
 | Port | `8082` |
-| Database | PostgreSQL `bcube_studio_service` (local dev: `localhost:5434`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_studio_service` (local dev: `localhost:5432`, started by `bcube-services/docker-compose.yml`) |
 | Calls | booking-service (removes a studio's bookings before deleting it), Nominatim (geocoding on create/update). |
 | Called by | api-gateway (`/api/studios`, `/api/admin/studios`); booking-service reads `/api/studios/{id}/summary`. |
 
@@ -15,9 +15,9 @@ Studio data (address, price, geocoding) and the studio image gallery.
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/studio-service/.env` (template: `.env.example`):
+Everything this service needs locally goes into `bcube-services/studio-service/.env` (template: `.env.example`),
+including the shared secrets (`JWT_SECRET`) that must match the other services.
+In Docker the shared values come from the root `.env` (see the root README). Service-specific variables:
 
 `FRONTEND_URL`, `BOOKING_SERVICE_BASE_URL`, `AWS_S3_REGION`/`AWS_S3_BUCKET`/`AWS_S3_PUBLIC_URL_BASE` (optional, S3 is not wired in yet)
 
@@ -28,7 +28,7 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd studio-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl studio-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8082/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +37,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+./mvnw -pl studio-service test      # from bcube-services/
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

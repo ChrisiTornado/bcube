@@ -42,6 +42,11 @@
   font-size: 1rem;
 }
 
+/* Phones only: the booking card sits far below the photos there (see Responsive). */
+.mobile-book-bar {
+  display: none;
+}
+
 /* ===== Content layout (overview/calendar column + booking sidebar) ===== */
 .studio-layout {
   display: grid;
@@ -301,5 +306,27 @@
 
   .booking-sidebar {
     position: static;
+  }
+}
+
+@media (max-width: 800px) {
+  /* Long German station names must not widen the page. */
+  .studio-title {
+    font-size: clamp(1.25rem, 6vw, 2.15rem);
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-book-bar {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+
+  .mobile-book-bar button {
+    flex: 1;
+    justify-content: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 }

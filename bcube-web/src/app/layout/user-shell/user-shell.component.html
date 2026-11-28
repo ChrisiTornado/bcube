@@ -4,19 +4,16 @@
 <!-- Titelzeile -->
 <div class="app-shell">
 <header class="user-header">
-  <div class="header-brand">
+  <a class="header-brand" routerLink="/" aria-label="Zur Startseite">
     <img 
       src="assets/images/nice.jpg" 
       alt="bcube logo" 
       class="dashboard-logo"
     />
     <span class="brand-text">cube</span>
-  </div>
+  </a>
 
-  <p-megaMenu
-    [model]="items"
-    styleClass="user-top-menu">
-  </p-megaMenu>
+  <app-main-nav [items]="items"></app-main-nav>
 
   @if (isLoggedIn) {
     <a class="profile-avatar-button" routerLink="/profile" aria-label="Zum Profil">

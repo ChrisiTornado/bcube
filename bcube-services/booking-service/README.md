@@ -5,7 +5,7 @@ Bookings, cancellations, calendar/slot data, reminders and abuse protection per 
 | | |
 | --- | --- |
 | Port | `8083` |
-| Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5435`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5432`, started by `bcube-services/docker-compose.yml`) |
 | Calls | studio-service (`/summary`), user-service (notifications), payment-service (charges, refunds), access-service (door codes). |
 | Called by | api-gateway (`/api/bookings`); payment-service calls `PATCH /api/bookings/{id}/payment-status` with the internal key. |
 
@@ -15,9 +15,7 @@ JWT validated locally; ownership is checked with the `userId` claim. `GET .../sl
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/booking-service/.env` (template: `.env.example`):
+All configuration lives in the single root `.env` (template: `/.env.example`), shared by every service; locally and in Docker. Service-specific variables:
 
 `FRONTEND_URL`, `USER_SERVICE_BASE_URL`, `STUDIO_SERVICE_BASE_URL`, `ACCESS_SERVICE_BASE_URL`, `PAYMENT_SERVICE_BASE_URL`, `NOTIFICATION_SERVICE_BASE_URL`
 
@@ -28,7 +26,7 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd booking-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl booking-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8083/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +35,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+./mvnw -pl booking-service test      # from bcube-services/
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

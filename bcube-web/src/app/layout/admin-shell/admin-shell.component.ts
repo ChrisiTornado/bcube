@@ -1,32 +1,32 @@
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
-import { MegaMenuItem } from 'primeng/api';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@core/services/auth.service';
-import { MegaMenuModule } from 'primeng/megamenu';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.component';
+import { RouterModule } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { filter } from 'rxjs/operators';
 
 @Component({
     selector: 'app-admin-shell',
-    imports: [RouterModule, ToastModule, MegaMenuModule, ConfirmDialogModule],
+    imports: [RouterModule, ToastModule, MainNavComponent, ConfirmDialogModule],
     templateUrl: './admin-shell.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './admin-shell.component.css'
 })
 export class AdminShellComponent implements OnInit {
-  items: MegaMenuItem[] = [];
+  readonly items: NavItem[] = [
+    { label: 'Cubes', icon: 'pi pi-building', path: '/admin-dashboard/studios', match: ['studios', 'studio-details'] },
+    { label: 'Users', icon: 'pi pi-users', path: '/admin-dashboard/users', match: ['users'] },
+    { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/admin-dashboard/bookings', match: ['bookings', 'booking-details'] },
+    { label: 'Schlösser', icon: 'pi pi-lock' }
+  ];
 
   constructor(
-    private router: Router,
     private messageService: MessageService,
     private authService: AuthService,
-    private confirmationService: ConfirmationService,
-    private destroyRef: DestroyRef
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -43,66 +43,16 @@ export class AdminShellComponent implements OnInit {
       }, 0);
       sessionStorage.removeItem('loginSuccessMessage');
     }
-
-    this.buildMenu();
-
-    // Rebuild on every navigation so the active-menu highlight (isRouteActive) tracks the current route.
-    this.router.events
-      .pipe(
-        filter(event => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        this.buildMenu();
-      });
   }
 
-  private isRouteActive(prefixes: string[]): boolean {
-    const currentUrl = this.router.url;
-    return prefixes.some(prefix => new RegExp(`/${prefix}(/|$)`).test(currentUrl));
-  }
-
-  private buildMenu(): void {
-    this.items = [
-      {
-        label: 'Cubes',
-        icon: 'pi pi-fw pi-building',
-        routerLink: 'studios',
-        styleClass: this.isRouteActive(['studios', 'studio-details']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Users',
-        icon: 'pi pi-fw pi-users',
-        routerLink: 'users',
-        styleClass: this.isRouteActive(['users']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Buchungen',
-        icon: 'pi pi-fw pi-folder-open',
-        routerLink: 'bookings',
-        styleClass: this.isRouteActive(['bookings', 'booking-details', 'booking-confirmation']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Schlösser',
-        icon: 'pi pi-fw pi-lock'
-      },
-      {
-        label: 'Logout',
-        icon: 'pi pi-fw pi-sign-out',
-        styleClass: 'logout-item',
-        command: () => {
-          this.confirmationService.confirm({
-            message: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
-            header: 'Abmeldung bestätigen',
-            icon: 'pi pi-exclamation-triangle',
-            acceptLabel: 'Ja',
-            rejectLabel: 'Abbrechen',
-            accept: () => {
-              this.authService.logout();
-            }
-          });
-        }
-      }
-    ];
+  confirmLogout(): void {
+    this.confirmationService.confirm({
+      message: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
+      header: 'Abmeldung bestätigen',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Ja',
+      rejectLabel: 'Abbrechen',
+      accept: () => this.authService.logout()
+    });
   }
 }

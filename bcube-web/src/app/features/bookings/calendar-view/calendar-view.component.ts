@@ -165,6 +165,9 @@ export class CalendarViewComponent implements OnInit {
   private buildCalendarOptions(events: EventInput[]): CalendarOptions {
     return {
       ...buildBaseCalendarOptions(this.calendarPlugins, events),
+      // Fill the shell instead of deriving the height from the width (FullCalendar's default),
+      // which made the month grid taller than the panel on wide screens.
+      height: '100%',
       dayCellClass: (arg: any) => this.selectedDate === toIsoDate(arg.date) ? 'fc-day-selected' : '',
       moreLinkClass: () => 'bcube-more-link',
       popoverClass: 'bcube-popover',

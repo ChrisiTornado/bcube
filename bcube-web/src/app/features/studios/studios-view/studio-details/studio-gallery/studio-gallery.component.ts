@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Studio } from '@models/studio.model';
 
 @Component({
@@ -46,6 +46,32 @@ export class StudioGalleryComponent {
   hideOverlay(): void {
     this.overlayVisible = false;
     this.overlayImage = null;
+  }
+
+  /** Steps through the gallery while the overlay is open, wrapping around at both ends. */
+  showAdjacentImage(step: 1 | -1): void {
+    const images = this.galleryImages;
+    if (!this.overlayImage || images.length === 0) {
+      return;
+    }
+
+    const index = images.indexOf(this.overlayImage);
+    this.overlayImage = images[(index + step + images.length) % images.length];
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeydown(event: KeyboardEvent): void {
+    if (!this.overlayVisible) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      this.hideOverlay();
+    } else if (event.key === 'ArrowLeft') {
+      this.showAdjacentImage(-1);
+    } else if (event.key === 'ArrowRight') {
+      this.showAdjacentImage(1);
+    }
   }
 
   private normalizeImage(value: string): string {

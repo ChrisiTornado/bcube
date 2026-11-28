@@ -24,30 +24,9 @@
   overflow: hidden;
 }
 
-/* ===== PrimeNG MegaMenu deep overrides (sidebar) ===== */
-:host ::ng-deep .admin-menu {
-  align-self: start;
-  padding: 0.75rem;
-  border-radius: 0;
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.18);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)),
-    rgba(14, 14, 14, 0.9);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.26);
-  backdrop-filter: blur(10px);
-}
-
-:host ::ng-deep .admin-menu .p-megamenu-root-list {
-  gap: 0.3rem;
-}
-
 /* ===== Responsive ===== */
 @media (max-width: 960px) {
   .admin-layout {
     grid-template-columns: 1fr;
-  }
-
-  :host ::ng-deep .admin-menu {
-    width: 100%;
   }
 }

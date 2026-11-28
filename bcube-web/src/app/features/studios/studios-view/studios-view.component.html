@@ -38,7 +38,7 @@
                   class="media-nav media-nav-prev"
                   (click)="showPreviousStudioImage(studio, $event)"
                   aria-label="Vorheriges Bild">
-                  ‹
+                  <i class="pi pi-chevron-left" aria-hidden="true"></i>
                 </button>
               }
               @if (studio.gallery.length > 1) {
@@ -47,7 +47,7 @@
                   class="media-nav media-nav-next"
                   (click)="showNextStudioImage(studio, $event)"
                   aria-label="Nächstes Bild">
-                  ›
+                  <i class="pi pi-chevron-right" aria-hidden="true"></i>
                 </button>
               }
               @if (studio.gallery.length > 1) {
@@ -92,14 +92,14 @@
                 class="media-nav media-nav-prev"
                 (click)="showPreviousPlaceholderImage($event)"
                 aria-label="Vorheriges Bild">
-                ‹
+                <i class="pi pi-chevron-left" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
                 class="media-nav media-nav-next"
                 (click)="showNextPlaceholderImage($event)"
                 aria-label="Nächstes Bild">
-                ›
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
               </button>
               <div class="media-dots">
                 @for (image of previewImages; track trackByImage(index); let index = $index) {
@@ -180,7 +180,7 @@
               class="media-nav media-nav-prev map-media-nav"
               (click)="showPreviousMapPreviewImage(selectedStudio, $event)"
               aria-label="Vorheriges Bild">
-              ‹
+              <i class="pi pi-chevron-left" aria-hidden="true"></i>
             </button>
           }
           @if (selectedStudio.gallery.length > 1) {
@@ -189,7 +189,7 @@
               class="media-nav media-nav-next map-media-nav"
               (click)="showNextMapPreviewImage(selectedStudio, $event)"
               aria-label="Nächstes Bild">
-              ›
+              <i class="pi pi-chevron-right" aria-hidden="true"></i>
             </button>
           }
           @if (selectedStudio.gallery.length > 1) {

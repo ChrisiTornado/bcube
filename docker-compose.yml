@@ -17,7 +17,9 @@ services:
       - bcube-network
 
   api-gateway:
-    build: ./bcube-services/api-gateway
+    build:
+      context: ./bcube-services
+      dockerfile: api-gateway/Dockerfile
     container_name: api-gateway
     environment:
       JWT_SECRET: ${JWT_SECRET}
@@ -37,12 +39,14 @@ services:
       - bcube-network
 
   user-service:
-    build: ./bcube-services/user-service
+    build:
+      context: ./bcube-services
+      dockerfile: user-service/Dockerfile
     container_name: user-service
     env_file:
-      - ./bcube-services/user-service/.env
+      - ./.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://user-db:5432/bcube_user_service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_user_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
@@ -51,18 +55,20 @@ services:
     ports:
       - "8081:8081"
     depends_on:
-      user-db:
+      postgres:
         condition: service_healthy
     networks:
       - bcube-network
 
   studio-service:
-    build: ./bcube-services/studio-service
+    build:
+      context: ./bcube-services
+      dockerfile: studio-service/Dockerfile
     container_name: studio-service
     env_file:
-      - ./bcube-services/studio-service/.env
+      - ./.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://studio-db:5432/bcube_studio_service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_studio_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
@@ -70,18 +76,20 @@ services:
     ports:
       - "8082:8082"
     depends_on:
-      studio-db:
+      postgres:
         condition: service_healthy
     networks:
       - bcube-network
 
   booking-service:
-    build: ./bcube-services/booking-service
+    build:
+      context: ./bcube-services
+      dockerfile: booking-service/Dockerfile
     container_name: booking-service
     env_file:
-      - ./bcube-services/booking-service/.env
+      - ./.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/bcube_booking_service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_booking_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
@@ -90,18 +98,20 @@ services:
     ports:
       - "8083:8083"
     depends_on:
-      booking-db:
+      postgres:
         condition: service_healthy
     networks:
       - bcube-network
 
   access-service:
-    build: ./bcube-services/access-service
+    build:
+      context: ./bcube-services
+      dockerfile: access-service/Dockerfile
     container_name: access-service
     env_file:
-      - ./bcube-services/access-service/.env
+      - ./.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://access-db:5432/bcube_access_service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_access_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
@@ -109,18 +119,20 @@ services:
     ports:
       - "8084:8084"
     depends_on:
-      access-db:
+      postgres:
         condition: service_healthy
     networks:
       - bcube-network
 
   payment-service:
-    build: ./bcube-services/payment-service
+    build:
+      context: ./bcube-services
+      dockerfile: payment-service/Dockerfile
     container_name: payment-service
     env_file:
-      - ./bcube-services/payment-service/.env
+      - ./.env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://payment-db:5432/bcube_payment_service
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_payment_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
@@ -129,7 +141,7 @@ services:
     ports:
       - "8085:8085"
     depends_on:
-      payment-db:
+      postgres:
         condition: service_healthy
     networks:
       - bcube-network

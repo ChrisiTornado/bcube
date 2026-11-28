@@ -119,23 +119,6 @@ export const BcubePreset = definePreset(Aura, {
         },
       },
     },
-    megamenu: {
-      item: { padding: '0.65rem 0.8rem', gap: '0.5rem' },
-      colorScheme: {
-        light: {
-          root: { background: 'transparent', borderColor: 'transparent', color: text },
-          item: {
-            focusBackground: softHover,
-            activeBackground: softHover,
-            color: text,
-            focusColor: text,
-            activeColor: text,
-            icon: { color: text, focusColor: text, activeColor: text },
-          },
-          submenuIcon: { color: text, focusColor: text, activeColor: text },
-        },
-      },
-    },
     confirmdialog: { icon: { color: orange } },
     card: {
       colorScheme: {
@@ -204,8 +187,10 @@ export const BcubePreset = definePreset(Aura, {
       // Tokens cannot express a resting background/border on text + outlined
       // buttons (Aura makes them transparent), nor weight/spacing/shadow.
       css: () => `
-        .p-button {
-          font-weight: 600;
+        /* The label needs its own rule: PrimeNG gives it a lighter weight than the button. */
+        .p-button,
+        .p-button .p-button-label {
+          font-weight: 700;
           letter-spacing: 0.02em;
         }
         .p-button:not(.p-button-text) {

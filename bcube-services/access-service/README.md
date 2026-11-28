@@ -5,7 +5,7 @@ Creates and revokes smart-lock access codes for bookings through the Nuki API.
 | | |
 | --- | --- |
 | Port | `8084` |
-| Database | PostgreSQL `bcube_access_service` (local dev: `localhost:5436`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_access_service` (local dev: `localhost:5432`, started by `bcube-services/docker-compose.yml`) |
 | Calls | Nuki Web API (`NUKI_API_TOKEN`). |
 | Called by | booking-service only (server-to-server). Not routed by the gateway. |
 
@@ -15,9 +15,7 @@ Internal only: a filter accepts the `X-Internal-Key` header and grants `ROLE_INT
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/access-service/.env` (template: `.env.example`):
+All configuration lives in the single root `.env` (template: `/.env.example`), shared by every service; locally and in Docker. Service-specific variables:
 
 `ACCESS_AES_KEY` (base64, 32 bytes - encrypts stored codes), `NUKI_API_TOKEN`, `NUKI_MOCK_ENABLED` (default `true`, set `false` in production), `FRONTEND_URL`
 
@@ -28,7 +26,7 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd access-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl access-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8084/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +35,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+./mvnw -pl access-service test      # from bcube-services/
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

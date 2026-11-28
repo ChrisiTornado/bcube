@@ -73,15 +73,10 @@ The application is split into domain-focused services:
 
 ## Environment Setup
 
-Secrets are never committed. Every `.env` is git-ignored; a committed `.env.example` next to it lists the required variables. Run this once after cloning:
+Secrets are never committed. `.env` is git-ignored; the committed `.env.example` lists the required variables. Run this once after cloning:
 
 ```bash
-cp .env.example .env                                  # full stack (docker compose)
-cp bcube-services/.env.example bcube-services/.env    # local development (IDE + databases only)
-for s in user studio booking access payment; do
-  cp bcube-services/$s-service/.env.example bcube-services/$s-service/.env
-done
-cp bcube-services/api-gateway/.env.example bcube-services/api-gateway/.env
+cp .env.example .env                                  # the one .env for all services (docker compose and local runs)
 cp bcube-web/src/environments/environment.example.ts bcube-web/src/environments/environment.ts
 ```
 
@@ -89,12 +84,10 @@ Then fill in the placeholders:
 
 | File | Used by | Contains |
 | --- | --- | --- |
-| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_KEY` |
-| `bcube-services/.env` | local development: databases compose file + services started from the IDE | the same four shared values (DB values default to `admin`/`admin`) |
-| `bcube-services/<service>/.env` | that service only | service-specific secrets (Stripe, Google, SMTP, ...) and URLs |
+| `.env` (root) | every backend service and `docker compose` | DB credentials, the shared secrets (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`) and every service's own secrets (Stripe, Google, SMTP, Nuki, ...) |
 | `bcube-web/src/environments/environment.ts` | Angular frontend (`ng serve`, `ng build`, Docker image) | API paths, Stripe publishable key, Mapbox token |
 
-Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `JWT_SECRET` and `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes against the same data.
+Because all services read the same `.env`, `JWT_SECRET` and `INTERNAL_SERVICE_KEY` automatically have the same value everywhere. Optional URL overrides are listed commented out at the end of `.env.example`.
 
 Generate secrets with `openssl rand -base64 48` (for `ACCESS_AES_KEY` use `openssl rand -base64 32`).
 
@@ -104,12 +97,12 @@ Run only the databases and start the Spring services from your IDE, so code chan
 
 ```bash
 cd bcube-services
-docker compose up -d      # user-db :5433, studio-db :5434, booking-db :5435, access-db :5436, payment-db :5437
+docker compose up -d      # one Postgres container (bcube-db) on :5432 with a database per service
 ```
 
-Each service loads `bcube-services/.env` automatically (`spring.config.import`) plus its own `bcube-services/<service>/.env`, so no IDE configuration is needed. The root `docker-compose.yml` includes this same file, so the databases are defined in one place.
+Each service loads the root `.env` (found from the service folder, `bcube-services/` or the repo root), so no IDE configuration is needed. The root `docker-compose.yml` includes this same file, so the databases are defined in one place.
 
-> The database containers have fixed names (`user-db`, ...), so the development databases and the full stack
+> The database container has a fixed name (`bcube-db`) and port (5432), so the development database and the full stack
 > cannot run at the same time. Stop one (`docker compose down`) before starting the other.
 
 ## Quick Start (full stack)
@@ -117,9 +110,9 @@ Each service loads `bcube-services/.env` automatically (`spring.config.import`) 
 Prerequisites:
 
 - Docker and Docker Compose
-- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; each service ships `./mvnw`, so Maven is not needed
+- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; `bcube-services/` ships `./mvnw` and a parent POM (`bcube-services/pom.xml`: Java and Spring Boot version, shared plugin config, module list), so Maven is not needed
 - Node.js 22 (`nvm use` reads `.nvmrc`), if the frontend is started locally
-- `.env` files as described in Environment Setup
+- the `.env` file as described in Environment Setup
 
 Clone and start the project:
 
@@ -152,8 +145,8 @@ npm start
 Start a backend service locally:
 
 ```bash
-cd bcube-services/user-service
-./mvnw spring-boot:run
+cd bcube-services
+./mvnw -pl user-service spring-boot:run
 ```
 
 Run tests:
@@ -164,8 +157,8 @@ npm test
 ```
 
 ```bash
-cd bcube-services/user-service
-./mvnw test
+cd bcube-services
+./mvnw test                    # all services; add -pl user-service for one
 ```
 
 ## Project Highlights

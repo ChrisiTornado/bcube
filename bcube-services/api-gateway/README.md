@@ -19,15 +19,15 @@ validates the token again itself.
 
 Route targets are environment driven; the defaults are the local ports:
 `USER_SERVICE_URL`, `STUDIO_SERVICE_URL`, `BOOKING_SERVICE_URL`, `PAYMENT_SERVICE_URL`.
-`JWT_SECRET` comes from `bcube-services/.env` (local) or the root `.env` (Docker).
+`JWT_SECRET` comes from the single root `.env` (template: `/.env.example`).
 
 The IDE run configuration must use `com.bcube.apigateway.ApiGatewayApplication`.
 
 ## Run / Test
 
 ```bash
-cd api-gateway && ./mvnw spring-boot:run
-./mvnw test
+cd bcube-services && ./mvnw -pl api-gateway spring-boot:run
+./mvnw -pl api-gateway test      # from bcube-services/
 ```
 
 A request that fails with `502` from the frontend (`ng serve` or nginx) usually means this gateway is not running.

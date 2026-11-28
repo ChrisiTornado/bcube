@@ -6,16 +6,21 @@
 .hero-gallery {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 1rem;
-  min-height: 31rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.6rem;
+  /* Fixed, viewport-relative height so the description below stays in sight. */
+  height: clamp(14rem, 38dvh, 22rem);
 }
 
 .gallery-feature,
 .gallery-thumb {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
   border: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 1.6rem;
+  border-radius: 1.2rem;
   cursor: pointer;
   background: rgba(255, 255, 255, 0.04);
 }
@@ -31,7 +36,21 @@
 .gallery-secondary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.gallery-all {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--bcube-text);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 /* ===== Image overlay (lightbox) ===== */
@@ -40,22 +59,24 @@
   inset: 0;
   background: rgba(0, 0, 0, 0.82);
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   z-index: 1000;
   padding: 2rem;
 }
 
 .overlay-img {
-  max-width: min(92vw, 1100px);
-  max-height: 88vh;
+  max-width: min(100%, 1100px);
+  max-height: 100%;
   border-radius: 1.4rem;
   object-fit: contain;
 }
 
-.close-btn {
+.overlay-btn {
   position: absolute;
-  top: 1.2rem;
-  right: 1.2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 0;
   width: 2.75rem;
   height: 2.75rem;
@@ -66,19 +87,46 @@
   cursor: pointer;
 }
 
-/* ===== Responsive ===== */
-@media (max-width: 1120px) {
-  .hero-gallery {
-    grid-template-columns: 1fr;
-  }
+.close-btn {
+  top: 1.2rem;
+  right: 1.2rem;
 }
 
+.prev-btn,
+.next-btn {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.prev-btn {
+  left: 1.2rem;
+}
+
+.next-btn {
+  right: 1.2rem;
+}
+
+/* ===== Responsive ===== */
+/* Phones: one picture at a time, swiped horizontally. */
 @media (max-width: 800px) {
-  .gallery-secondary {
-    grid-template-columns: 1fr 1fr;
+  .hero-gallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .hero-gallery {
-    min-height: 22rem;
+  .gallery-secondary {
+    display: contents;
+  }
+
+  .gallery-feature,
+  .gallery-thumb {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .gallery-all {
+    display: none;
   }
 }
