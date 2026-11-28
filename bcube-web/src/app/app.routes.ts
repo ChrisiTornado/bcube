@@ -4,6 +4,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { profileCompleteGuard } from '@core/guards/profile-complete.guard';
 import { guestOrUserGuard } from '@core/guards/guest-or-user.guard';
+import { landingGuard } from '@core/guards/landing.guard';
 
 export const routes: Routes = [
     {
@@ -105,7 +106,16 @@ export const routes: Routes = [
         loadComponent: () => import('@app/layout/user-shell/user-shell.component').then(m => m.UserShellComponent),
         canActivate: [guestOrUserGuard],
         children: [
-            { path: '', redirectTo: 'studios', pathMatch: 'full' },
+            {
+                path: '',
+                pathMatch: 'full',
+                canActivate: [landingGuard],
+                loadComponent: () => import('@features/landing/landing.component').then(m => m.LandingComponent)
+            },
+            {
+                path: 'about',
+                loadComponent: () => import('@features/landing/landing.component').then(m => m.LandingComponent)
+            },
             {
                 path: 'studios',
                 loadComponent: () => import('@features/studios/studios-view/studios-view.component').then(m => m.StudiosViewComponent)

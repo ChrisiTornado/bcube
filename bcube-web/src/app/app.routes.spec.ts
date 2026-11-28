@@ -18,7 +18,17 @@ describe('app routes', () => {
     router = TestBed.inject(Router);
   });
 
-  it('lands guests on the public studio overview', async () => {
+  it('lands guests on the public info page', async () => {
+    await router.navigateByUrl('/');
+
+    expect(router.url).toBe('/');
+  });
+
+  it('sends signed-in users from the info page straight to the cubes', async () => {
+    const payload = btoa(JSON.stringify({ exp: 4102444800 }));
+    localStorage.setItem('auth_token', `header.${payload}.signature`);
+    localStorage.setItem('auth_user', JSON.stringify({ role: 'USER', firstName: 'A', lastName: 'B', phone: '1' }));
+
     await router.navigateByUrl('/');
 
     expect(router.url).toBe('/studios');
