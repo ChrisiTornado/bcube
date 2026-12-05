@@ -8,8 +8,7 @@ import com.bcube.bookingservice.client.UserClient;
 import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
-import com.bcube.bookingservice.security.InternalTokenProvider;
-import com.bcube.bookingservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.bookingservice.service.IpAbuseGuardService;
 import com.bcube.bookingservice.service.dto.Classes.StudioDto;
 import com.bcube.bookingservice.service.dto.Classes.UserDto;
@@ -29,12 +28,11 @@ class BookingServiceImplStornoTest {
     private final StudioClient studioClient = mock(StudioClient.class);
     private final AccessCodeClient accessCodeClient = mock(AccessCodeClient.class);
     private final PaymentClient paymentClient = mock(PaymentClient.class);
-    private final InternalTokenProvider internalTokenProvider = mock(InternalTokenProvider.class);
     private final NotificationClient notificationClient = mock(NotificationClient.class);
     private final IpAbuseGuardService ipAbuseGuardService = mock(IpAbuseGuardService.class);
 
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
-            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, internalTokenProvider, notificationClient, ipAbuseGuardService
+            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, notificationClient, ipAbuseGuardService
     );
 
     private static final RequestingUser OWNER = new RequestingUser(2L, false);

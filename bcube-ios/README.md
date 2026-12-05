@@ -33,7 +33,7 @@ Die iOS-App bildet die User-Seite aus `bcube-web` nativ mit SwiftUI nach.
 - Token werden über die Keychain gespeichert, der User zusätzlich lokal serialisiert.
 - Wenn das Backend lokal nicht erreichbar ist, greifen die Services auf Demo-Daten zurück, damit die App trotzdem bedienbar bleibt.
 - Die Base-URL wird zentral über `AppConfig` gesteuert.
-- Im Simulator nutzt die App standardmäßig `http://localhost:8080`.
-- Auf echten iPhones nutzt die App standardmäßig `http://MacBook-Pro-von-Christophe.local:8080`.
+- Im Simulator nutzt die App standardmäßig `http://localhost:4200` (Web-App-Origin, leitet `/api/...` an die Services weiter).
+- Auf echten iPhones nutzt die App standardmäßig `http://MacBook-Pro-von-Christophe.local:4200`.
 - In der App unter `Einstellungen -> Serververbindung` können Host und Port direkt überschrieben werden, z. B. auf eine LAN-IP wie `192.168.0.95`.
-- Die iPhone-App und der Mac müssen dafür im selben Netzwerk sein und der lokale API-Gateway auf Port `8080` laufen.
+- Die iPhone-App und der Mac müssen dafür im selben Netzwerk sein und Port `4200` muss erreichbar sein: `docker compose up` (lauscht auf allen Interfaces) oder `npx ng serve --host 0.0.0.0`.

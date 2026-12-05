@@ -1,0 +1,10 @@
+# Context for images built from the multi-module project (docker build -f <service>/Dockerfile .)
+**/target/
+**/.env
+**/.env.*
+!**/.env.example
+**/.idea/
+**/*.iml
+**/.DS_Store
+.git/
+docker-compose.yml

@@ -1,30 +1,28 @@
 package com.bcube.userservice.security;
 
-import io.jsonwebtoken.*;
-import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
+import com.bcube.security.BcubeJwt;
+import com.nimbusds.jose.jwk.RSAKey;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
+/** Issues the RS256 access tokens every service checks (contract: {@link BcubeJwt}). */
 @Component
+@RequiredArgsConstructor
 public class JwtTokenProvider {
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+
+    private final JwtEncoder jwtEncoder;
+    private final RSAKey jwtSigningKey;
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
-
-    private SecretKey key;
-
-    @PostConstruct
-    public void init() {
-        this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
-    }
 
     /**
      * userId is included so every downstream service can check "does this resource belong to
@@ -33,16 +31,17 @@ public class JwtTokenProvider {
      * user-service for every request.
      */
     public String generateToken(String email, Long userId, List<String> roles) {
-        return Jwts.builder()
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(BcubeJwt.ISSUER)
+                .audience(List.of(BcubeJwt.AUDIENCE))
                 .subject(email)
                 .claim("userId", userId)
                 .claim("roles", roles)
-                .issuedAt(new Date())
-                .expiration(new Date((new Date()).getTime() + jwtExpiration))
-                // Explicit HS256 - jjwt 0.12+'s single-arg signWith(key) picks the strongest
-                // algorithm the key size allows, which silently produced HS512 here (our shared
-                // secret is long) and broke every other service's HS256-only NimbusJwtDecoder.
-                .signWith(key, Jwts.SIG.HS256)
-                .compact();
+                .issuedAt(now)
+                .expiresAt(now.plusMillis(jwtExpiration))
+                .build();
+        JwsHeader header = JwsHeader.with(BcubeJwt.ALGORITHM).keyId(jwtSigningKey.getKeyID()).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 }

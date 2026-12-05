@@ -1,6 +1,6 @@
 package com.bcube.paymentservice.service;
 
-import com.bcube.paymentservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.paymentservice.service.dto.request.CreatePaymentIntentRequest;
 import com.bcube.paymentservice.service.dto.request.RefundRequest;
 import com.bcube.paymentservice.service.dto.response.PaymentResponse;

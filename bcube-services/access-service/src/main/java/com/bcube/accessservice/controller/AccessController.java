@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.*;
  * per-user ownership to check on this side (access-service doesn't know who a booking belongs to),
  * so these routes are restricted to the one legitimate caller - booking-service, which already
  * verified the requesting user owns the booking before calling here - via the shared X-Internal-Key
- * secret instead of accepting any authenticated end-user's JWT (checked by InternalKeyFilter, see
- * WebSecurityConfig).
+ * secret instead of accepting any authenticated end-user's JWT. Under /internal/**, so
+ * bcube-security's InternalKeyFilter and its ROLE_INTERNAL rule protect it.
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/access")
+@RequestMapping("/internal/access")
 public class AccessController {
     private final AccessService accessService;
 

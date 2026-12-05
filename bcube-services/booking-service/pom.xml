@@ -2,39 +2,26 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- Spring Boot version, Java version, CVE overrides and plugin config come from the parent. -->
 	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<groupId>com.bcube</groupId>
+		<artifactId>bcube-services</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
 	</parent>
-	<groupId>com.bcube</groupId>
 	<artifactId>booking-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
 	<name>booking-service</name>
 	<description>booking-service</description>
-	<properties>
-		<java.version>25</java.version>
-		<!-- Patch releases newer than the Boot-managed ones; they fix advisories flagged by the IDE
-		     (jackson-databind CVE-2026-110879, json-smart). Remove once Boot manages these. -->
-		<jackson-bom.version>3.1.8</jackson-bom.version>
-		<jackson-2-bom.version>2.21.8</jackson-2-bom.version>
-		<json-smart.version>2.6.1</json-smart.version>
-		<!-- Newer than the Boot-managed driver: fixes the pgjdbc advisories flagged on 42.7.11. -->
-		<postgresql.version>42.7.14</postgresql.version>
-	</properties>
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>me.paulschwarz</groupId>
-				<artifactId>spring-dotenv-bom</artifactId>
-				<version>5.1.0</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-	</dependencies>
-	</dependencyManagement>
 	<dependencies>
+		<!-- Shared resource-server security (JWT, roles, request ID, internal key); brings Spring
+		     Security and the OAuth2 resource server with it. -->
+		<dependency>
+			<groupId>com.bcube</groupId>
+			<artifactId>bcube-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.bcube</groupId>
+			<artifactId>bcube-security-test</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -50,14 +37,6 @@
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-security</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -104,23 +83,6 @@
 		</dependency>
 
 		<!-- Mints the short-lived internal JWT used for the payment-webhook -> access-service leg -->
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-api</artifactId>
-			<version>0.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-impl</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-jackson</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
 
 		<!-- env - springboot4-dotenv (not the plain spring-dotenv core artifact, which as of
 		     5.x has no Spring Boot integration at all and would silently stop loading .env) -->
@@ -142,26 +104,10 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<annotationProcessorPaths>
-						<path>
-							<groupId>org.projectlombok</groupId>
-							<artifactId>lombok</artifactId>
-						</path>
-					</annotationProcessorPaths>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-				<configuration>
-					<excludes>
-						<exclude>
-							<groupId>org.projectlombok</groupId>
-							<artifactId>lombok</artifactId>
-						</exclude>
-					</excludes>
-				</configuration>
 			</plugin>
 		</plugins>
 	</build>

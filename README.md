@@ -49,7 +49,9 @@ bcube
 ├── bcube-web
 │   └── Angular SPA
 ├── bcube-services
-│   ├── api-gateway
+│   ├── pom.xml                (parent: Spring Boot/Java versions, builds every module)
+│   ├── libs
+│   │   └── bcube-security     (shared security: JWT check, roles, request ID, internal key)
 │   ├── user-service
 │   ├── studio-service
 │   ├── booking-service
@@ -68,8 +70,9 @@ The application is split into domain-focused services:
 - `studio-service`: studio/location data, admin CRUD, and initial university data
 - `booking-service`: bookings, cancellations, calendar data, and cross-service queries
 - `access-service`: access codes and access permissions for bookings
-- `api-gateway`: API routing and central JWT protection
-- `bcube-frontend`: Angular interface for user and admin workflows
+- `payment-service`: Stripe payments, invoices and vouchers
+- `libs/bcube-security`: shared library every service uses to check tokens and roles (there is no API gateway; each service is its own resource server)
+- `bcube-web`: Angular interface for user and admin workflows
 
 ## Environment Setup
 
@@ -81,7 +84,6 @@ cp bcube-services/.env.example bcube-services/.env    # local development (IDE +
 for s in user studio booking access payment; do
   cp bcube-services/$s-service/.env.example bcube-services/$s-service/.env
 done
-cp bcube-services/api-gateway/.env.example bcube-services/api-gateway/.env
 cp bcube-web/src/environments/environment.example.ts bcube-web/src/environments/environment.ts
 ```
 
@@ -89,12 +91,12 @@ Then fill in the placeholders:
 
 | File | Used by | Contains |
 | --- | --- | --- |
-| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_KEY` |
+| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `INTERNAL_SERVICE_KEY` |
 | `bcube-services/.env` | local development: databases compose file + services started from the IDE | the same four shared values (DB values default to `admin`/`admin`) |
 | `bcube-services/<service>/.env` | that service only | service-specific secrets (Stripe, Google, SMTP, ...) and URLs |
 | `bcube-web/src/environments/environment.ts` | Angular frontend (`ng serve`, `ng build`, Docker image) | API paths, Stripe publishable key, Mapbox token |
 
-Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `JWT_SECRET` and `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes against the same data.
+Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes. Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY` in `bcube-services/user-service/.env`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
 
 Generate secrets with `openssl rand -base64 48` (for `ACCESS_AES_KEY` use `openssl rand -base64 32`).
 
@@ -117,7 +119,7 @@ Each service loads `bcube-services/.env` automatically (`spring.config.import`) 
 Prerequisites:
 
 - Docker and Docker Compose
-- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; each service ships `./mvnw`, so Maven is not needed
+- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; `bcube-services/mvnw` is included, so Maven is not needed
 - Node.js 22 (`nvm use` reads `.nvmrc`), if the frontend is started locally
 - `.env` files as described in Environment Setup
 
@@ -129,22 +131,30 @@ cd bcube
 docker compose up --build
 ```
 
-After startup, the services are available on the ports defined in `docker-compose.yml`:
+Open `http://localhost:4200`. That one origin serves the web app and the API: there is no API
+gateway, the frontend's nginx (`bcube-web/nginx.conf`) routes each path to the service that owns it
+- the same routing table as `proxy.conf.json` (ng serve) and, in production, the Kubernetes Ingress:
 
-| Service | Port |
+| Path | Service |
 | --- | --- |
-| Frontend | `http://localhost:4200` |
-| User Service | `http://localhost:8081` |
-| Studio Service | `http://localhost:8082` |
-| Booking Service | `http://localhost:8083` |
-| Access Service | `http://localhost:8084` |
+| `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2/`, `/login/oauth2/` | user-service `:8081` |
+| `/api/studios`, `/api/admin/studios` | studio-service `:8082` |
+| `/api/bookings` | booking-service `:8083` |
+| `/api/payments`, `/api/admin/payments` | payment-service `:8085` |
+| `/internal/**`, access-service `:8084` | never routed (server-to-server only) |
+
+The service ports are also published directly (e.g. for Swagger UI) - routing through `:4200` is
+what the browser and the iOS app use. Google sign-in redirects to
+`http://localhost:4200/login/oauth2/code/google`; that URI must be authorized in the Google Cloud
+console. If you recreate a single service container, restart `frontend` too (nginx resolves the
+service addresses at startup).
 
 ## Local Development
 
 Start the frontend:
 
 ```bash
-cd bcube-frontend
+cd bcube-web
 npm install
 npm start
 ```
@@ -152,20 +162,22 @@ npm start
 Start a backend service locally:
 
 ```bash
-cd bcube-services/user-service
-./mvnw spring-boot:run
+cd bcube-services
+./mvnw install -DskipTests              # once: builds bcube-security and all services
+./mvnw -pl user-service spring-boot:run
 ```
 
 Run tests:
 
 ```bash
-cd bcube-frontend
+cd bcube-web
 npm test
 ```
 
 ```bash
-cd bcube-services/user-service
-./mvnw test
+cd bcube-services
+./mvnw verify                           # all services
+./mvnw -pl user-service -am verify      # one service
 ```
 
 ## Project Highlights

@@ -14,7 +14,7 @@ public class BookingClient {
     @Value("${booking-service.base-url}")
     private String bookingServiceBaseUrl;
 
-    @Value("${internal.service-key}")
+    @Value("${bcube.security.internal-service-key}")
     private String internalServiceKey;
 
     private final RestClient.Builder restClientBuilder;

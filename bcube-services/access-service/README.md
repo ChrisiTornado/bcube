@@ -7,19 +7,20 @@ Creates and revokes smart-lock access codes for bookings through the Nuki API.
 | Port | `8084` |
 | Database | PostgreSQL `bcube_access_service` (local dev: `localhost:5436`, started by `bcube-services/docker-compose.yml`) |
 | Calls | Nuki Web API (`NUKI_API_TOKEN`). |
-| Called by | booking-service only (server-to-server). Not routed by the gateway. |
+| Called by | booking-service only (server-to-server). Never routed from outside (no Ingress route). |
 
 ## Authentication
 
-Internal only: a filter accepts the `X-Internal-Key` header and grants `ROLE_INTERNAL`; everything except `/api/access/**` (with the key) and `/actuator/health` is denied by default.
+Internal only: a filter accepts the `X-Internal-Key` header and grants `ROLE_INTERNAL`; everything except `/internal/access/**` (with the key) and `/actuator/health` is denied by default.
+The filter and the deny-by-default chain come from the shared [`bcube-security`](../libs/bcube-security/README.md) library (`bcube.security.jwt-enabled=false`, `deny-unmatched=true`).
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
+Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/access-service/.env` (template: `.env.example`):
 
-`ACCESS_AES_KEY` (base64, 32 bytes - encrypts stored codes), `NUKI_API_TOKEN`, `NUKI_MOCK_ENABLED` (default `true`, set `false` in production), `FRONTEND_URL`
+`ACCESS_AES_KEY` (base64, 32 bytes - encrypts stored codes), `NUKI_API_TOKEN`, `NUKI_MOCK_ENABLED` (default `true`, set `false` in production)
 
 Spring profile `docker` (used in containers) switches to the datasource and service URLs passed in
 by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `OPENAPI_ENABLED=true`.
@@ -28,7 +29,8 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd access-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl access-service -am install -DskipTests      # once, builds bcube-security too
+./mvnw -pl access-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8084/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +39,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+cd bcube-services && ./mvnw -pl access-service -am verify
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

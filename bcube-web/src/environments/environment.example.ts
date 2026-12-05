@@ -2,8 +2,8 @@
 // and fill in the values:
 //   cp src/environments/environment.example.ts src/environments/environment.ts
 //
-// API paths are relative/same-origin (e.g. '/api/auth'): nginx.conf (docker) and proxy.conf.json
-// (ng serve) forward /api, /oauth2 and /login/ to the api-gateway.
+// API paths are relative/same-origin (e.g. '/api/auth'): proxy.conf.json (ng serve), nginx.conf
+// (docker) and the Kubernetes Ingress route each path straight to the service that owns it.
 export const environment = {
   adminApiUrl: '',            // e.g. '/api/admin/users'
   userApiUrl: '',             // e.g. '/api/users'

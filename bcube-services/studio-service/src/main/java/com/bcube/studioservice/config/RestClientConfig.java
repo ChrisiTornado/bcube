@@ -1,5 +1,6 @@
 package com.bcube.studioservice.config;
 
+import com.bcube.security.RequestIdFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;

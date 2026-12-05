@@ -24,7 +24,7 @@ public class NotificationClient {
     @Value("${notification-service.base-url}")
     private String notificationServiceBaseUrl;
 
-    @Value("${internal.service-key}")
+    @Value("${bcube.security.internal-service-key}")
     private String internalServiceKey;
 
     private final RestClient.Builder restClientBuilder;

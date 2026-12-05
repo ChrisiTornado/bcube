@@ -44,7 +44,7 @@ class BookingClientTest {
         });
         server.start();
         client = new BookingClient(new RestClientConfig().restClientBuilder());
-        ReflectionTestUtils.setField(client, "bookingServiceBaseUrl", "http://localhost:" + server.getAddress().getPort() + "/api/bookings");
+        ReflectionTestUtils.setField(client, "bookingServiceBaseUrl", "http://localhost:" + server.getAddress().getPort() + "/internal/bookings");
         ReflectionTestUtils.setField(client, "internalServiceKey", "secret-key");
     }
 
@@ -58,7 +58,7 @@ class BookingClientTest {
         client.updatePaymentStatus(12L, "SUCCEEDED");
 
         assertThat(method.get()).isEqualTo("PATCH");
-        assertThat(path.get()).isEqualTo("/api/bookings/12/payment-status");
+        assertThat(path.get()).isEqualTo("/internal/bookings/12/payment-status");
         assertThat(headers.get().getFirst("X-Internal-Key")).isEqualTo("secret-key");
         assertThat(headers.get().getFirst("Content-Type")).contains("application/json");
         assertThat(body.get()).isEqualTo("{\"status\":\"SUCCEEDED\"}");

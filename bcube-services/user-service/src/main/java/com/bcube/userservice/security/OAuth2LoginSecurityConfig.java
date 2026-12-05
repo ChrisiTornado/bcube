@@ -29,7 +29,6 @@ public class OAuth2LoginSecurityConfig {
         http
                 .securityMatcher("/oauth2/**", "/login/**")
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .oauth2Login(oauth2 -> oauth2
                         .successHandler(oAuth2LoginSuccessHandler)

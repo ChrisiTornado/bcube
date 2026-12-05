@@ -1,6 +1,6 @@
 package com.bcube.bookingservice.service;
 
-import com.bcube.bookingservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.bookingservice.service.dto.request.BookStudioRequest;
 import com.bcube.bookingservice.service.dto.response.BookedSlotResponse;
 import com.bcube.bookingservice.service.dto.response.BookingDetailsResponse;

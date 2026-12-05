@@ -13,8 +13,7 @@ import com.bcube.bookingservice.exception.UserNotFoundException;
 import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
-import com.bcube.bookingservice.security.InternalTokenProvider;
-import com.bcube.bookingservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.bookingservice.service.BookingService;
 import com.bcube.bookingservice.service.IpAbuseGuardService;
 import com.bcube.bookingservice.service.dto.Classes.PaymentIntentDto;
@@ -98,7 +97,6 @@ public class BookingServiceImpl implements BookingService {
     private final StudioClient studioClient;
     private final AccessCodeClient accessCodeClient;
     private final PaymentClient paymentClient;
-    private final InternalTokenProvider internalTokenProvider;
     private final NotificationClient notificationClient;
     private final IpAbuseGuardService ipAbuseGuardService;
 
@@ -408,7 +406,7 @@ public class BookingServiceImpl implements BookingService {
         UserDto user = userClient.getUserById(booking.getUserId(), token);
 
         if ("FREE".equals(paymentIntent.getStatus())) {
-            String accessCode = grantAccessAndConfirm(booking, token);
+            String accessCode = grantAccessAndConfirm(booking);
             return new BookingDetailsResponse(
                     booking.getId(),
                     user,
@@ -444,7 +442,7 @@ public class BookingServiceImpl implements BookingService {
      * FREE (voucher-covered) path and the async webhook-driven SUCCEEDED path. Fixes the
      * previous bug where the status change was set but never persisted.
      */
-    private String grantAccessAndConfirm(Booking booking, String token) {
+    private String grantAccessAndConfirm(Booking booking) {
         AccessRequest request = new AccessRequest(
                 booking.getId(),
                 booking.getSmartlockId(),
@@ -460,7 +458,8 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(BookingStatus.CONFIRMED);
         bookingRepository.save(booking);
 
-        UserDto user = userClient.getUserById(booking.getUserId(), token);
+        // As a service: on the webhook path there is no user token.
+        UserDto user = userClient.getUserByIdAsService(booking.getUserId());
         StudioDto studio = studioClient.getStudioById(booking.getStudioId());
         notificationClient.sendBookingConfirmed(
                 user.getEmail(), user.getFirstName(), studio.getName(),
@@ -484,8 +483,7 @@ public class BookingServiceImpl implements BookingService {
         }
 
         if ("SUCCEEDED".equals(status)) {
-            String systemToken = internalTokenProvider.generateSystemToken();
-            grantAccessAndConfirm(booking, systemToken);
+            grantAccessAndConfirm(booking);
         } else {
             booking.setStatus(BookingStatus.FAILED);
             bookingRepository.save(booking);
