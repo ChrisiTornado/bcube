@@ -23,9 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the pinned Flutter version (.fvmrc)
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
           channel: stable
           cache: true
 

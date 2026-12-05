@@ -51,3 +51,6 @@ app.*.map.json
 # Copy env/<name>.example.json to env/<name>.json.
 /env/*.json
 !/env/*.example.json
+
+# FVM Version Cache
+.fvm/
