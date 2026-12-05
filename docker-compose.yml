@@ -57,7 +57,9 @@ services:
       - bcube-network
 
   studio-service:
-    build: ./bcube-services/studio-service
+    build:
+      context: ./bcube-services   # multi-module build: needs bcube-security next to the service
+      dockerfile: studio-service/Dockerfile
     container_name: studio-service
     env_file:
       - ./bcube-services/studio-service/.env

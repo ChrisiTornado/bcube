@@ -1,0 +1,129 @@
+package com.bcube.security;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.util.StringUtils;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+/**
+ * The one security setup every bcube service runs with. Each service is its own resource server -
+ * there is no gateway in front that checks tokens - so this chain is the only check:
+ * <ul>
+ *     <li>stateless, no CSRF (bearer tokens, no cookies)</li>
+ *     <li>public: {@code /error}, {@code /actuator/health/**} (Kubernetes probes), OpenAPI/Swagger
+ *         (only served when springdoc is enabled, off in the docker profile)</li>
+ *     <li>then the service's own {@link AuthorizationRules}</li>
+ *     <li>everything else needs a valid JWT ({@code anyRequest().authenticated()})</li>
+ *     <li>optional {@code X-Internal-Key} authentication ({@link InternalKeyFilter}) when
+ *         {@code bcube.security.internal-service-key} is set</li>
+ *     <li>optional CORS when {@code bcube.security.cors-allowed-origins} is set</li>
+ * </ul>
+ * A service that needs a separate chain for some paths (user-service's Google login) declares its
+ * own {@link SecurityFilterChain} with a {@code securityMatcher} and a higher precedence; this one
+ * runs last and matches everything else.
+ */
+@AutoConfiguration(beforeName = {
+        "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration",
+        "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration",
+        "org.springframework.boot.security.oauth2.server.resource.autoconfigure.web.OAuth2ResourceServerWebSecurityAutoConfiguration"
+})
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+@EnableConfigurationProperties(BcubeSecurityProperties.class)
+public class BcubeSecurityAutoConfiguration {
+
+    /** Public on every service; health groups cover the Kubernetes liveness/readiness probes. */
+    private static final String[] PUBLIC_PATHS = {
+            "/error",
+            "/actuator/health", "/actuator/health/**",
+            "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
+    };
+
+    @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE - 100)
+    SecurityFilterChain bcubeSecurityFilterChain(HttpSecurity http,
+                                                 BcubeSecurityProperties properties,
+                                                 ObjectProvider<AuthorizationRules> serviceRules,
+                                                 RolesClaimAuthenticationConverter authenticationConverter) {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(PUBLIC_PATHS).permitAll();
+                    serviceRules.orderedStream().forEach(rules -> rules.configure(auth));
+                    auth.anyRequest().authenticated();
+                })
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));
+
+        if (StringUtils.hasText(properties.internalServiceKey())) {
+            // Not a bean on purpose: a Filter bean would also be registered as a plain servlet
+            // filter and run a second time outside the security chain.
+            http.addFilterBefore(new InternalKeyFilter(properties.internalServiceKey()), BearerTokenAuthenticationFilter.class);
+        }
+
+        if (properties.corsAllowedOrigins().isEmpty()) {
+            http.cors(AbstractHttpConfigurer::disable);
+        } else {
+            http.cors(cors -> cors.configurationSource(corsSource(properties.corsAllowedOrigins())));
+        }
+        return http.build();
+    }
+
+    /**
+     * HS256 with the shared secret - the current token format. Replaced by RS256: once
+     * {@code spring.security.oauth2.resourceserver.jwt.jwk-set-uri} points at user-service's JWKS
+     * endpoint, Spring Boot builds the decoder itself and this secret is no longer set.
+     */
+    @Bean
+    @ConditionalOnMissingBean(JwtDecoder.class)
+    @ConditionalOnProperty("bcube.security.jwt-secret")
+    JwtDecoder hmacJwtDecoder(BcubeSecurityProperties properties) {
+        byte[] secret = properties.jwtSecret().getBytes(StandardCharsets.UTF_8);
+        return NimbusJwtDecoder.withSecretKey(new SecretKeySpec(secret, "HmacSHA256")).build();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    RolesClaimAuthenticationConverter rolesClaimAuthenticationConverter() {
+        return new RolesClaimAuthenticationConverter();
+    }
+
+    /** Runs before Spring Security's filter, so 401/403 responses carry the X-Request-Id too. */
+    @Bean
+    FilterRegistrationBean<RequestIdFilter> requestIdFilter() {
+        FilterRegistrationBean<RequestIdFilter> registration = new FilterRegistrationBean<>(new RequestIdFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    private static UrlBasedCorsConfigurationSource corsSource(List<String> allowedOrigins) {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+}

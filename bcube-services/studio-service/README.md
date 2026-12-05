@@ -7,11 +7,13 @@ Studio data (address, price, geocoding) and the studio image gallery.
 | Port | `8082` |
 | Database | PostgreSQL `bcube_studio_service` (local dev: `localhost:5434`, started by `bcube-services/docker-compose.yml`) |
 | Calls | booking-service (removes a studio's bookings before deleting it), Nominatim (geocoding on create/update). |
-| Called by | api-gateway (`/api/studios`, `/api/admin/studios`); booking-service reads `/api/studios/{id}/summary`. |
+| Called by | the frontend (`/api/studios`, `/api/admin/studios`, routed by the Ingress / dev proxy); booking-service reads `/api/studios/{id}/summary`. |
 
 ## Authentication
 
-`GET /api/studios/**` is public, `/api/admin/studios/**` needs `ROLE_ADMIN` (JWT validated locally).
+`GET /api/studios/**` is public, `/api/admin/studios/**` needs `ROLE_ADMIN`, everything else a valid JWT.
+The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library;
+this service only declares its rules (`security/WebSecurityConfig`).
 
 ## Configuration
 
@@ -19,7 +21,7 @@ Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/studio-service/.env` (template: `.env.example`):
 
-`FRONTEND_URL`, `BOOKING_SERVICE_BASE_URL`, `AWS_S3_REGION`/`AWS_S3_BUCKET`/`AWS_S3_PUBLIC_URL_BASE` (optional, S3 is not wired in yet)
+`BOOKING_SERVICE_BASE_URL`, `AWS_S3_REGION`/`AWS_S3_BUCKET`/`AWS_S3_PUBLIC_URL_BASE` (optional, S3 is not wired in yet)
 
 Spring profile `docker` (used in containers) switches to the datasource and service URLs passed in
 by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `OPENAPI_ENABLED=true`.
@@ -28,7 +30,8 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd studio-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl studio-service -am install -DskipTests      # once, builds bcube-security too
+./mvnw -pl studio-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8082/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +40,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+cd bcube-services && ./mvnw -pl studio-service -am verify
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

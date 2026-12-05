@@ -1,14 +1,11 @@
-package com.bcube.studioservice.config;
+package com.bcube.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -17,13 +14,13 @@ import java.util.regex.Pattern;
 
 /**
  * Correlation ID for tracing one request across services. Reuses the caller's X-Request-Id when it
- * looks sane (the gateway sets one), otherwise mints a UUID. It is put into the MDC (printed via
- * logging.pattern.correlation / included in structured logs), echoed in the response, and passed
- * on by {@link #propagate()} for outgoing RestClient calls. Duplicated per service on purpose -
- * services stay independently buildable.
+ * looks sane (another service or the Ingress may set one), otherwise mints a UUID. It is put into
+ * the MDC (printed via logging.pattern.correlation / included in structured logs), echoed in the
+ * response, and passed on by {@link #propagate()} for outgoing RestClient calls.
+ * <p>
+ * Registered by {@link BcubeSecurityAutoConfiguration} ahead of the security filters, so 401/403
+ * responses carry the header too.
  */
-@Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestIdFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-Request-Id";
