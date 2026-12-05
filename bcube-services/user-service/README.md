@@ -11,12 +11,12 @@ Registration, login (local and Google OAuth2), JWT issuing, password reset, user
 
 ## Authentication
 
-Issues the HS256 JWTs every other service validates. `/api/auth/**` is public; `/api/admin/**` needs `ROLE_ADMIN`; `/internal/**` (notifications, user lookup for services) needs `X-Internal-Key`. Login and the reset flow are rate limited per e-mail (429).
+Issues the RS256 JWTs every other service validates (signing key `JWT_PRIVATE_KEY`, public keys at `/.well-known/jwks.json`). `/api/auth/**` is public; `/api/admin/**` needs `ROLE_ADMIN`; `/internal/**` (notifications, user lookup for services) needs `X-Internal-Key`. Login and the reset flow are rate limited per e-mail (429).
 The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
+Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/user-service/.env` (template: `.env.example`):
 

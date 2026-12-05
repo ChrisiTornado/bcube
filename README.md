@@ -91,12 +91,12 @@ Then fill in the placeholders:
 
 | File | Used by | Contains |
 | --- | --- | --- |
-| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_KEY` |
+| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `INTERNAL_SERVICE_KEY` |
 | `bcube-services/.env` | local development: databases compose file + services started from the IDE | the same four shared values (DB values default to `admin`/`admin`) |
 | `bcube-services/<service>/.env` | that service only | service-specific secrets (Stripe, Google, SMTP, ...) and URLs |
 | `bcube-web/src/environments/environment.ts` | Angular frontend (`ng serve`, `ng build`, Docker image) | API paths, Stripe publishable key, Mapbox token |
 
-Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `JWT_SECRET` and `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes against the same data.
+Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes. Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY` in `bcube-services/user-service/.env`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
 
 Generate secrets with `openssl rand -base64 48` (for `ACCESS_AES_KEY` use `openssl rand -base64 32`).
 

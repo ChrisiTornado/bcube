@@ -1,10 +1,6 @@
 package com.bcube.bookingservice;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
+import com.bcube.security.test.TestTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,10 +11,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.Date;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,22 +23,7 @@ class BookingSecurityTest {
     @Value("${local.server.port}")
     private int port;
 
-    @Value("${JWT_SECRET}")
-    private String jwtSecret;
-
     private final HttpClient client = HttpClient.newHttpClient();
-
-    private String token(String... roles) throws Exception {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject("someone@example.com")
-                .claim("userId", 1)
-                .claim("roles", List.of(roles))
-                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                .build();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
-        jwt.sign(new MACSigner(jwtSecret.getBytes(StandardCharsets.UTF_8)));
-        return jwt.serialize();
-    }
 
     @Value("${INTERNAL_SERVICE_KEY}")
     private String internalKey;
@@ -74,7 +51,7 @@ class BookingSecurityTest {
         assertThat(status("PATCH", path, null)).isIn(401, 403);
         assertThat(status("PATCH", path, null, "wrong-key")).isIn(401, 403);
         // Even an admin user cannot call internal endpoints.
-        assertThat(status("PATCH", path, token("ADMIN"))).isEqualTo(403);
+        assertThat(status("PATCH", path, TestTokens.user(1L, "ADMIN"))).isEqualTo(403);
         assertThat(status("PATCH", path, null, internalKey)).isNotIn(401, 403);
     }
 
@@ -91,13 +68,13 @@ class BookingSecurityTest {
     @Test
     void listingAllBookingsIsAdminOnly() throws Exception {
         assertThat(status("GET", "/api/bookings", null)).isEqualTo(401);
-        assertThat(status("GET", "/api/bookings", token("USER"))).isEqualTo(403);
-        assertThat(status("GET", "/api/bookings", token("ADMIN"))).isEqualTo(200);
+        assertThat(status("GET", "/api/bookings", TestTokens.user(1L, "USER"))).isEqualTo(403);
+        assertThat(status("GET", "/api/bookings", TestTokens.user(1L, "ADMIN"))).isEqualTo(200);
     }
 
     @Test
     void deletingAStudiosBookingsIsAdminOnly() throws Exception {
-        assertThat(status("DELETE", "/api/bookings/studio/1", token("USER"))).isEqualTo(403);
+        assertThat(status("DELETE", "/api/bookings/studio/1", TestTokens.user(1L, "USER"))).isEqualTo(403);
     }
 
     @Test

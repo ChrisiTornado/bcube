@@ -19,6 +19,10 @@
 			<artifactId>bcube-security</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>com.bcube</groupId>
+			<artifactId>bcube-security-test</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>s3</artifactId>
 			<version>2.34.6</version>

@@ -17,7 +17,7 @@ this service only declares its rules (`security/WebSecurityConfig`).
 
 ## Configuration
 
-Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
+Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/studio-service/.env` (template: `.env.example`):
 

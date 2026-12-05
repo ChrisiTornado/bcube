@@ -1,8 +1,10 @@
 package com.bcube.paymentservice;
 
+import com.bcube.security.test.TestJwtConfiguration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
@@ -11,6 +13,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * mapping are verified against a real database without any local setup beyond Docker.
  */
 @TestConfiguration(proxyBeanMethods = false)
+// Trust the RS256 test tokens from bcube-security-test (no running user-service needed).
+@Import(TestJwtConfiguration.class)
 public class TestcontainersConfiguration {
 
     @Bean

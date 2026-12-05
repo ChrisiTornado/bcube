@@ -1,28 +1,26 @@
 package com.bcube.userservice;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
+import com.bcube.security.BcubeJwt;
+import com.bcube.security.test.TestTokens;
+import com.bcube.userservice.security.JwtTokenProvider;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The shared bcube-security chain plus user-service's own Google sign-in chain. */
+/** The shared bcube-security chain plus user-service's own Google sign-in chain and token issuing. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
@@ -31,22 +29,15 @@ class UserSecurityTest {
     @Value("${local.server.port}")
     private int port;
 
-    @Value("${JWT_SECRET}")
-    private String jwtSecret;
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
     // Never follows redirects (default), so the Google redirect itself can be checked.
     private final HttpClient client = HttpClient.newHttpClient();
 
-    private String token(String... roles) throws Exception {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject("someone@example.com")
-                .claim("userId", 1)
-                .claim("roles", List.of(roles))
-                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                .build();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
-        jwt.sign(new MACSigner(jwtSecret.getBytes(StandardCharsets.UTF_8)));
-        return jwt.serialize();
+    /** Signed by this service's real signing key, exactly like a login. */
+    private String token(String... roles) {
+        return jwtTokenProvider.generateToken("someone@example.com", 1L, List.of(roles));
     }
 
     private HttpResponse<String> send(String method, String path, String bearerToken) throws Exception {
@@ -93,6 +84,37 @@ class UserSecurityTest {
         assertThat(send("POST", "/internal/notifications/booking-confirmed", token("USER")).statusCode()).isEqualTo(403);
         // The old public path no longer exists as an open route.
         assertThat(send("POST", "/api/notifications/booking-confirmed", null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void otherServicesCanCheckOurTokensWithThePublishedKeysAlone() {
+        // What studio/booking/payment do: no secret, only the public JWKS endpoint.
+        NimbusJwtDecoder decoder = NimbusJwtDecoder
+                .withJwkSetUri("http://localhost:" + port + "/.well-known/jwks.json")
+                .jwsAlgorithm(BcubeJwt.ALGORITHM)
+                .build();
+        decoder.setJwtValidator(BcubeJwt.validator());
+
+        Jwt jwt = decoder.decode(token("ADMIN"));
+
+        assertThat(jwt.getSubject()).isEqualTo("someone@example.com");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo(BcubeJwt.ISSUER);
+        assertThat(jwt.getAudience()).containsExactly(BcubeJwt.AUDIENCE);
+        assertThat(jwt.getClaimAsStringList("roles")).containsExactly("ADMIN");
+        assertThat(jwt.getHeaders()).containsEntry("kid", "bcube-1");
+    }
+
+    @Test
+    void theJwksEndpointIsPublicAndHasNoPrivateKeyParts() throws Exception {
+        HttpResponse<String> response = send("GET", "/.well-known/jwks.json", null);
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"kty\":\"RSA\"").contains("\"n\":").doesNotContain("\"d\":");
+    }
+
+    @Test
+    void tokensFromAnyOtherKeyAreRejected() throws Exception {
+        assertThat(send("GET", "/api/users/1", TestTokens.signedWithForeignKey(1L, "ADMIN")).statusCode()).isEqualTo(401);
     }
 
     @Test

@@ -1,10 +1,6 @@
 package com.bcube.paymentservice;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
+import com.bcube.security.test.TestTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,10 +11,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.Date;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,22 +23,7 @@ class PaymentSecurityTest {
     @Value("${local.server.port}")
     private int port;
 
-    @Value("${JWT_SECRET}")
-    private String jwtSecret;
-
     private final HttpClient client = HttpClient.newHttpClient();
-
-    private String token(String... roles) throws Exception {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject("someone@example.com")
-                .claim("userId", 1)
-                .claim("roles", List.of(roles))
-                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                .build();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
-        jwt.sign(new MACSigner(jwtSecret.getBytes(StandardCharsets.UTF_8)));
-        return jwt.serialize();
-    }
 
     private int status(String method, String path, String bearerToken) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
@@ -61,8 +38,8 @@ class PaymentSecurityTest {
     @Test
     void voucherAdministrationIsAdminOnly() throws Exception {
         assertThat(status("GET", "/api/admin/payments/vouchers", null)).isEqualTo(401);
-        assertThat(status("GET", "/api/admin/payments/vouchers", token("USER"))).isEqualTo(403);
-        assertThat(status("GET", "/api/admin/payments/vouchers", token("ADMIN"))).isEqualTo(200);
+        assertThat(status("GET", "/api/admin/payments/vouchers", TestTokens.user(1L, "USER"))).isEqualTo(403);
+        assertThat(status("GET", "/api/admin/payments/vouchers", TestTokens.user(1L, "ADMIN"))).isEqualTo(200);
     }
 
     @Test

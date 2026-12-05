@@ -21,8 +21,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -94,9 +92,9 @@ public class BcubeSecurityAutoConfiguration {
         if (properties.jwtEnabled()) {
             if (jwtDecoder.getIfAvailable() == null) {
                 // Fail fast: without a decoder every request would just be rejected at runtime.
-                throw new IllegalStateException("bcube-security: no JWT decoder - set bcube.security.jwt-secret "
-                        + "(HS256) or spring.security.oauth2.resourceserver.jwt.jwk-set-uri (RS256), "
-                        + "or bcube.security.jwt-enabled=false for a service without user tokens");
+                throw new IllegalStateException("bcube-security: no JWT decoder - set bcube.security.jwk-set-uri "
+                        + "(user-service's /.well-known/jwks.json), or bcube.security.jwt-enabled=false for a "
+                        + "service without user tokens");
             }
             http.oauth2ResourceServer(oauth -> oauth
                     .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));
@@ -117,16 +115,20 @@ public class BcubeSecurityAutoConfiguration {
     }
 
     /**
-     * HS256 with the shared secret - the current token format. Replaced by RS256: once
-     * {@code spring.security.oauth2.resourceserver.jwt.jwk-set-uri} points at user-service's JWKS
-     * endpoint, Spring Boot builds the decoder itself and this secret is no longer set.
+     * RS256 tokens checked against user-service's public keys (JWKS). Only user-service holds the
+     * private key, so no other service can mint tokens. The key set is fetched on the first token
+     * and cached; a token with an unknown key ID triggers a refetch, which is what makes key
+     * rotation work. Issuer, audience and expiry are checked by {@link BcubeJwt#validator()}.
      */
     @Bean
     @ConditionalOnMissingBean(JwtDecoder.class)
-    @ConditionalOnProperty("bcube.security.jwt-secret")
-    JwtDecoder hmacJwtDecoder(BcubeSecurityProperties properties) {
-        byte[] secret = properties.jwtSecret().getBytes(StandardCharsets.UTF_8);
-        return NimbusJwtDecoder.withSecretKey(new SecretKeySpec(secret, "HmacSHA256")).build();
+    @ConditionalOnProperty("bcube.security.jwk-set-uri")
+    JwtDecoder jwkSetJwtDecoder(BcubeSecurityProperties properties) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.jwkSetUri())
+                .jwsAlgorithm(BcubeJwt.ALGORITHM)
+                .build();
+        decoder.setJwtValidator(BcubeJwt.validator());
+        return decoder;
     }
 
     @Bean

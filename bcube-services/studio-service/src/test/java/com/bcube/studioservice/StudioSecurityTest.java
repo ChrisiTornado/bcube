@@ -1,10 +1,6 @@
 package com.bcube.studioservice;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
+import com.bcube.security.test.TestTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,10 +11,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.Date;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,23 +23,7 @@ class StudioSecurityTest {
     @Value("${local.server.port}")
     private int port;
 
-    @Value("${JWT_SECRET}")
-    private String jwtSecret;
-
     private final HttpClient client = HttpClient.newHttpClient();
-
-    private String token(String secret, String... roles) throws Exception {
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject("someone@example.com")
-                .claim("userId", 1)
-                .claim("roles", List.of(roles))
-                .issueTime(new Date())
-                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                .build();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
-        jwt.sign(new MACSigner(secret.getBytes(StandardCharsets.UTF_8)));
-        return jwt.serialize();
-    }
 
     private HttpResponse<String> createStudio(String bearerToken) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/admin/studios"))
@@ -66,19 +42,24 @@ class StudioSecurityTest {
 
     @Test
     void adminRouteWithUserTokenIsForbidden() throws Exception {
-        assertThat(createStudio(token(jwtSecret, "USER")).statusCode()).isEqualTo(403);
+        assertThat(createStudio(TestTokens.user(1L, "USER")).statusCode()).isEqualTo(403);
     }
 
     @Test
     void adminRouteWithAdminTokenPassesSecurity() throws Exception {
         // The empty body fails validation - what matters is that security let the request through.
-        assertThat(createStudio(token(jwtSecret, "ADMIN")).statusCode()).isNotIn(401, 403);
+        assertThat(createStudio(TestTokens.user(1L, "ADMIN")).statusCode()).isNotIn(401, 403);
     }
 
     @Test
-    void tokenSignedWithAnotherSecretIsUnauthorized() throws Exception {
-        String forged = token("some-other-secret-that-is-long-enough-for-hs256-0123456789", "ADMIN");
-        assertThat(createStudio(forged).statusCode()).isEqualTo(401);
+    void tokenSignedWithAnotherKeyIsUnauthorized() throws Exception {
+        assertThat(createStudio(TestTokens.signedWithForeignKey(1L, "ADMIN")).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void tokenForAnotherAudienceIsUnauthorized() throws Exception {
+        String foreignAudience = TestTokens.token(1L, claims -> claims.audience("other-api"), "ADMIN");
+        assertThat(createStudio(foreignAudience).statusCode()).isEqualTo(401);
     }
 
     @Test

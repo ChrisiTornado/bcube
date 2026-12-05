@@ -10,11 +10,14 @@ import java.util.List;
  * @param jwtEnabled         whether this service accepts user JWTs at all (default true). Only a
  *                           purely internal service (access-service) turns it off. When it is on,
  *                           the service refuses to start without a way to check tokens.
- * @param jwtSecret          HMAC secret the user-service signs tokens with (HS256). Only needed while
- *                           tokens are HS256; with RS256 the services read the public keys from
- *                           user-service's JWKS endpoint instead.
+ * @param jwkSetUri          where user-service publishes its public keys
+ *                           ({@code http://user-service:8081/.well-known/jwks.json} in the cluster).
+ *                           Fetched on the first token and cached, so a service starts even while
+ *                           user-service is still down. user-service itself does not set it - it
+ *                           checks tokens with its own public key directly.
  * @param internalServiceKey shared secret for server-to-server calls ({@code X-Internal-Key}). When
- *                           set, a valid key authenticates the caller with {@code ROLE_INTERNAL}.
+ *                           set, a valid key on {@code /internal/**} authenticates the caller with
+ *                           {@code ROLE_INTERNAL}.
  * @param denyUnmatched      paths no rule mentions are denied instead of only requiring
  *                           authentication (default false). For internal-only services.
  * @param corsAllowedOrigins browser origins allowed to call this service cross-origin. Empty by
@@ -23,7 +26,7 @@ import java.util.List;
  */
 @ConfigurationProperties("bcube.security")
 public record BcubeSecurityProperties(Boolean jwtEnabled,
-                                      String jwtSecret,
+                                      String jwkSetUri,
                                       String internalServiceKey,
                                       boolean denyUnmatched,
                                       List<String> corsAllowedOrigins) {
