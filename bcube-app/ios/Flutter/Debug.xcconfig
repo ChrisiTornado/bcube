@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+
+// Debug builds install next to the release app: at.bcube.app.dev, shown as "bcube dev".
+BUNDLE_ID_SUFFIX = .dev
+APP_DISPLAY_NAME = bcube dev

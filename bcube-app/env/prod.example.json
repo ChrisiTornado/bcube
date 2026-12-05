@@ -1,0 +1,6 @@
+{
+  "BCUBE_ENV": "prod",
+  "API_BASE_URL": "https://bcube.at",
+  "STRIPE_PUBLISHABLE_KEY": "pk_live_...",
+  "MAPBOX_TOKEN": "pk.ey..."
+}

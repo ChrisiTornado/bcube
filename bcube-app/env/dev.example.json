@@ -1,0 +1,6 @@
+{
+  "BCUBE_ENV": "dev",
+  "API_BASE_URL": "",
+  "STRIPE_PUBLISHABLE_KEY": "pk_test_...",
+  "MAPBOX_TOKEN": "pk.ey..."
+}

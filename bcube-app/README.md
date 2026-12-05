@@ -1,0 +1,122 @@
+# bcube app (Flutter)
+
+The bcube mobile app for iOS and Android, with user and admin screens, in German. It replaces the
+SwiftUI app in `bcube-ios/`. The plan and the phases are in
+[`docs/flutter-migration-strategy.md`](../docs/flutter-migration-strategy.md).
+
+| | iOS | Android |
+| --- | --- | --- |
+| Release / Profile | `at.bcube.app`, "bcube" | `at.bcube.app`, "bcube" |
+| Debug | `at.bcube.app.dev`, "bcube dev" | `at.bcube.app.dev`, "bcube dev" |
+
+Debug and release builds can be installed side by side.
+
+## Requirements
+
+- Flutter 3.50 (`brew install --cask flutter`)
+- iOS: Xcode (full app, not only the Command Line Tools), then
+  `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
+- Android: Android Studio (SDK + emulator)
+
+## Configuration
+
+Build-time values come from a JSON file passed with `--dart-define-from-file`. The real files are
+git-ignored, as every `.env` in this repo is:
+
+```bash
+cp env/dev.example.json env/dev.json     # local development
+cp env/prod.example.json env/prod.json   # store builds
+```
+
+| Key | Meaning |
+| --- | --- |
+| `BCUBE_ENV` | `dev` or `prod` |
+| `API_BASE_URL` | Origin that serves `/api/...`. Empty means: dev uses `http://localhost:4200` (iOS simulator) or `http://10.0.2.2:4200` (Android emulator); prod uses `https://bcube.at` |
+| `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (payments, phase 4) |
+| `MAPBOX_TOKEN` | Mapbox public token (map, phase 5) |
+
+Only public values belong here: anything in the app can be read out of the binary.
+
+**Real phone against the local stack:** start the stack so it listens on all interfaces
+(`docker compose up` in the repo root), then in the app open
+*Einstellungen → Serververbindung* (debug builds only) and enter e.g. `192.168.0.95:4200`.
+Cleartext `http` is allowed only in debug builds on Android, and only for the local network on iOS.
+
+## Run
+
+```bash
+flutter pub get
+flutter run --dart-define-from-file=env/dev.json             # debug, dev stack
+flutter run --release --dart-define-from-file=env/prod.json  # release, bcube.at
+```
+
+## Code generation
+
+Generated files are committed, so a fresh clone runs without extra steps. Regenerate after
+changing models (`@freezed`) or texts (`lib/l10n/app_de.arb`):
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+```
+
+CI (`.github/workflows/app.yml`) fails if the committed output is stale.
+
+## Checks
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Structure
+
+```
+lib/
+├── main.dart                 bootstrap (time zones, de_AT formats, preferences)
+├── app/                      MaterialApp, theme, routes + role redirect, tab definitions
+├── core/
+│   ├── config/               Env (dart-define) and base URL resolution incl. debug override
+│   ├── network/              Dio client, {message, data} envelope, ApiException, auth interceptor
+│   ├── session/              session restore/login/logout, secure storage
+│   ├── models/               shared models (User)
+│   ├── users/                /api/users
+│   └── time/                 Europe/Vienna parsing and formatting
+├── features/<feature>/       data (repositories) · presentation (screens)
+├── shared/widgets/           bcube UI building blocks (card, buttons, headers, states)
+└── l10n/app_de.arb           all UI texts (German only for now)
+```
+
+**Roles.** After login the router chooses the shell from the user's role:
+users get *Cubes · Karte · Buchungen · Kalender · Einstellungen*, admins get
+*Studios · Nutzer · Buchungen · Kalender · Einstellungen* under `/admin/...`. Each role stays in
+its own shell. The backend enforces the roles on its own (`/api/admin/**` needs `ROLE_ADMIN`).
+
+**Texts.** Widgets never hard-code strings. Errors show the backend's message when it sends one,
+otherwise a generic German text for the kind of error (`core/network/api_error_text.dart`).
+
+## Conventions for new features
+
+Follow these so the phases stay consistent and nothing is written twice:
+
+| Need | Use | Where |
+| --- | --- | --- |
+| Call an endpoint | a repository class + `Provider`, built on `ApiClient` (`get/post/put/delete` with a `decode` for `data`) | `features/<f>/data/` |
+| Decode `data` | `Model.fromJson(asJsonMap(data))`, `asJsonList(data, Model.fromJson)`, `PageResponse.fromJson(data, Model.fromJson)` | `core/network/api_envelope.dart` |
+| Load every page | `fetchAllPages((page, size) => repo.getPage(page: page, size: size))` (no hand-written loops) | same |
+| Models | `@freezed` + `fromJson` | `features/<f>/domain/`, shared ones in `core/models/` |
+| Screen state | `AsyncNotifier`, rendered with `AsyncValueView` (spinner / error card + retry / data) | `shared/widgets/async_value_view.dart` |
+| Tab root screen | `TabPage(title: ..., child: ...)` | `shared/widgets/screens.dart` |
+| Pushed screen | `DetailPage(title: ..., child: ...)` (back button header) | same |
+| Screen outside the shells | `BcubeScaffold(body: ...)` | same |
+| Error text | `error.describe(l10n)` (backend message first, then generic German text) | `core/network/api_error_text.dart` |
+| Form validation | `Validators.email(l10n)`, `Validators.required(...)` | `shared/validation/validators.dart` |
+| Dates / times | `ViennaTime` (never `DateTime.parse` + `.toLocal()`) | `core/time/vienna_time.dart` |
+| Colours, spacing, text | `BcubeColors`, `BcubeSpacing`, `BcubeRadius`, `BcubeTextStyles` (no inline colours) | `app/theme.dart` |
+| UI texts | `lib/l10n/app_de.arb`, then `flutter gen-l10n` | |
+| A new MaterialApp (e.g. in a widget test) | `localizationsDelegates: appLocalizationsDelegates`, `locale: appLocale` (not the generated `AppLocalizations.localizationsDelegates`) | `app/localization.dart` |
+| A new tab | add it to `AppTab` (path, icon, label) and to `_screenFor` in `app/router.dart` | |
+| Admin-only routes | under `/admin/...`; `resolveRedirect` keeps users out | `app/routes.dart` |
+
+Tests: pure logic in `test/<layer>/`; repositories against a fake Dio adapter (see `test/core/api_test.dart`);
+screens with Riverpod overrides from `test/helpers/fakes.dart`.

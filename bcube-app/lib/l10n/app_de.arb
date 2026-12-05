@@ -1,0 +1,68 @@
+{
+  "@@locale": "de",
+
+  "appTitle": "bcube",
+
+  "tabStudios": "Cubes",
+  "tabMap": "Karte",
+  "tabBookings": "Buchungen",
+  "tabCalendar": "Kalender",
+  "tabSettings": "Einstellungen",
+  "tabAdminStudios": "Studios",
+  "tabUsers": "Nutzer",
+
+  "comingSoonTitle": "Bald verfügbar",
+  "comingSoonMessage": "Dieser Bereich wird gerade gebaut.",
+
+  "loadingSession": "Sitzung wird geladen …",
+  "loading": "Wird geladen …",
+  "retry": "Erneut versuchen",
+  "errorTitle": "Etwas ist schiefgelaufen",
+
+  "loginTitle": "Anmelden",
+  "loginSubtitle": "Melde dich mit deinem bcube-Konto an.",
+  "emailLabel": "E-Mail",
+  "passwordLabel": "Passwort",
+  "loginButton": "Anmelden",
+  "validationEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "validationPasswordRequired": "Bitte gib dein Passwort ein.",
+  "showPassword": "Passwort anzeigen",
+  "hidePassword": "Passwort verbergen",
+
+  "settingsAccount": "Konto",
+  "roleUser": "Nutzer",
+  "roleAdmin": "Administrator",
+  "logout": "Abmelden",
+
+  "serverSection": "Serververbindung",
+  "serverHint": "Nur in Debug-Builds sichtbar. Leer lassen, um den Standard-Server zu verwenden.",
+  "serverCurrent": "Aktuell: {url}",
+  "@serverCurrent": {
+    "placeholders": { "url": { "type": "String" } }
+  },
+  "serverFieldLabel": "Server-URL, z. B. http://192.168.0.95:4200",
+  "serverInvalid": "Bitte gib eine gültige http(s)-Adresse ein.",
+  "serverSaved": "Server gespeichert.",
+  "save": "Speichern",
+  "reset": "Zurücksetzen",
+
+  "paginationPrevious": "Zurück",
+  "paginationNext": "Weiter",
+  "paginationPage": "Seite {current} von {total}",
+  "@paginationPage": {
+    "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "paginationLoading": "Neue Seite wird geladen",
+
+  "errorNetwork": "Die Serververbindung konnte nicht hergestellt werden.",
+  "errorUnauthorized": "Die Sitzung ist nicht mehr gültig.",
+  "errorForbidden": "Du hast keine Berechtigung für diese Aktion.",
+  "errorNotFound": "Die angeforderten Daten wurden nicht gefunden.",
+  "errorConflict": "Die Aktion konnte wegen eines Konflikts nicht ausgeführt werden.",
+  "errorBadRequest": "Die Anfrage konnte nicht verarbeitet werden.",
+  "errorInvalidInput": "Die eingegebenen Daten sind ungültig.",
+  "errorTooManyRequests": "Zu viele Anfragen in kurzer Zeit. Bitte versuche es gleich erneut.",
+  "errorServer": "Der Server ist momentan nicht verfügbar.",
+  "errorDecoding": "Die Serverdaten konnten nicht verarbeitet werden.",
+  "errorUnknown": "Die Anfrage konnte nicht abgeschlossen werden."
+}

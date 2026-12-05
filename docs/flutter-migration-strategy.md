@@ -1,0 +1,207 @@
+# Strategy: Rebuild `bcube-ios` as a Flutter app
+
+Status: phase 1 (foundation) in progress · 2026-12-05
+
+## Progress
+
+| Phase | State | Notes |
+| --- | --- | --- |
+| 1 Foundation | Dart side done; native builds not yet verified | `bcube-app/` created with Flutter 3.50. Done: env/base URL, Dio client, session restore/login/logout, both role shells, theme and shared widgets, German l10n, CI workflow. 56 tests, analyzer clean. Still open: run on an iPhone and an Android device (this Mac has no full Xcode and no Android SDK) |
+
+Deviation from §3: the `.dev` app ID comes from the **build mode** (debug → `at.bcube.app.dev`), not from separate flavors. Which backend a build talks to comes from the `env/*.json` file. This avoids custom Xcode schemes and gives the same result.
+
+
+## 1. Where we start
+
+`bcube-ios` is a SwiftUI app of about 4,900 lines. It covers only the **USER** side:
+
+| Area | What exists in iOS | Notes |
+| --- | --- | --- |
+| Auth | Login, register, password reset (email → 6-digit code → new password) | No Google sign-in, no "complete profile" step |
+| Studios | Paged list, detail page, month calendar + slot picker, booking | Slot/overlap logic lives in `StudiosViewModels.swift` (330 lines) |
+| Map | MapKit markers + a card carousel | The web app uses Mapbox |
+| Bookings | Paged list with filters, details with the access code, cancel | |
+| Calendar | Month view with booking days marked | |
+| Profile | Edit profile, logout, dev server host/port override | The payment entry point is a placeholder |
+| Core | `NetworkService` (envelope `{message, data}`, German error texts), Keychain token, Vienna date helpers | Hard-coded LAN hosts, plain `http`, ATS disabled |
+
+**Gaps compared with the web app and backend:** Stripe payments (`/api/payments/intents`, card verification, vouchers, payment history, invoices), Google sign-in, complete-profile, "My Cube", delete account (`DELETE /api/users/me`), the legal page, and studio images through `/api/studios/{id}/images/{position}`. iOS still uses the inline `imageBase64`.
+
+So this is a **rewrite, not a port**. The rewrite reaches parity with the *current* web app, user and admin flows, not with the old iOS app.
+
+## 2. Goals and non-goals
+
+**Goals**
+- One codebase for **iOS and Android**, shipped to TestFlight and Play internal testing. About 100 users, so release tooling stays minimal.
+- App ID **`at.bcube.app`** on both platforms: iOS bundle ID and Android `applicationId`/namespace. The old `test.bcube-ios` is dropped.
+- Feature parity with the web app's **user and admin dashboards**, including payments.
+- **German only** for now. All texts still go through `gen-l10n` (`app_de.arb`), so English can be added later without touching the screens.
+- Production-ready: HTTPS against `https://bcube.at`, no hard-coded hosts, secure token storage.
+- Domain logic (slots, dates, pricing display) covered by unit tests.
+
+**Non-goals (for v1)**
+- Flutter Web or desktop: Angular already covers the web.
+- Offline mode: the app reads cached data at most.
+- More languages: German only, as above.
+
+## 3. Target architecture
+
+New top-level folder **`bcube-app/`**, next to `bcube-web` and `bcube-services`. `bcube-ios/` stays untouched until the cut-over (phase 6).
+
+```
+bcube-app/
+├── lib/
+│   ├── main.dart                 # bootstrap, flavors
+│   ├── app/                      # MaterialApp.router, go_router config, theme
+│   ├── core/
+│   │   ├── config/               # Env (base URL, Stripe pk, Mapbox token) via --dart-define-from-file
+│   │   ├── network/              # Dio client, auth interceptor, ApiEnvelope<T>, PageResponse<T>, ApiException
+│   │   ├── storage/              # flutter_secure_storage token + cached user
+│   │   ├── time/                 # Europe/Vienna helpers (port of Date+bcube.swift)
+│   │   └── l10n/                 # ARB files (de first, en optional)
+│   ├── features/
+│   │   ├── auth/       {data, domain, presentation}
+│   │   ├── studios/    …
+│   │   ├── map/
+│   │   ├── bookings/
+│   │   ├── calendar/
+│   │   ├── payments/
+│   │   ├── profile/
+│   │   └── admin/                # studios CRUD, users, all bookings, vouchers
+│   │       ├── studios/  users/  bookings/  vouchers/
+│   └── shared/widgets/           # port of BcubeComponents.swift (panels, buttons, chips…)
+├── test/  integration_test/
+└── env/dev.json  env/prod.json   # git-ignored, plus env/*.example.json
+```
+
+Every feature has the same three layers. `data` holds the API client and DTOs, `domain` holds pure Dart models and logic, and `presentation` holds widgets and controllers. The SwiftUI `ObservableObject` view models map one-to-one onto Riverpod `Notifier`s, so the existing structure carries over.
+
+### Roles and navigation
+
+The app has two shells, chosen after login from the user's `role`, as the web app does with `user-dashboard` and `admin-dashboard`:
+
+| Shell | Tabs |
+| --- | --- |
+| **User** | Cubes · Karte · Buchungen · Kalender · Einstellungen (My Cube, payment history and legal are reached from these tabs) |
+| **Admin** | Studios · Nutzer · Buchungen · Kalender · Einstellungen (vouchers and payment history are reached from these tabs) |
+
+- A go_router `redirect` keeps admins out of user-only routes and users out of `/admin/**`. The backend still enforces `ROLE_ADMIN` on `/api/admin/**`, so the app check is only for the UX.
+- Studio details, booking details and payment history are shared screens. The admin version adds actions such as edit, delete or seeing all users' data.
+- Admin screens are list-heavy, so on tablets they use a list/detail split view (`LayoutBuilder` breakpoint). Phones get the normal push navigation.
+
+### Package choices (one recommendation each)
+
+| Concern | Package | Why |
+| --- | --- | --- |
+| State / DI | `flutter_riverpod` (+ `riverpod_generator`) | Testable, no BuildContext needed, maps onto the current view models |
+| Routing | `go_router` | `StatefulShellRoute` gives the 5 tabs with their own stacks (like `TabView` + `NavigationStack`); auth redirect guard; deep links for OAuth |
+| HTTP | `dio` | Interceptors for the bearer token, 401 → logout, error-envelope parsing |
+| Models | `freezed` + `json_serializable` | Immutable models; custom converters for `role`/`isAdmin` like `User.init(from:)` |
+| Token storage | `flutter_secure_storage` | Keychain on iOS, Keystore on Android |
+| Map | `flutter_map` + Mapbox tiles | Pure Dart, reuses the web's Mapbox token and style; no native SDK setup |
+| Calendar | `table_calendar` | Month grid with markers for both the booking picker and the calendar tab |
+| Images | `cached_network_image` | `/api/studios/{id}/images/{n}` is public GET |
+| Payments | `flutter_stripe` (PaymentSheet) | Works with the existing `clientSecret` from `/api/payments/intents`, including the card-verification-only case |
+| Google sign-in | `flutter_web_auth_2` | Reuses the backend's browser OAuth flow (see §5) |
+| Studio images (admin) | `image_picker` + `flutter_image_compress` | Pick or take photos for create/update studio; compress before sending, since the JSON body carries the images |
+| Invoice download | `path_provider` + `share_plus` | Save the PDF from `/api/payments/{id}/invoice` and open the share sheet |
+| Time zone | `timezone` | Correct Europe/Vienna handling, as the Swift helpers do |
+| Tests | `mocktail`, `integration_test` | |
+
+## 4. Porting rules
+
+1. **API contract first.** The backend is the source of truth, not the Swift models. Generate or hand-write DTOs from the controllers and the web's `models/` folder. Check them with JSON fixtures recorded from the dev stack.
+2. **Move logic out of views.** Slot generation, overlap checks (`MinuteRange.overlaps`), validation messages and month selection become pure Dart functions in `domain/`, each with unit tests before any UI is built.
+3. **No dev hacks in prod.** Replace the candidate-host fallback loop and `NSAllowsArbitraryLoads` with flavors:
+   - `dev`: `http://localhost:4200` on the iOS simulator, `http://10.0.2.2:4200` on the Android emulator, and a LAN IP override only in debug builds (the Settings screen keeps it behind `kDebugMode`).
+   - `prod`: `https://bcube.at`, with cleartext traffic disabled.
+4. **Same UX language.** All texts are German and live in `app_de.arb`. Widgets never contain hard-coded strings, even though German is the only language for now. The backend error message (already German) is still preferred over the generic text (as in `NetworkService.parsedBackendErrorMessage`). Theme tokens from `BcubeTheme.swift` (accent `#FFA722`, dark gradient, radii 18/24/30, spacing 8–32) become a `ThemeData` + `ThemeExtension`.
+5. **Platform feel.** Use Material 3 with the bcube dark theme on both platforms. Use adaptive widgets (`.adaptive` constructors, Cupertino date/time pickers on iOS) only where users would notice.
+
+## 5. Backend changes needed
+
+| Change | Why | Size |
+| --- | --- | --- |
+| OAuth success handler: allow an app redirect (e.g. `at.bcube.app://oauth-callback#token=…`) when the flow was started with `?client=app`, validated against an allow-list | `OAuth2LoginSuccessHandler` always redirects to `frontendUrl/auth/oauth-callback` | Small |
+| Universal Link / App Link files (`apple-app-site-association`, `assetlinks.json`) served by the web nginx | Safer than a custom scheme for the OAuth callback; optional for v1 | Small |
+| Confirm that the Stripe intent response carries everything PaymentSheet needs (`clientSecret`, amount, publishable key from config) | PaymentSheet needs only the client secret; add an ephemeral key only if saved cards are wanted | Check only |
+| CORS: none | Native apps do not send CORS preflights | – |
+
+## 6. Phases
+
+Each phase ends with a demo build on a real iPhone **and** an Android device.
+
+| # | Phase | Contents | Exit criteria |
+| --- | --- | --- | --- |
+| 0 | **Inventory & contract** (½ wk) | List every endpoint the user app calls; record JSON fixtures; screenshot every iOS and web user screen as the UX reference | Fixture set checked in; screen list agreed |
+| 1 | **Foundation** (1 wk) | `flutter create --org at.bcube --project-name app --platforms ios,android bcube-app`, giving `at.bcube.app` on iOS and Android (dev flavor gets the suffix `.dev` so both can be installed side by side); flavors/env; theme + shared widgets; Dio client + envelope/error mapping; secure storage; go_router with user **and** admin shells and the role redirect; l10n (`de` only); CI (`flutter analyze`, `flutter test`) | Empty tabs of both shells run on both platforms against the dev stack |
+| 2 | **Auth** (1 wk) | Login, register, reset (email → code input with paste support → new password), session restore (`GET /api/users/{id}`), logout, 401 handling; Google sign-in + complete-profile | All auth flows work; token survives a restart |
+| 3 | **Studios & booking** (1.5 wk) | List (paged + filters), detail with image gallery, booking calendar using `/api/bookings/studio/{id}/slots`, slot picker, create booking; ported domain logic with tests | Booking created end-to-end; slot tests green |
+| 4 | **Payments** (1 wk) | Payment step after booking (PaymentSheet, card verification, vouchers: welcome grant / validate / available), payment history, invoice download/share, refund on cancel | Stripe test-mode payment + refund work on both platforms |
+| 5 | **Bookings, calendar, map, profile** (1.5 wk) | Booking list + details (access code), cancel; calendar tab; map with markers + card carousel; My Cube; profile edit, delete account, legal | Feature parity checklist (§7) fully ticked |
+| 6 | **Admin** (1.5 wk) | Studios: list, create/update with image picker and map-pin/coordinates, delete (and its bookings via `DELETE /api/bookings/studio/{id}`). Users: paged list with filters (`/api/admin/users`, `/filters`), edit incl. role, delete. Bookings: all bookings via admin `GET /api/bookings` with filters, details, cancel. Calendar across all bookings. Vouchers: create + list (`/api/admin/payments/vouchers`). Payment history of all users | Admin parity checklist (§7) ticked; a USER token gets 403 on every admin call (checked in tests) |
+| 7 | **Hardening & release** (1 wk) | Integration tests for the main flows; accessibility (dynamic type, semantics); app icons/splash (`flutter_launcher_icons`, `flutter_native_splash`) from `BrandLogo`; privacy manifest; TestFlight + Play internal track; delete `bcube-ios/` and update the root README | Store test builds out; old app removed |
+
+About **9–10 weeks** for one developer part-time-to-full-time. Phases 3–6 can overlap once phase 2 is done. Admin (phase 6) reuses the list, detail and calendar widgets from phases 3 and 5, so it is cheaper than its size suggests.
+
+## 7. Parity checklist
+
+- [ ] Login / register / logout / session restore
+- [ ] Password reset: email → code → new password
+- [ ] Google sign-in + complete profile
+- [ ] Studio list with paging and filters
+- [ ] Studio detail with images
+- [ ] Booking: date, start/end slot, conflict validation, create
+- [ ] Payment step (PaymentSheet, card verification, vouchers)
+- [ ] Booking list with filters + paging; details with access code; cancel (+ refund)
+- [ ] Calendar month view with booking markers + day list
+- [ ] Map with markers, carousel, jump to studio
+- [ ] My Cube
+- [ ] Profile edit, delete account, payment history, invoices, legal
+- [ ] German texts; backend error messages shown
+- [ ] Dev server override (debug only)
+
+**Admin**
+- [ ] Role-based shell + route guard
+- [ ] Studios: list, create, update (images, address, coordinates, active flag), delete
+- [ ] Users: paged list with filters, edit (incl. role), delete
+- [ ] All bookings: list with filters, details, cancel
+- [ ] Calendar across all bookings
+- [ ] Vouchers: create, list
+- [ ] Payment history of all users, refunds
+
+## 8. Testing strategy
+
+- **Unit:** domain logic (slots, overlaps, Vienna date parsing/formatting, `User` role decoding, error-envelope parsing) using the phase-0 fixtures. This is where the ported Swift logic most likely breaks, so it gets the most tests.
+- **Widget:** each screen in its loading, empty, error and data states, with Riverpod overrides.
+- **Integration:** login → book → pay (Stripe test mode) → cancel, against the local docker-compose stack. Run it before each store build, not on every CI run.
+- **CI:** a GitHub Actions job on `bcube-app/**` runs analyze, test and `flutter build apk --debug`. An iOS build in CI is optional; build locally for TestFlight at this scale.
+
+## 9. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Date/time-zone bugs when porting `Date+bcube.swift` (backend strings vs Europe/Vienna) | Port it first with table-driven tests, using values taken from the Swift behaviour |
+| The OAuth redirect into a native app is fiddly | Do it after email login works; keep the backend change behind an allow-list; fall back to email login |
+| Stripe SDK native setup (iOS min version, Android `FlutterFragmentActivity`, theme) | Spike it in phase 1 before building the UI |
+| Mapbox token exposed in the app | Use a URL-restricted / scoped public token, as on the web |
+| Admin screens make the app much bigger | Build them on the shared list/detail/calendar widgets; admin comes after the user flows, so a user-only release stays possible if time runs short |
+| Large studio images in the JSON body | Compress on the device before upload; check the backend's request size limit and the Ingress `proxy-body-size` |
+| Changing the app ID later breaks store listings and the keychain | Fix `at.bcube.app` in phase 1, before the first TestFlight/Play upload |
+
+## 10. Decisions
+
+| Decision | Result |
+| --- | --- |
+| App ID | `at.bcube.app` on iOS and Android (dev flavor: `at.bcube.app.dev`) |
+| Platforms | iOS and Android in v1 |
+| Admin screens | In v1 (phase 6) |
+| Languages | German only for now; texts stay in ARB files so English can be added later |
+
+## 11. Next features conecpts
+
+1. In the App whhen starting a booking => user should be able to select: everything fine OR incident + picture upload and this will land at an extra tab in admin dashboard + notification to mail
+2. And when finishing the session the user should checkout. There should be a button or smth.
+3. Notification/Reminders. Last 30 min, last 15 min, last 5 min or smth
+
+3. Languages: localization (german and english)

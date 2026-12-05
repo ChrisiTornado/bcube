@@ -48,6 +48,8 @@ This repository is designed as a portfolio project and demonstrates authenticati
 bcube
 ├── bcube-web
 │   └── Angular SPA
+├── bcube-app
+│   └── Flutter app for iOS + Android (replaces bcube-ios, see docs/flutter-migration-strategy.md)
 ├── bcube-services
 │   ├── pom.xml                (parent: Spring Boot/Java versions, builds every module)
 │   ├── libs

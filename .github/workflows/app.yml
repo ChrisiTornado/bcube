@@ -1,0 +1,54 @@
+# Checks the Flutter app (bcube-app): generated code up to date, analyzer, tests, and a debug
+# Android build so native config errors show up even without a local Android SDK.
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths: [bcube-app/**, .github/workflows/app.yml]
+  pull_request:
+    paths: [bcube-app/**, .github/workflows/app.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: bcube-app
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Generated code is committed and current
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- lib || {
+            echo "::error::Generated files are out of date: run 'flutter gen-l10n' and 'dart run build_runner build' and commit the result"; exit 1; }
+
+      - name: Formatting (120 columns, see analysis_options.yaml)
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android debug build
+        run: flutter build apk --debug --dart-define-from-file=env/dev.example.json
