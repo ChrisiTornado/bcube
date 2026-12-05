@@ -73,4 +73,22 @@ class StudioSecurityTest {
         // Also on responses rejected by Spring Security.
         assertThat(createStudio(null).headers().firstValue("X-Request-Id")).isPresent();
     }
+
+    private int status(String method, String path, String bearerToken) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .method(method, HttpRequest.BodyPublishers.noBody());
+        if (bearerToken != null) {
+            request.header("Authorization", "Bearer " + bearerToken);
+        }
+        return client.send(request.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
+    /** Wrong URLs are the client's mistake: 404/405, never 500 (see bcube-security ClientErrors). */
+    @Test
+    void wrongUrlsAreClientErrorsNotServerErrors() throws Exception {
+        String admin = TestTokens.user(1L, "ADMIN");
+        assertThat(status("GET", "/api/admin/studios", admin)).isEqualTo(405); // only POST/PUT/DELETE exist
+        assertThat(status("GET", "/api/studios/abc", null)).isEqualTo(404); // matches /{id}, not a number
+        assertThat(status("GET", "/api/studios/1/does-not-exist", null)).isEqualTo(404);
+    }
 }
