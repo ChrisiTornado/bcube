@@ -37,7 +37,9 @@ services:
       - bcube-network
 
   user-service:
-    build: ./bcube-services/user-service
+    build:
+      context: ./bcube-services
+      dockerfile: user-service/Dockerfile
     container_name: user-service
     env_file:
       - ./bcube-services/user-service/.env
@@ -78,7 +80,9 @@ services:
       - bcube-network
 
   booking-service:
-    build: ./bcube-services/booking-service
+    build:
+      context: ./bcube-services
+      dockerfile: booking-service/Dockerfile
     container_name: booking-service
     env_file:
       - ./bcube-services/booking-service/.env
@@ -98,7 +102,9 @@ services:
       - bcube-network
 
   access-service:
-    build: ./bcube-services/access-service
+    build:
+      context: ./bcube-services
+      dockerfile: access-service/Dockerfile
     container_name: access-service
     env_file:
       - ./bcube-services/access-service/.env
@@ -117,7 +123,9 @@ services:
       - bcube-network
 
   payment-service:
-    build: ./bcube-services/payment-service
+    build:
+      context: ./bcube-services
+      dockerfile: payment-service/Dockerfile
     container_name: payment-service
     env_file:
       - ./bcube-services/payment-service/.env

@@ -13,7 +13,7 @@ import java.util.List;
 
 @Component
 public class JwtTokenProvider {
-    @Value("${jwt.secret}")
+    @Value("${bcube.security.jwt-secret}")
     private String jwtSecret;
 
     @Value("${jwt.expiration}")

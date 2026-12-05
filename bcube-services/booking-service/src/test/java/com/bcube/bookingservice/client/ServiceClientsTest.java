@@ -1,7 +1,7 @@
 package com.bcube.bookingservice.client;
 
 import com.bcube.bookingservice.config.RestClientConfig;
-import com.bcube.bookingservice.config.RequestIdFilter;
+import com.bcube.security.RequestIdFilter;
 import com.bcube.bookingservice.exception.StudioNotFoundException;
 import com.bcube.bookingservice.service.dto.Classes.StudioDto;
 import com.bcube.bookingservice.service.dto.request.AccessRequest;

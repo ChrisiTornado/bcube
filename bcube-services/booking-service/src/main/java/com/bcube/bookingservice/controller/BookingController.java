@@ -1,7 +1,7 @@
 package com.bcube.bookingservice.controller;
 
 import com.bcube.bookingservice.security.ClientIpResolver;
-import com.bcube.bookingservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.bookingservice.service.BookingService;
 import com.bcube.bookingservice.service.dto.request.BookStudioRequest;
 import com.bcube.bookingservice.service.dto.request.AdminBookingQueryRequest;

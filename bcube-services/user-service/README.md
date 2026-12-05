@@ -7,11 +7,12 @@ Registration, login (local and Google OAuth2), JWT issuing, password reset, user
 | Port | `8081` |
 | Database | PostgreSQL `bcube_user_service` (local dev: `localhost:5433`, started by `bcube-services/docker-compose.yml`) |
 | Calls | payment-service (welcome voucher on registration), booking-service (open bookings before a user is deleted). |
-| Called by | api-gateway (`/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2`, `/login`); booking- and payment-service call `/api/notifications` with the internal key. |
+| Called by | the frontend (routed by the Ingress / dev proxy: `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2`, `/login`); booking- and payment-service call `/api/notifications` with the internal key. |
 
 ## Authentication
 
 Issues the HS256 JWTs every other service validates. `/api/auth/**` is public; `/api/admin/**` needs `ROLE_ADMIN`; `/api/notifications/**` is checked against `X-Internal-Key`. Login and the reset flow are rate limited per e-mail (429).
+The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration
 
@@ -28,7 +29,8 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd user-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl user-service -am install -DskipTests      # once, builds bcube-security too
+./mvnw -pl user-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8081/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +39,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+cd bcube-services && ./mvnw -pl user-service -am verify
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

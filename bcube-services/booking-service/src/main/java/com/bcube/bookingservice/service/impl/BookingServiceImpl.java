@@ -14,7 +14,7 @@ import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
 import com.bcube.bookingservice.security.InternalTokenProvider;
-import com.bcube.bookingservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.bookingservice.service.BookingService;
 import com.bcube.bookingservice.service.IpAbuseGuardService;
 import com.bcube.bookingservice.service.dto.Classes.PaymentIntentDto;

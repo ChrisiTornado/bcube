@@ -7,11 +7,12 @@ Bookings, cancellations, calendar/slot data, reminders and abuse protection per 
 | Port | `8083` |
 | Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5435`, started by `bcube-services/docker-compose.yml`) |
 | Calls | studio-service (`/summary`), user-service (notifications), payment-service (charges, refunds), access-service (door codes). |
-| Called by | api-gateway (`/api/bookings`); payment-service calls `PATCH /api/bookings/{id}/payment-status` with the internal key. |
+| Called by | the frontend (routed by the Ingress / dev proxy: `/api/bookings`); payment-service calls `PATCH /api/bookings/{id}/payment-status` with the internal key. |
 
 ## Authentication
 
-JWT validated locally; ownership is checked with the `userId` claim. `GET .../slots` is public, `GET /api/bookings` and studio cleanup need `ROLE_ADMIN`, the payment-status callback uses `X-Internal-Key`.
+JWT validated in this service; ownership is checked with the `userId` claim. `GET .../slots` is public, `GET /api/bookings` and studio cleanup need `ROLE_ADMIN`, the payment-status callback uses `X-Internal-Key`.
+The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration
 
@@ -19,7 +20,7 @@ Shared values (`JWT_SECRET`, `INTERNAL_SERVICE_KEY`, DB credentials) come from `
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/booking-service/.env` (template: `.env.example`):
 
-`FRONTEND_URL`, `USER_SERVICE_BASE_URL`, `STUDIO_SERVICE_BASE_URL`, `ACCESS_SERVICE_BASE_URL`, `PAYMENT_SERVICE_BASE_URL`, `NOTIFICATION_SERVICE_BASE_URL`
+`USER_SERVICE_BASE_URL`, `STUDIO_SERVICE_BASE_URL`, `ACCESS_SERVICE_BASE_URL`, `PAYMENT_SERVICE_BASE_URL`, `NOTIFICATION_SERVICE_BASE_URL`
 
 Spring profile `docker` (used in containers) switches to the datasource and service URLs passed in
 by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `OPENAPI_ENABLED=true`.
@@ -28,7 +29,8 @@ by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `
 
 ```bash
 cd bcube-services && docker compose up -d      # databases
-cd booking-service && ./mvnw spring-boot:run              # or start it from the IDE
+./mvnw -pl booking-service -am install -DskipTests      # once, builds bcube-security too
+./mvnw -pl booking-service spring-boot:run              # or start it from the IDE
 ```
 
 OpenAPI: `http://localhost:8083/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
@@ -37,7 +39,7 @@ Health: `/actuator/health`. Every response carries an `X-Request-Id` that also a
 ## Test
 
 ```bash
-./mvnw test
+cd bcube-services && ./mvnw -pl booking-service -am verify
 ```
 
 Tests start a throwaway Postgres 17 with Testcontainers (Docker must be running) and use the

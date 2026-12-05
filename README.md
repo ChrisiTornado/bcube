@@ -49,7 +49,9 @@ bcube
 ├── bcube-web
 │   └── Angular SPA
 ├── bcube-services
-│   ├── api-gateway
+│   ├── pom.xml                (parent: Spring Boot/Java versions, builds every module)
+│   ├── libs
+│   │   └── bcube-security     (shared security: JWT check, roles, request ID, internal key)
 │   ├── user-service
 │   ├── studio-service
 │   ├── booking-service
@@ -68,7 +70,8 @@ The application is split into domain-focused services:
 - `studio-service`: studio/location data, admin CRUD, and initial university data
 - `booking-service`: bookings, cancellations, calendar data, and cross-service queries
 - `access-service`: access codes and access permissions for bookings
-- `api-gateway`: API routing and central JWT protection
+- `payment-service`: Stripe payments, invoices and vouchers
+- `libs/bcube-security`: shared library every service uses to check tokens and roles (there is no API gateway; each service is its own resource server)
 - `bcube-frontend`: Angular interface for user and admin workflows
 
 ## Environment Setup
@@ -81,7 +84,6 @@ cp bcube-services/.env.example bcube-services/.env    # local development (IDE +
 for s in user studio booking access payment; do
   cp bcube-services/$s-service/.env.example bcube-services/$s-service/.env
 done
-cp bcube-services/api-gateway/.env.example bcube-services/api-gateway/.env
 cp bcube-web/src/environments/environment.example.ts bcube-web/src/environments/environment.ts
 ```
 
@@ -117,7 +119,7 @@ Each service loads `bcube-services/.env` automatically (`spring.config.import`) 
 Prerequisites:
 
 - Docker and Docker Compose
-- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; each service ships `./mvnw`, so Maven is not needed
+- Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; `bcube-services/mvnw` is included, so Maven is not needed
 - Node.js 22 (`nvm use` reads `.nvmrc`), if the frontend is started locally
 - `.env` files as described in Environment Setup
 
@@ -152,8 +154,9 @@ npm start
 Start a backend service locally:
 
 ```bash
-cd bcube-services/user-service
-./mvnw spring-boot:run
+cd bcube-services
+./mvnw install -DskipTests              # once: builds bcube-security and all services
+./mvnw -pl user-service spring-boot:run
 ```
 
 Run tests:
@@ -164,8 +167,9 @@ npm test
 ```
 
 ```bash
-cd bcube-services/user-service
-./mvnw test
+cd bcube-services
+./mvnw verify                           # all services
+./mvnw -pl user-service -am verify      # one service
 ```
 
 ## Project Highlights

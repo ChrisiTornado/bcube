@@ -32,6 +32,7 @@ import java.util.List;
  *     <li>stateless, no CSRF (bearer tokens, no cookies)</li>
  *     <li>public: {@code /error}, {@code /actuator/health/**} (Kubernetes probes), OpenAPI/Swagger
  *         (only served when springdoc is enabled, off in the docker profile)</li>
+ *     <li>{@code /api/admin/**} needs {@code ROLE_ADMIN}</li>
  *     <li>then the service's own {@link AuthorizationRules}</li>
  *     <li>everything else needs a valid JWT ({@code anyRequest().authenticated()})</li>
  *     <li>optional {@code X-Internal-Key} authentication ({@link InternalKeyFilter}) when
@@ -58,22 +59,42 @@ public class BcubeSecurityAutoConfiguration {
             "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
     };
 
+    /** Always ADMIN only, in every service. */
+    private static final String ADMIN_PATHS = "/api/admin/**";
+
     @Bean
     @Order(Ordered.LOWEST_PRECEDENCE - 100)
     SecurityFilterChain bcubeSecurityFilterChain(HttpSecurity http,
                                                  BcubeSecurityProperties properties,
                                                  ObjectProvider<AuthorizationRules> serviceRules,
+                                                 ObjectProvider<JwtDecoder> jwtDecoder,
                                                  RolesClaimAuthenticationConverter authenticationConverter) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(PUBLIC_PATHS).permitAll();
+                    // What the API gateway used to enforce centrally. Listed before the service's
+                    // rules, so a service cannot accidentally open an admin path (first match wins).
+                    auth.requestMatchers(ADMIN_PATHS).hasRole("ADMIN");
                     serviceRules.orderedStream().forEach(rules -> rules.configure(auth));
-                    auth.anyRequest().authenticated();
-                })
-                .oauth2ResourceServer(oauth -> oauth
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));
+                    if (properties.denyUnmatched()) {
+                        auth.anyRequest().denyAll();
+                    } else {
+                        auth.anyRequest().authenticated();
+                    }
+                });
+
+        if (properties.jwtEnabled()) {
+            if (jwtDecoder.getIfAvailable() == null) {
+                // Fail fast: without a decoder every request would just be rejected at runtime.
+                throw new IllegalStateException("bcube-security: no JWT decoder - set bcube.security.jwt-secret "
+                        + "(HS256) or spring.security.oauth2.resourceserver.jwt.jwk-set-uri (RS256), "
+                        + "or bcube.security.jwt-enabled=false for a service without user tokens");
+            }
+            http.oauth2ResourceServer(oauth -> oauth
+                    .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));
+        }
 
         if (StringUtils.hasText(properties.internalServiceKey())) {
             // Not a bean on purpose: a Filter bean would also be registered as a plain servlet

@@ -1,15 +1,17 @@
 # syntax=docker/dockerfile:1
+# Build context is bcube-services/ (the multi-module Maven project), not this folder:
+#   docker build -f payment-service/Dockerfile bcube-services
+# Build stage
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B clean package -DskipTests
+COPY . .
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -pl payment-service -am clean package -DskipTests
 
+# Runtime stage
 FROM eclipse-temurin:25-jre
 RUN useradd --system --create-home --shell /usr/sbin/nologin appuser
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build /app/payment-service/target/payment-service-*.jar app.jar
 USER appuser
 
 # Size the heap from the container memory limit (default is only 25%).

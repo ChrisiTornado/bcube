@@ -22,7 +22,11 @@
 
 	<modules>
 		<module>libs/bcube-security</module>
+		<module>user-service</module>
 		<module>studio-service</module>
+		<module>booking-service</module>
+		<module>access-service</module>
+		<module>payment-service</module>
 	</modules>
 
 	<properties>

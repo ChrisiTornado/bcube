@@ -10,7 +10,7 @@ import com.bcube.paymentservice.persistance.entity.PaymentStatus;
 import com.bcube.paymentservice.persistance.entity.Voucher;
 import com.bcube.paymentservice.persistance.repository.PaymentRepository;
 import com.bcube.paymentservice.persistance.repository.VoucherRedemptionRepository;
-import com.bcube.paymentservice.security.RequestingUser;
+import com.bcube.security.RequestingUser;
 import com.bcube.paymentservice.service.PaymentService;
 import com.bcube.paymentservice.service.dto.request.CreatePaymentIntentRequest;
 import com.bcube.paymentservice.service.dto.request.RefundRequest;

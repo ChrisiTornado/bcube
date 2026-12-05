@@ -14,13 +14,13 @@ import java.util.List;
 /**
  * Mints a short-lived token for the payment-webhook -> access-service leg of the
  * payment-status callback, where there is no real user JWT to forward. Every service
- * already implicitly trusts holders of the shared jwt.secret (it's copy-pasted into
+ * already implicitly trusts holders of the shared JWT secret (it's copy-pasted into
  * every service's config), so this formalizes an existing trust boundary rather than
  * adding a new one.
  */
 @Component
 public class InternalTokenProvider {
-    @Value("${jwt.secret}")
+    @Value("${bcube.security.jwt-secret}")
     private String jwtSecret;
 
     private SecretKey key;
