@@ -1,0 +1,16 @@
+# Applied to every Deployment by kustomization.yaml (patches), so each file stays short.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: all
+spec:
+  template:
+    spec:
+      # Don't inject USER_SERVICE_PORT=tcp://... style variables for every Service; Spring
+      # would see them as config and they are never needed (DNS names are used instead).
+      enableServiceLinks: false
+      # The apps never call the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }

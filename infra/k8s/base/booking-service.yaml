@@ -1,0 +1,72 @@
+# booking-service - Deployment + in-cluster Service. Bookings; runs scheduled jobs, so exactly one pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  labels: { app: booking-service }
+spec:
+  replicas: 1
+  strategy:
+    # Stop the old pod before starting the new one: the @Scheduled jobs (status updates,
+    # reminder mails) must never run in two pods at once, not even during a deploy.
+    type: Recreate
+  selector:
+    matchLabels: { app: booking-service }
+  template:
+    metadata:
+      labels: { app: booking-service }
+    spec:
+      containers:
+        - name: booking-service
+          image: bcube/booking-service # real registry/tag set by the overlay (kustomize images)
+          ports:
+            - { name: http, containerPort: 8083 }
+          envFrom:
+            - configMapRef: { name: bcube-config }
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://bcube-db-rw:5432/bcube_booking_service
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: booking-service-db, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: booking-service-db, key: password } }
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom: { secretKeyRef: { name: bcube-internal, key: INTERNAL_SERVICE_KEY } }
+          # Spring Boot detects Kubernetes and serves these two health groups automatically.
+          startupProbe: # JVM start + Flyway: up to 3 min before liveness takes over
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+          lifecycle:
+            # Give the Service/Ingress a moment to stop sending traffic before Spring's
+            # graceful shutdown (server.shutdown=graceful) starts.
+            preStop: { sleep: { seconds: 5 } }
+          resources:
+            # No CPU limit: it would throttle the JVM at startup. The heap is sized from the
+            # memory limit (-XX:MaxRAMPercentage=75 in the Dockerfile).
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp } # Tomcat's work dir; the rest of the filesystem is read-only
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service # the DNS name other services use (http://booking-service:8083)
+  labels: { app: booking-service }
+spec:
+  selector: { app: booking-service }
+  ports:
+    - { name: http, port: 8083, targetPort: http }

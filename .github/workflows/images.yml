@@ -1,0 +1,84 @@
+# Builds the 6 container images and pushes them to GitHub Container Registry (ghcr.io), tagged
+# sha-<short commit> (what infra/k8s/deploy.sh deploys) and latest.
+#
+# Runs on every push to main, or by hand (Actions tab -> Images -> Run workflow).
+# The frontend needs two public keys as repository *variables* (Settings -> Secrets and
+# variables -> Actions -> Variables): MAPBOX_TOKEN and STRIPE_PUBLISHABLE_KEY.
+name: Images
+
+on:
+  push:
+    branches: [main]
+    paths: [bcube-services/**, bcube-web/**, .github/workflows/images.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: user-service, context: bcube-services, dockerfile: bcube-services/user-service/Dockerfile }
+          - { name: studio-service, context: bcube-services, dockerfile: bcube-services/studio-service/Dockerfile }
+          - { name: booking-service, context: bcube-services, dockerfile: bcube-services/booking-service/Dockerfile }
+          - { name: access-service, context: bcube-services, dockerfile: bcube-services/access-service/Dockerfile }
+          - { name: payment-service, context: bcube-services, dockerfile: bcube-services/payment-service/Dockerfile }
+          - { name: frontend, context: bcube-web, dockerfile: bcube-web/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the frontend environment (git-ignored locally)
+        if: matrix.name == 'frontend'
+        env:
+          MAPBOX_TOKEN: ${{ vars.MAPBOX_TOKEN }}
+          STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$MAPBOX_TOKEN" && test -n "$STRIPE_PUBLISHABLE_KEY" || {
+            echo "::error::Set the repository variables MAPBOX_TOKEN and STRIPE_PUBLISHABLE_KEY"; exit 1; }
+          cat > bcube-web/src/environments/environment.ts <<TS
+          export const environment = {
+            adminApiUrl: '/api/admin/users',
+            userApiUrl: '/api/users',
+            authUrl: '/api/auth',
+            oauthGoogleUrl: '/oauth2/authorization/google',
+            bookingApiUrl: '/api/bookings',
+            studioApiUrl: '/api/studios',
+            adminStudioApiUrl: '/api/admin/studios',
+            accessApiUrl: '/api/access',
+            paymentApiUrl: '/api/payments',
+            stripePublishableKey: '$STRIPE_PUBLISHABLE_KEY',
+            mapboxToken: '$MAPBOX_TOKEN'
+          };
+          TS
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/bcube-${{ matrix.name }}
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64 # Hetzner cpx servers are x86
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

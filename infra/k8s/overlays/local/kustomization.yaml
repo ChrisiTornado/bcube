@@ -1,0 +1,13 @@
+# Local test cluster (k3d), see infra/k8s/local-up.sh. Images are built on this machine and
+# imported into k3d with the tag "local"; the base's settings (http://localhost:8080) apply as-is.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - { name: bcube/user-service, newTag: local }
+  - { name: bcube/studio-service, newTag: local }
+  - { name: bcube/booking-service, newTag: local }
+  - { name: bcube/access-service, newTag: local }
+  - { name: bcube/payment-service, newTag: local }
+  - { name: bcube/frontend, newTag: local }

@@ -1,0 +1,14 @@
+# bcube.at serves the app; www.bcube.at only redirects to it (one address keeps Google sign-in and
+# cookies simple). cert-manager sees the annotation and gets a Let's Encrypt certificate for both
+# names into the bcube-tls Secret.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bcube
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: bcube-redirect-www@kubernetescrd
+spec:
+  tls:
+    - hosts: [bcube.at, www.bcube.at]
+      secretName: bcube-tls

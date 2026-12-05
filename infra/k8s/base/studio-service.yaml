@@ -1,0 +1,69 @@
+# studio-service - Deployment + in-cluster Service. Studios; public reads.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studio-service
+  labels: { app: studio-service }
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } # new pod is ready before the old one stops
+  selector:
+    matchLabels: { app: studio-service }
+  template:
+    metadata:
+      labels: { app: studio-service }
+    spec:
+      containers:
+        - name: studio-service
+          image: bcube/studio-service # real registry/tag set by the overlay (kustomize images)
+          ports:
+            - { name: http, containerPort: 8082 }
+          envFrom:
+            - configMapRef: { name: bcube-config }
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://bcube-db-rw:5432/bcube_studio_service
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: studio-service-db, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: studio-service-db, key: password } }
+          # Spring Boot detects Kubernetes and serves these two health groups automatically.
+          startupProbe: # JVM start + Flyway: up to 3 min before liveness takes over
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+          lifecycle:
+            # Give the Service/Ingress a moment to stop sending traffic before Spring's
+            # graceful shutdown (server.shutdown=graceful) starts.
+            preStop: { sleep: { seconds: 5 } }
+          resources:
+            # No CPU limit: it would throttle the JVM at startup. The heap is sized from the
+            # memory limit (-XX:MaxRAMPercentage=75 in the Dockerfile).
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp } # Tomcat's work dir; the rest of the filesystem is read-only
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: studio-service # the DNS name other services use (http://studio-service:8082)
+  labels: { app: studio-service }
+spec:
+  selector: { app: studio-service }
+  ports:
+    - { name: http, port: 8082, targetPort: http }

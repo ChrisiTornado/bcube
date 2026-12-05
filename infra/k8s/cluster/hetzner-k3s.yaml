@@ -1,0 +1,51 @@
+# The Kubernetes cluster on Hetzner, created by hetzner-k3s (brew install vitobotta/tap/hetzner_k3s):
+#   cd infra/k8s/cluster && hetzner-k3s create --config hetzner-k3s.yaml
+# The Hetzner API token is NOT in this file: put HCLOUD_TOKEN=... into infra/k8s/cluster/.env
+# (git-ignored). The kubeconfig for kubectl/k9s is written to infra/k8s/cluster/kubeconfig (git-ignored).
+#
+# One server that is both control plane and worker - plenty for ~100 users. hetzner-k3s also
+# creates the private network and a Hetzner firewall that only lets SSH and the Kubernetes API in
+# from allowed_networks; the website traffic comes through the Hetzner Load Balancer instead.
+hetzner_token: "" # read from HCLOUD_TOKEN in .env
+cluster_name: bcube
+kubeconfig_path: "./kubeconfig"
+k3s_version: v1.34.13+k3s1 # list available versions: hetzner-k3s releases
+config_format_version: 1
+
+networking:
+  ssh:
+    port: 22
+    use_agent: false # true if your SSH key has a passphrase
+    public_key_path: "~/.ssh/id_ed25519.pub"
+    private_key_path: "~/.ssh/id_ed25519"
+  allowed_networks:
+    ssh:
+      - CHANGE_ME/32 # your public IP (curl -4 ifconfig.me)
+    api: # kubectl / k9s
+      - CHANGE_ME/32
+  public_network:
+    ipv4: true
+    ipv6: true
+  private_network:
+    enabled: true
+    subnet: 10.0.0.0/16
+  cni:
+    enabled: true
+    encryption: false # one node: no traffic between servers to encrypt
+    mode: flannel
+
+datastore:
+  mode: etcd
+
+# No separate worker servers: the app runs on the control-plane server itself.
+schedule_workloads_on_masters: true
+
+masters_pool:
+  instance_type: cpx32 # 4 vCPU / 8 GB RAM: 5 Spring services + PostgreSQL + Traefik fit comfortably
+  instance_count: 1
+  locations:
+    - fsn1 # Falkenstein; keep it the same as the Load Balancer and the backup bucket
+
+worker_node_pools: []
+
+protect_against_deletion: true # "hetzner-k3s delete" refuses until you set this to false

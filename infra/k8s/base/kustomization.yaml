@@ -1,0 +1,23 @@
+# Everything the app needs, the same for every environment. Render with:
+#   kubectl kustomize infra/k8s/overlays/local   (or .../prod)
+# Secrets are not part of this: see infra/k8s/make-secrets.sh.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bcube
+labels:
+  - pairs: { app.kubernetes.io/part-of: bcube }
+resources:
+  - namespace.yaml
+  - config.yaml
+  - postgres.yaml
+  - user-service.yaml
+  - studio-service.yaml
+  - booking-service.yaml
+  - access-service.yaml
+  - payment-service.yaml
+  - frontend.yaml
+  - ingress.yaml
+  - network-policy.yaml
+patches:
+  - path: pod-defaults.yaml
+    target: { kind: Deployment }

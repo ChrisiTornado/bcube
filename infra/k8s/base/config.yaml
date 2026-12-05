@@ -1,0 +1,13 @@
+# Non-secret settings shared by all services (loaded with envFrom). Overlays change the URLs.
+# Service-to-service URLs are not set here: the "docker" profile's defaults
+# (http://user-service:8081/..., etc.) already match the Service names in this folder.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bcube-config
+data:
+  SPRING_PROFILES_ACTIVE: docker # container settings: env-based datasource, JSON logs, no Swagger
+  FRONTEND_URL: http://localhost:8080
+  OAUTH_REDIRECT_URI: http://localhost:8080/login/oauth2/code/google
+  # TEMPORARY until launch (see access-service application.properties): mocked Nuki calls.
+  NUKI_MOCK_ENABLED: "true"

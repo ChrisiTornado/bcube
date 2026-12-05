@@ -1,0 +1,72 @@
+# user-service - Deployment + in-cluster Service. Issues the tokens (RS256) and serves /.well-known/jwks.json.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  labels: { app: user-service }
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } # new pod is ready before the old one stops
+  selector:
+    matchLabels: { app: user-service }
+  template:
+    metadata:
+      labels: { app: user-service }
+    spec:
+      containers:
+        - name: user-service
+          image: bcube/user-service # real registry/tag set by the overlay (kustomize images)
+          ports:
+            - { name: http, containerPort: 8081 }
+          envFrom:
+            - configMapRef: { name: bcube-config }
+            - secretRef: { name: user-service-secrets }
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://bcube-db-rw:5432/bcube_user_service
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: user-service-db, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: user-service-db, key: password } }
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom: { secretKeyRef: { name: bcube-internal, key: INTERNAL_SERVICE_KEY } }
+          # Spring Boot detects Kubernetes and serves these two health groups automatically.
+          startupProbe: # JVM start + Flyway: up to 3 min before liveness takes over
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+          lifecycle:
+            # Give the Service/Ingress a moment to stop sending traffic before Spring's
+            # graceful shutdown (server.shutdown=graceful) starts.
+            preStop: { sleep: { seconds: 5 } }
+          resources:
+            # No CPU limit: it would throttle the JVM at startup. The heap is sized from the
+            # memory limit (-XX:MaxRAMPercentage=75 in the Dockerfile).
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp } # Tomcat's work dir; the rest of the filesystem is read-only
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service # the DNS name other services use (http://user-service:8081)
+  labels: { app: user-service }
+spec:
+  selector: { app: user-service }
+  ports:
+    - { name: http, port: 8081, targetPort: http }

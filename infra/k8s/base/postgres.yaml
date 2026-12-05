@@ -1,0 +1,54 @@
+# One PostgreSQL server for the whole app, run by the CloudNativePG operator (installed once per
+# cluster, see infra/README.md). Each service still gets its own database and its own login role,
+# like the separate containers in docker-compose - just on one server, which is plenty for this app.
+#
+# Services connect to bcube-db-rw:5432 (the Service CNPG creates for the primary).
+# Role passwords come from the <service>-db Secrets (created by infra/k8s/make-secrets.sh).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: bcube-db
+spec:
+  instances: 1 # a single instance; backups (prod overlay) are the safety net, not replicas
+  imageName: ghcr.io/cloudnative-pg/postgresql:17 # same major version as docker-compose and the tests
+  # A PodDisruptionBudget on a single instance would block draining the node (e.g. for upgrades).
+  enablePDB: false
+  storage:
+    size: 5Gi
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  managed:
+    roles:
+      - { name: user_service, ensure: present, login: true, passwordSecret: { name: user-service-db } }
+      - { name: studio_service, ensure: present, login: true, passwordSecret: { name: studio-service-db } }
+      - { name: booking_service, ensure: present, login: true, passwordSecret: { name: booking-service-db } }
+      - { name: access_service, ensure: present, login: true, passwordSecret: { name: access-service-db } }
+      - { name: payment_service, ensure: present, login: true, passwordSecret: { name: payment-service-db } }
+---
+# One database per service, owned by that service's role (Flyway creates the tables).
+# databaseReclaimPolicy defaults to "retain": deleting this object never drops the data.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: bcube-user-service }
+spec: { cluster: { name: bcube-db }, name: bcube_user_service, owner: user_service }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: bcube-studio-service }
+spec: { cluster: { name: bcube-db }, name: bcube_studio_service, owner: studio_service }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: bcube-booking-service }
+spec: { cluster: { name: bcube-db }, name: bcube_booking_service, owner: booking_service }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: bcube-access-service }
+spec: { cluster: { name: bcube-db }, name: bcube_access_service, owner: access_service }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: bcube-payment-service }
+spec: { cluster: { name: bcube-db }, name: bcube_payment_service, owner: payment_service }
