@@ -6,6 +6,8 @@ Angular 22 frontend for bcube, built with PrimeNG 21.
 
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
 
+`proxy.conf.json` routes the API calls to the services on their local ports (`/api/users` → `:8081`, `/api/studios` → `:8082`, `/api/bookings` → `:8083`, `/api/payments` → `:8085`, plus `/oauth2` and `/login/oauth2` for Google sign-in), so start the services you need first. There is no API gateway; `nginx.conf` holds the same routing table for the Docker image.
+
 ## Build
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use `ng build --configuration development` for a dev build with source maps.

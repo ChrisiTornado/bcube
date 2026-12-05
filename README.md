@@ -72,7 +72,7 @@ The application is split into domain-focused services:
 - `access-service`: access codes and access permissions for bookings
 - `payment-service`: Stripe payments, invoices and vouchers
 - `libs/bcube-security`: shared library every service uses to check tokens and roles (there is no API gateway; each service is its own resource server)
-- `bcube-frontend`: Angular interface for user and admin workflows
+- `bcube-web`: Angular interface for user and admin workflows
 
 ## Environment Setup
 
@@ -131,22 +131,30 @@ cd bcube
 docker compose up --build
 ```
 
-After startup, the services are available on the ports defined in `docker-compose.yml`:
+Open `http://localhost:4200`. That one origin serves the web app and the API: there is no API
+gateway, the frontend's nginx (`bcube-web/nginx.conf`) routes each path to the service that owns it
+- the same routing table as `proxy.conf.json` (ng serve) and, in production, the Kubernetes Ingress:
 
-| Service | Port |
+| Path | Service |
 | --- | --- |
-| Frontend | `http://localhost:4200` |
-| User Service | `http://localhost:8081` |
-| Studio Service | `http://localhost:8082` |
-| Booking Service | `http://localhost:8083` |
-| Access Service | `http://localhost:8084` |
+| `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2/`, `/login/oauth2/` | user-service `:8081` |
+| `/api/studios`, `/api/admin/studios` | studio-service `:8082` |
+| `/api/bookings` | booking-service `:8083` |
+| `/api/payments`, `/api/admin/payments` | payment-service `:8085` |
+| `/internal/**`, access-service `:8084` | never routed (server-to-server only) |
+
+The service ports are also published directly (e.g. for Swagger UI) - routing through `:4200` is
+what the browser and the iOS app use. Google sign-in redirects to
+`http://localhost:4200/login/oauth2/code/google`; that URI must be authorized in the Google Cloud
+console. If you recreate a single service container, restart `frontend` too (nginx resolves the
+service addresses at startup).
 
 ## Local Development
 
 Start the frontend:
 
 ```bash
-cd bcube-frontend
+cd bcube-web
 npm install
 npm start
 ```
@@ -162,7 +170,7 @@ cd bcube-services
 Run tests:
 
 ```bash
-cd bcube-frontend
+cd bcube-web
 npm test
 ```
 

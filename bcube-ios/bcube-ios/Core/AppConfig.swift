@@ -44,7 +44,8 @@ enum AppConfig {
 #endif
         }
 
-        static let defaultPort = 8080
+        // The web app's origin (ng serve or the frontend container) also routes the API.
+        static let defaultPort = 4200
 
         var effectivePort: Int {
             port == 0 ? Self.defaultPort : port

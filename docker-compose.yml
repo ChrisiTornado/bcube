@@ -1,4 +1,6 @@
-# Full stack: frontend, gateway, services and databases.
+# Full stack: frontend, services and databases. There is no API gateway: the frontend's nginx
+# (bcube-web/nginx.conf) routes /api/... straight to the owning service, like the Kubernetes Ingress.
+# Open http://localhost:4200 - the web app and the API share that one origin.
 # The databases (and their volumes/network) are defined once in bcube-services/docker-compose.yml;
 # for development run only those from that folder and start the services from your IDE.
 include:
@@ -12,26 +14,10 @@ services:
     ports:
       - "4200:8080"
     depends_on:
-      - api-gateway
-    networks:
-      - bcube-network
-
-  api-gateway:
-    build: ./bcube-services/api-gateway
-    container_name: api-gateway
-    environment:
-      JWT_SECRET: ${JWT_SECRET}
-      USER_SERVICE_URL: http://user-service:8081
-      STUDIO_SERVICE_URL: http://studio-service:8082
-      BOOKING_SERVICE_URL: http://booking-service:8083
-      PAYMENT_SERVICE_URL: http://payment-service:8085
-    ports:
-      - "8080:8080"
-    depends_on:
+      # nginx resolves the upstream names at startup.
       - user-service
       - studio-service
       - booking-service
-      - access-service
       - payment-service
     networks:
       - bcube-network
@@ -48,6 +34,10 @@ services:
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      # Container-network addresses. Set here (not only in the docker profile) because the
+      # service's .env (env_file) holds the localhost URLs for IDE runs and would win otherwise.
+      PAYMENT_SERVICE_BASE_URL: http://payment-service:8085/api/payments
+      BOOKING_SERVICE_BASE_URL: http://booking-service:8083/api/bookings
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
     ports:
       - "8081:8081"
@@ -69,6 +59,8 @@ services:
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      BOOKING_SERVICE_BASE_URL: http://booking-service:8083/api/bookings
+      JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
     ports:
       - "8082:8082"
     depends_on:
@@ -89,6 +81,13 @@ services:
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      USER_SERVICE_BASE_URL: http://user-service:8081/api/users
+      USER_SERVICE_INTERNAL_URL: http://user-service:8081/internal/users
+      STUDIO_SERVICE_BASE_URL: http://studio-service:8082/api/studios
+      ACCESS_SERVICE_BASE_URL: http://access-service:8084/internal/access
+      PAYMENT_SERVICE_BASE_URL: http://payment-service:8085/api/payments
+      NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications
+      JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
     ports:
       - "8083:8083"
@@ -131,6 +130,10 @@ services:
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      USER_SERVICE_BASE_URL: http://user-service:8081/api/users
+      BOOKING_SERVICE_BASE_URL: http://booking-service:8083/internal/bookings
+      NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications
+      JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
     ports:
       - "8085:8085"
