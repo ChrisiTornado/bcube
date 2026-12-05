@@ -1,0 +1,32 @@
+# Where backups go: a bucket in Hetzner Object Storage (S3-compatible). Create the bucket and an
+# access key in the Hetzner console first; the key goes into secrets.env (BACKUP_S3_*).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: bcube-backups
+spec:
+  retentionPolicy: 30d # keep 30 days of point-in-time recovery
+  configuration:
+    destinationPath: s3://bcube-backups/ # the bucket you created (rename here if that name was taken)
+    endpointURL: https://fsn1.your-objectstorage.com # bucket location fsn1 (Falkenstein), next to the server
+    s3Credentials:
+      accessKeyId: { name: bcube-backup-s3, key: ACCESS_KEY_ID }
+      secretAccessKey: { name: bcube-backup-s3, key: ACCESS_SECRET_KEY }
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+# A full base backup every night at 03:00 (cron with seconds: s m h dom mon dow).
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: bcube-db-nightly
+spec:
+  schedule: "0 0 3 * * *"
+  immediate: true # also one right after the first deploy
+  backupOwnerReference: self
+  cluster: { name: bcube-db }
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

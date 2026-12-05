@@ -75,9 +75,8 @@ bcube-ios/DerivedData/
 # logs
 *.log
 
-# === TERRAFORM ===
-infra/terraform/.terraform/
-infra/terraform/*.tfstate
-infra/terraform/*.tfstate.*
-infra/terraform/terraform.tfvars
-infra/terraform/*.tfplan
+# === KUBERNETES ===
+# Real secret values per environment (template: secrets.env.example). Sealed (encrypted) secrets may be committed.
+infra/k8s/**/secrets.env
+# hetzner-k3s output: full admin access to the cluster
+infra/k8s/cluster/kubeconfig

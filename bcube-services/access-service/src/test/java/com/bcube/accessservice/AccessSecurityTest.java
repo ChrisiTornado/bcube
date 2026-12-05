@@ -63,4 +63,10 @@ class AccessSecurityTest {
     void healthStaysPublic() throws Exception {
         assertThat(status("GET", "/actuator/health")).isEqualTo(200);
     }
+
+    /** Wrong URLs are the client's mistake: 404, never 500 (see bcube-security ClientErrors). */
+    @Test
+    void wrongUrlsAreClientErrorsNotServerErrors() throws Exception {
+        assertThat(status("GET", "/internal/access/abc", "X-Internal-Key", KEY)).isEqualTo(404); // matches /{id}
+    }
 }

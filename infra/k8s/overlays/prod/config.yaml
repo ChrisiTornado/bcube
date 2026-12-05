@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bcube-config
+data:
+  FRONTEND_URL: https://bcube.at
+  # Must also be an authorized redirect URI of the Google OAuth client (Google Cloud console).
+  OAUTH_REDIRECT_URI: https://bcube.at/login/oauth2/code/google

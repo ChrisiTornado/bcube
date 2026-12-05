@@ -76,7 +76,10 @@ export class StudioMapComponent implements OnDestroy {
       if (!this.mapSurface) {
         return;
       }
-      this.mapboxgl = module;
+      // mapbox-gl is a CommonJS package: the optimized production build puts its API on
+      // `default`, the dev server on the module itself. Without this the production map fails
+      // with "Map is not a constructor".
+      this.mapboxgl = ((module as unknown as { default?: typeof MapboxGl }).default ?? module) as typeof MapboxGl;
       this.ngZone.runOutsideAngular(() => {
         this.initMap(surface);
       });

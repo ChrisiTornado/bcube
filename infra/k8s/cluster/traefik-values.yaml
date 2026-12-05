@@ -1,0 +1,16 @@
+# Traefik (Ingress controller) on Hetzner. Its LoadBalancer Service makes the Hetzner cloud
+# controller create a Hetzner Load Balancer - the public entry point for the whole website.
+service:
+  annotations:
+    load-balancer.hetzner.cloud/name: bcube
+    load-balancer.hetzner.cloud/location: fsn1 # same location as the server
+    load-balancer.hetzner.cloud/type: lb11 # the smallest LB is plenty
+    load-balancer.hetzner.cloud/use-private-ip: "true" # LB -> server over the private network
+ports:
+  web:
+    http:
+      redirections:
+        # http:// -> https:// for everything...
+        entryPoint: { to: websecure, scheme: https, permanent: true }
+    # ...except Let's Encrypt's domain check, which has to work over plain HTTP.
+    allowACMEByPass: true

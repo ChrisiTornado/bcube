@@ -52,4 +52,13 @@ class PaymentSecurityTest {
         // Rejected for the missing Stripe signature, not by Spring Security.
         assertThat(status("POST", "/api/payments/webhook", null)).isNotIn(401, 403);
     }
+
+    /** Wrong URLs are the client's mistake: 404/405, never 500 (see bcube-security ClientErrors). */
+    @Test
+    void wrongUrlsAreClientErrorsNotServerErrors() throws Exception {
+        String admin = TestTokens.user(1L, "ADMIN");
+        assertThat(status("GET", "/api/payments/admin", admin)).isEqualTo(404); // matches /{id}, not a number
+        assertThat(status("GET", "/api/payments/1/does-not-exist", admin)).isEqualTo(404);
+        assertThat(status("PATCH", "/api/admin/payments/vouchers", admin)).isEqualTo(405);
+    }
 }

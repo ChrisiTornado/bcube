@@ -9,10 +9,11 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -pl access-service -am clean p
 
 # Runtime stage
 FROM eclipse-temurin:25-jre
-RUN useradd --system --create-home --shell /usr/sbin/nologin appuser
+# Fixed numeric UID: Kubernetes (runAsNonRoot) can only verify a numeric user is not root.
+RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser
 WORKDIR /app
 COPY --from=build /app/access-service/target/access-service-*.jar app.jar
-USER appuser
+USER 10001
 
 # Size the heap from the container memory limit (default is only 25%).
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"

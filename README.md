@@ -58,6 +58,8 @@ bcube
 │   ├── access-service
 │   ├── payment-service
 │   └── docker-compose.yml     (databases only, for local development)
+├── infra
+│   └── k8s                    (Kubernetes manifests: local k3d test cluster + Hetzner prod)
 └── docker-compose.yml         (full stack, includes the databases above)
 ```
 
@@ -148,6 +150,12 @@ what the browser and the iOS app use. Google sign-in redirects to
 `http://localhost:4200/login/oauth2/code/google`; that URI must be authorized in the Google Cloud
 console. If you recreate a single service container, restart `frontend` too (nginx resolves the
 service addresses at startup).
+
+### Kubernetes
+
+The same app also runs on Kubernetes (production target: k3s on Hetzner). To try it locally in a
+k3d cluster: `./infra/k8s/local-up.sh`, then open `http://localhost:8080`. See
+[infra/README.md](infra/README.md).
 
 ## Local Development
 

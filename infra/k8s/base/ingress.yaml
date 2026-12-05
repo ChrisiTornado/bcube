@@ -1,0 +1,29 @@
+# The only way in from outside. Same routing table as bcube-web/proxy.conf.json (ng serve) and
+# bcube-web/nginx.conf (docker compose): each API path goes straight to the service that owns it,
+# everything else to the Angular app. /internal/** and access-service are deliberately not routed.
+# Host and TLS are added by the prod overlay; locally any host works.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bcube
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          # user-service: auth, profiles, user admin, Google sign-in (start + callback)
+          - { path: /api/auth, pathType: Prefix, backend: { service: { name: user-service, port: { name: http } } } }
+          - { path: /api/users, pathType: Prefix, backend: { service: { name: user-service, port: { name: http } } } }
+          - { path: /api/admin/users, pathType: Prefix, backend: { service: { name: user-service, port: { name: http } } } }
+          - { path: /oauth2, pathType: Prefix, backend: { service: { name: user-service, port: { name: http } } } }
+          - { path: /login/oauth2, pathType: Prefix, backend: { service: { name: user-service, port: { name: http } } } } # /login itself is an Angular route
+          # studio-service
+          - { path: /api/studios, pathType: Prefix, backend: { service: { name: studio-service, port: { name: http } } } }
+          - { path: /api/admin/studios, pathType: Prefix, backend: { service: { name: studio-service, port: { name: http } } } }
+          # booking-service
+          - { path: /api/bookings, pathType: Prefix, backend: { service: { name: booking-service, port: { name: http } } } }
+          # payment-service (incl. the Stripe webhook /api/payments/webhook)
+          - { path: /api/payments, pathType: Prefix, backend: { service: { name: payment-service, port: { name: http } } } }
+          - { path: /api/admin/payments, pathType: Prefix, backend: { service: { name: payment-service, port: { name: http } } } }
+          # Everything else: the Angular app. Its nginx answers unknown /api/... and /internal/... with 404.
+          - { path: /, pathType: Prefix, backend: { service: { name: frontend, port: { name: http } } } }

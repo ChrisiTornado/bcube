@@ -1,0 +1,30 @@
+# Production on Hetzner: https://bcube.at. Deploy with infra/k8s/deploy.sh <image-tag>, which fills
+# in IMAGE_TAG below. Secrets are applied separately (sealed-secrets.yaml, see infra/README.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - backup.yaml
+  - redirect-www.yaml
+patches:
+  - path: config.yaml
+  - path: ingress.yaml
+  - target: { kind: Ingress, name: bcube }
+    patch: |-
+      - { op: add, path: /spec/rules/0/host, value: bcube.at }
+      - op: add
+        path: /spec/rules/-
+        value: { host: www.bcube.at, http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: frontend, port: { name: http } } } }] } }
+  - path: postgres.yaml
+  # Images on GHCR are private: every pod pulls with the ghcr-pull Secret (make-secrets.sh).
+  - target: { kind: Deployment }
+    patch: |-
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: ghcr-pull }] }
+images:
+  # Built and pushed by GitHub Actions (.github/workflows/images.yml).
+  - { name: bcube/user-service, newName: ghcr.io/chrisitornado/bcube-user-service, newTag: IMAGE_TAG }
+  - { name: bcube/studio-service, newName: ghcr.io/chrisitornado/bcube-studio-service, newTag: IMAGE_TAG }
+  - { name: bcube/booking-service, newName: ghcr.io/chrisitornado/bcube-booking-service, newTag: IMAGE_TAG }
+  - { name: bcube/access-service, newName: ghcr.io/chrisitornado/bcube-access-service, newTag: IMAGE_TAG }
+  - { name: bcube/payment-service, newName: ghcr.io/chrisitornado/bcube-payment-service, newTag: IMAGE_TAG }
+  - { name: bcube/frontend, newName: ghcr.io/chrisitornado/bcube-frontend, newTag: IMAGE_TAG }

@@ -1,0 +1,18 @@
+# Let's Encrypt certificates for the Ingress (cert-manager). Applied once per cluster:
+#   kubectl apply -f infra/k8s/cluster/cluster-issuer.yaml
+# Proves domain ownership over HTTP (HTTP-01) through Traefik, so the domain's DNS must already
+# point at the Hetzner Load Balancer.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: CHANGE_ME # your e-mail: Let's Encrypt writes here if a certificate is about to expire
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik

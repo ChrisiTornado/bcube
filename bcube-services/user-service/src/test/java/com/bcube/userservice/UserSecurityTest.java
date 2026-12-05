@@ -3,6 +3,7 @@ package com.bcube.userservice;
 import com.bcube.security.BcubeJwt;
 import com.bcube.security.test.TestTokens;
 import com.bcube.userservice.security.JwtTokenProvider;
+import com.nimbusds.jose.jwk.RSAKey;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,9 @@ class UserSecurityTest {
 
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
+
+    @Autowired
+    private RSAKey jwtSigningKey;
 
     // Never follows redirects (default), so the Google redirect itself can be checked.
     private final HttpClient client = HttpClient.newHttpClient();
@@ -101,7 +105,8 @@ class UserSecurityTest {
         assertThat(jwt.getClaimAsString("iss")).isEqualTo(BcubeJwt.ISSUER);
         assertThat(jwt.getAudience()).containsExactly(BcubeJwt.AUDIENCE);
         assertThat(jwt.getClaimAsStringList("roles")).containsExactly("ADMIN");
-        assertThat(jwt.getHeaders()).containsEntry("kid", "bcube-1");
+        // The configured key ID (JWT_KEY_ID, may differ per machine), so the right public key is picked.
+        assertThat(jwt.getHeaders()).containsEntry("kid", jwtSigningKey.getKeyID());
     }
 
     @Test
@@ -123,5 +128,15 @@ class UserSecurityTest {
 
         assertThat(response.statusCode()).isEqualTo(302);
         assertThat(response.headers().firstValue("Location").orElse("")).startsWith("https://accounts.google.com/");
+    }
+
+    /** Wrong URLs are the client's mistake: 404/405, never 500 (see bcube-security ClientErrors). */
+    @Test
+    void wrongUrlsAreClientErrorsNotServerErrors() throws Exception {
+        HttpResponse<String> notANumber = send("GET", "/api/users/abc", token("ADMIN")); // matches /{id}
+        assertThat(notANumber.statusCode()).isEqualTo(404);
+        assertThat(notANumber.body()).contains("Nicht gefunden"); // still the API's usual JSON envelope
+        assertThat(send("GET", "/api/users/1/does-not-exist", token("ADMIN")).statusCode()).isEqualTo(404);
+        assertThat(send("GET", "/api/auth/login", null).statusCode()).isEqualTo(405);
     }
 }
