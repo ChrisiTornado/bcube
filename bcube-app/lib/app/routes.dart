@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static const calendar = '/calendar';
   static const settings = '/settings';
 
+  /// Below the studios tab, so back returns to the list.
+  static String studioDetail(int id) => '$studios/$id';
+  static String studioCheckout(int id) => '$studios/$id/book';
+
   // Admin shell.
   static const adminPrefix = '/admin';
   static const adminStudios = '/admin/studios';

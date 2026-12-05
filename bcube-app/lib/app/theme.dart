@@ -106,8 +106,11 @@ ThemeData buildBcubeTheme() {
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
+        // 11 pt with tighter spacing: five tabs leave ~75 pt each on a 375 pt phone, and
+        // "Einstellungen" must stay on one line (checked on devices by integration_test/auth_flow_test.dart).
         (states) => TextStyle(
-          fontSize: 12,
+          fontSize: 11,
+          letterSpacing: -0.2,
           fontWeight: FontWeight.w600,
           color: states.contains(WidgetState.selected) ? BcubeColors.accent : BcubeColors.textSecondary,
         ),

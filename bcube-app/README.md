@@ -85,7 +85,7 @@ CI (`.github/workflows/app.yml`) fails if the committed output is stale.
 fvm flutter analyze
 fvm flutter test
 fvm flutter test integration_test -d <device-id> --dart-define-from-file=env/dev.json  # on a device, see integration_test/README.md
-dart format lib test integration_test  # 120 columns (analysis_options.yaml)
+tool/format.sh               # 120 columns; skips generated files (build_runner writes them at 80)
 ```
 
 ## Structure
@@ -135,15 +135,27 @@ Follow these so the phases stay consistent and nothing is written twice:
 | Feedback after navigating | `showAppMessage(ref, message)` (app-wide snackbar) | `app/app_messenger.dart` |
 | Auth-style screen | `AuthFormLayout` (badge, card, footer, back button) | `features/auth/presentation/widgets/` |
 | Dates / times | `ViennaTime` (never `DateTime.parse` + `.toLocal()`) | `core/time/vienna_time.dart` |
+| A calendar day (`LocalDate`) | `CalendarDate` (`key` = `yyyy-MM-dd`, `bookingFormat` = `dd.MM.yyyy`, `atMinutes` = Vienna instant); never a `DateTime` at midnight | `core/time/calendar_date.dart` |
+| "Now" in logic | `ref.read(clockProvider)()`, so tests can fix the time (`testOverrides(now: ...)`) | `core/time/clock.dart` |
+| Money, durations | `formatEuro(cents)`, `formatDuration(l10n, minutes)`, `priceCents(rate, minutes)` | `shared/format/formatters.dart` |
+| Month calendar | `MonthCalendar` (selection, disabled days, markers) - also for the calendar tabs | `shared/widgets/month_calendar.dart` |
+| Studio images | `StudioImage(path: studio.thumbnailUrl)` (cached; relative URLs resolved by `apiUrlResolverProvider`) | `features/studios/presentation/widgets/` |
+| Studio descriptions | `MarkdownText` (the web's subset: paragraphs, lists, bold, italic) | `shared/widgets/markdown_text.dart` |
+| Free / taken booking times | `BookingAvailability` (pure Dart, tested) | `features/studios/domain/` |
 | Colours, spacing, text | `BcubeColors`, `BcubeSpacing`, `BcubeRadius`, `BcubeTextStyles` (no inline colours) | `app/theme.dart` |
 | UI texts | `lib/l10n/app_de.arb`, then `flutter gen-l10n` | |
 | A new MaterialApp (e.g. in a widget test) | `localizationsDelegates: appLocalizationsDelegates`, `locale: appLocale` (not the generated `AppLocalizations.localizationsDelegates`) | `app/localization.dart` |
 | A new tab | add it to `AppTab` (path, icon, label) and to `_screenFor` in `app/router.dart` | |
+| A screen pushed in a tab | path helper in `AppRoutes` (e.g. `studioDetail(id)`), route in `_childRoutesFor` in `app/router.dart` | |
 | Admin-only routes | under `/admin/...`; `resolveRedirect` keeps users out | `app/routes.dart` |
 
 Tests: pure logic in `test/<layer>/`; repositories against `FakeHttpAdapter` + `fakeApiClient`
 (`test/helpers/fake_http.dart`, answers per `"METHOD /path"` and records requests); whole-app flows with
 `pumpApp` + `tapButton` (`test/helpers/pump_app.dart`) and the overrides/mocks in `test/helpers/fakes.dart`.
+
+**Buttons and semantics.** `BcubePrimaryButton`/`BcubeSecondaryButton` are their own semantics
+node (`container: true`); without it a screen reader announces the whole surrounding card as one
+button. Find them in tests with `find.bySemanticsLabel(label)` / `tapButton`.
 
 **Cards.** `BcubeCard` paints with `Material`, so `ListTile`s and ink effects work inside it; do not
 wrap list content in another coloured `DecoratedBox`.

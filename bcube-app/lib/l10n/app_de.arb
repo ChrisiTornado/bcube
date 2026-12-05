@@ -117,5 +117,86 @@
   "errorTooManyRequests": "Zu viele Anfragen in kurzer Zeit. Bitte versuche es gleich erneut.",
   "errorServer": "Der Server ist momentan nicht verfügbar.",
   "errorDecoding": "Die Serverdaten konnten nicht verarbeitet werden.",
-  "errorUnknown": "Die Anfrage konnte nicht abgeschlossen werden."
+  "errorUnknown": "Die Anfrage konnte nicht abgeschlossen werden.",
+  "studiosLoading": "Cubes werden geladen …",
+  "studiosEmptyTitle": "Noch keine Cubes",
+  "studiosEmptyMessage": "Sobald ein Cube buchbar ist, findest du ihn hier.",
+  "pricePerHour": "{price} / Std.",
+  "@pricePerHour": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "studioAbout": "Über den Cube",
+  "studioImageSemantics": "Bild {index} von {count}",
+  "@studioImageSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioCloseImage": "Schließen",
+  "calendarPreviousMonth": "Vorheriger Monat",
+  "calendarNextMonth": "Nächster Monat",
+  "bookingSectionTitle": "Termin wählen",
+  "bookingFrom": "Von",
+  "bookingUntil": "Bis",
+  "bookingBookedTimes": "Bereits belegt",
+  "bookingDayFree": "An diesem Tag ist noch alles frei.",
+  "bookingAvailabilityError": "Belegte Zeiten konnten nicht geladen werden. Ohne sie kann nicht gebucht werden.",
+  "bookingProblemDayInPast": "Buchungen in der Vergangenheit sind nicht möglich.",
+  "bookingProblemFullyBooked": "Dieser Tag ist bereits ausgebucht.",
+  "bookingProblemEndNotAfterStart": "Die Endzeit muss nach der Startzeit liegen.",
+  "bookingProblemStartInPast": "Diese Startzeit liegt bereits in der Vergangenheit.",
+  "bookingProblemOverlap": "Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.",
+  "bookingNotBookable": "Dieser Cube kann gerade nicht gebucht werden.",
+  "bookingContinue": "Weiter",
+  "bookingPickTime": "{label} wählen",
+  "@bookingPickTime": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} Std.",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} Min.",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutTitle": "Buchung prüfen",
+  "checkoutStudio": "Cube",
+  "checkoutDate": "Datum",
+  "checkoutTime": "Uhrzeit",
+  "checkoutDuration": "Dauer",
+  "checkoutTotal": "Gesamt",
+  "checkoutBook": "Jetzt buchen",
+  "checkoutPaymentTitle": "Zahlung erforderlich",
+  "checkoutPaymentMessage": "Die Buchung ist angelegt und wartet auf die Zahlung über {amount}. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.",
+  "@checkoutPaymentMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutDiscard": "Buchung verwerfen",
+  "checkoutDiscarded": "Die Buchung wurde verworfen."
 }

@@ -1,0 +1,139 @@
+import '../../../core/models/booking.dart';
+import '../../../core/time/calendar_date.dart';
+import '../../../core/time/vienna_time.dart';
+
+/// Why a chosen time range cannot be booked.
+enum BookingRangeProblem { dayInPast, fullyBooked, endNotAfterStart, startInPast, overlap }
+
+/// Which times of a cube are free, from its occupied slots. Port of the iOS
+/// `StudioDetailViewModel` / web `booking-time-picker` rules:
+///
+/// - times are quarter hours of one Vienna day, `00:00` ... `23:45` (the backend takes `HH:mm`
+///   on the booking's date, so a booking cannot run past 23:45);
+/// - a range must start in the future and end after it starts;
+/// - it may not overlap a blocking booking ([BookingStatus.blocking]); touching is fine
+///   (10:00–12:00 next to 12:00–14:00).
+///
+/// All methods take `now` so they are deterministic in tests.
+class BookingAvailability {
+  BookingAvailability(Iterable<BookedSlot> slots) : _byDay = _group(slots);
+
+  static const slotMinutes = 15;
+  static const lastSlot = 23 * 60 + 45;
+
+  /// Every selectable time: 0, 15, ..., 23:45.
+  static final List<int> allSlots = [for (var minutes = 0; minutes <= lastSlot; minutes += slotMinutes) minutes];
+
+  static const defaultStart = 12 * 60;
+  static const defaultEnd = 15 * 60;
+
+  final Map<CalendarDate, List<_Range>> _byDay;
+
+  static Map<CalendarDate, List<_Range>> _group(Iterable<BookedSlot> slots) {
+    final byDay = <CalendarDate, List<_Range>>{};
+    for (final slot in slots.where((slot) => slot.status.isBlocking)) {
+      final range = _Range.of(slot);
+      if (range != null) (byDay[slot.date] ??= []).add(range);
+    }
+    for (final ranges in byDay.values) {
+      ranges.sort((a, b) => a.start.compareTo(b.start));
+    }
+    return byDay;
+  }
+
+  /// Days with at least one blocking booking (calendar markers).
+  Set<CalendarDate> get daysWithBookings => _byDay.keys.toSet();
+
+  /// The blocking bookings of [day], sorted by start.
+  List<BookedSlot> bookingsOn(CalendarDate day) => [for (final range in _byDay[day] ?? const <_Range>[]) range.slot];
+
+  /// Valid end times for a range starting at [start] on [day].
+  List<int> endSlotsFor(CalendarDate day, int start, {required DateTime now}) {
+    if (!_startsInFuture(day, start, now)) return const [];
+    final ranges = _byDay[day] ?? const <_Range>[];
+    // The first booking that starts at or after [start] caps the range; one that contains
+    // [start] blocks it entirely.
+    var limit = lastSlot;
+    for (final range in ranges) {
+      if (range.start <= start && range.end > start) return const [];
+      if (range.start >= start && range.start < limit) limit = range.start;
+    }
+    return [
+      for (final end in allSlots)
+        if (end > start && end <= limit) end,
+    ];
+  }
+
+  /// Start times on [day] that leave at least one valid end time.
+  List<int> startSlotsFor(CalendarDate day, {required DateTime now}) => [
+    for (final start in allSlots)
+      if (endSlotsFor(day, start, now: now).isNotEmpty) start,
+  ];
+
+  /// No range can be booked on [day] any more (all taken, or the rest of today is).
+  bool isFullyBooked(CalendarDate day, {required DateTime now}) => startSlotsFor(day, now: now).isEmpty;
+
+  /// Whether [day] can be picked at all: not in the past and not fully booked.
+  bool isSelectable(CalendarDate day, {required DateTime now}) =>
+      !day.isBefore(CalendarDate.ofInstant(now)) && !isFullyBooked(day, now: now);
+
+  /// The first problem with booking [start]–[end] on [day], or null if it can be booked.
+  BookingRangeProblem? problemWith(CalendarDate day, int start, int end, {required DateTime now}) {
+    if (day.isBefore(CalendarDate.ofInstant(now))) return BookingRangeProblem.dayInPast;
+    if (isFullyBooked(day, now: now)) return BookingRangeProblem.fullyBooked;
+    if (end <= start) return BookingRangeProblem.endNotAfterStart;
+    if (!_startsInFuture(day, start, now)) return BookingRangeProblem.startInPast;
+    final overlaps = (_byDay[day] ?? const <_Range>[]).any((range) => range.start < end && start < range.end);
+    if (overlaps) return BookingRangeProblem.overlap;
+    return null;
+  }
+
+  /// A sensible range to preselect on [day]: 12:00–15:00 when free (as iOS and web do).
+  /// Otherwise the longest range up to three hours, and among equally long ones the one
+  /// starting closest to 12:00 (later wins a tie) - not 00:00 just because it is free first.
+  ({int start, int end})? suggestedRange(CalendarDate day, {required DateTime now}) {
+    if (problemWith(day, defaultStart, defaultEnd, now: now) == null) return (start: defaultStart, end: defaultEnd);
+    const maxMinutes = defaultEnd - defaultStart;
+    ({int start, int end})? best;
+    for (final start in startSlotsFor(day, now: now)) {
+      final end = endSlotsFor(day, start, now: now).lastWhere((end) => end - start <= maxMinutes);
+      final candidate = (start: start, end: end);
+      if (best == null || _better(candidate, best)) best = candidate;
+    }
+    return best;
+  }
+
+  static bool _better(({int start, int end}) a, ({int start, int end}) b) {
+    final length = (a.end - a.start).compareTo(b.end - b.start);
+    if (length != 0) return length > 0;
+    return (a.start - defaultStart).abs() <= (b.start - defaultStart).abs();
+  }
+
+  static bool _startsInFuture(CalendarDate day, int start, DateTime now) => day.atMinutes(start).isAfter(now);
+}
+
+/// A blocking booking as minutes of its Vienna day.
+class _Range {
+  _Range(this.slot, this.start, this.end);
+
+  final BookedSlot slot;
+  final int start;
+  final int end;
+
+  static _Range? of(BookedSlot slot) {
+    final start = _minutesOn(slot.date, slot.start);
+    final end = _minutesOn(slot.date, slot.end);
+    if (start == null || end == null || end <= start) return null;
+    return _Range(slot, start, end);
+  }
+
+  /// Minutes after midnight of [day]; instants before or after that day clamp to 0 / 24:00.
+  static int? _minutesOn(CalendarDate day, DateTime instant) {
+    final dayOfInstant = CalendarDate.ofInstant(instant);
+    if (dayOfInstant.isBefore(day)) return 0;
+    if (dayOfInstant.isAfter(day)) return 24 * 60;
+    // Wall-clock minutes, not the time since midnight: they differ on DST change days.
+    final vienna = ViennaTime.inVienna(instant);
+    return vienna.hour * 60 + vienna.minute;
+  }
+}

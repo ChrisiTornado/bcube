@@ -42,8 +42,8 @@ jobs:
           git diff --exit-code -- lib || {
             echo "::error::Generated files are out of date: run 'flutter gen-l10n' and 'dart run build_runner build' and commit the result"; exit 1; }
 
-      - name: Formatting (120 columns, see analysis_options.yaml)
-        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - name: Formatting (120 columns, see analysis_options.yaml; generated files excluded)
+        run: tool/format.sh --check
 
       - run: flutter analyze
 

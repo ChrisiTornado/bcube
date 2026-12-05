@@ -296,4 +296,125 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Die Anfrage konnte nicht abgeschlossen werden.';
+
+  @override
+  String get studiosLoading => 'Cubes werden geladen …';
+
+  @override
+  String get studiosEmptyTitle => 'Noch keine Cubes';
+
+  @override
+  String get studiosEmptyMessage => 'Sobald ein Cube buchbar ist, findest du ihn hier.';
+
+  @override
+  String pricePerHour(String price) {
+    return '$price / Std.';
+  }
+
+  @override
+  String get studioAbout => 'Über den Cube';
+
+  @override
+  String studioImageSemantics(int index, int count) {
+    return 'Bild $index von $count';
+  }
+
+  @override
+  String get studioCloseImage => 'Schließen';
+
+  @override
+  String get calendarPreviousMonth => 'Vorheriger Monat';
+
+  @override
+  String get calendarNextMonth => 'Nächster Monat';
+
+  @override
+  String get bookingSectionTitle => 'Termin wählen';
+
+  @override
+  String get bookingFrom => 'Von';
+
+  @override
+  String get bookingUntil => 'Bis';
+
+  @override
+  String get bookingBookedTimes => 'Bereits belegt';
+
+  @override
+  String get bookingDayFree => 'An diesem Tag ist noch alles frei.';
+
+  @override
+  String get bookingAvailabilityError =>
+      'Belegte Zeiten konnten nicht geladen werden. Ohne sie kann nicht gebucht werden.';
+
+  @override
+  String get bookingProblemDayInPast => 'Buchungen in der Vergangenheit sind nicht möglich.';
+
+  @override
+  String get bookingProblemFullyBooked => 'Dieser Tag ist bereits ausgebucht.';
+
+  @override
+  String get bookingProblemEndNotAfterStart => 'Die Endzeit muss nach der Startzeit liegen.';
+
+  @override
+  String get bookingProblemStartInPast => 'Diese Startzeit liegt bereits in der Vergangenheit.';
+
+  @override
+  String get bookingProblemOverlap => 'Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.';
+
+  @override
+  String get bookingNotBookable => 'Dieser Cube kann gerade nicht gebucht werden.';
+
+  @override
+  String get bookingContinue => 'Weiter';
+
+  @override
+  String bookingPickTime(String label) {
+    return '$label wählen';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours Std.';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String get checkoutTitle => 'Buchung prüfen';
+
+  @override
+  String get checkoutStudio => 'Cube';
+
+  @override
+  String get checkoutDate => 'Datum';
+
+  @override
+  String get checkoutTime => 'Uhrzeit';
+
+  @override
+  String get checkoutDuration => 'Dauer';
+
+  @override
+  String get checkoutTotal => 'Gesamt';
+
+  @override
+  String get checkoutBook => 'Jetzt buchen';
+
+  @override
+  String get checkoutPaymentTitle => 'Zahlung erforderlich';
+
+  @override
+  String checkoutPaymentMessage(String amount) {
+    return 'Die Buchung ist angelegt und wartet auf die Zahlung über $amount. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.';
+  }
+
+  @override
+  String get checkoutDiscard => 'Buchung verwerfen';
+
+  @override
+  String get checkoutDiscarded => 'Die Buchung wurde verworfen.';
 }

@@ -1,0 +1,68 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/booking.dart';
+import '../models/studio.dart';
+import '../models/user.dart';
+import '../network/api_client.dart';
+import '../network/api_envelope.dart';
+import '../network/api_providers.dart';
+import '../time/calendar_date.dart';
+
+/// `/api/bookings` (booking-service).
+class BookingRepository {
+  BookingRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Occupied ranges of a cube, all statuses (filter with [BookingStatus.isBlocking]). Public.
+  Future<List<BookedSlot>> getBookedSlots(int studioId) async {
+    final envelope = await _api.get(
+      '/api/bookings/studio/$studioId/slots',
+      authenticated: false,
+      decode: (data) => asJsonList(data, BookedSlot.fromJson),
+    );
+    return envelope.data;
+  }
+
+  /// Books [studio] on [date] from [startMinutes] to [endMinutes] (Vienna wall clock).
+  ///
+  /// Returns the booking and the backend message (`"<Studio> erfolgreich gebucht"`). The booking
+  /// is CONFIRMED when nothing is owed; otherwise PENDING with [BookingDetails.clientSecret].
+  Future<({BookingDetails booking, String message})> createBooking({
+    required User user,
+    required Studio studio,
+    required CalendarDate date,
+    required int startMinutes,
+    required int endMinutes,
+    String? voucherCode,
+  }) async {
+    final smartlockId = studio.smartlockId;
+    if (smartlockId == null) throw StateError('Studio ${studio.id} has no smart lock');
+    final envelope = await _api.post(
+      '/api/bookings',
+      body: {
+        'userID': user.id,
+        'studioID': studio.id,
+        'smartlockID': smartlockId,
+        'date': date.bookingFormat,
+        'startTime': formatMinutes(startMinutes),
+        'endTime': formatMinutes(endMinutes),
+        if (voucherCode != null && voucherCode.trim().isNotEmpty) 'voucherCode': voucherCode.trim(),
+      },
+      decode: (data) => BookingDetails.fromJson(asJsonMap(data)),
+    );
+    return (booking: envelope.data, message: envelope.message);
+  }
+
+  /// Cancels a booking; returns the backend message (it mentions the refund, if any).
+  Future<String> cancelBooking(int id) async {
+    final envelope = await _api.delete('/api/bookings/$id', decode: ignoreData);
+    return envelope.message;
+  }
+}
+
+/// `HH:mm` for minutes after midnight.
+String formatMinutes(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+
+final bookingRepositoryProvider = Provider<BookingRepository>((ref) => BookingRepository(ref.watch(apiClientProvider)));

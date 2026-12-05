@@ -654,6 +654,222 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Anfrage konnte nicht abgeschlossen werden.'**
   String get errorUnknown;
+
+  /// No description provided for @studiosLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Cubes werden geladen …'**
+  String get studiosLoading;
+
+  /// No description provided for @studiosEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Cubes'**
+  String get studiosEmptyTitle;
+
+  /// No description provided for @studiosEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sobald ein Cube buchbar ist, findest du ihn hier.'**
+  String get studiosEmptyMessage;
+
+  /// No description provided for @pricePerHour.
+  ///
+  /// In de, this message translates to:
+  /// **'{price} / Std.'**
+  String pricePerHour(String price);
+
+  /// No description provided for @studioAbout.
+  ///
+  /// In de, this message translates to:
+  /// **'Über den Cube'**
+  String get studioAbout;
+
+  /// No description provided for @studioImageSemantics.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild {index} von {count}'**
+  String studioImageSemantics(int index, int count);
+
+  /// No description provided for @studioCloseImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get studioCloseImage;
+
+  /// No description provided for @calendarPreviousMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Monat'**
+  String get calendarPreviousMonth;
+
+  /// No description provided for @calendarNextMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Monat'**
+  String get calendarNextMonth;
+
+  /// No description provided for @bookingSectionTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Termin wählen'**
+  String get bookingSectionTitle;
+
+  /// No description provided for @bookingFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von'**
+  String get bookingFrom;
+
+  /// No description provided for @bookingUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get bookingUntil;
+
+  /// No description provided for @bookingBookedTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereits belegt'**
+  String get bookingBookedTimes;
+
+  /// No description provided for @bookingDayFree.
+  ///
+  /// In de, this message translates to:
+  /// **'An diesem Tag ist noch alles frei.'**
+  String get bookingDayFree;
+
+  /// No description provided for @bookingAvailabilityError.
+  ///
+  /// In de, this message translates to:
+  /// **'Belegte Zeiten konnten nicht geladen werden. Ohne sie kann nicht gebucht werden.'**
+  String get bookingAvailabilityError;
+
+  /// No description provided for @bookingProblemDayInPast.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungen in der Vergangenheit sind nicht möglich.'**
+  String get bookingProblemDayInPast;
+
+  /// No description provided for @bookingProblemFullyBooked.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Tag ist bereits ausgebucht.'**
+  String get bookingProblemFullyBooked;
+
+  /// No description provided for @bookingProblemEndNotAfterStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Endzeit muss nach der Startzeit liegen.'**
+  String get bookingProblemEndNotAfterStart;
+
+  /// No description provided for @bookingProblemStartInPast.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Startzeit liegt bereits in der Vergangenheit.'**
+  String get bookingProblemStartInPast;
+
+  /// No description provided for @bookingProblemOverlap.
+  ///
+  /// In de, this message translates to:
+  /// **'Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.'**
+  String get bookingProblemOverlap;
+
+  /// No description provided for @bookingNotBookable.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Cube kann gerade nicht gebucht werden.'**
+  String get bookingNotBookable;
+
+  /// No description provided for @bookingContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get bookingContinue;
+
+  /// No description provided for @bookingPickTime.
+  ///
+  /// In de, this message translates to:
+  /// **'{label} wählen'**
+  String bookingPickTime(String label);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} Std.'**
+  String durationHours(int hours);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'{minutes} Min.'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung prüfen'**
+  String get checkoutTitle;
+
+  /// No description provided for @checkoutStudio.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube'**
+  String get checkoutStudio;
+
+  /// No description provided for @checkoutDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get checkoutDate;
+
+  /// No description provided for @checkoutTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit'**
+  String get checkoutTime;
+
+  /// No description provided for @checkoutDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Dauer'**
+  String get checkoutDuration;
+
+  /// No description provided for @checkoutTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamt'**
+  String get checkoutTotal;
+
+  /// No description provided for @checkoutBook.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt buchen'**
+  String get checkoutBook;
+
+  /// No description provided for @checkoutPaymentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung erforderlich'**
+  String get checkoutPaymentTitle;
+
+  /// No description provided for @checkoutPaymentMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Buchung ist angelegt und wartet auf die Zahlung über {amount}. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.'**
+  String checkoutPaymentMessage(String amount);
+
+  /// No description provided for @checkoutDiscard.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung verwerfen'**
+  String get checkoutDiscard;
+
+  /// No description provided for @checkoutDiscarded.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Buchung wurde verworfen.'**
+  String get checkoutDiscarded;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

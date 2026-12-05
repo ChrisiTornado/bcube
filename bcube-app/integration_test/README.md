@@ -1,9 +1,16 @@
 # On-device tests
 
-`auth_flow_test.dart` runs the real app on a simulator, emulator or phone against a running dev
-stack, without mocks: real HTTP, Keychain/Keystore, navigation and page transitions. It covers
-register → relaunch (session restored from secure storage) → logout → wrong password → login →
-relaunch while signed out → password reset step 1.
+These tests run the real app on a simulator, emulator or phone against a running dev stack,
+without mocks: real HTTP, Keychain/Keystore, navigation, page transitions and real fonts.
+
+- `auth_flow_test.dart`: register → relaunch (session restored from secure storage) → logout →
+  wrong password → login → relaunch while signed out → password reset step 1; also checks that no
+  tab label wraps (only measurable with real fonts).
+- `booking_flow_test.dart`: studio list → detail → preselected range → checkout → book. A paid cube
+  answers "payment due" (PENDING); the test then discards it, which cancels the booking.
+
+Shared helpers (`launch`, `waitFor`, `type`, `scrollTo`, `registerFreshAccount`, ...) are in
+`helpers.dart`.
 
 ```bash
 docker compose up -d                       # repo root: full stack on localhost:4200

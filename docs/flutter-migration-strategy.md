@@ -1,13 +1,14 @@
 # Strategy: Rebuild `bcube-ios` as a Flutter app
 
-Status: phases 1–2 done and tested on simulator/emulator · 2026-12-05
+Status: phases 1–3 done and tested on simulator/emulator · 2026-12-05
 
 ## Progress
 
 | Phase | State | Notes |
 | --- | --- | --- |
-| 1 Foundation | Dart side done; native builds not yet verified | `bcube-app/` created with Flutter 3.50. Done: env/base URL, Dio client, session restore/login/logout, both role shells, theme and shared widgets, German l10n, CI workflow. 56 tests, analyzer clean. Still open: run on an iPhone and an Android device (this Mac has no full Xcode and no Android SDK) |
-| 2 Auth | Dart side and backend done; native not yet verified | Register (with AGB), password reset (email → 6-digit code with paste/autofill → new password with the reset token), Google sign-in via the backend flow (`?client=app` → `at.bcube.app://oauth-callback`, user-service change + 7 unit tests), mandatory complete-profile after Google, success/error messages from the backend. Flutter version pinned with FVM (`.fvmrc`, 3.50.1). 92 app tests. Verified natively 2026-12-05: on-device flow (`integration_test/`) passes on the iOS 26 simulator (iPhone 17 Pro) and the Android 17 emulator against the local stack; release APK starts standalone. Root screens (splash/login/shells) now fade instead of sliding in. Open: Google round trip (needs `GOOGLE_CLIENT_SECRET` locally), reset code by mail (needs `SPRING_MAIL_*`), a real phone |
+| 1 Foundation | Done; verified on simulator/emulator | `bcube-app/` created with Flutter 3.50. Done: env/base URL, Dio client, session restore/login/logout, both role shells, theme and shared widgets, German l10n, CI workflow. 56 tests, analyzer clean. Runs on the iOS simulator and the Android emulator (verified 2026-12-05) |
+| 2 Auth | Done; verified on simulator/emulator | Register (with AGB), password reset (email → 6-digit code with paste/autofill → new password with the reset token), Google sign-in via the backend flow (`?client=app` → `at.bcube.app://oauth-callback`, user-service change + 7 unit tests), mandatory complete-profile after Google, success/error messages from the backend. Flutter version pinned with FVM (`.fvmrc`, 3.50.1). 92 app tests. Verified natively 2026-12-05: on-device flow (`integration_test/`) passes on the iOS 26 simulator (iPhone 17 Pro) and the Android 17 emulator against the local stack; release APK starts standalone. Root screens (splash/login/shells) now fade instead of sliding in. Open: Google round trip (needs `GOOGLE_CLIENT_SECRET` locally), reset code by mail (needs `SPRING_MAIL_*`), a real phone |
+| 3 Studios & booking | Done; tested on simulator/emulator | Paged studio list (cached thumbnails, price), detail with swipeable gallery + full-screen zoom, Markdown description, month calendar with taken days, quarter-hour picker that only offers free times, checkout with price, `POST /api/bookings` (now incl. `smartlockID`, which the iOS app never sent). Availability rules ported to pure Dart (`BookingAvailability`, DST-safe, 10 tests); suggestion = longest free range up to 3 h nearest noon (iOS/web: fixed 12:00–15:00). A booking that needs payment is shown as such and discarded on leave until phase 4 adds the card step. On-device booking test passes on both platforms against the real stack (booking created PENDING with a Stripe secret, then cancelled). Also fixed: buttons merged their card's text into one screen-reader node; "Einstellungen" tab label wrapped. Note: `/api/studios/page` still sends every image as base64 (~120 KB per studio) although the app only uses the URLs - worth a lighter list DTO in studio-service |
 
 Deviation from §3: the `.dev` app ID comes from the **build mode** (debug → `at.bcube.app.dev`), not from separate flavors. Which backend a build talks to comes from the `env/*.json` file. This avoids custom Xcode schemes and gives the same result.
 
@@ -147,12 +148,12 @@ About **9–10 weeks** for one developer part-time-to-full-time. Phases 3–6 ca
 
 ## 7. Parity checklist
 
-- [ ] Login / register / logout / session restore
-- [ ] Password reset: email → code → new password
-- [ ] Google sign-in + complete profile
-- [ ] Studio list with paging and filters
-- [ ] Studio detail with images
-- [ ] Booking: date, start/end slot, conflict validation, create
+- [x] Login / register / logout / session restore
+- [x] Password reset: email → code → new password
+- [x] Google sign-in + complete profile
+- [x] Studio list with paging (neither the web nor iOS has list filters; `/api/studios/filters` feeds the booking filters in phase 5)
+- [x] Studio detail with images
+- [x] Booking: date, start/end slot, conflict validation, create
 - [ ] Payment step (PaymentSheet, card verification, vouchers)
 - [ ] Booking list with filters + paging; details with access code; cancel (+ refund)
 - [ ] Calendar month view with booking markers + day list
@@ -160,7 +161,7 @@ About **9–10 weeks** for one developer part-time-to-full-time. Phases 3–6 ca
 - [ ] My Cube
 - [ ] Profile edit, delete account, payment history, invoices, legal
 - [ ] German texts; backend error messages shown
-- [ ] Dev server override (debug only)
+- [x] Dev server override (debug only)
 
 **Admin**
 - [ ] Role-based shell + route guard

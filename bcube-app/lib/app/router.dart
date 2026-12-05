@@ -10,6 +10,9 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/studios/presentation/booking_checkout_screen.dart';
+import '../features/studios/presentation/studio_detail_screen.dart';
+import '../features/studios/presentation/studios_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/splash_screen.dart';
 import 'app_tab.dart';
@@ -96,13 +99,33 @@ StatefulShellRoute _shell(List<AppTab> tabs) {
     branches: [
       for (final tab in tabs)
         StatefulShellBranch(
-          routes: [GoRoute(path: tab.path, builder: (_, _) => _screenFor(tab))],
+          routes: [GoRoute(path: tab.path, builder: (_, _) => _screenFor(tab), routes: _childRoutesFor(tab))],
         ),
     ],
   );
 }
 
 Widget _screenFor(AppTab tab) => switch (tab) {
+  AppTab.studios => const StudiosScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
   _ => PlaceholderTabScreen(tab: tab),
 };
+
+/// Screens pushed inside a tab. Paths are relative to the tab (see AppRoutes for the full ones).
+List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
+  AppTab.studios => [
+    GoRoute(
+      path: ':studioId',
+      builder: (_, state) => StudioDetailScreen(studioId: _studioId(state)),
+      routes: [
+        GoRoute(
+          path: 'book',
+          builder: (_, state) => BookingCheckoutScreen(studioId: _studioId(state)),
+        ),
+      ],
+    ),
+  ],
+  _ => const [],
+};
+
+int _studioId(GoRouterState state) => int.parse(state.pathParameters['studioId']!);

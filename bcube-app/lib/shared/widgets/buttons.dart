@@ -113,6 +113,9 @@ class _ButtonBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(BcubeRadius.md),
         onTap: onPressed,
         child: Semantics(
+          // Own node: without it the button role merges into the parent, and a screen reader
+          // reads a whole card (text and button) as one button.
+          container: true,
           button: true,
           enabled: onPressed != null,
           label: label,
