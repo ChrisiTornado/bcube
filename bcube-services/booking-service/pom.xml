@@ -79,23 +79,6 @@
 		</dependency>
 
 		<!-- Mints the short-lived internal JWT used for the payment-webhook -> access-service leg -->
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-api</artifactId>
-			<version>0.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-impl</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-jackson</artifactId>
-			<version>0.13.0</version>
-			<scope>runtime</scope>
-		</dependency>
 
 		<!-- env - springboot4-dotenv (not the plain spring-dotenv core artifact, which as of
 		     5.x has no Spring Boot integration at all and would silently stop loading .env) -->

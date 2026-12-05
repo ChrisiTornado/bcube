@@ -8,12 +8,12 @@ enough - `BcubeSecurityAutoConfiguration` sets everything up.
 
 | | |
 | --- | --- |
-| Security filter chain | stateless, no CSRF; `/error`, `/actuator/health/**`, OpenAPI are public; then the service's `AuthorizationRules`; everything else needs a valid JWT |
+| Security filter chain | stateless, no CSRF; `/error`, `/actuator/health/**`, OpenAPI are public; `/api/admin/**` needs `ROLE_ADMIN`; `/internal/**` needs `ROLE_INTERNAL`; then the service's `AuthorizationRules`; everything else needs a valid JWT |
 | JWT check | HS256 with `bcube.security.jwt-secret` (until RS256: then `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`) |
 | Roles | `roles` claim → `ROLE_*` (`RolesClaimAuthenticationConverter`) |
 | `RequestingUser` | `userId` + admin flag from the token, `requireSelfOrAdmin(...)` |
 | `RequestIdFilter` | `X-Request-Id` in MDC and response; `RequestIdFilter.propagate()` for outgoing `RestClient` calls |
-| `InternalKeyFilter` | when `bcube.security.internal-service-key` is set: a valid `X-Internal-Key` header authenticates with `ROLE_INTERNAL` |
+| `InternalKeyFilter` | when `bcube.security.internal-service-key` is set: a valid `X-Internal-Key` header on `/internal/**` authenticates with `ROLE_INTERNAL` (ignored on every other path) |
 | CORS | off unless `bcube.security.cors-allowed-origins` is set (the frontend calls every service same-origin) |
 
 ## Use in a service
@@ -42,3 +42,11 @@ AuthorizationRules studioAuthorizationRules() {
 
 Do not call `anyRequest()` in the rules - the shared chain adds `anyRequest().authenticated()` last,
 so every path a service does not mention is closed.
+
+## Server-to-server calls
+
+Endpoints that only other services call live under `/internal/**` (for example
+`/internal/notifications`, `/internal/users/{id}`, `/internal/bookings/{id}/payment-status`,
+`/internal/access`). The library requires `ROLE_INTERNAL` there, which only a valid
+`X-Internal-Key` gives; user tokens, even ADMIN ones, are rejected. The Ingress only routes
+`/api/**`, `/oauth2/**` and `/login/**`, so `/internal/**` is not reachable from outside.

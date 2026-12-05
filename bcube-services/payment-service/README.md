@@ -11,7 +11,7 @@ Stripe payments, webhooks, vouchers, invoices (PDF) and payment history.
 
 ## Authentication
 
-JWT validated in this service; `/api/admin/payments/vouchers/**` needs `ROLE_ADMIN`. The webhook is public but verifies Stripe's signature; callbacks to booking-service use `X-Internal-Key`.
+JWT validated in this service; `/api/admin/payments/vouchers/**` needs `ROLE_ADMIN`. The webhook is public but verifies Stripe's signature; calls to booking-service's and user-service's `/internal/**` endpoints use `X-Internal-Key`.
 The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration

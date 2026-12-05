@@ -6,7 +6,6 @@ import com.bcube.bookingservice.client.UserClient;
 import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
-import com.bcube.bookingservice.security.InternalTokenProvider;
 import com.bcube.bookingservice.service.dto.Classes.StudioDto;
 import com.bcube.bookingservice.service.dto.Classes.UserDto;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +42,6 @@ public class BookingReminderService {
     private final UserClient userClient;
     private final StudioClient studioClient;
     private final NotificationClient notificationClient;
-    private final InternalTokenProvider internalTokenProvider;
     private final Clock bookingClock;
 
     @Transactional
@@ -60,12 +58,11 @@ public class BookingReminderService {
             return;
         }
 
-        String systemToken = internalTokenProvider.generateSystemToken();
         int sentCount = 0;
 
         for (Booking booking : candidates) {
             try {
-                UserDto user = userClient.getUserById(booking.getUserId(), systemToken);
+                UserDto user = userClient.getUserByIdAsService(booking.getUserId());
                 StudioDto studio = studioClient.getStudioById(booking.getStudioId());
 
                 notificationClient.sendBookingReminder(

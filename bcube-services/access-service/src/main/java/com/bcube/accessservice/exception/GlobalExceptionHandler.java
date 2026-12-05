@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ApiResponse<>(ex.getMessage(), null), HttpStatus.BAD_REQUEST);
     }
 
-    /** Covers the X-Internal-Key check in AccessController (403) - without this it fell through
+    /** Covers ResponseStatusExceptions thrown by the service - without this they fell through
      * to Spring Boot's default error body instead of this API's normal ApiResponse envelope. */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> responseStatusException(ResponseStatusException ex) {

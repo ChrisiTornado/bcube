@@ -82,7 +82,7 @@ class ServiceClientsTest {
 
     private AccessCodeClient accessClient() {
         AccessCodeClient client = new AccessCodeClient(builder);
-        ReflectionTestUtils.setField(client, "accessServiceBaseUrl", base + "/api/access");
+        ReflectionTestUtils.setField(client, "accessServiceBaseUrl", base + "/internal/access");
         ReflectionTestUtils.setField(client, "internalServiceKey", "secret-key");
         return client;
     }
@@ -143,7 +143,7 @@ class ServiceClientsTest {
 
     @Test
     void accessCodeCallsCarryTheInternalKeyAndSendJson() {
-        stubs.put("/api/access", new Stub(200, "{\"message\":\"ok\",\"data\":{\"accessCode\":\"123456\"}}"));
+        stubs.put("/internal/access", new Stub(200, "{\"message\":\"ok\",\"data\":{\"accessCode\":\"123456\"}}"));
 
         var response = accessClient().generateAccessCode(new AccessRequest(5L, 1L, "2026-11-08T10:00", "2026-11-08T12:00"));
 
@@ -158,7 +158,7 @@ class ServiceClientsTest {
     void aMissingAccessCodeIsNullAndDeletingAMissingOneIsHarmless() {
         assertThat(accessClient().getAccessCode(42L)).isNull();
 
-        stubs.put("/api/access/42", new Stub(400, "{\"message\":\"Access code does not exist\",\"data\":null}"));
+        stubs.put("/internal/access/42", new Stub(400, "{\"message\":\"Access code does not exist\",\"data\":null}"));
         accessClient().deleteAccessCode(42L); // access-service reports a missing code as 400 - must not throw
     }
 

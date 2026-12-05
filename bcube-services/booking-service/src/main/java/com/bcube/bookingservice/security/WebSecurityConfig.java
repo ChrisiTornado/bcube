@@ -15,8 +15,6 @@ public class WebSecurityConfig {
     @Bean
     AuthorizationRules bookingAuthorizationRules() {
         return auth -> auth
-                // Internal: payment-service's callback, checked against X-Internal-Key in BookingController.
-                .requestMatchers(HttpMethod.PATCH, "/api/bookings/*/payment-status").permitAll()
                 // Anonymous occupancy of a studio for guests browsing the calendar.
                 .requestMatchers(HttpMethod.GET, "/api/bookings/studio/*/slots").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")

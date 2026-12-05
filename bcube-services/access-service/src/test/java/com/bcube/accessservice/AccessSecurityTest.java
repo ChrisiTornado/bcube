@@ -37,20 +37,20 @@ class AccessSecurityTest {
 
     @Test
     void withoutTheKeyEveryAccessRouteIsForbidden() throws Exception {
-        assertThat(status("GET", "/api/access/1")).isEqualTo(403);
-        assertThat(status("DELETE", "/api/access/1")).isEqualTo(403);
-        assertThat(status("POST", "/api/access")).isEqualTo(403);
+        assertThat(status("GET", "/internal/access/1")).isEqualTo(403);
+        assertThat(status("DELETE", "/internal/access/1")).isEqualTo(403);
+        assertThat(status("POST", "/internal/access")).isEqualTo(403);
     }
 
     @Test
     void aWrongKeyIsForbidden() throws Exception {
-        assertThat(status("GET", "/api/access/1", "X-Internal-Key", "nope")).isEqualTo(403);
+        assertThat(status("GET", "/internal/access/1", "X-Internal-Key", "nope")).isEqualTo(403);
     }
 
     @Test
     void theCorrectKeyReachesTheController() throws Exception {
         // 400: the controller ran and reported that code 1 does not exist (not a security rejection).
-        assertThat(status("GET", "/api/access/1", "X-Internal-Key", KEY)).isEqualTo(400);
+        assertThat(status("GET", "/internal/access/1", "X-Internal-Key", KEY)).isEqualTo(400);
     }
 
     @Test

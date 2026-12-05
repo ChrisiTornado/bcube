@@ -33,10 +33,10 @@ import java.util.List;
  *     <li>public: {@code /error}, {@code /actuator/health/**} (Kubernetes probes), OpenAPI/Swagger
  *         (only served when springdoc is enabled, off in the docker profile)</li>
  *     <li>{@code /api/admin/**} needs {@code ROLE_ADMIN}</li>
+ *     <li>{@code /internal/**} needs {@code ROLE_INTERNAL}: a valid {@code X-Internal-Key}
+ *         ({@link InternalKeyFilter}, active when {@code bcube.security.internal-service-key} is set)</li>
  *     <li>then the service's own {@link AuthorizationRules}</li>
  *     <li>everything else needs a valid JWT ({@code anyRequest().authenticated()})</li>
- *     <li>optional {@code X-Internal-Key} authentication ({@link InternalKeyFilter}) when
- *         {@code bcube.security.internal-service-key} is set</li>
  *     <li>optional CORS when {@code bcube.security.cors-allowed-origins} is set</li>
  * </ul>
  * A service that needs a separate chain for some paths (user-service's Google login) declares its
@@ -62,6 +62,9 @@ public class BcubeSecurityAutoConfiguration {
     /** Always ADMIN only, in every service. */
     private static final String ADMIN_PATHS = "/api/admin/**";
 
+    /** Always internal-key only, in every service. */
+    private static final String INTERNAL_PATHS = InternalKeyFilter.PATH_PREFIX + "**";
+
     @Bean
     @Order(Ordered.LOWEST_PRECEDENCE - 100)
     SecurityFilterChain bcubeSecurityFilterChain(HttpSecurity http,
@@ -77,6 +80,9 @@ public class BcubeSecurityAutoConfiguration {
                     // What the API gateway used to enforce centrally. Listed before the service's
                     // rules, so a service cannot accidentally open an admin path (first match wins).
                     auth.requestMatchers(ADMIN_PATHS).hasRole("ADMIN");
+                    // Server-to-server endpoints: only callers with the internal key. Never routed
+                    // by the Ingress (it only routes /api/**), so unreachable from outside anyway.
+                    auth.requestMatchers(INTERNAL_PATHS).hasRole(InternalKeyFilter.ROLE);
                     serviceRules.orderedStream().forEach(rules -> rules.configure(auth));
                     if (properties.denyUnmatched()) {
                         auth.anyRequest().denyAll();

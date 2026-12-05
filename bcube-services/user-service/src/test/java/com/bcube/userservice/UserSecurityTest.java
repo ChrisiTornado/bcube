@@ -78,6 +78,24 @@ class UserSecurityTest {
     }
 
     @Test
+    void internalUserLookupNeedsTheInternalKey() throws Exception {
+        HttpRequest withKey = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/internal/users/999"))
+                .header("X-Internal-Key", "test-internal-key").GET().build();
+
+        assertThat(send("GET", "/internal/users/999", null).statusCode()).isIn(401, 403);
+        // Even an admin user cannot call internal endpoints.
+        assertThat(send("GET", "/internal/users/999", token("ADMIN")).statusCode()).isEqualTo(403);
+        assertThat(client.send(withKey, HttpResponse.BodyHandlers.discarding()).statusCode()).isNotIn(401, 403);
+    }
+
+    @Test
+    void notificationsAreInternalOnly() throws Exception {
+        assertThat(send("POST", "/internal/notifications/booking-confirmed", token("USER")).statusCode()).isEqualTo(403);
+        // The old public path no longer exists as an open route.
+        assertThat(send("POST", "/api/notifications/booking-confirmed", null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
     void googleSignInStillRedirectsToGoogle() throws Exception {
         HttpResponse<String> response = send("GET", "/oauth2/authorization/google", null);
 

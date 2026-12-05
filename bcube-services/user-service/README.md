@@ -7,11 +7,11 @@ Registration, login (local and Google OAuth2), JWT issuing, password reset, user
 | Port | `8081` |
 | Database | PostgreSQL `bcube_user_service` (local dev: `localhost:5433`, started by `bcube-services/docker-compose.yml`) |
 | Calls | payment-service (welcome voucher on registration), booking-service (open bookings before a user is deleted). |
-| Called by | the frontend (routed by the Ingress / dev proxy: `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2`, `/login`); booking- and payment-service call `/api/notifications` with the internal key. |
+| Called by | the frontend (routed by the Ingress / dev proxy: `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2`, `/login`); booking- and payment-service call `/internal/notifications` and `/internal/users/{id}` with the internal key. |
 
 ## Authentication
 
-Issues the HS256 JWTs every other service validates. `/api/auth/**` is public; `/api/admin/**` needs `ROLE_ADMIN`; `/api/notifications/**` is checked against `X-Internal-Key`. Login and the reset flow are rate limited per e-mail (429).
+Issues the HS256 JWTs every other service validates. `/api/auth/**` is public; `/api/admin/**` needs `ROLE_ADMIN`; `/internal/**` (notifications, user lookup for services) needs `X-Internal-Key`. Login and the reset flow are rate limited per e-mail (429).
 The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration

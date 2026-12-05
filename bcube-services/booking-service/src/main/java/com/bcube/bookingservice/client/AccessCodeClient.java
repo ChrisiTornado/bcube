@@ -23,7 +23,7 @@ public class AccessCodeClient {
     @Value("${access-service.base-url}")
     private String accessServiceBaseUrl;
 
-    @Value("${internal.service-key}")
+    @Value("${bcube.security.internal-service-key}")
     private String internalServiceKey;
 
     private final RestClient.Builder restClientBuilder;

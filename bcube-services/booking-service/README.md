@@ -6,12 +6,12 @@ Bookings, cancellations, calendar/slot data, reminders and abuse protection per 
 | --- | --- |
 | Port | `8083` |
 | Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5435`, started by `bcube-services/docker-compose.yml`) |
-| Calls | studio-service (`/summary`), user-service (notifications), payment-service (charges, refunds), access-service (door codes). |
-| Called by | the frontend (routed by the Ingress / dev proxy: `/api/bookings`); payment-service calls `PATCH /api/bookings/{id}/payment-status` with the internal key. |
+| Calls | studio-service (`/summary`), user-service (user lookups, `/internal/notifications`), payment-service (charges, refunds), access-service (`/internal/access`, door codes). |
+| Called by | the frontend (routed by the Ingress / dev proxy: `/api/bookings`); payment-service calls `PATCH /internal/bookings/{id}/payment-status` with the internal key. |
 
 ## Authentication
 
-JWT validated in this service; ownership is checked with the `userId` claim. `GET .../slots` is public, `GET /api/bookings` and studio cleanup need `ROLE_ADMIN`, the payment-status callback uses `X-Internal-Key`.
+JWT validated in this service; ownership is checked with the `userId` claim. `GET .../slots` is public, `GET /api/bookings` and studio cleanup need `ROLE_ADMIN`, `/internal/**` (the payment-status callback) needs `X-Internal-Key`. Without a user token (reminder job, webhook path) it looks users up via user-service's `/internal/users/{id}`.
 The token check itself comes from the shared [`bcube-security`](../libs/bcube-security/README.md) library.
 
 ## Configuration

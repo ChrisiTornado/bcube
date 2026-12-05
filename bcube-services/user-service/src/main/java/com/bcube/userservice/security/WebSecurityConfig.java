@@ -3,7 +3,6 @@ package com.bcube.userservice.security;
 import com.bcube.security.AuthorizationRules;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -32,8 +31,6 @@ public class WebSecurityConfig {
     @Bean
     AuthorizationRules userAuthorizationRules() {
         return auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                // Internal: checked against X-Internal-Key inside NotificationController.
-                .requestMatchers(HttpMethod.POST, "/api/notifications/**").permitAll();
+                .requestMatchers("/api/auth/**").permitAll();
     }
 }

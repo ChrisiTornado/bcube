@@ -11,7 +11,7 @@ Creates and revokes smart-lock access codes for bookings through the Nuki API.
 
 ## Authentication
 
-Internal only: a filter accepts the `X-Internal-Key` header and grants `ROLE_INTERNAL`; everything except `/api/access/**` (with the key) and `/actuator/health` is denied by default.
+Internal only: a filter accepts the `X-Internal-Key` header and grants `ROLE_INTERNAL`; everything except `/internal/access/**` (with the key) and `/actuator/health` is denied by default.
 The filter and the deny-by-default chain come from the shared [`bcube-security`](../libs/bcube-security/README.md) library (`bcube.security.jwt-enabled=false`, `deny-unmatched=true`).
 
 ## Configuration

@@ -48,13 +48,44 @@ class BookingSecurityTest {
         return jwt.serialize();
     }
 
+    @Value("${INTERNAL_SERVICE_KEY}")
+    private String internalKey;
+
     private int status(String method, String path, String bearerToken) throws Exception {
+        return status(method, path, bearerToken, null);
+    }
+
+    private int status(String method, String path, String bearerToken, String internalServiceKey) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .method(method, HttpRequest.BodyPublishers.noBody());
+                .header("Content-Type", "application/json")
+                .method(method, method.equals("GET") ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString("{\"status\":\"FAILED\"}"));
         if (bearerToken != null) {
             request.header("Authorization", "Bearer " + bearerToken);
         }
+        if (internalServiceKey != null) {
+            request.header("X-Internal-Key", internalServiceKey);
+        }
         return client.send(request.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
+    @Test
+    void paymentStatusCallbackNeedsTheInternalKey() throws Exception {
+        String path = "/internal/bookings/999/payment-status";
+        assertThat(status("PATCH", path, null)).isIn(401, 403);
+        assertThat(status("PATCH", path, null, "wrong-key")).isIn(401, 403);
+        // Even an admin user cannot call internal endpoints.
+        assertThat(status("PATCH", path, token("ADMIN"))).isEqualTo(403);
+        assertThat(status("PATCH", path, null, internalKey)).isNotIn(401, 403);
+    }
+
+    @Test
+    void theInternalKeyDoesNotCountOnThePublicApi() throws Exception {
+        assertThat(status("GET", "/api/bookings/1", null, internalKey)).isEqualTo(401);
+    }
+
+    @Test
+    void theOldPublicPaymentStatusPathIsGone() throws Exception {
+        assertThat(status("PATCH", "/api/bookings/1/payment-status", null, internalKey)).isEqualTo(401);
     }
 
     @Test
