@@ -1,35 +1,20 @@
-import 'package:app/app/app.dart';
 import 'package:app/core/network/api_exception.dart';
 import 'package:app/core/session/session.dart';
-import 'package:app/core/time/vienna_time.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/fakes.dart';
+import '../helpers/pump_app.dart';
 
 void main() {
-  setUpAll(() async {
-    ViennaTime.init();
-    await initializeDateFormatting('de_AT');
-  });
-
-  Future<void> pumpApp(WidgetTester tester, List<Override> overrides) async {
-    // A phone-sized screen so the bottom navigation has room.
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(overrides: overrides, child: const BcubeApp()));
-    await tester.pumpAndSettle();
-  }
+  setUpAll(initAppForTests);
 
   testWidgets('signed out -> login; login as user -> user tabs; logout -> login', (tester) async {
     final auth = MockAuthRepository();
-    when(() => auth.login(email: 'max@bcube.at', password: 'geheim'))
-        .thenAnswer((_) async => const Session(token: 't', user: testUser));
+    when(
+      () => auth.login(email: 'max@bcube.at', password: 'geheim'),
+    ).thenAnswer((_) async => (session: const Session(token: 't', user: testUser), message: 'Willkommen zurück Max!'));
 
     await pumpApp(tester, await testOverrides(storage: InMemorySessionStorage(), auth: auth));
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);

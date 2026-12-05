@@ -28,8 +28,25 @@ class MockUserRepository extends Mock implements UserRepository {}
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
-const testUser = User(id: 1, email: 'max@bcube.at', role: UserRole.user, firstName: 'Max', lastName: 'Muster');
-const testAdmin = User(id: 2, email: 'admin@bcube.at', role: UserRole.admin, firstName: 'Ada');
+const testUser = User(
+  id: 1,
+  email: 'max@bcube.at',
+  role: UserRole.user,
+  firstName: 'Max',
+  lastName: 'Muster',
+  phone: '+43 660 1234567',
+);
+const testAdmin = User(
+  id: 2,
+  email: 'admin@bcube.at',
+  role: UserRole.admin,
+  firstName: 'Ada',
+  lastName: 'Admin',
+  phone: '+43 1 234567',
+);
+
+/// What a first Google sign-in typically gives: no phone.
+const googleUser = User(id: 3, email: 'gina@gmail.com', role: UserRole.user, firstName: 'Gina', lastName: 'Google');
 
 const unauthorized = ApiException(ApiErrorKind.unauthorized, statusCode: 401);
 const offline = ApiException(ApiErrorKind.network);

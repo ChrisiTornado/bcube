@@ -5,7 +5,16 @@ import '../core/session/session.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
+
+  // Signed out. Nested under /login so the back button walks the flow (login -> reset -> code).
   static const login = '/login';
+  static const register = '/login/register';
+  static const resetPassword = '/login/reset-password';
+  static const resetCode = '/login/reset-password/code';
+  static const resetNewPassword = '/login/reset-password/code/new';
+
+  /// Signed in, but Google left out required profile fields (see User.isProfileComplete).
+  static const completeProfile = '/complete-profile';
 
   // User shell - same paths as the web app's user dashboard.
   static const studios = '/studios';
@@ -22,8 +31,8 @@ abstract final class AppRoutes {
   static const adminCalendar = '/admin/calendar';
   static const adminSettings = '/admin/settings';
 
-  /// Reachable without a session. Register and password reset join in phase 2.
-  static const public = {login};
+  /// Reachable without a session: login and everything below it.
+  static bool isPublic(String location) => location == login || location.startsWith('$login/');
 
   static String homeFor(UserRole role) => role == UserRole.admin ? adminStudios : studios;
 
@@ -34,6 +43,7 @@ abstract final class AppRoutes {
 ///
 /// - while the session restores: the splash screen
 /// - signed out: only public routes, everything else goes to login
+/// - signed in with an incomplete profile: only the complete-profile screen
 /// - signed in: public routes and splash go home; each role stays in its own shell. The backend
 ///   enforces the roles anyway (`/api/admin/**` needs ROLE_ADMIN), this only keeps the UI tidy.
 String? resolveRedirect({required AsyncValue<Session?> session, required String location}) {
@@ -42,14 +52,18 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   }
 
   final user = session.value?.user;
-  final isPublic = AppRoutes.public.contains(location);
+  final isPublic = AppRoutes.isPublic(location);
 
   if (user == null) {
     return isPublic ? null : AppRoutes.login;
   }
 
+  if (!user.isProfileComplete) {
+    return location == AppRoutes.completeProfile ? null : AppRoutes.completeProfile;
+  }
+
   final home = AppRoutes.homeFor(user.role);
-  if (isPublic || location == AppRoutes.splash) return home;
+  if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) return home;
   if (user.isAdmin != AppRoutes.isAdminLocation(location)) return home;
   return null;
 }

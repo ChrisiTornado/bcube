@@ -23,11 +23,12 @@ class BcubeCard extends StatelessWidget {
         borderRadius: radius,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: BcubeColors.panel,
+          // Material (not DecoratedBox) so ListTiles and ink splashes inside a card render.
+          child: Material(
+            color: BcubeColors.panel,
+            shape: RoundedRectangleBorder(
               borderRadius: radius,
-              border: Border.all(color: BcubeColors.panelStroke),
+              side: const BorderSide(color: BcubeColors.panelStroke),
             ),
             child: Padding(padding: padding, child: child),
           ),

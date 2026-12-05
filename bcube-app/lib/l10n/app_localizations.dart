@@ -229,6 +229,270 @@ abstract class AppLocalizations {
   /// **'Passwort verbergen'**
   String get hidePassword;
 
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort vergessen?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In de, this message translates to:
+  /// **'oder'**
+  String get loginOr;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Google anmelden'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Konto?'**
+  String get loginNoAccount;
+
+  /// No description provided for @loginRegisterLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrieren'**
+  String get loginRegisterLink;
+
+  /// No description provided for @googleErrorGeneric.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Anmeldung mit Google ist fehlgeschlagen.'**
+  String get googleErrorGeneric;
+
+  /// No description provided for @googleErrorEmailUnverified.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Google-E-Mail-Adresse ist nicht bestätigt.'**
+  String get googleErrorEmailUnverified;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrieren'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstelle dein bcube-Konto.'**
+  String get registerSubtitle;
+
+  /// No description provided for @registerAcceptTerms.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich akzeptiere die AGB.'**
+  String get registerAcceptTerms;
+
+  /// No description provided for @registerReadTerms.
+  ///
+  /// In de, this message translates to:
+  /// **'AGB lesen'**
+  String get registerReadTerms;
+
+  /// No description provided for @registerTermsRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte stimme den AGB zu.'**
+  String get registerTermsRequired;
+
+  /// No description provided for @registerButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto erstellen'**
+  String get registerButton;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon ein Konto?'**
+  String get registerHaveAccount;
+
+  /// No description provided for @registerLoginLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Einloggen'**
+  String get registerLoginLink;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorname'**
+  String get firstNameLabel;
+
+  /// No description provided for @lastNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachname'**
+  String get lastNameLabel;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Telefonnummer'**
+  String get phoneLabel;
+
+  /// No description provided for @validationFirstName.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorname ist erforderlich.'**
+  String get validationFirstName;
+
+  /// No description provided for @validationLastName.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachname ist erforderlich.'**
+  String get validationLastName;
+
+  /// No description provided for @validationPhone.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib eine gültige Telefonnummer ein.'**
+  String get validationPhone;
+
+  /// No description provided for @validationPasswordLength.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort muss mindestens 8 Zeichen lang sein.'**
+  String get validationPasswordLength;
+
+  /// No description provided for @validationPasswordMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passwörter stimmen nicht überein.'**
+  String get validationPasswordMismatch;
+
+  /// No description provided for @validationCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib den 6-stelligen Code ein.'**
+  String get validationCode;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort zurücksetzen'**
+  String get resetTitle;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib deine E-Mail-Adresse ein, wir senden dir einen 6-stelligen Code.'**
+  String get resetSubtitle;
+
+  /// No description provided for @resetSendCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code senden'**
+  String get resetSendCode;
+
+  /// No description provided for @resetCodeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Code eingeben'**
+  String get resetCodeTitle;
+
+  /// No description provided for @resetCodeSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben einen 6-stelligen Code an {email} gesendet.'**
+  String resetCodeSubtitle(String email);
+
+  /// No description provided for @resetCodeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigungscode'**
+  String get resetCodeLabel;
+
+  /// No description provided for @resetVerifyCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code bestätigen'**
+  String get resetVerifyCode;
+
+  /// No description provided for @resetResendCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code erneut senden'**
+  String get resetResendCode;
+
+  /// No description provided for @resetNewPasswordTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Passwort'**
+  String get resetNewPasswordTitle;
+
+  /// No description provided for @resetNewPasswordSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle ein neues, sicheres Passwort für deinen Account.'**
+  String get resetNewPasswordSubtitle;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Passwort'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort wiederholen'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @resetSavePassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort speichern'**
+  String get resetSavePassword;
+
+  /// No description provided for @resetRestartTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurücksetzen neu starten'**
+  String get resetRestartTitle;
+
+  /// No description provided for @resetRestartMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Vorgang ist abgelaufen. Bitte fordere einen neuen Code an.'**
+  String get resetRestartMessage;
+
+  /// No description provided for @resetRestart.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuen Code anfordern'**
+  String get resetRestart;
+
+  /// No description provided for @completeProfileTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil vervollständigen'**
+  String get completeProfileTitle;
+
+  /// No description provided for @completeProfileSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Buchungen brauchen wir noch ein paar Angaben.'**
+  String get completeProfileSubtitle;
+
+  /// No description provided for @completeProfileSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern und weiter'**
+  String get completeProfileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil gespeichert.'**
+  String get profileSaved;
+
   /// No description provided for @settingsAccount.
   ///
   /// In de, this message translates to:

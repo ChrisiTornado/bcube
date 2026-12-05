@@ -13,7 +13,13 @@ Debug and release builds can be installed side by side.
 
 ## Requirements
 
-- Flutter 3.50 (`brew install --cask flutter`)
+- [FVM](https://fvm.app) (`brew tap leoafarias/fvm && brew install fvm`). The Flutter version is pinned
+  in `.fvmrc` (3.50.1); run `fvm install` once in `bcube-app/`, then prefix every command with `fvm`
+  (`fvm flutter run`, `fvm dart run ...`). CI reads the same file. `pubspec.yaml` also refuses other
+  Flutter minors, so a mismatch fails at `pub get` instead of later.
+  - IDE: point the Flutter SDK path at `bcube-app/.fvm/flutter_sdk` (Android Studio: *Languages &
+    Frameworks → Flutter*; VS Code: `"dart.flutterSdkPath": ".fvm/flutter_sdk"`).
+  - To upgrade: `fvm use <version>`, update the `flutter:` constraint in `pubspec.yaml`, commit both.
 - iOS: Xcode (full app, not only the Command Line Tools), then
   `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
 - Android: Android Studio (SDK + emulator)
@@ -45,10 +51,21 @@ Cleartext `http` is allowed only in debug builds on Android, and only for the lo
 ## Run
 
 ```bash
-flutter pub get
-flutter run --dart-define-from-file=env/dev.json             # debug, dev stack
-flutter run --release --dart-define-from-file=env/prod.json  # release, bcube.at
+fvm flutter pub get
+fvm flutter run --dart-define-from-file=env/dev.json             # debug, dev stack
+fvm flutter run --release --dart-define-from-file=env/prod.json  # release, bcube.at
 ```
+
+**Google sign-in in development.** The app opens `<server>/oauth2/authorization/google?client=app`
+in the system browser sheet; user-service sends the result back to `at.bcube.app://oauth-callback`
+(`oauth.app-redirect-uri`). Google only accepts the redirect URI registered for the OAuth client,
+which in dev is `http://localhost:4200/login/oauth2/code/google`, so the browser must reach the stack
+as `localhost:4200`:
+
+- iOS simulator: works as is.
+- Android emulator: `adb reverse tcp:4200 tcp:4200`, then set *Serververbindung* to `localhost:4200`.
+- Real phone: not possible against a laptop (Google rejects LAN addresses); test Google sign-in against
+  a deployed environment. Email login works everywhere.
 
 ## Code generation
 
@@ -56,8 +73,8 @@ Generated files are committed, so a fresh clone runs without extra steps. Regene
 changing models (`@freezed`) or texts (`lib/l10n/app_de.arb`):
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
-flutter gen-l10n
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm flutter gen-l10n
 ```
 
 CI (`.github/workflows/app.yml`) fails if the committed output is stale.
@@ -65,8 +82,10 @@ CI (`.github/workflows/app.yml`) fails if the committed output is stale.
 ## Checks
 
 ```bash
-flutter analyze
-flutter test
+fvm flutter analyze
+fvm flutter test
+fvm flutter test integration_test -d <device-id> --dart-define-from-file=env/dev.json  # on a device, see integration_test/README.md
+dart format lib test integration_test  # 120 columns (analysis_options.yaml)
 ```
 
 ## Structure
@@ -110,7 +129,11 @@ Follow these so the phases stay consistent and nothing is written twice:
 | Pushed screen | `DetailPage(title: ..., child: ...)` (back button header) | same |
 | Screen outside the shells | `BcubeScaffold(body: ...)` | same |
 | Error text | `error.describe(l10n)` (backend message first, then generic German text) | `core/network/api_error_text.dart` |
-| Form validation | `Validators.email(l10n)`, `Validators.required(...)` | `shared/validation/validators.dart` |
+| Form validation | `Validators.email/phone/newPassword(l10n)`, `Validators.required(...)`, `Validators.matches(...)` | `shared/validation/validators.dart` |
+| Form submit (loading + error) | `with SubmitState` on the screen's State, `runSubmit(() => ...)`, `FormErrorText(submitError)` | `shared/forms/submit_state.dart` |
+| Form fields | `BcubeTextField`, `PasswordField`, `formGap` | `shared/forms/form_widgets.dart` |
+| Feedback after navigating | `showAppMessage(ref, message)` (app-wide snackbar) | `app/app_messenger.dart` |
+| Auth-style screen | `AuthFormLayout` (badge, card, footer, back button) | `features/auth/presentation/widgets/` |
 | Dates / times | `ViennaTime` (never `DateTime.parse` + `.toLocal()`) | `core/time/vienna_time.dart` |
 | Colours, spacing, text | `BcubeColors`, `BcubeSpacing`, `BcubeRadius`, `BcubeTextStyles` (no inline colours) | `app/theme.dart` |
 | UI texts | `lib/l10n/app_de.arb`, then `flutter gen-l10n` | |
@@ -118,5 +141,9 @@ Follow these so the phases stay consistent and nothing is written twice:
 | A new tab | add it to `AppTab` (path, icon, label) and to `_screenFor` in `app/router.dart` | |
 | Admin-only routes | under `/admin/...`; `resolveRedirect` keeps users out | `app/routes.dart` |
 
-Tests: pure logic in `test/<layer>/`; repositories against a fake Dio adapter (see `test/core/api_test.dart`);
-screens with Riverpod overrides from `test/helpers/fakes.dart`.
+Tests: pure logic in `test/<layer>/`; repositories against `FakeHttpAdapter` + `fakeApiClient`
+(`test/helpers/fake_http.dart`, answers per `"METHOD /path"` and records requests); whole-app flows with
+`pumpApp` + `tapButton` (`test/helpers/pump_app.dart`) and the overrides/mocks in `test/helpers/fakes.dart`.
+
+**Cards.** `BcubeCard` paints with `Material`, so `ListTile`s and ink effects work inside it; do not
+wrap list content in another coloured `DecoratedBox`.

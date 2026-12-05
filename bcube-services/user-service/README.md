@@ -20,7 +20,7 @@ Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services
 (local) or the root `.env` (Docker) - see the root README. Service-specific values go into
 `bcube-services/user-service/.env` (template: `.env.example`):
 
-`GOOGLE_CLIENT_SECRET`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD` (optional), `OAUTH_REDIRECT_URI`, `FRONTEND_URL`, `PAYMENT_SERVICE_BASE_URL`, `BOOKING_SERVICE_BASE_URL`
+`GOOGLE_CLIENT_SECRET`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD` (optional), `OAUTH_REDIRECT_URI`, `OAUTH_APP_REDIRECT_URI` (optional, default `at.bcube.app://oauth-callback`: where Google sign-in returns when the mobile app started it with `/oauth2/authorization/google?client=app`), `FRONTEND_URL`, `PAYMENT_SERVICE_BASE_URL`, `BOOKING_SERVICE_BASE_URL`
 
 Spring profile `docker` (used in containers) switches to the datasource and service URLs passed in
 by `docker-compose.yml` and turns on JSON logging; OpenAPI is off there unless `OPENAPI_ENABLED=true`.

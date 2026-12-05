@@ -20,6 +20,29 @@ void main() {
       expect(validate(null), l10n.validationEmail);
     });
 
+    test('phone: digits with + and separators, at least 6 digits', () {
+      final validate = Validators.phone(l10n);
+      for (final ok in ['+43 660 1234567', '0660/1234567', '(01) 234-567']) {
+        expect(validate(ok), isNull, reason: ok);
+      }
+      for (final bad in ['', '12345', 'abc123456', '++43 660 123']) {
+        expect(validate(bad), l10n.validationPhone, reason: bad);
+      }
+    });
+
+    test('new password: at least 8 characters, like the backend', () {
+      expect(Validators.newPassword(l10n)('1234567'), l10n.validationPasswordLength);
+      expect(Validators.newPassword(l10n)('12345678'), isNull);
+    });
+
+    test('matches compares with the current value of the other field', () {
+      var other = 'a';
+      final validate = Validators.matches(() => other, 'mismatch');
+      expect(validate('a'), isNull);
+      other = 'b';
+      expect(validate('a'), 'mismatch');
+    });
+
     test('required trims unless told not to', () {
       expect(Validators.required('Pflichtfeld')('  '), 'Pflichtfeld');
       expect(Validators.required('Pflichtfeld')('x'), isNull);

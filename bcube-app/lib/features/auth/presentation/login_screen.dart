@@ -1,19 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_messenger.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme.dart';
-import '../../../core/network/api_error_text.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/bcube_card.dart';
-import '../../../shared/widgets/brand.dart';
-import '../../../shared/widgets/buttons.dart';
-import '../../../shared/widgets/screens.dart';
+import '../../../shared/forms/form_widgets.dart';
+import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
+import '../../../shared/widgets/buttons.dart';
 import '../data/auth_repository.dart';
+import '../data/google_sign_in.dart';
+import 'widgets/auth_form_layout.dart';
 
-/// Email + password sign-in. The router moves on by itself once the session is set.
-/// Register, password reset and Google sign-in are added in phase 2.
+/// Email + password or Google. The router moves on by itself once the session is set.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,13 +23,14 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _obscure = true;
-  bool _loading = false;
-  Object? _error;
+
+  /// Google errors are not ApiExceptions, so they get their own text.
+  String? _googleError;
+  bool _googleRunning = false;
 
   @override
   void dispose() {
@@ -36,93 +39,100 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_loading || !_formKey.currentState!.validate()) return;
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+    setState(() => _googleError = null);
+    await runSubmit(() async {
+      final result = await ref.read(authRepositoryProvider).login(email: _email.text, password: _password.text);
+      await ref.read(sessionControllerProvider.notifier).start(result.session);
+      showAppMessage(ref, result.message);
+    });
+  }
+
+  Future<void> _loginWithGoogle() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
-      _loading = true;
-      _error = null;
+      _googleRunning = true;
+      _googleError = null;
     });
     try {
-      final session = await ref.read(authRepositoryProvider).login(email: _email.text, password: _password.text);
-      await ref.read(sessionControllerProvider.notifier).start(session);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
+      final session = await ref.read(googleSignInProvider).signIn();
+      if (session != null) await ref.read(sessionControllerProvider.notifier).start(session);
+    } on GoogleSignInException catch (error) {
+      if (mounted) {
+        setState(
+          () => _googleError = error.emailUnverified ? l10n.googleErrorEmailUnverified : l10n.googleErrorGeneric,
+        );
+      }
+    } on Exception {
+      if (mounted) setState(() => _googleError = l10n.googleErrorGeneric);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _googleRunning = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BcubeScaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(BcubeSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Center(child: BrandBadge()),
-                      const SizedBox(height: BcubeSpacing.xl),
-                      BcubeCard(
-                        padding: const EdgeInsets.all(BcubeSpacing.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(l10n.loginTitle, style: BcubeTextStyles.display),
-                            const SizedBox(height: 6),
-                            Text(l10n.loginSubtitle, style: BcubeTextStyles.bodySecondary),
-                            const SizedBox(height: BcubeSpacing.lg),
-                            TextFormField(
-                              controller: _email,
-                              decoration: InputDecoration(labelText: l10n.emailLabel),
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              autofillHints: const [AutofillHints.email, AutofillHints.username],
-                              validator: Validators.email(l10n),
-                            ),
-                            const SizedBox(height: BcubeSpacing.sm),
-                            TextFormField(
-                              controller: _password,
-                              obscureText: _obscure,
-                              decoration: InputDecoration(
-                                labelText: l10n.passwordLabel,
-                                suffixIcon: IconButton(
-                                  tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
-                                  icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                                  onPressed: () => setState(() => _obscure = !_obscure),
-                                ),
-                              ),
-                              textInputAction: TextInputAction.done,
-                              autofillHints: const [AutofillHints.password],
-                              onFieldSubmitted: (_) => _submit(),
-                              validator: Validators.required(l10n.validationPasswordRequired, trim: false),
-                            ),
-                            if (_error != null) ...[
-                              const SizedBox(height: BcubeSpacing.sm),
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(_error!.describe(l10n), style: BcubeTextStyles.error),
-                              ),
-                            ],
-                            const SizedBox(height: BcubeSpacing.lg),
-                            BcubePrimaryButton(label: l10n.loginButton, loading: _loading, onPressed: _submit),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    final busy = submitting || _googleRunning;
+    return AuthFormLayout(
+      title: l10n.loginTitle,
+      subtitle: l10n.loginSubtitle,
+      footer: AuthFooterLink(
+        text: l10n.loginNoAccount,
+        linkLabel: l10n.loginRegisterLink,
+        onPressed: () => context.push(AppRoutes.register),
+      ),
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BcubeTextField(
+                controller: _email,
+                label: l10n.emailLabel,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email, AutofillHints.username],
+                validator: Validators.email(l10n),
+              ),
+              formGap,
+              PasswordField(
+                controller: _password,
+                label: l10n.passwordLabel,
+                onSubmitted: (_) => _login(),
+                validator: Validators.required(l10n.validationPasswordRequired, trim: false),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: busy ? null : () => context.push(AppRoutes.resetPassword),
+                  child: Text(l10n.loginForgotPassword),
                 ),
               ),
-            ),
+              FormErrorText(submitError, message: _googleError),
+              const SizedBox(height: BcubeSpacing.md),
+              BcubePrimaryButton(label: l10n.loginButton, loading: submitting, onPressed: busy ? null : _login),
+              const SizedBox(height: BcubeSpacing.md),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: BcubeColors.fieldStroke)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: BcubeSpacing.sm),
+                    child: Text(l10n.loginOr, style: BcubeTextStyles.caption),
+                  ),
+                  const Expanded(child: Divider(color: BcubeColors.fieldStroke)),
+                ],
+              ),
+              const SizedBox(height: BcubeSpacing.md),
+              BcubeSecondaryButton(
+                label: l10n.loginWithGoogle,
+                icon: Icons.account_circle_rounded,
+                loading: _googleRunning,
+                onPressed: busy ? null : _loginWithGoogle,
+              ),
+            ],
           ),
         ),
       ),

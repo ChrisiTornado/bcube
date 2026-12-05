@@ -79,6 +79,140 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hidePassword => 'Passwort verbergen';
 
   @override
+  String get loginForgotPassword => 'Passwort vergessen?';
+
+  @override
+  String get loginOr => 'oder';
+
+  @override
+  String get loginWithGoogle => 'Mit Google anmelden';
+
+  @override
+  String get loginNoAccount => 'Noch kein Konto?';
+
+  @override
+  String get loginRegisterLink => 'Registrieren';
+
+  @override
+  String get googleErrorGeneric => 'Die Anmeldung mit Google ist fehlgeschlagen.';
+
+  @override
+  String get googleErrorEmailUnverified => 'Deine Google-E-Mail-Adresse ist nicht bestätigt.';
+
+  @override
+  String get registerTitle => 'Registrieren';
+
+  @override
+  String get registerSubtitle => 'Erstelle dein bcube-Konto.';
+
+  @override
+  String get registerAcceptTerms => 'Ich akzeptiere die AGB.';
+
+  @override
+  String get registerReadTerms => 'AGB lesen';
+
+  @override
+  String get registerTermsRequired => 'Bitte stimme den AGB zu.';
+
+  @override
+  String get registerButton => 'Konto erstellen';
+
+  @override
+  String get registerHaveAccount => 'Schon ein Konto?';
+
+  @override
+  String get registerLoginLink => 'Einloggen';
+
+  @override
+  String get firstNameLabel => 'Vorname';
+
+  @override
+  String get lastNameLabel => 'Nachname';
+
+  @override
+  String get phoneLabel => 'Telefonnummer';
+
+  @override
+  String get validationFirstName => 'Vorname ist erforderlich.';
+
+  @override
+  String get validationLastName => 'Nachname ist erforderlich.';
+
+  @override
+  String get validationPhone => 'Bitte gib eine gültige Telefonnummer ein.';
+
+  @override
+  String get validationPasswordLength => 'Das Passwort muss mindestens 8 Zeichen lang sein.';
+
+  @override
+  String get validationPasswordMismatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
+  String get validationCode => 'Bitte gib den 6-stelligen Code ein.';
+
+  @override
+  String get resetTitle => 'Passwort zurücksetzen';
+
+  @override
+  String get resetSubtitle => 'Gib deine E-Mail-Adresse ein, wir senden dir einen 6-stelligen Code.';
+
+  @override
+  String get resetSendCode => 'Code senden';
+
+  @override
+  String get resetCodeTitle => 'Code eingeben';
+
+  @override
+  String resetCodeSubtitle(String email) {
+    return 'Wir haben einen 6-stelligen Code an $email gesendet.';
+  }
+
+  @override
+  String get resetCodeLabel => 'Bestätigungscode';
+
+  @override
+  String get resetVerifyCode => 'Code bestätigen';
+
+  @override
+  String get resetResendCode => 'Code erneut senden';
+
+  @override
+  String get resetNewPasswordTitle => 'Neues Passwort';
+
+  @override
+  String get resetNewPasswordSubtitle => 'Wähle ein neues, sicheres Passwort für deinen Account.';
+
+  @override
+  String get newPasswordLabel => 'Neues Passwort';
+
+  @override
+  String get confirmPasswordLabel => 'Passwort wiederholen';
+
+  @override
+  String get resetSavePassword => 'Passwort speichern';
+
+  @override
+  String get resetRestartTitle => 'Zurücksetzen neu starten';
+
+  @override
+  String get resetRestartMessage => 'Der Vorgang ist abgelaufen. Bitte fordere einen neuen Code an.';
+
+  @override
+  String get resetRestart => 'Neuen Code anfordern';
+
+  @override
+  String get completeProfileTitle => 'Profil vervollständigen';
+
+  @override
+  String get completeProfileSubtitle => 'Für Buchungen brauchen wir noch ein paar Angaben.';
+
+  @override
+  String get completeProfileSave => 'Speichern und weiter';
+
+  @override
+  String get profileSaved => 'Profil gespeichert.';
+
+  @override
   String get settingsAccount => 'Konto';
 
   @override

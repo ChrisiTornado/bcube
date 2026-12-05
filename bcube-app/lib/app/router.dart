@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/session/session_controller.dart';
+import '../features/auth/presentation/complete_profile_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -24,8 +27,37 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         resolveRedirect(session: ref.read(sessionControllerProvider), location: state.matchedLocation),
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
-      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: AppRoutes.splash, pageBuilder: (_, state) => _rootPage(state, const SplashScreen())),
+      GoRoute(
+        path: AppRoutes.login,
+        pageBuilder: (_, state) => _rootPage(state, const LoginScreen()),
+        routes: [
+          GoRoute(
+            path: _child(AppRoutes.register, of: AppRoutes.login),
+            builder: (_, _) => const RegisterScreen(),
+          ),
+          GoRoute(
+            path: _child(AppRoutes.resetPassword, of: AppRoutes.login),
+            builder: (_, _) => const ResetEmailScreen(),
+            routes: [
+              GoRoute(
+                path: _child(AppRoutes.resetCode, of: AppRoutes.resetPassword),
+                builder: (_, _) => const ResetCodeScreen(),
+                routes: [
+                  GoRoute(
+                    path: _child(AppRoutes.resetNewPassword, of: AppRoutes.resetCode),
+                    builder: (_, _) => const ResetNewPasswordScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.completeProfile,
+        pageBuilder: (_, state) => _rootPage(state, const CompleteProfileScreen()),
+      ),
       _shell(AppTab.userTabs),
       _shell(AppTab.adminTabs),
     ],
@@ -38,10 +70,29 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+/// Relative path of a nested route, derived from the full paths in AppRoutes so they stay the
+/// single source of truth (e.g. '/login/register' under '/login' -> 'register').
+String _child(String path, {required String of}) {
+  assert(path.startsWith('$of/'), '$path is not below $of');
+  return path.substring(of.length + 1);
+}
+
+/// Splash, login, complete-profile and the shells replace each other (sign-in, logout, restore):
+/// a short fade, not the platform push, which would slide the next one in from the right as if it
+/// could be popped. Sub-screens (register, reset steps, details) keep the push and back swipe.
+Page<void> _rootPage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: const Duration(milliseconds: 200),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+);
+
 /// One tab bar with a separate navigation stack per tab (like SwiftUI TabView + NavigationStack).
 StatefulShellRoute _shell(List<AppTab> tabs) {
   return StatefulShellRoute.indexedStack(
-    builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell, tabs: tabs),
+    pageBuilder: (context, state, navigationShell) =>
+        _rootPage(state, AppShell(navigationShell: navigationShell, tabs: tabs)),
     branches: [
       for (final tab in tabs)
         StatefulShellBranch(

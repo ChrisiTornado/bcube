@@ -29,6 +29,11 @@ abstract class User with _$User {
 
   bool get isAdmin => role == UserRole.admin;
 
+  /// Google sign-in never provides a phone number (and sometimes no name). Until these are set
+  /// the app only allows the complete-profile screen, as the web app's profileCompleteGuard does:
+  /// bookings and payments rely on them.
+  bool get isProfileComplete => [firstName, lastName, phone].every((value) => (value?.trim() ?? '').isNotEmpty);
+
   String get displayName {
     final name = [
       firstName,

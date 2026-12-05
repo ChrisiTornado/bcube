@@ -8,35 +8,87 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/session/session.dart';
 import '../../../core/users/user_repository.dart';
 
-/// `/api/auth` (user-service). Register, password reset and Google sign-in follow in phase 2.
+/// A successful sign-in plus the backend's greeting ("Login erfolgreich, willkommen zurück …").
+typedef SignInResult = ({Session session, String message});
+
+/// `/api/auth` (user-service): email/password sign-in, registration and password reset.
+/// Every call here is public (no session token).
 class AuthRepository {
   AuthRepository(this._api, this._users);
 
   final ApiClient _api;
   final UserRepository _users;
 
-  Future<Session> login({required String email, required String password}) async {
+  Future<SignInResult> login({required String email, required String password}) =>
+      _signIn('/api/auth/login', {'email': email.trim(), 'password': password});
+
+  Future<SignInResult> register({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String phone,
+  }) => _signIn('/api/auth/register', {
+    'email': email.trim(),
+    'password': password,
+    'firstName': firstName.trim(),
+    'lastName': lastName.trim(),
+    'phone': phone.trim(),
+  });
+
+  /// Step 1 of the reset: the backend mails a 6-digit code. Returns the backend message.
+  Future<String> requestPasswordReset(String email) async {
     final envelope = await _api.post(
-      '/api/auth/login',
+      '/api/auth/reset-password',
       authenticated: false,
-      body: {'email': email.trim(), 'password': password},
-      decode: (data) => asJsonMap(data),
+      body: {'email': email.trim()},
+      decode: ignoreData,
     );
+    return envelope.message;
+  }
+
+  /// Step 2: checks the code and returns the single-use reset token that step 3 needs.
+  Future<String> verifyResetCode({required String email, required String code}) async {
+    final envelope = await _api.post(
+      '/api/auth/verify-code',
+      authenticated: false,
+      body: {'email': email.trim(), 'code': code},
+      decode: (data) => asJsonMap(data)['resetToken'],
+    );
+    final token = envelope.data;
+    if (token is! String || token.isEmpty) throw const ApiException(ApiErrorKind.decoding);
+    return token;
+  }
+
+  /// Step 3: sets the new password. Returns the backend message.
+  Future<String> changePassword({required String email, required String resetToken, required String password}) async {
+    final envelope = await _api.post(
+      '/api/auth/change-password',
+      authenticated: false,
+      body: {'email': email.trim(), 'resetToken': resetToken, 'password': password},
+      decode: ignoreData,
+    );
+    return envelope.message;
+  }
+
+  /// Login and register both answer with a JwtResponse.
+  Future<SignInResult> _signIn(String path, Map<String, Object?> body) async {
+    final envelope = await _api.post(path, authenticated: false, body: body, decode: asJsonMap);
     final jwt = envelope.data;
     final token = jwt['token'];
-    if (token is! String || token.isEmpty) {
-      throw const ApiException(ApiErrorKind.decoding);
-    }
+    if (token is! String || token.isEmpty) throw const ApiException(ApiErrorKind.decoding);
+    return (session: await completeSession(token, User.fromJson(jwt)), message: envelope.message);
+  }
 
-    // The login answer already carries the user; the full profile is loaded on top when possible.
-    final fromLogin = User.fromJson(jwt);
+  /// The sign-in answer already carries the user; the full profile is loaded on top when possible.
+  Future<Session> completeSession(String token, User fromSignIn) async {
     try {
       return Session(
         token: token,
-        user: await _users.getUser(fromLogin.id, token: token),
+        user: await _users.getUser(fromSignIn.id, token: token),
       );
     } on ApiException {
-      return Session(token: token, user: fromLogin);
+      return Session(token: token, user: fromSignIn);
     }
   }
 }

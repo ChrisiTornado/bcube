@@ -1,12 +1,13 @@
 # Strategy: Rebuild `bcube-ios` as a Flutter app
 
-Status: phase 1 (foundation) in progress · 2026-12-05
+Status: phases 1–2 done and tested on simulator/emulator · 2026-12-05
 
 ## Progress
 
 | Phase | State | Notes |
 | --- | --- | --- |
 | 1 Foundation | Dart side done; native builds not yet verified | `bcube-app/` created with Flutter 3.50. Done: env/base URL, Dio client, session restore/login/logout, both role shells, theme and shared widgets, German l10n, CI workflow. 56 tests, analyzer clean. Still open: run on an iPhone and an Android device (this Mac has no full Xcode and no Android SDK) |
+| 2 Auth | Dart side and backend done; native not yet verified | Register (with AGB), password reset (email → 6-digit code with paste/autofill → new password with the reset token), Google sign-in via the backend flow (`?client=app` → `at.bcube.app://oauth-callback`, user-service change + 7 unit tests), mandatory complete-profile after Google, success/error messages from the backend. Flutter version pinned with FVM (`.fvmrc`, 3.50.1). 92 app tests. Verified natively 2026-12-05: on-device flow (`integration_test/`) passes on the iOS 26 simulator (iPhone 17 Pro) and the Android 17 emulator against the local stack; release APK starts standalone. Root screens (splash/login/shells) now fade instead of sliding in. Open: Google round trip (needs `GOOGLE_CLIENT_SECRET` locally), reset code by mail (needs `SPRING_MAIL_*`), a real phone |
 
 Deviation from §3: the `.dev` app ID comes from the **build mode** (debug → `at.bcube.app.dev`), not from separate flavors. Which backend a build talks to comes from the `env/*.json` file. This avoids custom Xcode schemes and gives the same result.
 

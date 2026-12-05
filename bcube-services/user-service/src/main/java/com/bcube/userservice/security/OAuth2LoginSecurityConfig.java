@@ -1,11 +1,11 @@
 package com.bcube.userservice.security;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -19,9 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class OAuth2LoginSecurityConfig {
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
-
-    @Value("${frontend.url}")
-    private String frontendUrl;
+    private final OAuth2ClientRedirects redirects;
 
     @Bean
     @Order(1)
@@ -30,10 +28,12 @@ public class OAuth2LoginSecurityConfig {
                 .securityMatcher("/oauth2/**", "/login/**")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                // Web or mobile app: decides where the handlers below send the browser back to.
+                .addFilterBefore(new OAuth2ClientCaptureFilter(redirects), OAuth2AuthorizationRequestRedirectFilter.class)
                 .oauth2Login(oauth2 -> oauth2
                         .successHandler(oAuth2LoginSuccessHandler)
                         .failureHandler((request, response, exception) ->
-                                response.sendRedirect(frontendUrl + "/login#error=oauth"))
+                                response.sendRedirect(redirects.errorUrl(request, "oauth")))
                 );
 
         return http.build();

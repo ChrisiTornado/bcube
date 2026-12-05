@@ -1,37 +1,8 @@
-import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/api_envelope.dart';
 import 'package:app/core/network/api_exception.dart';
-import 'package:app/core/network/auth_interceptor.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Answers every request with a fixed status and body, and records what was sent.
-class _FakeAdapter implements HttpClientAdapter {
-  _FakeAdapter(this.status, this.body);
-
-  final int status;
-  final String body;
-  RequestOptions? lastRequest;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<List<int>>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    lastRequest = options;
-    return ResponseBody.fromString(
-      body,
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../helpers/fake_http.dart';
 
 void main() {
   group('ApiException.backendMessage', () {
@@ -77,40 +48,34 @@ void main() {
   });
 
   group('ApiClient', () {
-    ApiClient clientFor(_FakeAdapter adapter, {String? sessionToken, void Function()? onRejected}) {
-      final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter;
-      dio.interceptors.add(AuthInterceptor(readToken: () => sessionToken, onSessionRejected: onRejected ?? () {}));
-      return ApiClient(dio);
-    }
-
     test('unwraps the envelope', () async {
-      final adapter = _FakeAdapter(200, '{"message":"ok","data":{"id":7}}');
-      final envelope = await clientFor(adapter).get('/x', decode: (d) => asJsonMap(d)['id']);
+      final adapter = FakeHttpAdapter.always(okResponse({'id': 7}));
+      final envelope = await fakeApiClient(adapter).get('/x', decode: (d) => asJsonMap(d)['id']);
       expect(envelope.message, 'ok');
       expect(envelope.data, 7);
     });
 
     test('sends the session token, but not on public calls', () async {
-      final adapter = _FakeAdapter(200, '{"message":"ok","data":null}');
-      final client = clientFor(adapter, sessionToken: 'abc');
+      final adapter = FakeHttpAdapter.always(okResponse(null));
+      final client = fakeApiClient(adapter, sessionToken: 'abc');
 
       await client.get('/private', decode: ignoreData);
-      expect(adapter.lastRequest!.headers['Authorization'], 'Bearer abc');
+      expect(adapter.last.headers['Authorization'], 'Bearer abc');
 
       await client.get('/public', authenticated: false, decode: ignoreData);
-      expect(adapter.lastRequest!.headers.containsKey('Authorization'), isFalse);
+      expect(adapter.last.headers.containsKey('Authorization'), isFalse);
     });
 
     test('an explicit token overrides the session token', () async {
-      final adapter = _FakeAdapter(200, '{"message":"ok","data":null}');
-      await clientFor(adapter, sessionToken: 'abc').get('/x', token: 'other', decode: ignoreData);
-      expect(adapter.lastRequest!.headers['Authorization'], 'Bearer other');
+      final adapter = FakeHttpAdapter.always(okResponse(null));
+      await fakeApiClient(adapter, sessionToken: 'abc').get('/x', token: 'other', decode: ignoreData);
+      expect(adapter.last.headers['Authorization'], 'Bearer other');
     });
 
     test('turns errors into ApiException with the backend message', () async {
-      final adapter = _FakeAdapter(409, '{"message":"Zeitraum bereits gebucht","data":null}');
+      final adapter = FakeHttpAdapter.always(errorResponse(409, 'Zeitraum bereits gebucht'));
       await expectLater(
-        clientFor(adapter).post('/x', decode: ignoreData),
+        fakeApiClient(adapter).post('/x', decode: ignoreData),
         throwsA(
           isA<ApiException>()
               .having((e) => e.kind, 'kind', ApiErrorKind.conflict)
@@ -120,18 +85,18 @@ void main() {
     });
 
     test('reports undecodable data as decoding error', () async {
-      final adapter = _FakeAdapter(200, '{"message":"ok","data":"no map"}');
+      final adapter = FakeHttpAdapter.always(okResponse('no map'));
       await expectLater(
-        clientFor(adapter).get('/x', decode: asJsonMap),
+        fakeApiClient(adapter).get('/x', decode: asJsonMap),
         throwsA(isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.decoding)),
       );
     });
 
     test('a 401 for the session token ends the session; other 401s do not', () async {
       var rejected = 0;
-      final adapter = _FakeAdapter(401, '{"message":"Ungültige Anmeldedaten"}');
+      final adapter = FakeHttpAdapter.always(errorResponse(401, 'Ungültige Anmeldedaten'));
 
-      final client = clientFor(adapter, sessionToken: 'abc', onRejected: () => rejected++);
+      final client = fakeApiClient(adapter, sessionToken: 'abc', onSessionRejected: () => rejected++);
       await expectLater(client.get('/x', decode: ignoreData), throwsA(isA<ApiException>()));
       expect(rejected, 1);
 

@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,7 +28,8 @@ import java.util.UUID;
  * the frontend needs to know whether the profile it just logged into is actually complete. Rather
  * than a JSON API response (this handler runs at the end of a browser redirect chain, not an XHR),
  * the outcome - including the JWT - is handed back via the URL fragment so it never lands in
- * server access logs or the Referer header.
+ * server access logs or the Referer header. The mobile app gets the same fragment on its own URL
+ * scheme (see {@link OAuth2ClientRedirects}).
  */
 @Slf4j
 @Component
@@ -39,9 +39,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final MailService mailService;
-
-    @Value("${frontend.url}")
-    private String frontendUrl;
+    private final OAuth2ClientRedirects redirects;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -54,7 +52,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         String familyName = oAuth2User.getAttribute("family_name");
 
         if (email == null || Boolean.FALSE.equals(emailVerified)) {
-            response.sendRedirect(frontendUrl + "/login#error=oauth_email_unverified");
+            response.sendRedirect(redirects.errorUrl(request, "oauth_email_unverified"));
             return;
         }
 
@@ -85,7 +83,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         boolean profileComplete = isNotBlank(user.getPhone()) && isNotBlank(user.getFirstName()) && isNotBlank(user.getLastName());
 
-        String redirectUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/auth/oauth-callback")
+        String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
                 .fragment("token={token}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}")
                 .buildAndExpand(
                         jwt,
