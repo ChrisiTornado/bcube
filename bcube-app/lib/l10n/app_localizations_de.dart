@@ -754,4 +754,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookingCustomerDeleted => 'Konto gelöscht';
+
+  @override
+  String get adminUsersLoading => 'Nutzer werden geladen …';
+
+  @override
+  String get adminUsersEmpty => 'Keine Nutzer gefunden.';
+
+  @override
+  String adminUserTitle(int id) {
+    return 'Nutzer #$id';
+  }
+
+  @override
+  String get adminUserLoading => 'Nutzer wird geladen …';
+
+  @override
+  String get adminUserRoleAdmin => 'Administrator';
+
+  @override
+  String get adminUserRoleHint => 'Administratoren verwalten Cubes, Nutzer, Buchungen und Gutscheine.';
+
+  @override
+  String get adminUserGoogle => 'Google-Konto';
+
+  @override
+  String get adminUserSaved => 'Nutzer gespeichert.';
+
+  @override
+  String get adminUserSelf =>
+      'Das ist dein eigenes Konto. Rolle und Löschen sind hier gesperrt; deine Daten änderst du im Profil.';
+
+  @override
+  String get adminUserOpenProfile => 'Zum Profil';
+
+  @override
+  String get adminUserDelete => 'Nutzer löschen';
+
+  @override
+  String get adminUserDeleteTitle => 'Nutzer löschen?';
+
+  @override
+  String adminUserDeleteMessage(String name) {
+    return '$name und alle Daten des Kontos werden endgültig gelöscht. Offene Buchungen müssen vorher storniert werden.';
+  }
+
+  @override
+  String get adminUserDeleted => 'Nutzer gelöscht.';
 }

@@ -1494,6 +1494,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Konto gelöscht'**
   String get bookingCustomerDeleted;
+
+  /// No description provided for @adminUsersLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer werden geladen …'**
+  String get adminUsersLoading;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Nutzer gefunden.'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @adminUserTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer #{id}'**
+  String adminUserTitle(int id);
+
+  /// No description provided for @adminUserLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer wird geladen …'**
+  String get adminUserLoading;
+
+  /// No description provided for @adminUserRoleAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Administrator'**
+  String get adminUserRoleAdmin;
+
+  /// No description provided for @adminUserRoleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Administratoren verwalten Cubes, Nutzer, Buchungen und Gutscheine.'**
+  String get adminUserRoleHint;
+
+  /// No description provided for @adminUserGoogle.
+  ///
+  /// In de, this message translates to:
+  /// **'Google-Konto'**
+  String get adminUserGoogle;
+
+  /// No description provided for @adminUserSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer gespeichert.'**
+  String get adminUserSaved;
+
+  /// No description provided for @adminUserSelf.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist dein eigenes Konto. Rolle und Löschen sind hier gesperrt; deine Daten änderst du im Profil.'**
+  String get adminUserSelf;
+
+  /// No description provided for @adminUserOpenProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Profil'**
+  String get adminUserOpenProfile;
+
+  /// No description provided for @adminUserDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer löschen'**
+  String get adminUserDelete;
+
+  /// No description provided for @adminUserDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer löschen?'**
+  String get adminUserDeleteTitle;
+
+  /// No description provided for @adminUserDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} und alle Daten des Kontos werden endgültig gelöscht. Offene Buchungen müssen vorher storniert werden.'**
+  String adminUserDeleteMessage(String name);
+
+  /// No description provided for @adminUserDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer gelöscht.'**
+  String get adminUserDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

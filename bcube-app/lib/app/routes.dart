@@ -50,6 +50,7 @@ abstract final class AppRoutes {
   static const adminSettings = '/admin/settings';
 
   static String adminBookingDetail(int id) => '$adminBookings/$id';
+  static String adminUserDetail(int id) => '$adminUsers/$id';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
 
   /// Reachable without a session: login and everything below it.

@@ -8,6 +8,8 @@ import '../features/auth/presentation/complete_profile_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
+import '../features/admin/users/presentation/admin_user_screen.dart';
+import '../features/admin/users/presentation/admin_users_screen.dart';
 import '../features/bookings/presentation/booking_detail_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
@@ -117,6 +119,7 @@ Widget _screenFor(AppTab tab) => switch (tab) {
   AppTab.bookings => const BookingsScreen(),
   AppTab.calendar => const CalendarScreen(),
   AppTab.adminBookings => const BookingsScreen(admin: true),
+  AppTab.adminUsers => const AdminUsersScreen(),
   AppTab.adminCalendar => const CalendarScreen(admin: true),
   AppTab.map => const MapScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
@@ -151,6 +154,12 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
     GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
+  ],
+  AppTab.adminUsers => [
+    GoRoute(
+      path: ':userId',
+      builder: (_, state) => AdminUserScreen(userId: int.parse(state.pathParameters['userId']!)),
+    ),
   ],
   AppTab.adminSettings => [
     GoRoute(

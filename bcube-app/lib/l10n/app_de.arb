@@ -374,5 +374,33 @@
   "bookingCustomer": "Kunde",
   "bookingCustomerId": "Kunden-ID",
   "bookingCustomerName": "Name",
-  "bookingCustomerDeleted": "Konto gelöscht"
+  "bookingCustomerDeleted": "Konto gelöscht",
+  "adminUsersLoading": "Nutzer werden geladen …",
+  "adminUsersEmpty": "Keine Nutzer gefunden.",
+  "adminUserTitle": "Nutzer #{id}",
+  "@adminUserTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "adminUserLoading": "Nutzer wird geladen …",
+  "adminUserRoleAdmin": "Administrator",
+  "adminUserRoleHint": "Administratoren verwalten Cubes, Nutzer, Buchungen und Gutscheine.",
+  "adminUserGoogle": "Google-Konto",
+  "adminUserSaved": "Nutzer gespeichert.",
+  "adminUserSelf": "Das ist dein eigenes Konto. Rolle und Löschen sind hier gesperrt; deine Daten änderst du im Profil.",
+  "adminUserOpenProfile": "Zum Profil",
+  "adminUserDelete": "Nutzer löschen",
+  "adminUserDeleteTitle": "Nutzer löschen?",
+  "adminUserDeleteMessage": "{name} und alle Daten des Kontos werden endgültig gelöscht. Offene Buchungen müssen vorher storniert werden.",
+  "@adminUserDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserDeleted": "Nutzer gelöscht."
 }
