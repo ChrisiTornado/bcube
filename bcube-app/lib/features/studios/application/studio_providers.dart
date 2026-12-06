@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/bookings/booking_repository.dart';
 import '../../../core/models/studio.dart';
+import '../../../core/rules/rules.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../core/studios/studio_repository.dart';
 import '../../../core/time/calendar_date.dart';
@@ -24,8 +25,9 @@ final studioProvider = FutureProvider.family<Studio, int>(
 
 /// Which times of a cube are free. Reload with `ref.invalidate(bookingAvailabilityProvider(id))`.
 final bookingAvailabilityProvider = FutureProvider.family<BookingAvailability, int>((ref, studioId) async {
+  final policy = ref.watch(bookingPolicyProvider.future);
   final slots = await ref.watch(bookingRepositoryProvider).getBookedSlots(studioId);
-  return BookingAvailability(slots);
+  return BookingAvailability(slots, await policy);
 });
 
 /// The day and time range chosen on a cube's detail screen, read again by the checkout.
@@ -53,7 +55,8 @@ class BookingDraftController extends Notifier<BookingDraft?> {
   void initialize(BookingAvailability availability) {
     if (state != null) return;
     var day = CalendarDate.ofInstant(_now);
-    for (var i = 0; i < 366 && !availability.isSelectable(day, now: _now); i++) {
+    final last = availability.lastBookableDay(_now);
+    while (!day.isAfter(last) && !availability.isSelectable(day, now: _now)) {
       day = day.addDays(1);
     }
     selectDay(day, availability);
@@ -63,8 +66,8 @@ class BookingDraftController extends Notifier<BookingDraft?> {
     final range = availability.suggestedRange(day, now: _now);
     state = BookingDraft(
       day: day,
-      start: range?.start ?? BookingAvailability.defaultStart,
-      end: range?.end ?? BookingAvailability.defaultEnd,
+      start: range?.start ?? availability.defaultStart,
+      end: range?.end ?? availability.defaultEnd,
     );
   }
 

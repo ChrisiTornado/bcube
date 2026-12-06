@@ -8,9 +8,6 @@ import '../network/api_client.dart';
 import '../network/api_envelope.dart';
 import '../network/api_providers.dart';
 
-/// Every studio shows exactly this many images (studio-service and the web enforce it).
-const studioImageCount = 5;
-
 /// The editable fields of a studio (`CreateStudioRequest` / `UpdateStudioRequest`).
 ///
 /// [latitude]/[longitude]: a pin placed by hand. Without them studio-service geocodes the address
@@ -74,7 +71,7 @@ class AdminStudioRepository {
     return envelope.data;
   }
 
-  /// [images]: exactly [studioImageCount], the first is the thumbnail.
+  /// [images]: as many as `GET /api/studios/rules` asks for; the first is the thumbnail.
   Future<Studio> createStudio(StudioDraft draft, List<Uint8List> images) async {
     final envelope = await _api.post(
       '/api/admin/studios',

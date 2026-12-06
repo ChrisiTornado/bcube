@@ -39,6 +39,7 @@ import { BookingDetailsResponse } from '@models/responses/booking/booking-detail
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
 
 import { BackButtonComponent } from '@shared/ui/back-button/back-button.component';
+import { RulesService } from '@core/services/rules.service';
 @Component({
     selector: 'app-studio-details',
     imports: [BackButtonComponent, 
@@ -92,7 +93,8 @@ export class StudioDetailsComponent implements OnInit {
     private studioService: StudioService,
     private authService: AuthService,
     private bookingService: BookingService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private rulesService: RulesService
   ) { }
 
   get currentUserId(): number {
@@ -158,9 +160,16 @@ export class StudioDetailsComponent implements OnInit {
         }));
 
         const today = new Date();
+        const lastDay = this.rulesService.lastBookableDay(today);
+        // Bookable days: today up to the booking horizon (end is exclusive in FullCalendar).
         this.calendarOptions = this.buildCalendarOptions(
           events,
-          this.isAdmin ? undefined : { start: toIsoDate(today) }
+          this.isAdmin
+            ? undefined
+            : {
+                start: toIsoDate(today),
+                ...(lastDay && { end: toIsoDate(new Date(lastDay.getFullYear(), lastDay.getMonth(), lastDay.getDate() + 1)) })
+              }
         );
       },
       // Bestehende Buchungen sind hier sicherheitsrelevant (Konfliktprüfung im Zeit-Picker) -
@@ -179,7 +188,7 @@ export class StudioDetailsComponent implements OnInit {
   // === Calendar interaction ===
 
   /** Shared FullCalendar config for both the initial field value and every rebuild after a data/date change. */
-  private buildCalendarOptions(events: EventInput[], validRangeStart?: { start: string }): CalendarOptions {
+  private buildCalendarOptions(events: EventInput[], validRangeStart?: { start: string; end?: string }): CalendarOptions {
     return {
       ...buildBaseCalendarOptions(this.calendarPlugins, events),
       dayCellClass: (arg: any) => this.date && toIsoDate(this.date) === toIsoDate(arg.date) ? 'fc-day-selected' : '',

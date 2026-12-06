@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/rules/rules.dart';
 import '../../../../app/app_messenger.dart';
 import '../../../../app/theme.dart';
-import '../../../../core/admin/admin_studio_repository.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../studios/presentation/widgets/studio_image.dart';
 import '../application/studio_image_picker.dart';
@@ -35,19 +35,28 @@ class PickedImage extends GalleryImage {
 }
 
 /// The gallery as tiles in order (the first is the thumbnail): add from the photo library up to
-/// [studioImageCount], remove, move forward.
+/// [imageCount], remove, move forward.
 class StudioGalleryEditor extends ConsumerWidget {
-  const StudioGalleryEditor({super.key, required this.images, required this.onChanged, this.error});
+  const StudioGalleryEditor({
+    super.key,
+    required this.images,
+    required this.imageCount,
+    required this.onChanged,
+    this.error,
+  });
 
   final List<GalleryImage> images;
+
+  /// How many images a cube has ([StudioPolicy.imageCount]).
+  final int imageCount;
   final ValueChanged<List<GalleryImage>> onChanged;
   final String? error;
 
   Future<void> _add(WidgetRef ref, AppLocalizations l10n) async {
     try {
-      final picked = await ref.read(studioImagePickerProvider).pick(limit: studioImageCount - images.length);
+      final picked = await ref.read(studioImagePickerProvider).pick(limit: imageCount - images.length);
       if (picked.isEmpty) return;
-      onChanged([...images, for (final bytes in picked) PickedImage(bytes)].take(studioImageCount).toList());
+      onChanged([...images, for (final bytes in picked) PickedImage(bytes)].take(imageCount).toList());
     } on Exception {
       showAppMessage(ref, l10n.adminStudioImagesFailed);
     }
@@ -63,14 +72,14 @@ class StudioGalleryEditor extends ConsumerWidget {
           children: [
             Expanded(child: Text(l10n.adminStudioImages, style: BcubeTextStyles.body)),
             Text(
-              l10n.adminStudioImagesCount(images.length, studioImageCount),
+              l10n.adminStudioImagesCount(images.length, imageCount),
               style: BcubeTextStyles.caption.copyWith(
-                color: images.length == studioImageCount ? BcubeColors.textSecondary : BcubeColors.accent,
+                color: images.length == imageCount ? BcubeColors.textSecondary : BcubeColors.accent,
               ),
             ),
           ],
         ),
-        Text(l10n.adminStudioImagesHint(studioImageCount), style: BcubeTextStyles.caption),
+        Text(l10n.adminStudioImagesHint(imageCount), style: BcubeTextStyles.caption),
         const SizedBox(height: BcubeSpacing.sm),
         Wrap(
           spacing: BcubeSpacing.sm,
@@ -91,7 +100,7 @@ class StudioGalleryEditor extends ConsumerWidget {
               ),
           ],
         ),
-        if (images.length < studioImageCount) ...[
+        if (images.length < imageCount) ...[
           const SizedBox(height: BcubeSpacing.sm),
           OutlinedButton.icon(
             onPressed: () => _add(ref, l10n),

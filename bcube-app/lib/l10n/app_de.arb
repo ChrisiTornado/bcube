@@ -152,6 +152,7 @@
   "bookingDayFree": "An diesem Tag ist noch alles frei.",
   "bookingAvailabilityError": "Belegte Zeiten konnten nicht geladen werden. Ohne sie kann nicht gebucht werden.",
   "bookingProblemDayInPast": "Buchungen in der Vergangenheit sind nicht möglich.",
+  "bookingProblemBeyondHorizon": "So weit im Voraus kann noch nicht gebucht werden.",
   "bookingProblemFullyBooked": "Dieser Tag ist bereits ausgebucht.",
   "bookingProblemEndNotAfterStart": "Die Endzeit muss nach der Startzeit liegen.",
   "bookingProblemStartInPast": "Diese Startzeit liegt bereits in der Vergangenheit.",

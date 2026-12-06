@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { provideTestRules } from '@core/services/rules.service.testing';
 import { Booking } from '@models/booking.model';
 import { BookingStatus } from '@models/booking-status.model';
 import { BookingTimePickerComponent } from './booking-time-picker.component';
@@ -19,7 +21,8 @@ describe('BookingTimePickerComponent', () => {
   let component: BookingTimePickerComponent;
 
   beforeEach(() => {
-    component = new BookingTimePickerComponent();
+    TestBed.configureTestingModule({ providers: [provideTestRules()] });
+    component = TestBed.runInInjectionContext(() => new BookingTimePickerComponent());
   });
 
   it('creates', () => {
@@ -150,23 +153,23 @@ describe('BookingTimePickerComponent', () => {
     });
   });
 
-  describe('normalizeToQuarterHour', () => {
+  describe('normalizeToSlot', () => {
     it('returns null for a null input', () => {
-      expect(component.normalizeToQuarterHour(null)).toBeNull();
+      expect(component.normalizeToSlot(null)).toBeNull();
     });
 
     it('rounds down within the lower half of a quarter-hour window', () => {
-      const result = component.normalizeToQuarterHour(new Date(2026, 0, 1, 9, 22));
+      const result = component.normalizeToSlot(new Date(2026, 0, 1, 9, 22));
       expect(result?.getMinutes()).toBe(15);
     });
 
     it('rounds up within the upper half of a quarter-hour window', () => {
-      const result = component.normalizeToQuarterHour(new Date(2026, 0, 1, 9, 23));
+      const result = component.normalizeToSlot(new Date(2026, 0, 1, 9, 23));
       expect(result?.getMinutes()).toBe(30);
     });
 
     it('zeroes out seconds and milliseconds', () => {
-      const result = component.normalizeToQuarterHour(new Date(2026, 0, 1, 9, 0, 45, 500));
+      const result = component.normalizeToSlot(new Date(2026, 0, 1, 9, 0, 45, 500));
       expect(result?.getSeconds()).toBe(0);
       expect(result?.getMilliseconds()).toBe(0);
     });
@@ -233,6 +236,33 @@ describe('BookingTimePickerComponent', () => {
       expect(component.startTime).toBeNull();
       expect(component.endTime).toBeNull();
       expect(component.hasTimeConflict).toBeFalse();
+    });
+  });
+
+  describe('rules from the backend', () => {
+    it('rounds to the configured slot grid and preselects the configured range', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideTestRules({ slotMinutes: 30, defaultStart: '10:00', defaultEnd: '11:30', bookingHorizonMonths: 6, fullRefundHoursBefore: 48, lateRefundPercent: 25 })]
+      });
+      const picker = TestBed.runInInjectionContext(() => new BookingTimePickerComponent());
+
+      expect(picker.normalizeToSlot(new Date(2026, 0, 1, 9, 14))!.getMinutes()).toBe(0);
+      expect(picker.normalizeToSlot(new Date(2026, 0, 1, 9, 16))!.getMinutes()).toBe(30);
+      picker.setDefaultTime('start');
+      picker.setDefaultTime('end');
+      expect([picker.startTime!.getHours(), picker.startTime!.getMinutes()]).toEqual([10, 0]);
+      expect([picker.endTime!.getHours(), picker.endTime!.getMinutes()]).toEqual([11, 30]);
+    });
+
+    it('cannot book without rules', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideTestRules(null, null)] });
+      const picker = TestBed.runInInjectionContext(() => new BookingTimePickerComponent());
+      picker.date = new Date(Date.now() + 3 * 86_400_000);
+      picker.startTime = new Date(2026, 0, 1, 10, 0);
+      picker.endTime = new Date(2026, 0, 1, 12, 0);
+      expect(picker.canBook()).toBeFalse();
     });
   });
 });

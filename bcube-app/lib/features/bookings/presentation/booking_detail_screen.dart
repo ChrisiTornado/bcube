@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_messenger.dart';
 import '../../../app/theme.dart';
+import '../../../core/rules/rules.dart';
 import '../../../core/models/booking.dart';
 import '../../../core/models/payment.dart';
 import '../../../core/models/user.dart';
@@ -261,9 +262,20 @@ class _CancelSectionState extends ConsumerState<_CancelSection> {
     final payment = ref.read(bookingPaymentProvider(booking.id)).value;
     final paid = payment != null && payment.status == PaymentStatus.succeeded && payment.finalAmountCents > 0;
     final now = ref.read(clockProvider)();
+    // The storno rule comes from booking-service; without it the dialog leaves the share out
+    // (the backend applies it either way and says so in its answer).
+    BookingPolicy? policy;
+    if (paid) {
+      try {
+        policy = await ref.read(bookingPolicyProvider.future);
+      } on Object {
+        policy = null;
+      }
+      if (!mounted) return;
+    }
     final message = [
       l10n.bookingCancelMessage(booking.studioName(l10n), ViennaTime.formatLongWeekdayDate(booking.start)),
-      if (paid) l10n.bookingCancelRefund(BookingRules.refundPercent(booking, now)),
+      if (policy != null) l10n.bookingCancelRefund(policy.refundPercent(booking.start, now)),
     ].join('\n\n');
     final confirmed = await showConfirmDialog(
       context,

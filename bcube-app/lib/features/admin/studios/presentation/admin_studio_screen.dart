@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_messenger.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/rules/rules.dart';
 import '../../../../core/admin/admin_studio_repository.dart';
 import '../../../../core/models/studio.dart';
 import '../../../../core/network/api_error_text.dart';
@@ -25,7 +26,8 @@ import 'studio_gallery_editor.dart';
 import 'studio_pin_picker.dart';
 
 /// Admin: create a cube ([studioId] null) or edit one, with its gallery; delete it (web: create
-/// and update studio dialogs). Coordinates come from the address, geocoded by the backend.
+/// and update studio dialogs). Coordinates come from the map pin, or from the address (geocoded by
+/// the backend).
 class AdminStudioScreen extends ConsumerWidget {
   const AdminStudioScreen({super.key, this.studioId});
 
@@ -35,23 +37,38 @@ class AdminStudioScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final id = studioId;
-    if (id == null) return DetailPage(title: l10n.adminStudioNew, child: const _StudioForm());
+    // The image count comes from studio-service (GET /api/studios/rules).
+    Widget withPolicy(Widget Function(StudioPolicy policy) form) => AsyncValueView(
+      value: ref.watch(studioPolicyProvider),
+      loadingMessage: l10n.adminStudioLoading,
+      onRetry: () => ref.invalidate(studioPolicyProvider),
+      data: form,
+    );
+    if (id == null) {
+      return DetailPage(
+        title: l10n.adminStudioNew,
+        child: withPolicy((policy) => _StudioForm(imageCount: policy.imageCount)),
+      );
+    }
     return DetailPage(
       title: l10n.adminStudioTitle,
-      child: AsyncValueView(
-        value: ref.watch(studioProvider(id)),
-        loadingMessage: l10n.adminStudioLoading,
-        onRetry: () => ref.invalidate(studioProvider(id)),
-        data: (studio) => _StudioForm(key: ValueKey(studio), studio: studio),
+      child: withPolicy(
+        (policy) => AsyncValueView(
+          value: ref.watch(studioProvider(id)),
+          loadingMessage: l10n.adminStudioLoading,
+          onRetry: () => ref.invalidate(studioProvider(id)),
+          data: (studio) => _StudioForm(key: ValueKey(studio), studio: studio, imageCount: policy.imageCount),
+        ),
       ),
     );
   }
 }
 
 class _StudioForm extends ConsumerStatefulWidget {
-  const _StudioForm({super.key, this.studio});
+  const _StudioForm({super.key, this.studio, required this.imageCount});
 
   final Studio? studio;
+  final int imageCount;
 
   @override
   ConsumerState<_StudioForm> createState() => _StudioFormState();
@@ -134,7 +151,8 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
     final l10n = AppLocalizations.of(context);
     final formValid = _formKey.currentState!.validate();
     setState(
-      () => _imagesError = _images.length == studioImageCount ? null : l10n.adminStudioImagesMissing(studioImageCount),
+      () =>
+          _imagesError = _images.length == widget.imageCount ? null : l10n.adminStudioImagesMissing(widget.imageCount),
     );
     if (!formValid || _imagesError != null) return;
     FocusScope.of(context).unfocus();
@@ -318,10 +336,11 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
                 const SizedBox(height: BcubeSpacing.lg),
                 StudioGalleryEditor(
                   images: _images,
+                  imageCount: widget.imageCount,
                   error: _imagesError,
                   onChanged: (images) => setState(() {
                     _images = images;
-                    if (images.length == studioImageCount) _imagesError = null;
+                    if (images.length == widget.imageCount) _imagesError = null;
                   }),
                 ),
                 FormErrorText(submitError),

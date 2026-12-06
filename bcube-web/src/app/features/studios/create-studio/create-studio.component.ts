@@ -14,9 +14,10 @@ import { DialogModule } from 'primeng/dialog';
 import { AuthService } from '@core/services/auth.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.util';
-import { buildStudioForm, STUDIO_IMAGE_COUNT } from '@features/studios/shared/studio-form.util';
+import { buildStudioForm } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
+import { RulesService } from '@core/services/rules.service';
 @Component({
     selector: 'app-create-studio',
     imports: [DialogModule, TableModule, ButtonModule, ReactiveFormsModule, StudioFormFieldsComponent],
@@ -37,10 +38,14 @@ export class CreateStudioComponent implements OnInit{
   constructor(private fb: FormBuilder,
               public studioService: StudioService,
               private messageService: MessageService,
-              private authService: AuthService) { }
+              private authService: AuthService,
+              private rulesService: RulesService) { }
+
+  /** From studio-service's rules; NaN (never satisfied) when they could not be loaded. */
+  get imageCount(): number { return this.rulesService.studio?.imageCount ?? NaN; }
 
    ngOnInit(): void {
-    this.createForm = buildStudioForm(this.fb);
+    this.createForm = buildStudioForm(this.fb, this.imageCount);
     this.isAdmin = this.authService.isAdmin()
   }
 
@@ -73,7 +78,7 @@ export class CreateStudioComponent implements OnInit{
 
   async submit(): Promise<void> {
       this.submitted = true;
-      if (this.createForm.invalid || this.pickedImages.length !== STUDIO_IMAGE_COUNT) return;
+      if (this.createForm.invalid || this.pickedImages.length !== this.imageCount) return;
 
       this.loading = true;
 

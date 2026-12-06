@@ -2,19 +2,24 @@
   <div class="time-field-row">
     <label for="startTime" class="time-field-label">Startzeitpunkt</label>
     <p-datepicker class="time-field-input" id="startTime" [(ngModel)]="startTime" [timeOnly]="true"
-      hourFormat="24" [stepMinute]="15" placeholder="Startzeit wählen" [showIcon]="true"
+      hourFormat="24" [stepMinute]="rules?.slotMinutes ?? 1" placeholder="Startzeit wählen" [showIcon]="true"
       (onFocus)="setDefaultTime('start')"
-      (ngModelChange)="startTime = normalizeToQuarterHour($event); checkTimeConflict();">
+      (ngModelChange)="startTime = normalizeToSlot($event); checkTimeConflict();">
     </p-datepicker>
   </div>
   <div class="time-field-row">
     <label for="endTime" class="time-field-label">Endzeitpunkt</label>
     <p-datepicker class="time-field-input" id="endTime" [(ngModel)]="endTime" [timeOnly]="true" hourFormat="24"
-      [stepMinute]="15" placeholder="Endzeit wählen" [showIcon]="true" (onFocus)="setDefaultTime('end')"
-      (ngModelChange)="endTime = normalizeToQuarterHour($event); checkTimeConflict();">
+      [stepMinute]="rules?.slotMinutes ?? 1" placeholder="Endzeit wählen" [showIcon]="true" (onFocus)="setDefaultTime('end')"
+      (ngModelChange)="endTime = normalizeToSlot($event); checkTimeConflict();">
     </p-datepicker>
   </div>
   <div class="booking-error-wrap">
+    @if (!rules) {
+      <p class="booking-error">
+        Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.
+      </p>
+    }
     @if (!isEndTimeValid()) {
       <p class="booking-error">
         Endzeit muss nach der Startzeit liegen.

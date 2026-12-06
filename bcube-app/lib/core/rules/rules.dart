@@ -1,0 +1,98 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../network/api_client.dart';
+import '../network/api_envelope.dart';
+import '../network/api_providers.dart';
+import '../time/vienna_time.dart';
+
+/// booking-service's booking rules (`GET /api/bookings/rules`, `bcube.booking.rules.*`). The app
+/// keeps no copy of them: the picker grid, the preselected range, the booking window and the
+/// storno text all come from here.
+class BookingPolicy {
+  const BookingPolicy({
+    required this.slotMinutes,
+    required this.defaultStart,
+    required this.defaultEnd,
+    required this.bookingHorizonMonths,
+    required this.fullRefundHoursBefore,
+    required this.lateRefundPercent,
+  });
+
+  factory BookingPolicy.fromJson(Map<String, dynamic> json) => BookingPolicy(
+    slotMinutes: json['slotMinutes'] as int,
+    defaultStart: ViennaTime.minutesOfDay(json['defaultStart'] as String)!,
+    defaultEnd: ViennaTime.minutesOfDay(json['defaultEnd'] as String)!,
+    bookingHorizonMonths: json['bookingHorizonMonths'] as int,
+    fullRefundHoursBefore: json['fullRefundHoursBefore'] as int,
+    lateRefundPercent: json['lateRefundPercent'] as int,
+  );
+
+  /// Start and end times are multiples of this (minutes after midnight).
+  final int slotMinutes;
+
+  /// The range a booking form preselects when it is free, in minutes after midnight.
+  final int defaultStart;
+  final int defaultEnd;
+
+  /// How many months ahead a cube can be booked.
+  final int bookingHorizonMonths;
+
+  /// A storno at least this many hours before the start is refunded in full ...
+  final int fullRefundHoursBefore;
+
+  /// ... a later one with this share.
+  final int lateRefundPercent;
+
+  /// The last selectable time of a day (the backend takes `HH:mm` on the booking's date).
+  int get lastSlot => 24 * 60 - slotMinutes;
+
+  /// Share of a paid booking starting at [start] that comes back when cancelled at [now].
+  int refundPercent(DateTime start, DateTime now) =>
+      start.difference(now).inHours >= fullRefundHoursBefore ? 100 : lateRefundPercent;
+}
+
+/// studio-service's studio rules (`GET /api/studios/rules`, `bcube.studio.rules.*`).
+class StudioPolicy {
+  const StudioPolicy({required this.imageCount});
+
+  factory StudioPolicy.fromJson(Map<String, dynamic> json) => StudioPolicy(imageCount: json['imageCount'] as int);
+
+  /// How many images a cube has; the first is the preview.
+  final int imageCount;
+}
+
+/// Both rule sets; public endpoints.
+class RulesRepository {
+  RulesRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<BookingPolicy> getBookingPolicy() async {
+    final envelope = await _api.get(
+      '/api/bookings/rules',
+      authenticated: false,
+      decode: (data) => BookingPolicy.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
+  Future<StudioPolicy> getStudioPolicy() async {
+    final envelope = await _api.get(
+      '/api/studios/rules',
+      authenticated: false,
+      decode: (data) => StudioPolicy.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+}
+
+final rulesRepositoryProvider = Provider<RulesRepository>((ref) => RulesRepository(ref.watch(apiClientProvider)));
+
+/// Loaded once per app run (they change with a backend deploy, not while the app is open).
+final bookingPolicyProvider = FutureProvider<BookingPolicy>(
+  (ref) => ref.watch(rulesRepositoryProvider).getBookingPolicy(),
+);
+
+final studioPolicyProvider = FutureProvider<StudioPolicy>(
+  (ref) => ref.watch(rulesRepositoryProvider).getStudioPolicy(),
+);

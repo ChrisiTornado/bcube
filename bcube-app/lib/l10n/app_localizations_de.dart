@@ -354,6 +354,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bookingProblemDayInPast => 'Buchungen in der Vergangenheit sind nicht möglich.';
 
   @override
+  String get bookingProblemBeyondHorizon => 'So weit im Voraus kann noch nicht gebucht werden.';
+
+  @override
   String get bookingProblemFullyBooked => 'Dieser Tag ist bereits ausgebucht.';
 
   @override

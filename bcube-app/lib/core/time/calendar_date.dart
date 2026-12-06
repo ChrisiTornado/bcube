@@ -50,6 +50,13 @@ class CalendarDate implements Comparable<CalendarDate> {
   /// First day of the month [months] away (negative goes back).
   CalendarDate addMonths(int months) => CalendarDate(year, month + months, 1);
 
+  /// The same day [months] later, clamped to the end of a shorter month (31.01. + 1 = 28.02.),
+  /// like Java's `LocalDate.plusMonths`.
+  CalendarDate plusMonths(int months) {
+    final first = addMonths(months);
+    return CalendarDate(first.year, first.month, day > first.daysInMonth ? first.daysInMonth : day);
+  }
+
   int get daysInMonth => DateTime.utc(year, month + 1, 0).day;
 
   bool isSameMonth(CalendarDate other) => year == other.year && month == other.month;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:app/core/rules/rules.dart';
 import 'package:app/core/admin/admin_studio_repository.dart';
 import 'package:app/core/admin/admin_user_repository.dart';
 import 'package:app/core/admin/admin_voucher_repository.dart';
@@ -25,6 +26,7 @@ import 'package:app/core/session/session.dart';
 import 'package:app/core/session/session_storage.dart';
 import 'package:app/core/users/user_repository.dart';
 import 'package:app/features/auth/data/auth_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -87,6 +89,8 @@ Future<List<Override>> testOverrides({
   FakeAdminStudioRepository? adminStudios,
   FakeStudioImagePicker? imagePicker,
   DateTime? now,
+  BookingPolicy? bookingPolicy,
+  StudioPolicy? studioPolicy,
   bool installed = true,
 }) async {
   SharedPreferences.setMockInitialValues({if (installed) 'bcube.installed': true});
@@ -110,8 +114,21 @@ Future<List<Override>> testOverrides({
     if (now != null) clockProvider.overrideWithValue(() => now),
     // No map tiles from the network.
     mapTileLayerProvider.overrideWithValue(const SizedBox.shrink()),
+    bookingPolicyProvider.overrideWithValue(AsyncData(bookingPolicy ?? testBookingPolicy)),
+    studioPolicyProvider.overrideWithValue(AsyncData(studioPolicy ?? testStudioPolicy)),
   ];
 }
+
+/// The backend's default rules (application.properties of booking-service / studio-service).
+const testBookingPolicy = BookingPolicy(
+  slotMinutes: 15,
+  defaultStart: 12 * 60,
+  defaultEnd: 15 * 60,
+  bookingHorizonMonths: 12,
+  fullRefundHoursBefore: 24,
+  lateRefundPercent: 50,
+);
+const testStudioPolicy = StudioPolicy(imageCount: 5);
 
 /// Studios from a list, [pageSize] per page.
 class FakeStudioRepository implements StudioRepository {

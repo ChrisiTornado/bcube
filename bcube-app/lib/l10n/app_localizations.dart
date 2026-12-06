@@ -757,6 +757,12 @@ abstract class AppLocalizations {
   /// **'Buchungen in der Vergangenheit sind nicht möglich.'**
   String get bookingProblemDayInPast;
 
+  /// No description provided for @bookingProblemBeyondHorizon.
+  ///
+  /// In de, this message translates to:
+  /// **'So weit im Voraus kann noch nicht gebucht werden.'**
+  String get bookingProblemBeyondHorizon;
+
   /// No description provided for @bookingProblemFullyBooked.
   ///
   /// In de, this message translates to:

@@ -1,31 +1,39 @@
 import '../../../core/models/booking.dart';
+import '../../../core/rules/rules.dart';
 import '../../../core/time/calendar_date.dart';
 import '../../../core/time/vienna_time.dart';
 
 /// Why a chosen time range cannot be booked.
-enum BookingRangeProblem { dayInPast, fullyBooked, endNotAfterStart, startInPast, overlap }
+enum BookingRangeProblem { dayInPast, beyondHorizon, fullyBooked, endNotAfterStart, startInPast, overlap }
 
 /// Which times of a cube are free, from its occupied slots. Port of the iOS
 /// `StudioDetailViewModel` / web `booking-time-picker` rules:
 ///
-/// - times are quarter hours of one Vienna day, `00:00` ... `23:45` (the backend takes `HH:mm`
-///   on the booking's date, so a booking cannot run past 23:45);
+/// - times lie on the backend's slot grid ([BookingPolicy.slotMinutes], 15 by default) within
+///   one Vienna day, up to [BookingPolicy.lastSlot] (the backend takes `HH:mm` on the booking's
+///   date, so a booking cannot run past midnight);
+/// - days lie within the booking window ([BookingPolicy.bookingHorizonMonths]);
 /// - a range must start in the future and end after it starts;
 /// - it may not overlap a blocking booking ([BookingStatus.blocking]); touching is fine
 ///   (10:00–12:00 next to 12:00–14:00).
 ///
 /// All methods take `now` so they are deterministic in tests.
 class BookingAvailability {
-  BookingAvailability(Iterable<BookedSlot> slots) : _byDay = _group(slots);
+  BookingAvailability(Iterable<BookedSlot> slots, this.policy)
+    : _byDay = _group(slots),
+      allSlots = [for (var minutes = 0; minutes <= policy.lastSlot; minutes += policy.slotMinutes) minutes];
 
-  static const slotMinutes = 15;
-  static const lastSlot = 23 * 60 + 45;
+  final BookingPolicy policy;
 
-  /// Every selectable time: 0, 15, ..., 23:45.
-  static final List<int> allSlots = [for (var minutes = 0; minutes <= lastSlot; minutes += slotMinutes) minutes];
+  /// Every selectable time: 0, 15, ..., 23:45 with the default grid.
+  final List<int> allSlots;
 
-  static const defaultStart = 12 * 60;
-  static const defaultEnd = 15 * 60;
+  int get lastSlot => policy.lastSlot;
+  int get defaultStart => policy.defaultStart;
+  int get defaultEnd => policy.defaultEnd;
+
+  /// The last day that can be booked from [now] on.
+  CalendarDate lastBookableDay(DateTime now) => CalendarDate.ofInstant(now).plusMonths(policy.bookingHorizonMonths);
 
   final Map<CalendarDate, List<_Range>> _byDay;
 
@@ -73,13 +81,15 @@ class BookingAvailability {
   /// No range can be booked on [day] any more (all taken, or the rest of today is).
   bool isFullyBooked(CalendarDate day, {required DateTime now}) => startSlotsFor(day, now: now).isEmpty;
 
-  /// Whether [day] can be picked at all: not in the past and not fully booked.
+  /// Whether [day] can be picked at all: not in the past, within the booking window and not
+  /// fully booked.
   bool isSelectable(CalendarDate day, {required DateTime now}) =>
-      !day.isBefore(CalendarDate.ofInstant(now)) && !isFullyBooked(day, now: now);
+      !day.isBefore(CalendarDate.ofInstant(now)) && !day.isAfter(lastBookableDay(now)) && !isFullyBooked(day, now: now);
 
   /// The first problem with booking [start]–[end] on [day], or null if it can be booked.
   BookingRangeProblem? problemWith(CalendarDate day, int start, int end, {required DateTime now}) {
     if (day.isBefore(CalendarDate.ofInstant(now))) return BookingRangeProblem.dayInPast;
+    if (day.isAfter(lastBookableDay(now))) return BookingRangeProblem.beyondHorizon;
     if (isFullyBooked(day, now: now)) return BookingRangeProblem.fullyBooked;
     if (end <= start) return BookingRangeProblem.endNotAfterStart;
     if (!_startsInFuture(day, start, now)) return BookingRangeProblem.startInPast;
@@ -88,12 +98,12 @@ class BookingAvailability {
     return null;
   }
 
-  /// A sensible range to preselect on [day]: 12:00–15:00 when free (as iOS and web do).
+  /// A sensible range to preselect on [day]: the policy's default (12:00–15:00) when free.
   /// Otherwise the longest range up to three hours, and among equally long ones the one
   /// starting closest to 12:00 (later wins a tie) - not 00:00 just because it is free first.
   ({int start, int end})? suggestedRange(CalendarDate day, {required DateTime now}) {
     if (problemWith(day, defaultStart, defaultEnd, now: now) == null) return (start: defaultStart, end: defaultEnd);
-    const maxMinutes = defaultEnd - defaultStart;
+    final maxMinutes = defaultEnd - defaultStart;
     ({int start, int end})? best;
     for (final start in startSlotsFor(day, now: now)) {
       final end = endSlotsFor(day, start, now: now).lastWhere((end) => end - start <= maxMinutes);
@@ -103,7 +113,7 @@ class BookingAvailability {
     return best;
   }
 
-  static bool _better(({int start, int end}) a, ({int start, int end}) b) {
+  bool _better(({int start, int end}) a, ({int start, int end}) b) {
     final length = (a.end - a.start).compareTo(b.end - b.start);
     if (length != 0) return length > 0;
     return (a.start - defaultStart).abs() <= (b.start - defaultStart).abs();

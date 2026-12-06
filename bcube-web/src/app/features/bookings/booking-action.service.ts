@@ -6,6 +6,7 @@ import { ApiResponse } from '@models/responses/api-response';
 import { finalize } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { RulesService } from '@core/services/rules.service';
 
 /** Shared confirm-then-cancel-booking flow, reused by both the admin and user booking views. */
 @Injectable({
@@ -15,7 +16,8 @@ export class BookingActionService {
   constructor(
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
-    private bookingService: BookingService) { }
+    private bookingService: BookingService,
+    private rulesService: RulesService) { }
 
   confirmStorno(
     booking: BookingResponse,
@@ -23,8 +25,11 @@ export class BookingActionService {
     onError?: () => void,
     setLoading?: (loading: boolean) => void
   ): void {
+    // The refund share follows booking-service's rule (GET /api/bookings/rules).
+    const refund = this.rulesService.refundPercent(new Date(booking.startTime));
+    const refundNote = refund === null ? '' : ` Eine bezahlte Buchung wird zu ${refund} % erstattet.`;
     this.confirmationService.confirm({
-      message: `Möchten Sie die Buchung "${booking.id}" für den Kube "${booking.studio?.name ?? 'gelöschter Cube'}" wirklich stornieren?`,
+      message: `Möchten Sie die Buchung "${booking.id}" für den Cube "${booking.studio?.name ?? 'gelöschter Cube'}" wirklich stornieren?${refundNote}`,
       header: 'Stornieren bestätigen',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Ja',

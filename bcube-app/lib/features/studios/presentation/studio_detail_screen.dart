@@ -203,7 +203,7 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
           today: today,
           selected: draft.day,
           firstMonth: today,
-          lastMonth: today.addMonths(12),
+          lastMonth: availability.lastBookableDay(now),
           isEnabled: (day) => availability.isSelectable(day, now: now),
           hasMarker: availability.daysWithBookings.contains,
           onMonthChanged: (month) => setState(() => _month = month),
@@ -236,7 +236,7 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
                     context,
                     title: l10n.bookingPickTime(l10n.bookingFrom),
                     selected: draft.start,
-                    slots: BookingAvailability.allSlots,
+                    slots: availability.allSlots,
                     enabled: availability.startSlotsFor(draft.day, now: now).toSet(),
                   );
                   if (picked != null) controller.setStart(picked, availability);
@@ -254,7 +254,7 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
                     title: l10n.bookingPickTime(l10n.bookingUntil),
                     selected: draft.end,
                     slots: [
-                      for (final slot in BookingAvailability.allSlots)
+                      for (final slot in availability.allSlots)
                         if (slot > draft.start) slot,
                     ],
                     enabled: availability.endSlotsFor(draft.day, draft.start, now: now).toSet(),
@@ -289,6 +289,7 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
 
 String _problemText(AppLocalizations l10n, BookingRangeProblem problem) => switch (problem) {
   BookingRangeProblem.dayInPast => l10n.bookingProblemDayInPast,
+  BookingRangeProblem.beyondHorizon => l10n.bookingProblemBeyondHorizon,
   BookingRangeProblem.fullyBooked => l10n.bookingProblemFullyBooked,
   BookingRangeProblem.endNotAfterStart => l10n.bookingProblemEndNotAfterStart,
   BookingRangeProblem.startInPast => l10n.bookingProblemStartInPast,

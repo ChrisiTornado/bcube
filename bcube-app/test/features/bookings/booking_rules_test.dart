@@ -1,9 +1,12 @@
 import 'package:app/core/models/booking.dart';
 import 'package:app/core/time/calendar_date.dart';
 import 'package:app/features/bookings/domain/booking_rules.dart';
+import 'package:app/core/rules/rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
+
+import '../../helpers/fakes.dart';
 
 void main() {
   setUpAll(initAppForTests);
@@ -28,13 +31,34 @@ void main() {
     }
   });
 
-  test('refund: 100 % from 24 h before (whole hours, like the backend), else 50 %', () {
-    expect(BookingRules.refundPercent(booking(BookingStatus.confirmed), hoursBefore(24)), 100);
-    expect(
-      BookingRules.refundPercent(booking(BookingStatus.confirmed), hoursBefore(24).add(const Duration(minutes: 1))),
-      50,
+  test('refund (from the backend policy): 100 % from 24 h before (whole hours, like the backend), else 50 %', () {
+    int refund(DateTime now) => testBookingPolicy.refundPercent(booking(BookingStatus.confirmed).start, now);
+    expect(refund(hoursBefore(24)), 100);
+    expect(refund(hoursBefore(24).add(const Duration(minutes: 1))), 50);
+    expect(refund(hoursBefore(2)), 50);
+    // Another configuration.
+    const strict = BookingPolicy(
+      slotMinutes: 30,
+      defaultStart: 600,
+      defaultEnd: 720,
+      bookingHorizonMonths: 6,
+      fullRefundHoursBefore: 48,
+      lateRefundPercent: 25,
     );
-    expect(BookingRules.refundPercent(booking(BookingStatus.confirmed), hoursBefore(2)), 50);
+    expect(strict.refundPercent(booking(BookingStatus.confirmed).start, hoursBefore(30)), 25);
+    expect(strict.lastSlot, 23 * 60 + 30);
+  });
+
+  test('policy JSON as booking-service sends it', () {
+    final policy = BookingPolicy.fromJson({
+      'slotMinutes': 15,
+      'defaultStart': '12:00',
+      'defaultEnd': '15:00',
+      'bookingHorizonMonths': 12,
+      'fullRefundHoursBefore': 24,
+      'lateRefundPercent': 50,
+    });
+    expect((policy.defaultStart, policy.defaultEnd, policy.lastSlot), (720, 900, 23 * 60 + 45));
   });
 
   test('access code only for confirmed or done bookings that have one', () {

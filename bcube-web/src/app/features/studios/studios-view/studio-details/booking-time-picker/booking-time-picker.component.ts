@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ButtonModule } from 'primeng/button';
 import { BookedSlot } from '@models/booked-slot.model';
 import { toIsoDate } from '@shared/util/booking-time.util';
+import { RulesService } from '@core/services/rules.service';
 
 @Component({
     selector: 'app-booking-time-picker',
@@ -23,6 +24,9 @@ export class BookingTimePickerComponent implements OnChanges {
   endTime: Date | null = null;
   hasTimeConflict = false;
 
+  /** Slot grid and preselected range come from booking-service (GET /api/bookings/rules). */
+  readonly rules = inject(RulesService).booking;
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date'] || changes['bookings']) {
       this.checkTimeConflict();
@@ -35,6 +39,7 @@ export class BookingTimePickerComponent implements OnChanges {
       !this.isDisabledDate(this.date) &&
       this.startTime !== null &&
       this.endTime !== null &&
+      this.rules !== null &&
       this.startTime < this.endTime &&
       !this.isBookingInPast() &&
       !this.hasTimeConflict
@@ -116,11 +121,13 @@ export class BookingTimePickerComponent implements OnChanges {
     return this.endTime > this.startTime;
   }
 
-  normalizeToQuarterHour(date: Date | null): Date | null {
-    if (!date) return null;
+  /** Rounds to the nearest slot of the backend's grid (15 minutes by default). */
+  normalizeToSlot(date: Date | null): Date | null {
+    if (!date || !this.rules) return date;
+    const step = this.rules.slotMinutes;
     const minutes = date.getMinutes();
-    const remainder = minutes % 15;
-    const roundedMinutes = remainder < 8 ? minutes - remainder : minutes + (15 - remainder);
+    const remainder = minutes % step;
+    const roundedMinutes = remainder < step / 2 ? minutes - remainder : minutes + (step - remainder);
     const normalized = new Date(date);
     normalized.setMinutes(roundedMinutes);
     normalized.setSeconds(0);
@@ -129,10 +136,9 @@ export class BookingTimePickerComponent implements OnChanges {
   }
 
   setDefaultTime(type: 'start' | 'end'): void {
-    const defaultDateStart = new Date();
-    const defaultDateEnd = new Date();
-    defaultDateStart.setHours(12, 0, 0, 0);
-    defaultDateEnd.setHours(15, 0, 0, 0);
+    if (!this.rules) return;
+    const defaultDateStart = this.timeOfDay(this.rules.defaultStart);
+    const defaultDateEnd = this.timeOfDay(this.rules.defaultEnd);
 
     let changed = false;
 
@@ -166,5 +172,13 @@ export class BookingTimePickerComponent implements OnChanges {
     this.startTime = null;
     this.endTime = null;
     this.hasTimeConflict = false;
+  }
+
+  /** Today at `HH:mm`. */
+  private timeOfDay(value: string): Date {
+    const [hours, minutes] = value.split(':').map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    return date;
   }
 }

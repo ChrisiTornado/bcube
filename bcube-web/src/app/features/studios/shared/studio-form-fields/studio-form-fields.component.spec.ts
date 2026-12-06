@@ -1,3 +1,4 @@
+import { provideTestRules } from '@core/services/rules.service.testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder, FormControl } from '@angular/forms';
@@ -11,12 +12,13 @@ describe('StudioFormFieldsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StudioFormFieldsComponent]
+      imports: [StudioFormFieldsComponent],
+      providers: [provideTestRules()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(StudioFormFieldsComponent);
     component = fixture.componentInstance;
-    component.form = buildStudioForm(new FormBuilder());
+    component.form = buildStudioForm(new FormBuilder(), 5);
     fixture.detectChanges();
   });
 

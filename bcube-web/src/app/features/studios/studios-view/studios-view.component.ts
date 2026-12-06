@@ -356,7 +356,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  // Every studio is required to have exactly STUDIO_IMAGE_COUNT real images (enforced at
+  // Every studio is required to have exactly the configured number of images (enforced at
   // create/update time - see studio-form.util.ts), so the gallery is exactly what the admin
   // uploaded, never padded with generic stock photos to reach a target count.
   private buildGallery(studio: Studio): string[] {

@@ -93,6 +93,9 @@
     </span>
   </label>
   <app-studio-image-picker [images]="pickedImages" (imagesChange)="imagesChange.emit($event)"></app-studio-image-picker>
+  @if (requiredImageCount === null) {
+    <small class="field-error">Die Cuberegeln konnten nicht geladen werden. Bitte lade die Seite neu.</small>
+  }
   @if (showImageError) {
     <div class="field-error-wrap">
       @if (images.hasError('exactImageCount') && submitted) {

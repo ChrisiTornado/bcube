@@ -18,6 +18,7 @@ import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.u
 import { buildStudioForm } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
+import { RulesService } from '@core/services/rules.service';
 @Component({
     selector: 'app-update-studio',
     imports: [ToastModule, DialogModule, TableModule, ButtonModule, ReactiveFormsModule, StudioFormFieldsComponent],
@@ -35,10 +36,11 @@ export class UpdateStudioComponent implements OnInit {
   submitted!: boolean;
   pickedImages: PickedImage[] = [];
 
-  constructor(private studioService: StudioService, private messageService: MessageService, private fb: FormBuilder) {}
+  constructor(private studioService: StudioService, private messageService: MessageService, private fb: FormBuilder,
+              private rulesService: RulesService) {}
 
 ngOnInit(): void {
-  this.createForm = buildStudioForm(this.fb, this.studio);
+  this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? NaN, this.studio);
   this.pickedImages = this.getExistingGallery().map(preview => ({ preview }));
 }
 
