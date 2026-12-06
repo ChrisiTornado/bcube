@@ -83,16 +83,19 @@ final userShell = find.text('Cubes');
 
 const testPassword = 'Testpass123';
 
-/// Registers a fresh `native-<timestamp>@bcube.test` account through the app; ends on the
-/// user shell. Returns the email.
+/// Registers a fresh `native-<timestamp>@bcube.test` account (with its own phone number, so it
+/// gets the welcome voucher) through the app; ends on the user shell. Returns the email.
 Future<String> registerFreshAccount(WidgetTester tester) async {
-  final email = 'native-${DateTime.now().millisecondsSinceEpoch}@bcube.test';
+  final stamp = DateTime.now().millisecondsSinceEpoch;
+  final email = 'native-$stamp@bcube.test';
+  // A new number per account: the backend grants the welcome voucher once per phone number.
+  final phone = '+43 660 ${(stamp % 10000000).toString().padLeft(7, '0')}';
   await tap(tester, button('Registrieren'));
   await waitFor(tester, find.text('Erstelle dein bcube-Konto.'));
   await type(tester, field('Vorname'), 'Nina');
   await type(tester, field('Nachname'), 'Native');
   await type(tester, field('E-Mail'), email);
-  await type(tester, field('Telefonnummer'), '+43 660 1234567');
+  await type(tester, field('Telefonnummer'), phone);
   await type(tester, field('Passwort'), testPassword);
   await tap(tester, find.byType(Checkbox));
   await tap(tester, button('Konto erstellen'));

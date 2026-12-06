@@ -499,6 +499,18 @@ abstract class AppLocalizations {
   /// **'Konto'**
   String get settingsAccount;
 
+  /// No description provided for @settingsPayments.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungen'**
+  String get settingsPayments;
+
+  /// No description provided for @settingsPaymentsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungsverlauf und Rechnungen'**
+  String get settingsPaymentsHint;
+
   /// No description provided for @roleUser.
   ///
   /// In de, this message translates to:
@@ -850,13 +862,13 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutPaymentTitle.
   ///
   /// In de, this message translates to:
-  /// **'Zahlung erforderlich'**
+  /// **'Zahlung offen'**
   String get checkoutPaymentTitle;
 
   /// No description provided for @checkoutPaymentMessage.
   ///
   /// In de, this message translates to:
-  /// **'Die Buchung ist angelegt und wartet auf die Zahlung über {amount}. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.'**
+  /// **'Der Termin ist für dich reserviert, aber noch nicht bezahlt ({amount}). Schließe die Zahlung ab oder verwirf die Buchung, um den Termin wieder freizugeben.'**
   String checkoutPaymentMessage(String amount);
 
   /// No description provided for @checkoutDiscard.
@@ -870,6 +882,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Buchung wurde verworfen.'**
   String get checkoutDiscarded;
+
+  /// No description provided for @checkoutBookPaid.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungspflichtig buchen'**
+  String get checkoutBookPaid;
+
+  /// No description provided for @checkoutDiscount.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein {code}'**
+  String checkoutDiscount(String code);
+
+  /// No description provided for @checkoutVoucherTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein'**
+  String get checkoutVoucherTitle;
+
+  /// No description provided for @checkoutVoucherField.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutscheincode'**
+  String get checkoutVoucherField;
+
+  /// No description provided for @checkoutVoucherApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Einlösen'**
+  String get checkoutVoucherApply;
+
+  /// No description provided for @checkoutVoucherRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein entfernen'**
+  String get checkoutVoucherRemove;
+
+  /// No description provided for @checkoutVoucherApplied.
+  ///
+  /// In de, this message translates to:
+  /// **'„{code}“ angewendet: −{amount}'**
+  String checkoutVoucherApplied(String code, String amount);
+
+  /// No description provided for @checkoutVoucherInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Gutschein konnte nicht angewendet werden.'**
+  String get checkoutVoucherInvalid;
+
+  /// No description provided for @checkoutCancellationNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.'**
+  String get checkoutCancellationNote;
+
+  /// No description provided for @checkoutCardCheckTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenprüfung offen'**
+  String get checkoutCardCheckTitle;
+
+  /// No description provided for @checkoutCardCheckMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Gutschein deckt die Buchung vollständig ab. Zum Schutz vor Missbrauch prüfen wir trotzdem eine Karte, ohne sie zu belasten.'**
+  String get checkoutCardCheckMessage;
+
+  /// No description provided for @checkoutPay.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt bezahlen'**
+  String get checkoutPay;
+
+  /// No description provided for @checkoutCheckCard.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte prüfen'**
+  String get checkoutCheckCard;
+
+  /// No description provided for @checkoutPaying.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung läuft …'**
+  String get checkoutPaying;
+
+  /// No description provided for @checkoutConfirming.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung wird bestätigt …'**
+  String get checkoutConfirming;
+
+  /// No description provided for @checkoutPaymentFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zahlung ist fehlgeschlagen. Bitte versuche es erneut.'**
+  String get checkoutPaymentFailed;
+
+  /// No description provided for @checkoutPaymentNotConfirmed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zahlung konnte nicht bestätigt werden. Die Buchung wurde nicht abgeschlossen; bitte buche erneut.'**
+  String get checkoutPaymentNotConfirmed;
+
+  /// No description provided for @checkoutConfirmationPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Bestätigung dauert länger als erwartet. Bitte prüfe deine Buchungen in Kürze erneut.'**
+  String get checkoutConfirmationPending;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungsverlauf'**
+  String get paymentsTitle;
+
+  /// No description provided for @paymentsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungen werden geladen …'**
+  String get paymentsLoading;
+
+  /// No description provided for @paymentsEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Zahlungen'**
+  String get paymentsEmptyTitle;
+
+  /// No description provided for @paymentsEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sobald du einen Cube buchst, findest du die Zahlung und die Rechnung hier.'**
+  String get paymentsEmptyMessage;
+
+  /// No description provided for @paymentsInvoice.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechnung'**
+  String get paymentsInvoice;
+
+  /// No description provided for @paymentsDiscount.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein −{amount}'**
+  String paymentsDiscount(String amount);
+
+  /// No description provided for @paymentsRefunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattet {amount}'**
+  String paymentsRefunded(String amount);
+
+  /// No description provided for @paymentStatusPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausstehend'**
+  String get paymentStatusPending;
+
+  /// No description provided for @paymentStatusRequiresPayment.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung ausstehend'**
+  String get paymentStatusRequiresPayment;
+
+  /// No description provided for @paymentStatusRequiresCardVerification.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenprüfung ausstehend'**
+  String get paymentStatusRequiresCardVerification;
+
+  /// No description provided for @paymentStatusSucceeded.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlt'**
+  String get paymentStatusSucceeded;
+
+  /// No description provided for @paymentStatusFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlgeschlagen'**
+  String get paymentStatusFailed;
+
+  /// No description provided for @paymentStatusFree.
+  ///
+  /// In de, this message translates to:
+  /// **'Kostenlos'**
+  String get paymentStatusFree;
+
+  /// No description provided for @paymentStatusRefunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattet'**
+  String get paymentStatusRefunded;
+
+  /// No description provided for @paymentStatusPartiallyRefunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilweise erstattet'**
+  String get paymentStatusPartiallyRefunded;
+
+  /// No description provided for @paymentStatusUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannt'**
+  String get paymentStatusUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

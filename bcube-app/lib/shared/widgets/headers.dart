@@ -107,10 +107,13 @@ class SectionEyebrow extends StatelessWidget {
 
 /// Capsule with icon and text (iOS `BcubeTag`).
 class BcubeTag extends StatelessWidget {
-  const BcubeTag({super.key, required this.label, required this.icon});
+  const BcubeTag({super.key, required this.label, required this.icon, this.color = BcubeColors.textPrimary});
 
   final String label;
   final IconData icon;
+
+  /// Icon and text colour, e.g. a status colour.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -123,9 +126,12 @@ class BcubeTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: BcubeColors.textPrimary),
+          Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+          ),
         ],
       ),
     );

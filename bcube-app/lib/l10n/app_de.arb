@@ -75,6 +75,8 @@
   "completeProfileSave": "Speichern und weiter",
   "profileSaved": "Profil gespeichert.",
   "settingsAccount": "Konto",
+  "settingsPayments": "Zahlungen",
+  "settingsPaymentsHint": "Zahlungsverlauf und Rechnungen",
   "roleUser": "Nutzer",
   "roleAdmin": "Administrator",
   "logout": "Abmelden",
@@ -188,8 +190,8 @@
   "checkoutDuration": "Dauer",
   "checkoutTotal": "Gesamt",
   "checkoutBook": "Jetzt buchen",
-  "checkoutPaymentTitle": "Zahlung erforderlich",
-  "checkoutPaymentMessage": "Die Buchung ist angelegt und wartet auf die Zahlung über {amount}. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.",
+  "checkoutPaymentTitle": "Zahlung offen",
+  "checkoutPaymentMessage": "Der Termin ist für dich reserviert, aber noch nicht bezahlt ({amount}). Schließe die Zahlung ab oder verwirf die Buchung, um den Termin wieder freizugeben.",
   "@checkoutPaymentMessage": {
     "placeholders": {
       "amount": {
@@ -198,5 +200,70 @@
     }
   },
   "checkoutDiscard": "Buchung verwerfen",
-  "checkoutDiscarded": "Die Buchung wurde verworfen."
+  "checkoutDiscarded": "Die Buchung wurde verworfen.",
+  "checkoutBookPaid": "Zahlungspflichtig buchen",
+  "checkoutDiscount": "Gutschein {code}",
+  "@checkoutDiscount": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutVoucherTitle": "Gutschein",
+  "checkoutVoucherField": "Gutscheincode",
+  "checkoutVoucherApply": "Einlösen",
+  "checkoutVoucherRemove": "Gutschein entfernen",
+  "checkoutVoucherApplied": "„{code}“ angewendet: −{amount}",
+  "@checkoutVoucherApplied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutVoucherInvalid": "Der Gutschein konnte nicht angewendet werden.",
+  "checkoutCancellationNote": "Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.",
+  "checkoutCardCheckTitle": "Kartenprüfung offen",
+  "checkoutCardCheckMessage": "Dein Gutschein deckt die Buchung vollständig ab. Zum Schutz vor Missbrauch prüfen wir trotzdem eine Karte, ohne sie zu belasten.",
+  "checkoutPay": "Jetzt bezahlen",
+  "checkoutCheckCard": "Karte prüfen",
+  "checkoutPaying": "Zahlung läuft …",
+  "checkoutConfirming": "Zahlung wird bestätigt …",
+  "checkoutPaymentFailed": "Die Zahlung ist fehlgeschlagen. Bitte versuche es erneut.",
+  "checkoutPaymentNotConfirmed": "Die Zahlung konnte nicht bestätigt werden. Die Buchung wurde nicht abgeschlossen; bitte buche erneut.",
+  "checkoutConfirmationPending": "Die Bestätigung dauert länger als erwartet. Bitte prüfe deine Buchungen in Kürze erneut.",
+  "paymentsTitle": "Zahlungsverlauf",
+  "paymentsLoading": "Zahlungen werden geladen …",
+  "paymentsEmptyTitle": "Noch keine Zahlungen",
+  "paymentsEmptyMessage": "Sobald du einen Cube buchst, findest du die Zahlung und die Rechnung hier.",
+  "paymentsInvoice": "Rechnung",
+  "paymentsDiscount": "Gutschein −{amount}",
+  "@paymentsDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsRefunded": "Erstattet {amount}",
+  "@paymentsRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentStatusPending": "Ausstehend",
+  "paymentStatusRequiresPayment": "Zahlung ausstehend",
+  "paymentStatusRequiresCardVerification": "Kartenprüfung ausstehend",
+  "paymentStatusSucceeded": "Bezahlt",
+  "paymentStatusFailed": "Fehlgeschlagen",
+  "paymentStatusFree": "Kostenlos",
+  "paymentStatusRefunded": "Erstattet",
+  "paymentStatusPartiallyRefunded": "Teilweise erstattet",
+  "paymentStatusUnknown": "Unbekannt"
 }

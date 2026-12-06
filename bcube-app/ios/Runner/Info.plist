@@ -79,5 +79,21 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Stripe returns here after redirect-based payment methods (core/payments/payment_sheet.dart). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>at.bcube.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>at.bcube.app</string>
+			</array>
+		</dict>
+	</array>
+	<!-- The app has no deep links of its own; without this, go_router would try to open the
+	     Stripe return URL as a route. flutter_stripe handles it through its scene delegate. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 </dict>
 </plist>

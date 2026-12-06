@@ -1,4 +1,12 @@
+import 'dart:typed_data';
+import 'dart:ui' show Rect;
+
 import 'package:app/core/bookings/booking_repository.dart';
+import 'package:app/core/models/payment.dart';
+import 'package:app/core/payments/payment_repository.dart';
+import 'package:app/core/payments/payment_sheet.dart';
+import 'package:app/features/payments/application/invoice_sharer.dart';
+import 'package:app/features/studios/application/checkout_controller.dart';
 import 'package:app/core/models/booking.dart';
 import 'package:app/core/models/studio.dart';
 import 'package:app/core/network/api_envelope.dart';
@@ -65,6 +73,9 @@ Future<List<Override>> testOverrides({
   AuthRepository? auth,
   FakeStudioRepository? studios,
   FakeBookingRepository? bookings,
+  FakePaymentRepository? payments,
+  FakePaymentSheet? paymentSheet,
+  FakeInvoiceSharer? invoiceSharer,
   DateTime? now,
   bool installed = true,
 }) async {
@@ -77,6 +88,11 @@ Future<List<Override>> testOverrides({
     if (auth != null) authRepositoryProvider.overrideWithValue(auth),
     studioRepositoryProvider.overrideWithValue(studios ?? FakeStudioRepository()),
     bookingRepositoryProvider.overrideWithValue(bookings ?? FakeBookingRepository()),
+    paymentRepositoryProvider.overrideWithValue(payments ?? FakePaymentRepository()),
+    paymentSheetProvider.overrideWithValue(paymentSheet ?? FakePaymentSheet()),
+    invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
+    // No real waiting between confirmation lookups.
+    confirmationPollingProvider.overrideWithValue((interval: Duration.zero, attempts: 8)),
     if (now != null) clockProvider.overrideWithValue(() => now),
   ];
 }
@@ -106,15 +122,25 @@ class FakeStudioRepository implements StudioRepository {
 }
 
 /// Occupied slots per studio; createBooking answers with [createAnswer] (or throws [createError])
-/// and records the request.
+/// and records the request. getBooking answers the created booking with the next status of
+/// [statuses] (the last one repeats), as the backend does while Stripe's webhook arrives.
 class FakeBookingRepository implements BookingRepository {
-  FakeBookingRepository({this.slots = const {}, this.createAnswer, this.createError});
+  FakeBookingRepository({
+    this.slots = const {},
+    this.createAnswer,
+    this.createError,
+    this.statuses = const [BookingStatus.confirmed],
+  });
 
   final Map<int, List<BookedSlot>> slots;
   BookingDetails Function(Studio studio, CalendarDate date, int start, int end)? createAnswer;
   Exception? createError;
   final List<({int studioId, CalendarDate date, int start, int end})> created = [];
   final List<int> cancelled = [];
+  final List<String?> voucherCodes = [];
+  final List<BookingStatus> statuses;
+  final List<int> lookedUp = [];
+  BookingDetails? _last;
 
   @override
   Future<List<BookedSlot>> getBookedSlots(int studioId) async => slots[studioId] ?? const [];
@@ -129,6 +155,7 @@ class FakeBookingRepository implements BookingRepository {
     String? voucherCode,
   }) async {
     created.add((studioId: studio.id, date: date, start: startMinutes, end: endMinutes));
+    voucherCodes.add(voucherCode);
     final error = createError;
     if (error != null) throw error;
     final booking =
@@ -141,7 +168,24 @@ class FakeBookingRepository implements BookingRepository {
           end: date.atMinutes(endMinutes),
           status: BookingStatus.confirmed,
         );
+    _last = booking;
     return (booking: booking, message: '${studio.name} erfolgreich gebucht');
+  }
+
+  @override
+  Future<BookingDetails> getBooking(int id) async {
+    final booking = _last;
+    if (booking == null || booking.id != id) throw const ApiException(ApiErrorKind.notFound);
+    final status = statuses[lookedUp.length < statuses.length ? lookedUp.length : statuses.length - 1];
+    lookedUp.add(id);
+    return BookingDetails(
+      id: booking.id,
+      studio: booking.studio,
+      date: booking.date,
+      start: booking.start,
+      end: booking.end,
+      status: status,
+    );
   }
 
   @override
@@ -149,4 +193,93 @@ class FakeBookingRepository implements BookingRepository {
     cancelled.add(id);
     return 'Buchung storniert';
   }
+}
+
+/// Payment-service fake: vouchers, a fixed voucher check, payments in pages, invoices.
+class FakePaymentRepository implements PaymentRepository {
+  FakePaymentRepository({
+    this.vouchers = const [],
+    this.preview,
+    this.validateError,
+    this.payments = const [],
+    this.pageSize = 10,
+    this.invoiceError,
+  });
+
+  final List<Voucher> vouchers;
+  VoucherPreview? Function(String code)? preview;
+  Exception? validateError;
+  final List<Payment> payments;
+  final int pageSize;
+  Exception? invoiceError;
+
+  final List<({String code, int rate, int minutes})> validated = [];
+  final List<int> cardChecks = [];
+  final List<int> invoices = [];
+
+  @override
+  Future<List<Voucher>> getAvailableVouchers(int userId) async => vouchers;
+
+  @override
+  Future<VoucherPreview> validateVoucher({
+    required String code,
+    required int userId,
+    required int hourlyRateCents,
+    required int minutes,
+  }) async {
+    validated.add((code: code, rate: hourlyRateCents, minutes: minutes));
+    final error = validateError;
+    if (error != null) throw error;
+    final answer = preview?.call(code);
+    if (answer == null) {
+      throw const ApiException(ApiErrorKind.badRequest, serverMessage: 'Gutschein ungültig');
+    }
+    return answer;
+  }
+
+  @override
+  Future<void> confirmCardVerification(int bookingId) async => cardChecks.add(bookingId);
+
+  @override
+  Future<PageResponse<Payment>> getPaymentsPage({required int userId, required int page, int size = 10}) async {
+    final start = page * pageSize;
+    final end = (start + pageSize).clamp(0, payments.length);
+    return PageResponse(
+      content: start < payments.length ? payments.sublist(start, end) : const [],
+      totalPages: (payments.length / pageSize).ceil(),
+    );
+  }
+
+  @override
+  Future<Uint8List> downloadInvoice(int paymentId) async {
+    invoices.add(paymentId);
+    final error = invoiceError;
+    if (error != null) throw error;
+    return Uint8List.fromList('%PDF-$paymentId'.codeUnits);
+  }
+}
+
+/// Stripe's sheet, scripted: each present() takes the next of [results] (the last repeats). A
+/// [PaymentSheetException] in the list is thrown.
+class FakePaymentSheet implements PaymentSheet {
+  FakePaymentSheet([this.results = const [PaymentSheetResult.canceled]]);
+
+  final List<Object> results;
+  final List<({String secret, bool setupOnly})> presented = [];
+
+  @override
+  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly}) async {
+    final result = results[presented.length < results.length ? presented.length : results.length - 1];
+    presented.add((secret: clientSecret, setupOnly: setupOnly));
+    if (result is PaymentSheetException) throw result;
+    return result as PaymentSheetResult;
+  }
+}
+
+class FakeInvoiceSharer implements InvoiceSharer {
+  final List<({String fileName, Uint8List pdf})> shared = [];
+
+  @override
+  Future<void> share(Uint8List pdf, {required String fileName, Rect? origin}) async =>
+      shared.add((fileName: fileName, pdf: pdf));
 }

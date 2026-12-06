@@ -9,6 +9,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
+import '../features/payments/presentation/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studios/presentation/booking_checkout_screen.dart';
 import '../features/studios/presentation/studio_detail_screen.dart';
@@ -125,6 +126,7 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       ],
     ),
   ],
+  AppTab.settings => [GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen())],
   _ => const [],
 };
 

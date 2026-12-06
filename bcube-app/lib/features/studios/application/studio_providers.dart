@@ -6,20 +6,12 @@ import '../../../core/network/api_envelope.dart';
 import '../../../core/studios/studio_repository.dart';
 import '../../../core/time/calendar_date.dart';
 import '../../../core/time/clock.dart';
+import '../../../shared/paging/page_index.dart';
 import '../domain/booking_availability.dart';
 
 const studiosPageSize = 10;
 
-/// 0-based page of the studio list. Changing it reloads [studiosPageProvider]; the previous
-/// page stays visible meanwhile.
-class StudiosPageIndex extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void goTo(int page) => state = page < 0 ? 0 : page;
-}
-
-final studiosPageIndexProvider = NotifierProvider<StudiosPageIndex, int>(StudiosPageIndex.new);
+final studiosPageIndexProvider = NotifierProvider<PageIndex, int>(PageIndex.new);
 
 final studiosPageProvider = FutureProvider<PageResponse<Studio>>((ref) {
   final page = ref.watch(studiosPageIndexProvider);

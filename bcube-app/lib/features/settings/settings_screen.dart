@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/config/api_base_url.dart';
 import '../../core/models/user.dart';
@@ -13,7 +15,8 @@ import '../../shared/widgets/headers.dart';
 import '../../shared/widgets/screens.dart';
 import '../../shared/widgets/user_avatar.dart';
 
-/// Account summary and logout, for both shells. Profile editing, payments and legal follow later.
+/// Account summary, payment history (users) and logout, for both shells. Profile editing and
+/// legal follow later.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -29,6 +32,19 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           if (user != null) _AccountCard(user: user),
           const SizedBox(height: BcubeSpacing.md),
+          if (user != null && !user.isAdmin) ...[
+            BcubeCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.receipt_long_rounded, color: BcubeColors.accent),
+                title: Text(l10n.settingsPayments, style: BcubeTextStyles.body),
+                subtitle: Text(l10n.settingsPaymentsHint, style: BcubeTextStyles.caption),
+                trailing: const Icon(Icons.chevron_right_rounded, color: BcubeColors.textSecondary),
+                onTap: () => context.go(AppRoutes.payments),
+              ),
+            ),
+            const SizedBox(height: BcubeSpacing.md),
+          ],
           BcubeSecondaryButton(
             label: l10n.logout,
             icon: Icons.logout_rounded,

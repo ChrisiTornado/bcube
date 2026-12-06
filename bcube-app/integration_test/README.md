@@ -9,6 +9,18 @@ without mocks: real HTTP, Keychain/Keystore, navigation, page transitions and re
 - `booking_flow_test.dart`: studio list → detail → preselected range → checkout → book. A paid cube
   answers "payment due" (PENDING); the test then discards it, which cancels the booking.
 
+Stripe's payment sheet is native, so these tests cannot fill it. To pay on a device by hand, the
+local stack must get Stripe's webhook (bookings stay PENDING otherwise, because
+`STRIPE_WEBHOOK_SECRET` is empty locally):
+
+```bash
+stripe listen --api-key "$STRIPE_SECRET_KEY" --print-secret        # -> whsec_...
+# give that secret to payment-service as STRIPE_WEBHOOK_SECRET (e.g. a compose override), restart it
+stripe listen --api-key "$STRIPE_SECRET_KEY" --forward-to localhost:4200/api/payments/webhook
+```
+
+Test card: 4242 4242 4242 4242, any future date, any CVC.
+
 Shared helpers (`launch`, `waitFor`, `type`, `scrollTo`, `registerFreshAccount`, ...) are in
 `helpers.dart`.
 

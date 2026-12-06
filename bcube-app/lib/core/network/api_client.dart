@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import 'api_envelope.dart';
@@ -34,6 +36,16 @@ class ApiClient {
 
   Future<ApiEnvelope<T>> delete<T>(String path, {required T Function(Object? data) decode, String? token}) =>
       _send('DELETE', path, decode: decode, token: token);
+
+  /// Raw body of a non-JSON endpoint (e.g. an invoice PDF).
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
 
   Future<ApiEnvelope<T>> _send<T>(
     String method,

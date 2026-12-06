@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 /// What went wrong, independent of language. Widgets turn it into text with
@@ -58,6 +60,8 @@ class ApiException implements Exception {
   /// Reads `message`, then `data.message`, then `data` when it is a plain string - the shapes
   /// the services' error handlers produce.
   static String? backendMessage(Object? body) {
+    // Error bodies of byte requests (ApiClient.getBytes) arrive undecoded.
+    if (body is List<int>) body = _tryDecodeJson(body);
     if (body is! Map) return null;
     final data = body['data'];
     final candidates = <Object?>[body['message'], data is Map ? data['message'] : data];
@@ -69,4 +73,12 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($kind, status: $statusCode, message: $serverMessage)';
+}
+
+Object? _tryDecodeJson(List<int> bytes) {
+  try {
+    return jsonDecode(utf8.decode(bytes));
+  } on FormatException {
+    return null;
+  }
 }

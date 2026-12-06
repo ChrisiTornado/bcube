@@ -1,5 +1,6 @@
 package at.bcube.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity: the Stripe PaymentSheet (flutter_stripe) is shown as a fragment.
+class MainActivity : FlutterFragmentActivity()

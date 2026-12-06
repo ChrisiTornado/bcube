@@ -94,7 +94,7 @@ void main() {
     expect(find.text('12:00 – 15:00'), findsOneWidget);
     expect(find.text(formatEuro(4500)), findsOneWidget);
 
-    await tapButton(tester, 'Jetzt buchen');
+    await tapButton(tester, 'Zahlungspflichtig buchen');
     expect(bookings.created.single, (studioId: 1, date: today, start: 12 * 60, end: 15 * 60));
     expect(find.text('bcube Hauptbahnhof erfolgreich gebucht'), findsOneWidget);
     expect(find.text('Buchung prüfen'), findsNothing, reason: 'now on the bookings tab');
@@ -148,39 +148,10 @@ void main() {
     await openStudio(tester);
     await scrollTo(tester, find.text('Weiter'));
     await tapButton(tester, 'Weiter');
-    await tapButton(tester, 'Jetzt buchen');
+    await tapButton(tester, 'Zahlungspflichtig buchen');
 
     expect(find.text('Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung'), findsOneWidget);
     expect(find.text('Buchung prüfen'), findsOneWidget);
-  });
-
-  testWidgets('payment required: shown with the amount; discarding cancels the booking', (tester) async {
-    final bookings = FakeBookingRepository(
-      createAnswer: (studio, date, start, end) => BookingDetails(
-        id: 77,
-        studio: studio,
-        date: date,
-        start: date.atMinutes(start),
-        end: date.atMinutes(end),
-        status: BookingStatus.pending,
-        clientSecret: 'pi_secret',
-        amountDueCents: 4500,
-      ),
-    );
-    await start(tester, bookings);
-    await openStudio(tester);
-    await scrollTo(tester, find.text('Weiter'));
-    await tapButton(tester, 'Weiter');
-    await tapButton(tester, 'Jetzt buchen');
-
-    expect(find.text('Zahlung erforderlich'), findsOneWidget);
-    expect(find.textContaining(formatEuro(4500)), findsWidgets);
-    // The button is its own semantics node, not merged with the card text.
-    expect(tester.getSemantics(find.text('Buchung verwerfen')).label, 'Buchung verwerfen');
-    await tapButton(tester, 'Buchung verwerfen');
-    expect(bookings.cancelled, [77]);
-    expect(find.text('Die Buchung wurde verworfen.'), findsOneWidget);
-    expect(find.text('Jetzt buchen'), findsOneWidget);
   });
 
   testWidgets('no studios: empty state', (tester) async {

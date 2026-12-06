@@ -216,6 +216,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAccount => 'Konto';
 
   @override
+  String get settingsPayments => 'Zahlungen';
+
+  @override
+  String get settingsPaymentsHint => 'Zahlungsverlauf und Rechnungen';
+
+  @override
   String get roleUser => 'Nutzer';
 
   @override
@@ -405,11 +411,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkoutBook => 'Jetzt buchen';
 
   @override
-  String get checkoutPaymentTitle => 'Zahlung erforderlich';
+  String get checkoutPaymentTitle => 'Zahlung offen';
 
   @override
   String checkoutPaymentMessage(String amount) {
-    return 'Die Buchung ist angelegt und wartet auf die Zahlung über $amount. Die Kartenzahlung in der App folgt mit dem nächsten Update; bis dahin kannst du die Buchung hier nicht abschließen.';
+    return 'Der Termin ist für dich reserviert, aber noch nicht bezahlt ($amount). Schließe die Zahlung ab oder verwirf die Buchung, um den Termin wieder freizugeben.';
   }
 
   @override
@@ -417,4 +423,118 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get checkoutDiscarded => 'Die Buchung wurde verworfen.';
+
+  @override
+  String get checkoutBookPaid => 'Zahlungspflichtig buchen';
+
+  @override
+  String checkoutDiscount(String code) {
+    return 'Gutschein $code';
+  }
+
+  @override
+  String get checkoutVoucherTitle => 'Gutschein';
+
+  @override
+  String get checkoutVoucherField => 'Gutscheincode';
+
+  @override
+  String get checkoutVoucherApply => 'Einlösen';
+
+  @override
+  String get checkoutVoucherRemove => 'Gutschein entfernen';
+
+  @override
+  String checkoutVoucherApplied(String code, String amount) {
+    return '„$code“ angewendet: −$amount';
+  }
+
+  @override
+  String get checkoutVoucherInvalid => 'Der Gutschein konnte nicht angewendet werden.';
+
+  @override
+  String get checkoutCancellationNote =>
+      'Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.';
+
+  @override
+  String get checkoutCardCheckTitle => 'Kartenprüfung offen';
+
+  @override
+  String get checkoutCardCheckMessage =>
+      'Dein Gutschein deckt die Buchung vollständig ab. Zum Schutz vor Missbrauch prüfen wir trotzdem eine Karte, ohne sie zu belasten.';
+
+  @override
+  String get checkoutPay => 'Jetzt bezahlen';
+
+  @override
+  String get checkoutCheckCard => 'Karte prüfen';
+
+  @override
+  String get checkoutPaying => 'Zahlung läuft …';
+
+  @override
+  String get checkoutConfirming => 'Zahlung wird bestätigt …';
+
+  @override
+  String get checkoutPaymentFailed => 'Die Zahlung ist fehlgeschlagen. Bitte versuche es erneut.';
+
+  @override
+  String get checkoutPaymentNotConfirmed =>
+      'Die Zahlung konnte nicht bestätigt werden. Die Buchung wurde nicht abgeschlossen; bitte buche erneut.';
+
+  @override
+  String get checkoutConfirmationPending =>
+      'Die Bestätigung dauert länger als erwartet. Bitte prüfe deine Buchungen in Kürze erneut.';
+
+  @override
+  String get paymentsTitle => 'Zahlungsverlauf';
+
+  @override
+  String get paymentsLoading => 'Zahlungen werden geladen …';
+
+  @override
+  String get paymentsEmptyTitle => 'Noch keine Zahlungen';
+
+  @override
+  String get paymentsEmptyMessage => 'Sobald du einen Cube buchst, findest du die Zahlung und die Rechnung hier.';
+
+  @override
+  String get paymentsInvoice => 'Rechnung';
+
+  @override
+  String paymentsDiscount(String amount) {
+    return 'Gutschein −$amount';
+  }
+
+  @override
+  String paymentsRefunded(String amount) {
+    return 'Erstattet $amount';
+  }
+
+  @override
+  String get paymentStatusPending => 'Ausstehend';
+
+  @override
+  String get paymentStatusRequiresPayment => 'Zahlung ausstehend';
+
+  @override
+  String get paymentStatusRequiresCardVerification => 'Kartenprüfung ausstehend';
+
+  @override
+  String get paymentStatusSucceeded => 'Bezahlt';
+
+  @override
+  String get paymentStatusFailed => 'Fehlgeschlagen';
+
+  @override
+  String get paymentStatusFree => 'Kostenlos';
+
+  @override
+  String get paymentStatusRefunded => 'Erstattet';
+
+  @override
+  String get paymentStatusPartiallyRefunded => 'Teilweise erstattet';
+
+  @override
+  String get paymentStatusUnknown => 'Unbekannt';
 }

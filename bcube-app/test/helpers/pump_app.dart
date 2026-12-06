@@ -25,6 +25,7 @@ Future<void> pumpApp(WidgetTester tester, List<Override> overrides) async {
 Future<void> tapButton(WidgetTester tester, String label) async {
   final finder = find.bySemanticsLabel(label).last;
   await tester.ensureVisible(finder);
+  await tester.pumpAndSettle(); // lay out the new scroll position before tapping
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

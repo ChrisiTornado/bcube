@@ -54,6 +54,12 @@ class BookingRepository {
     return (booking: envelope.data, message: envelope.message);
   }
 
+  /// One booking of the signed-in user (or any, for admins).
+  Future<BookingDetails> getBooking(int id) async {
+    final envelope = await _api.get('/api/bookings/$id', decode: (data) => BookingDetails.fromJson(asJsonMap(data)));
+    return envelope.data;
+  }
+
   /// Cancels a booking; returns the backend message (it mentions the refund, if any).
   Future<String> cancelBooking(int id) async {
     final envelope = await _api.delete('/api/bookings/$id', decode: ignoreData);

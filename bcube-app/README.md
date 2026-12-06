@@ -141,6 +141,9 @@ Follow these so the phases stay consistent and nothing is written twice:
 | Month calendar | `MonthCalendar` (selection, disabled days, markers) - also for the calendar tabs | `shared/widgets/month_calendar.dart` |
 | Studio images | `StudioImage(path: studio.thumbnailUrl)` (cached; relative URLs resolved by `apiUrlResolverProvider`) | `features/studios/presentation/widgets/` |
 | Studio descriptions | `MarkdownText` (the web's subset: paragraphs, lists, bold, italic) | `shared/widgets/markdown_text.dart` |
+| Paged list state | `NotifierProvider<PageIndex, int>(PageIndex.new)` + a `FutureProvider` watching it, `PaginationFooter` | `shared/paging/page_index.dart` |
+| Take a payment | `paymentSheetProvider` (`PaymentSheet` interface; fake in tests: `FakePaymentSheet`) - never call `Stripe.instance` directly | `core/payments/payment_sheet.dart` |
+| Share a file (PDF) | `invoiceSharerProvider` (`InvoiceSharer`; fake: `FakeInvoiceSharer`) | `features/payments/application/` |
 | Free / taken booking times | `BookingAvailability` (pure Dart, tested) | `features/studios/domain/` |
 | Colours, spacing, text | `BcubeColors`, `BcubeSpacing`, `BcubeRadius`, `BcubeTextStyles` (no inline colours) | `app/theme.dart` |
 | UI texts | `lib/l10n/app_de.arb`, then `flutter gen-l10n` | |
