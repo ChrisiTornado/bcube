@@ -89,6 +89,56 @@ tool/format.sh               # 120 columns; skips generated files (build_runner 
 tool/check_admin_forbidden.sh  # local stack running: a USER token gets 403 on every admin call
 ```
 
+## Icons and launch screen
+
+Both come from `assets/images/brand_logo.jpg` (white cube on black). After changing the logo:
+
+```bash
+fvm dart run tool/brand_icons.dart              # assets/icon/*.png
+fvm dart run flutter_launcher_icons             # config: flutter_launcher_icons.yaml
+fvm dart run flutter_native_splash:create       # config: flutter_native_splash.yaml
+```
+
+The generators also rewrite `ios/Runner/Info.plist` and `project.pbxproj` (reformatting them,
+dropping comments); revert those two with `git checkout` and keep the images.
+
+## Release
+
+Store builds use `env/prod.json` (copy of `env/prod.example.json` with the live Stripe key and
+Mapbox token). Raise the build number for every upload: `version: 1.0.0+<build>` in `pubspec.yaml`,
+or `--build-number` on the command line.
+
+**Android (Play internal testing).** One-time: create the upload key and `android/key.properties`
+(both stay out of git; keep a backup of the key, Play cannot replace it without support):
+
+```bash
+keytool -genkeypair -v -keystore ~/bcube-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+cat > android/key.properties <<'PROPS'
+storeFile=/Users/<you>/bcube-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+PROPS
+```
+
+Then `fvm flutter build appbundle --dart-define-from-file=env/prod.json` and upload
+`build/app/outputs/bundle/release/app-release.aab` in the Play Console (app `at.bcube.app`, Play App
+Signing on) under *Testing → Internal testing*. Without `key.properties` the bundle build stops
+instead of signing with the debug key.
+
+**iOS (TestFlight).** One-time: an App Store Connect app with bundle ID `at.bcube.app`, and in Xcode
+(`ios/Runner.xcworkspace`) *Runner → Signing & Capabilities* the team (automatic signing; commit
+the resulting `DEVELOPMENT_TEAM`). Then:
+
+```bash
+fvm flutter build ipa --dart-define-from-file=env/prod.json
+```
+
+and upload `build/ios/ipa/*.ipa` with Apple's Transporter app (or `xcrun altool`). The export
+compliance question is answered in `Info.plist` (HTTPS only). The App Store privacy answers must
+match `ios/Runner/PrivacyInfo.xcprivacy`: name, email, phone, user ID and purchase history, linked
+to the user, for app functionality, no tracking.
+
 ## Structure
 
 ```

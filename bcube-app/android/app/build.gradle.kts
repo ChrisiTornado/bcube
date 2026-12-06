@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Play upload key, from android/key.properties (gitignored, see bcube-app/README.md "Release"):
+// storeFile (relative to android/), storePassword, keyAlias, keyPassword.
+val uploadKey = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasUploadKey = !uploadKey.isEmpty
 
 android {
     namespace = "at.bcube.app"
@@ -29,6 +39,17 @@ android {
         manifestPlaceholders["appName"] = "bcube"
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         // Debug builds install next to the release app: at.bcube.app.dev, shown as "bcube dev".
         debug {
@@ -36,11 +57,20 @@ android {
             manifestPlaceholders["appName"] = "bcube dev"
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key the debug key, so `flutter run --release` works on any machine;
+            // a bundle for Play is refused below.
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
             // Stripe SDK rules (flutter_stripe README).
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+}
+
+// An app bundle is only built for Play: it must not be signed with the debug key.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        if (!hasUploadKey) {
+            throw GradleException("android/key.properties is missing: see bcube-app/README.md, \"Release\"")
         }
     }
 }

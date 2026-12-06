@@ -17,6 +17,9 @@
 	<string>bcube verbindet sich in Entwicklungs-Builds mit Servern in deinem lokalen Netzwerk.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>de</string>
+	<!-- Only HTTPS (exempt): TestFlight and App Store uploads skip the export compliance question. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>de</string>
