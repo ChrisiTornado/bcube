@@ -159,6 +159,11 @@ void main() {
       bookingHorizonMonths: 12,
       fullRefundHoursBefore: 24,
       lateRefundPercent: 50,
+      checkInOpensMinutesBefore: 15,
+      checkOutGraceMinutes: 60,
+      incidentMaxImages: 3,
+      reminderMinutesBeforeStart: 60,
+      reminderMinutesBeforeEnd: [30, 15, 5],
     );
     final availability = BookingAvailability([], halfHours);
     expect(availability.allSlots.take(3), [0, 30, 60]);

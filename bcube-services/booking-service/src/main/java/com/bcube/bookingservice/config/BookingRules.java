@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.util.List;
 
 /**
  * The booking rules, from {@code bcube.booking.rules.*}. booking-service applies them (new bookings,
@@ -18,6 +19,12 @@ import java.time.LocalTime;
  * @param bookingHorizonMonths  how far ahead a cube can be booked
  * @param fullRefundHoursBefore a storno at least this many hours before the start is refunded in full
  * @param lateRefundPercent     the refund for a later storno
+ * @param checkInOpensMinutesBefore     check-in (which reveals the door code) opens this long before the start
+ * @param checkOutGraceMinutes          check-out stays possible this long after the end
+ * @param incidentMaxImages             photos per incident report
+ * @param reminderMinutesBeforeStart    app notification before the start (0 = none)
+ * @param reminderMinutesBeforeEnd      app notifications before the end
+ * @param emailReminderHoursBeforeStart the reminder mail goes out within this many hours before the start
  */
 @ConfigurationProperties("bcube.booking.rules")
 public record BookingRules(
@@ -26,15 +33,32 @@ public record BookingRules(
         @DefaultValue("15:00") LocalTime defaultEnd,
         @DefaultValue("12") int bookingHorizonMonths,
         @DefaultValue("24") int fullRefundHoursBefore,
-        @DefaultValue("50") int lateRefundPercent
+        @DefaultValue("50") int lateRefundPercent,
+        @DefaultValue("15") int checkInOpensMinutesBefore,
+        @DefaultValue("60") int checkOutGraceMinutes,
+        @DefaultValue("3") int incidentMaxImages,
+        @DefaultValue("60") int reminderMinutesBeforeStart,
+        @DefaultValue({"30", "15", "5"}) List<Integer> reminderMinutesBeforeEnd,
+        @DefaultValue("24") int emailReminderHoursBeforeStart
 ) {
     public static final BookingRules DEFAULTS =
-            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50);
+            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24);
 
     public BookingRules {
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
             throw new IllegalArgumentException("bcube.booking.rules.slot-minutes must divide 60");
         }
+        reminderMinutesBeforeEnd = reminderMinutesBeforeEnd == null ? List.of() : List.copyOf(reminderMinutesBeforeEnd);
+    }
+
+    /** Until when a booking ending at {@code end} can be checked out. */
+    public Instant checkOutClosesAt(Instant end) {
+        return end.plus(Duration.ofMinutes(checkOutGraceMinutes));
+    }
+
+    /** From when a booking starting at {@code start} can be checked in. */
+    public Instant checkInOpensAt(Instant start) {
+        return start.minus(Duration.ofMinutes(checkInOpensMinutesBefore));
     }
 
     /** Percent of the payment refunded when a booking starting at {@code start} is cancelled at {@code now}. */

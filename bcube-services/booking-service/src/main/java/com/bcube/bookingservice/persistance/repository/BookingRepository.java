@@ -4,7 +4,11 @@ import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -43,4 +47,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             Instant from,
             Instant to
     );
+
+    /** For check-in/out: one change at a time per booking. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from Booking b where b.id = :id")
+    Optional<Booking> findByIdForUpdate(@Param("id") Long id);
+
+    /** The booking of the same cube that ended last at or before {@code before} (who was there before). */
+    Optional<Booking> findFirstByStudioIdAndEndTimeLessThanEqualAndStatusInOrderByEndTimeDesc(
+            Long studioId, Instant before, Collection<BookingStatus> statuses);
 }

@@ -175,7 +175,9 @@ public class BookingServiceImpl implements BookingService {
                     booking.getEndTime(),
                     booking.getStatus(),
                     booking.getCreatedAt(),
-                    null
+                    null,
+                    booking.getCheckedInAt(),
+                    booking.getCheckedOutAt()
             );
         });
     }
@@ -211,7 +213,9 @@ public class BookingServiceImpl implements BookingService {
                     booking.getEndTime(),
                     booking.getStatus(),
                     booking.getCreatedAt(),
-                    null
+                    null,
+                    booking.getCheckedInAt(),
+                    booking.getCheckedOutAt()
             );
         });
     }
@@ -238,9 +242,11 @@ public class BookingServiceImpl implements BookingService {
         StudioDto studio = getStudioOrNull(booking.getStudioId());
 
         // A PENDING (awaiting payment) or FAILED booking has no access code yet - only
-        // CONFIRMED/DONE bookings actually had Nuki access granted.
+        // CONFIRMED/DONE bookings actually had Nuki access granted. Customers see it only after
+        // their check-in (the condition report comes first); admins always.
         String accessCode = null;
-        if (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE) {
+        boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
+        if (codeVisible && (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE)) {
             AccessCodeResponse accessCodeResponse = accessCodeClient.getAccessCode(bookingId);
             if (accessCodeResponse == null) {
                 throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
@@ -259,7 +265,10 @@ public class BookingServiceImpl implements BookingService {
                 booking.getCreatedAt(),
                 accessCode,
                 null,
-                null
+                null,
+                booking.getCheckedInAt(),
+                booking.getCheckedOutAt(),
+                bookingRules.checkInOpensAt(booking.getStartTime())
         );
     }
 
@@ -314,7 +323,9 @@ public class BookingServiceImpl implements BookingService {
                 booking.getEndTime(),
                 booking.getStatus(),
                 booking.getCreatedAt(),
-                abuseWarning
+                abuseWarning,
+                booking.getCheckedInAt(),
+                booking.getCheckedOutAt()
         );
     }
 
@@ -412,7 +423,8 @@ public class BookingServiceImpl implements BookingService {
         UserDto user = userClient.getUserById(booking.getUserId(), token);
 
         if ("FREE".equals(paymentIntent.getStatus())) {
-            String accessCode = grantAccessAndConfirm(booking);
+            grantAccessAndConfirm(booking);
+            // The code is shown at the check-in, not right after booking.
             return new BookingDetailsResponse(
                     booking.getId(),
                     user,
@@ -422,9 +434,12 @@ public class BookingServiceImpl implements BookingService {
                     booking.getEndTime(),
                     booking.getStatus(),
                     booking.getCreatedAt(),
-                    accessCode,
                     null,
-                    0
+                    null,
+                    0,
+                    null,
+                    null,
+                    bookingRules.checkInOpensAt(booking.getStartTime())
             );
         }
 
@@ -439,7 +454,10 @@ public class BookingServiceImpl implements BookingService {
                 booking.getCreatedAt(),
                 null,
                 paymentIntent.getClientSecret(),
-                paymentIntent.getFinalAmountCents()
+                paymentIntent.getFinalAmountCents(),
+                null,
+                null,
+                bookingRules.checkInOpensAt(booking.getStartTime())
         );
     }
 

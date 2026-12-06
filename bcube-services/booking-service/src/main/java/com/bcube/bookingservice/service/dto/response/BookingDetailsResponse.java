@@ -27,4 +27,10 @@ public class BookingDetailsResponse {
     // still owed so the frontend can mount Stripe Elements against this PaymentIntent.
     private String clientSecret;
     private Integer amountDueCents;
+
+    /** Check-in / check-out times (null until done) and when the check-in opens. The access code
+     *  above is only filled for customers after their check-in (admins always see it). */
+    private Instant checkedInAt;
+    private Instant checkedOutAt;
+    private Instant checkInOpensAt;
 }

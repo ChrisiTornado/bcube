@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/booking.dart';
@@ -107,11 +110,42 @@ class BookingRepository {
     return envelope.data;
   }
 
+  /// Check-in with the condition report; the returned booking carries the door code.
+  Future<({Booking booking, String message})> checkIn(int id, ConditionReport report) =>
+      _visit('/api/bookings/$id/check-in', report);
+
+  /// Check-out (ends the booking) with the condition report.
+  Future<({Booking booking, String message})> checkOut(int id, ConditionReport report) =>
+      _visit('/api/bookings/$id/check-out', report);
+
+  Future<({Booking booking, String message})> _visit(String path, ConditionReport report) async {
+    final envelope = await _api.post(path, body: report.toJson(), decode: (data) => Booking.fromJson(asJsonMap(data)));
+    return (booking: envelope.data, message: envelope.message);
+  }
+
   /// Cancels a booking; returns the backend message (it mentions the refund, if any).
   Future<String> cancelBooking(int id) async {
     final envelope = await _api.delete('/api/bookings/$id', decode: ignoreData);
     return envelope.message;
   }
+}
+
+/// "Alles in Ordnung" ([issue] false) or "Problem melden" with a description and photos (JPEG,
+/// scaled on the device).
+class ConditionReport {
+  const ConditionReport.fine() : issue = false, description = null, images = const [];
+
+  const ConditionReport.problem({required String this.description, this.images = const []}) : issue = true;
+
+  final bool issue;
+  final String? description;
+  final List<Uint8List> images;
+
+  Map<String, Object?> toJson() => {
+    'condition': issue ? 'ISSUE' : 'OK',
+    if (issue) 'description': description!.trim(),
+    if (issue) 'images': [for (final image in images) base64Encode(image)],
+  };
 }
 
 /// `HH:mm` for minutes after midnight.

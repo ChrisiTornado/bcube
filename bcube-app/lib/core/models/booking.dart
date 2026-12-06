@@ -74,6 +74,9 @@ class Booking with BookingTimeRange {
     this.clientSecret,
     this.amountDueCents,
     this.createdAt,
+    this.checkedInAt,
+    this.checkedOutAt,
+    this.checkInOpensAt,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -88,6 +91,9 @@ class Booking with BookingTimeRange {
     clientSecret: _nonEmpty(json['clientSecret']),
     amountDueCents: (json['amountDueCents'] as num?)?.toInt(),
     createdAt: json['createdAt'] == null ? null : parseInstant(json['createdAt']),
+    checkedInAt: json['checkedInAt'] == null ? null : parseInstant(json['checkedInAt']),
+    checkedOutAt: json['checkedOutAt'] == null ? null : parseInstant(json['checkedOutAt']),
+    checkInOpensAt: json['checkInOpensAt'] == null ? null : parseInstant(json['checkInOpensAt']),
   );
 
   final int id;
@@ -105,7 +111,8 @@ class Booking with BookingTimeRange {
   final DateTime end;
   final BookingStatus status;
 
-  /// Only for CONFIRMED/DONE bookings: the code for the cube's smart lock.
+  /// The code for the cube's smart lock: for the customer only after the check-in (CONFIRMED/DONE
+  /// bookings); admins always get it.
   final String? accessCode;
 
   /// Set while money (or a card check) is still owed: the Stripe PaymentIntent/SetupIntent
@@ -117,20 +124,34 @@ class Booking with BookingTimeRange {
 
   final DateTime? createdAt;
 
-  bool get needsPayment => clientSecret != null;
+  /// Check-in (condition report, reveals the code) and check-out; null until done.
+  final DateTime? checkedInAt;
+  final DateTime? checkedOutAt;
 
-  Booking withStatus(BookingStatus status) => Booking(
+  /// From when the check-in is possible (details only; lists compute it from the policy).
+  final DateTime? checkInOpensAt;
+
+  bool get needsPayment => clientSecret != null;
+  bool get isCheckedIn => checkedInAt != null;
+  bool get isCheckedOut => checkedOutAt != null;
+
+  Booking withStatus(BookingStatus status) => copyWith(status: status);
+
+  Booking copyWith({BookingStatus? status, String? accessCode, DateTime? checkedInAt, DateTime? checkedOutAt}) => Booking(
     id: id,
     studio: studio,
     user: user,
     date: date,
     start: start,
     end: end,
-    status: status,
-    accessCode: accessCode,
+    status: status ?? this.status,
+    accessCode: accessCode ?? this.accessCode,
     clientSecret: clientSecret,
     amountDueCents: amountDueCents,
     createdAt: createdAt,
+    checkedInAt: checkedInAt ?? this.checkedInAt,
+    checkedOutAt: checkedOutAt ?? this.checkedOutAt,
+    checkInOpensAt: checkInOpensAt,
   );
 }
 

@@ -1,5 +1,9 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.service.dto.request.IncidentNotificationRequest;
+import com.bcube.userservice.persistance.entity.Role;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import com.bcube.userservice.exception.UserNotFoundException;
 import com.bcube.userservice.persistance.entity.User;
 import com.bcube.userservice.persistance.repository.UserRepository;
@@ -28,6 +32,9 @@ public class NotificationController {
     private final MailService mailService;
     private final UserRepository userRepository;
 
+    @Value("${bcube.incidents.notify-emails:}")
+    private List<String> incidentNotifyEmails;
+
     private User resolveUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User nicht gefunden: " + userId));
@@ -54,6 +61,22 @@ public class NotificationController {
             @Valid @RequestBody BookingNotificationRequest request
     ) {
         mailService.sendBookingReminderEmail(request.getEmail(), request.getFirstName(), request.getStudioName(), request.getDate(), request.getTime());
+        return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
+    }
+
+    /**
+     * To bcube.incidents.notify-emails (env INCIDENT_NOTIFY_EMAILS, comma-separated); when that is
+     * empty, to every admin account.
+     */
+    @PostMapping("/incident-reported")
+    public ResponseEntity<ApiResponse<Void>> incidentReported(
+            @Valid @RequestBody IncidentNotificationRequest request
+    ) {
+        List<String> recipients = incidentNotifyEmails.stream().map(String::trim).filter(email -> !email.isEmpty()).toList();
+        if (recipients.isEmpty()) {
+            recipients = userRepository.findAllByRole(Role.ADMIN).stream().map(User::getEmail).toList();
+        }
+        mailService.sendIncidentReportedEmails(recipients, request);
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
     }
 

@@ -73,6 +73,26 @@ class BookingSecurityTest {
     }
 
     @Test
+    void incidentReportsAreAdminOnly() throws Exception {
+        String user = TestTokens.user(1L, "USER");
+        String admin = TestTokens.user(1L, "ADMIN");
+        assertThat(status("GET", "/api/bookings/incidents", null)).isEqualTo(401);
+        assertThat(status("GET", "/api/bookings/incidents", user)).isEqualTo(403);
+        assertThat(status("GET", "/api/bookings/incidents/1", user)).isEqualTo(403);
+        assertThat(status("GET", "/api/bookings/incidents/unresolved-count", user)).isEqualTo(403);
+        assertThat(status("PATCH", "/api/bookings/incidents/1", user)).isEqualTo(403);
+        assertThat(status("GET", "/api/bookings/incidents", admin)).isEqualTo(200);
+        assertThat(status("GET", "/api/bookings/incidents/unresolved-count", admin)).isEqualTo(200);
+        assertThat(status("GET", "/api/bookings/incidents/999", admin)).isEqualTo(404);
+    }
+
+    @Test
+    void checkInAndOutNeedAToken() throws Exception {
+        assertThat(status("POST", "/api/bookings/1/check-in", null)).isEqualTo(401);
+        assertThat(status("POST", "/api/bookings/1/check-out", null)).isEqualTo(401);
+    }
+
+    @Test
     void deletingAStudiosBookingsIsAdminOnly() throws Exception {
         assertThat(status("DELETE", "/api/bookings/studio/1", TestTokens.user(1L, "USER"))).isEqualTo(403);
     }

@@ -3,6 +3,7 @@ package com.bcube.bookingservice.service;
 import com.bcube.bookingservice.client.NotificationClient;
 import com.bcube.bookingservice.client.StudioClient;
 import com.bcube.bookingservice.client.UserClient;
+import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
@@ -22,7 +23,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Emails a reminder for every CONFIRMED booking starting within the next 24h that hasn't been
+ * Emails a reminder for every CONFIRMED booking starting within the next
+ * {@link BookingRules#emailReminderHoursBeforeStart} hours (24 by default) that hasn't been
  * reminded yet. Re-querying the same rolling window on every run is intentional and safe - the
  * reminderSentAt filter is what actually makes this idempotent, not the window's precision.
  */
@@ -43,15 +45,16 @@ public class BookingReminderService {
     private final StudioClient studioClient;
     private final NotificationClient notificationClient;
     private final Clock bookingClock;
+    private final BookingRules bookingRules;
 
     @Transactional
     @Scheduled(fixedDelayString = "${booking.reminder.scheduler.delay-ms:900000}")
     public void sendUpcomingBookingReminders() {
         Instant now = Instant.now(bookingClock);
-        Instant in24Hours = now.plusSeconds(24 * 3600);
+        Instant windowEnd = now.plusSeconds(bookingRules.emailReminderHoursBeforeStart() * 3600L);
 
         List<Booking> candidates = bookingRepository.findAllByStatusAndReminderSentAtIsNullAndStartTimeBetween(
-                BookingStatus.CONFIRMED, now, in24Hours
+                BookingStatus.CONFIRMED, now, windowEnd
         );
 
         if (candidates.isEmpty()) {

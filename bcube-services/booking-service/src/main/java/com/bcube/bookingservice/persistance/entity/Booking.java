@@ -52,6 +52,14 @@ public class Booking {
     @Column(name = "reminder_sent_at")
     private Instant reminderSentAt;
 
+    // Set by the customer's check-in; only then is the door code shown to them.
+    @Column(name = "checked_in_at")
+    private Instant checkedInAt;
+
+    // Set by the check-out (also ends the booking: DONE). Leaving early changes nothing else.
+    @Column(name = "checked_out_at")
+    private Instant checkedOutAt;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();

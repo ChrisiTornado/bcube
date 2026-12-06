@@ -24,4 +24,8 @@ public class BookingResponse {
     // Only ever populated on the storno response, when IpAbuseGuardService flags the caller as
     // approaching (or having just triggered) an abuse ban - null everywhere else.
     private String warning;
+
+    /** Check-in / check-out times; null until done. */
+    private Instant checkedInAt;
+    private Instant checkedOutAt;
 }

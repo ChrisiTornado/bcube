@@ -127,6 +127,11 @@ const testBookingPolicy = BookingPolicy(
   bookingHorizonMonths: 12,
   fullRefundHoursBefore: 24,
   lateRefundPercent: 50,
+  checkInOpensMinutesBefore: 15,
+  checkOutGraceMinutes: 60,
+  incidentMaxImages: 3,
+  reminderMinutesBeforeStart: 60,
+  reminderMinutesBeforeEnd: [30, 15, 5],
 );
 const testStudioPolicy = StudioPolicy(imageCount: 5);
 
@@ -286,6 +291,33 @@ class FakeBookingRepository implements BookingRepository {
       end: booking.end,
       status: status,
     );
+  }
+
+  /// The check-ins / check-outs sent, in order, and an error to answer them with.
+  final List<({int id, bool checkOut, ConditionReport report})> visits = [];
+  Exception? visitError;
+
+  /// The door code handed out with the check-in.
+  String accessCodeAfterCheckIn = '482913';
+
+  @override
+  Future<({Booking booking, String message})> checkIn(int id, ConditionReport report) => _visit(id, report, false);
+
+  @override
+  Future<({Booking booking, String message})> checkOut(int id, ConditionReport report) => _visit(id, report, true);
+
+  Future<({Booking booking, String message})> _visit(int id, ConditionReport report, bool checkOut) async {
+    visits.add((id: id, checkOut: checkOut, report: report));
+    final error = visitError;
+    if (error != null) throw error;
+    final index = existing.indexWhere((booking) => booking.id == id);
+    if (index < 0) throw const ApiException(ApiErrorKind.notFound);
+    final booking = existing[index];
+    final updated = checkOut
+        ? booking.copyWith(checkedOutAt: booking.end, status: BookingStatus.done)
+        : booking.copyWith(checkedInAt: booking.start, accessCode: accessCodeAfterCheckIn);
+    existing[index] = updated;
+    return (booking: updated, message: checkOut ? 'Ausgecheckt. Viel Spaß im Cube!' : 'Eingecheckt. Viel Spaß im Cube!');
   }
 
   @override

@@ -1137,4 +1137,99 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminStudioPositionReset => 'Aus Adresse bestimmen';
+
+  @override
+  String visitCheckInOpensAt(String time) {
+    return 'Einchecken ab $time Uhr';
+  }
+
+  @override
+  String get visitCodeAfterCheckIn =>
+      'Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.';
+
+  @override
+  String get visitCheckInTitle => 'Einchecken';
+
+  @override
+  String get visitCheckInHint => 'Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.';
+
+  @override
+  String get visitCheckIn => 'Einchecken';
+
+  @override
+  String get visitCheckOutTitle => 'Auschecken';
+
+  @override
+  String get visitCheckOutHint => 'Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.';
+
+  @override
+  String get visitCheckOut => 'Auschecken';
+
+  @override
+  String visitCheckedInAt(String time) {
+    return 'Eingecheckt um $time Uhr';
+  }
+
+  @override
+  String visitCheckedOutAt(String time) {
+    return 'Ausgecheckt um $time Uhr';
+  }
+
+  @override
+  String get visitNotCheckedIn => 'Nicht eingecheckt';
+
+  @override
+  String get visitDetailCheckedIn => 'Eingecheckt';
+
+  @override
+  String get visitDetailCheckedOut => 'Ausgecheckt';
+
+  @override
+  String get visitReportQuestion => 'Ist im Cube alles in Ordnung?';
+
+  @override
+  String get visitFine => 'Alles in Ordnung';
+
+  @override
+  String get visitFineHint => 'Sauber, nichts kaputt, alles da.';
+
+  @override
+  String get visitProblem => 'Problem melden';
+
+  @override
+  String get visitProblemHint => 'Etwas ist kaputt, schmutzig oder fehlt.';
+
+  @override
+  String get visitDescription => 'Was ist los?';
+
+  @override
+  String get visitDescriptionHint => 'z. B. Die Lampe über dem Spiegel geht nicht.';
+
+  @override
+  String get visitDescriptionRequired => 'Bitte beschreibe das Problem.';
+
+  @override
+  String visitPhotos(int count, int max) {
+    return 'Fotos ($count von $max)';
+  }
+
+  @override
+  String get visitPhotosHint => 'Fotos helfen uns, das Problem schnell zu beheben.';
+
+  @override
+  String get visitAddPhoto => 'Foto hinzufügen';
+
+  @override
+  String get visitTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get visitChoosePhoto => 'Aus der Mediathek';
+
+  @override
+  String visitRemovePhoto(int index) {
+    return 'Foto $index entfernen';
+  }
+
+  @override
+  String get visitChooseCondition => 'Bitte wähle aus, ob alles in Ordnung ist.';
 }

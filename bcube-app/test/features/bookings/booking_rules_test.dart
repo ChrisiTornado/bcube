@@ -44,6 +44,11 @@ void main() {
       bookingHorizonMonths: 6,
       fullRefundHoursBefore: 48,
       lateRefundPercent: 25,
+      checkInOpensMinutesBefore: 15,
+      checkOutGraceMinutes: 60,
+      incidentMaxImages: 3,
+      reminderMinutesBeforeStart: 60,
+      reminderMinutesBeforeEnd: [30, 15, 5],
     );
     expect(strict.refundPercent(booking(BookingStatus.confirmed).start, hoursBefore(30)), 25);
     expect(strict.lastSlot, 23 * 60 + 30);
@@ -57,8 +62,17 @@ void main() {
       'bookingHorizonMonths': 12,
       'fullRefundHoursBefore': 24,
       'lateRefundPercent': 50,
+      'checkInOpensMinutesBefore': 15,
+      'checkOutGraceMinutes': 60,
+      'incidentMaxImages': 3,
+      'reminderMinutesBeforeStart': 60,
+      'reminderMinutesBeforeEnd': [30, 15, 5],
     });
     expect((policy.defaultStart, policy.defaultEnd, policy.lastSlot), (720, 900, 23 * 60 + 45));
+    expect(policy.reminderMinutesBeforeEnd, [30, 15, 5]);
+    final start = DateTime.utc(2026, 12, 10, 11);
+    expect(policy.checkInOpensAt(start), DateTime.utc(2026, 12, 10, 10, 45));
+    expect(policy.checkOutClosesAt(start), DateTime.utc(2026, 12, 10, 12));
   });
 
   test('access code only for confirmed or done bookings that have one', () {

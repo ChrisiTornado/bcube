@@ -3,6 +3,7 @@ package com.bcube.bookingservice.service.dto.response;
 import com.bcube.bookingservice.config.BookingRules;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /** {@link BookingRules} for clients; times as {@code HH:mm}, like the booking request. */
 public record BookingRulesResponse(
@@ -11,7 +12,12 @@ public record BookingRulesResponse(
         String defaultEnd,
         int bookingHorizonMonths,
         int fullRefundHoursBefore,
-        int lateRefundPercent
+        int lateRefundPercent,
+        int checkInOpensMinutesBefore,
+        int checkOutGraceMinutes,
+        int incidentMaxImages,
+        int reminderMinutesBeforeStart,
+        List<Integer> reminderMinutesBeforeEnd
 ) {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -22,7 +28,12 @@ public record BookingRulesResponse(
                 rules.defaultEnd().format(TIME),
                 rules.bookingHorizonMonths(),
                 rules.fullRefundHoursBefore(),
-                rules.lateRefundPercent()
+                rules.lateRefundPercent(),
+                rules.checkInOpensMinutesBefore(),
+                rules.checkOutGraceMinutes(),
+                rules.incidentMaxImages(),
+                rules.reminderMinutesBeforeStart(),
+                rules.reminderMinutesBeforeEnd()
         );
     }
 }

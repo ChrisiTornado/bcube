@@ -625,5 +625,71 @@
   "adminStudioPositionAuto": "Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.",
   "adminStudioPositionAutoEdit": "Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.",
   "adminStudioPositionManual": "Pin von Hand gesetzt.",
-  "adminStudioPositionReset": "Aus Adresse bestimmen"
+  "adminStudioPositionReset": "Aus Adresse bestimmen",
+  "visitCheckInOpensAt": "Einchecken ab {time} Uhr",
+  "@visitCheckInOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "visitCodeAfterCheckIn": "Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.",
+  "visitCheckInTitle": "Einchecken",
+  "visitCheckInHint": "Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.",
+  "visitCheckIn": "Einchecken",
+  "visitCheckOutTitle": "Auschecken",
+  "visitCheckOutHint": "Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.",
+  "visitCheckOut": "Auschecken",
+  "visitCheckedInAt": "Eingecheckt um {time} Uhr",
+  "@visitCheckedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "visitCheckedOutAt": "Ausgecheckt um {time} Uhr",
+  "@visitCheckedOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "visitNotCheckedIn": "Nicht eingecheckt",
+  "visitDetailCheckedIn": "Eingecheckt",
+  "visitDetailCheckedOut": "Ausgecheckt",
+  "visitReportQuestion": "Ist im Cube alles in Ordnung?",
+  "visitFine": "Alles in Ordnung",
+  "visitFineHint": "Sauber, nichts kaputt, alles da.",
+  "visitProblem": "Problem melden",
+  "visitProblemHint": "Etwas ist kaputt, schmutzig oder fehlt.",
+  "visitDescription": "Was ist los?",
+  "visitDescriptionHint": "z. B. Die Lampe über dem Spiegel geht nicht.",
+  "visitDescriptionRequired": "Bitte beschreibe das Problem.",
+  "visitPhotos": "Fotos ({count} von {max})",
+  "@visitPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "visitPhotosHint": "Fotos helfen uns, das Problem schnell zu beheben.",
+  "visitAddPhoto": "Foto hinzufügen",
+  "visitTakePhoto": "Foto aufnehmen",
+  "visitChoosePhoto": "Aus der Mediathek",
+  "visitRemovePhoto": "Foto {index} entfernen",
+  "@visitRemovePhoto": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "visitChooseCondition": "Bitte wähle aus, ob alles in Ordnung ist."
 }

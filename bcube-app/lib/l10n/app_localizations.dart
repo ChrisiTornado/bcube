@@ -2172,6 +2172,174 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aus Adresse bestimmen'**
   String get adminStudioPositionReset;
+
+  /// No description provided for @visitCheckInOpensAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Einchecken ab {time} Uhr'**
+  String visitCheckInOpensAt(String time);
+
+  /// No description provided for @visitCodeAfterCheckIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.'**
+  String get visitCodeAfterCheckIn;
+
+  /// No description provided for @visitCheckInTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einchecken'**
+  String get visitCheckInTitle;
+
+  /// No description provided for @visitCheckInHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.'**
+  String get visitCheckInHint;
+
+  /// No description provided for @visitCheckIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Einchecken'**
+  String get visitCheckIn;
+
+  /// No description provided for @visitCheckOutTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auschecken'**
+  String get visitCheckOutTitle;
+
+  /// No description provided for @visitCheckOutHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.'**
+  String get visitCheckOutHint;
+
+  /// No description provided for @visitCheckOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Auschecken'**
+  String get visitCheckOut;
+
+  /// No description provided for @visitCheckedInAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingecheckt um {time} Uhr'**
+  String visitCheckedInAt(String time);
+
+  /// No description provided for @visitCheckedOutAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgecheckt um {time} Uhr'**
+  String visitCheckedOutAt(String time);
+
+  /// No description provided for @visitNotCheckedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht eingecheckt'**
+  String get visitNotCheckedIn;
+
+  /// No description provided for @visitDetailCheckedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingecheckt'**
+  String get visitDetailCheckedIn;
+
+  /// No description provided for @visitDetailCheckedOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgecheckt'**
+  String get visitDetailCheckedOut;
+
+  /// No description provided for @visitReportQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Ist im Cube alles in Ordnung?'**
+  String get visitReportQuestion;
+
+  /// No description provided for @visitFine.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles in Ordnung'**
+  String get visitFine;
+
+  /// No description provided for @visitFineHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sauber, nichts kaputt, alles da.'**
+  String get visitFineHint;
+
+  /// No description provided for @visitProblem.
+  ///
+  /// In de, this message translates to:
+  /// **'Problem melden'**
+  String get visitProblem;
+
+  /// No description provided for @visitProblemHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas ist kaputt, schmutzig oder fehlt.'**
+  String get visitProblemHint;
+
+  /// No description provided for @visitDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist los?'**
+  String get visitDescription;
+
+  /// No description provided for @visitDescriptionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Die Lampe über dem Spiegel geht nicht.'**
+  String get visitDescriptionHint;
+
+  /// No description provided for @visitDescriptionRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte beschreibe das Problem.'**
+  String get visitDescriptionRequired;
+
+  /// No description provided for @visitPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos ({count} von {max})'**
+  String visitPhotos(int count, int max);
+
+  /// No description provided for @visitPhotosHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos helfen uns, das Problem schnell zu beheben.'**
+  String get visitPhotosHint;
+
+  /// No description provided for @visitAddPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto hinzufügen'**
+  String get visitAddPhoto;
+
+  /// No description provided for @visitTakePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get visitTakePhoto;
+
+  /// No description provided for @visitChoosePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Mediathek'**
+  String get visitChoosePhoto;
+
+  /// No description provided for @visitRemovePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto {index} entfernen'**
+  String visitRemovePhoto(int index);
+
+  /// No description provided for @visitChooseCondition.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte wähle aus, ob alles in Ordnung ist.'**
+  String get visitChooseCondition;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

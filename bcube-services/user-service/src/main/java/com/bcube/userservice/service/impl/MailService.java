@@ -12,6 +12,9 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.List;
+import com.bcube.userservice.service.dto.request.IncidentNotificationRequest;
 import java.util.Map;
 
 /**
@@ -87,6 +90,24 @@ public class MailService {
                 "time", time,
                 "appUrl", frontendUrl + "/bookings"
         ));
+    }
+
+    /** One mail per recipient, so the admins do not see each other's addresses. */
+    public void sendIncidentReportedEmails(List<String> recipients, IncidentNotificationRequest incident) {
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("studioName", incident.getStudioName());
+        variables.put("customerName", incident.getCustomerName());
+        variables.put("customerEmail", incident.getCustomerEmail() == null ? "" : incident.getCustomerEmail());
+        variables.put("date", incident.getDate());
+        variables.put("time", incident.getTime());
+        variables.put("phase", incident.getPhase());
+        variables.put("description", incident.getDescription());
+        variables.put("imageCount", incident.getImageCount());
+        variables.put("appUrl", frontendUrl + "/admin-dashboard/incidents/" + incident.getIncidentId());
+        String subject = "Neue Meldung: " + incident.getStudioName();
+        for (String recipient : recipients) {
+            sendHtmlEmailSafely(recipient, subject, "email/incident-reported", variables);
+        }
     }
 
     public void sendPaymentSucceededEmail(String to, String firstName, String studioName, String date, String amount) {

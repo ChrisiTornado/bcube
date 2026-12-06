@@ -42,6 +42,11 @@ public class NotificationClient {
         post("/booking-reminder", bookingBody(email, firstName, studioName, date, time, null));
     }
 
+    /** A customer reported a problem with a cube; user-service mails the configured admins. */
+    public void sendIncidentReported(Map<String, Object> body) {
+        post("/incident-reported", body);
+    }
+
     private Map<String, String> bookingBody(String email, String firstName, String studioName, String date, String time, String refundNote) {
         Map<String, String> body = new HashMap<>();
         body.put("email", email);

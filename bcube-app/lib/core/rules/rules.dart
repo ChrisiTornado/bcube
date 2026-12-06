@@ -16,6 +16,11 @@ class BookingPolicy {
     required this.bookingHorizonMonths,
     required this.fullRefundHoursBefore,
     required this.lateRefundPercent,
+    required this.checkInOpensMinutesBefore,
+    required this.checkOutGraceMinutes,
+    required this.incidentMaxImages,
+    required this.reminderMinutesBeforeStart,
+    required this.reminderMinutesBeforeEnd,
   });
 
   factory BookingPolicy.fromJson(Map<String, dynamic> json) => BookingPolicy(
@@ -25,6 +30,11 @@ class BookingPolicy {
     bookingHorizonMonths: json['bookingHorizonMonths'] as int,
     fullRefundHoursBefore: json['fullRefundHoursBefore'] as int,
     lateRefundPercent: json['lateRefundPercent'] as int,
+    checkInOpensMinutesBefore: json['checkInOpensMinutesBefore'] as int,
+    checkOutGraceMinutes: json['checkOutGraceMinutes'] as int,
+    incidentMaxImages: json['incidentMaxImages'] as int,
+    reminderMinutesBeforeStart: json['reminderMinutesBeforeStart'] as int,
+    reminderMinutesBeforeEnd: [for (final minutes in json['reminderMinutesBeforeEnd'] as List) minutes as int],
   );
 
   /// Start and end times are multiples of this (minutes after midnight).
@@ -42,6 +52,22 @@ class BookingPolicy {
 
   /// ... a later one with this share.
   final int lateRefundPercent;
+
+  /// Check-in (which reveals the door code) opens this long before the start, until the end.
+  final int checkInOpensMinutesBefore;
+
+  /// Check-out stays possible this long after the end.
+  final int checkOutGraceMinutes;
+
+  /// Photos per incident report.
+  final int incidentMaxImages;
+
+  /// Notification before the start (0 = none) and before the end.
+  final int reminderMinutesBeforeStart;
+  final List<int> reminderMinutesBeforeEnd;
+
+  DateTime checkInOpensAt(DateTime start) => start.subtract(Duration(minutes: checkInOpensMinutesBefore));
+  DateTime checkOutClosesAt(DateTime end) => end.add(Duration(minutes: checkOutGraceMinutes));
 
   /// The last selectable time of a day (the backend takes `HH:mm` on the booking's date).
   int get lastSlot => 24 * 60 - slotMinutes;
