@@ -17,7 +17,9 @@ Future<void> pumpApp(WidgetTester tester, List<Override> overrides) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ProviderScope(overrides: overrides, child: const BcubeApp()));
+  // No automatic retries of failed providers: their timers would keep pumpAndSettle busy and
+  // hide error states.
+  await tester.pumpWidget(ProviderScope(overrides: overrides, retry: (_, _) => null, child: const BcubeApp()));
   await tester.pumpAndSettle();
 }
 

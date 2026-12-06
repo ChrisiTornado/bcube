@@ -1296,6 +1296,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Alle Buchungen'**
   String get calendarAllBookings;
+
+  /// No description provided for @mapLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte wird geladen …'**
+  String get mapLoading;
+
+  /// No description provided for @mapErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Cubes konnten nicht geladen werden'**
+  String get mapErrorTitle;
+
+  /// No description provided for @mapEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Cubes auf der Karte'**
+  String get mapEmptyTitle;
+
+  /// No description provided for @mapEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sobald ein Cube einen Standort hat, erscheint er hier.'**
+  String get mapEmptyMessage;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

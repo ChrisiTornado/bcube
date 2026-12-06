@@ -11,6 +11,7 @@ import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/bookings/presentation/booking_detail_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
+import '../features/map/presentation/map_screen.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -113,6 +114,7 @@ Widget _screenFor(AppTab tab) => switch (tab) {
   AppTab.studios => const StudiosScreen(),
   AppTab.bookings => const BookingsScreen(),
   AppTab.calendar => const CalendarScreen(),
+  AppTab.map => const MapScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
   _ => PlaceholderTabScreen(tab: tab),
 };

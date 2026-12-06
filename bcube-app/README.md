@@ -147,6 +147,7 @@ Follow these so the phases stay consistent and nothing is written twice:
 | Free / taken booking times | `BookingAvailability` (pure Dart, tested) | `features/studios/domain/` |
 | Can a booking be cancelled, refund %, show the access code | `BookingRules` (mirrors booking-service) | `features/bookings/domain/` |
 | After booking or cancelling | `refreshBookings(ref)` (list, details, payment) | `features/bookings/application/` |
+| Map tiles | `mapTileLayerProvider` (Mapbox with `MAPBOX_TOKEN`, else OpenStreetMap); widget tests replace it with an empty box | `features/map/application/` |
 | Ask before an irreversible action | `showConfirmDialog(...)` | `shared/widgets/dialogs.dart` |
 | Label/value rows in a summary | `DetailRow` | `shared/widgets/detail_row.dart` |
 | Invoice download | `InvoiceButton(payment: ...)` | `features/payments/presentation/` |

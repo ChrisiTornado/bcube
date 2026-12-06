@@ -21,6 +21,16 @@ class StudioRepository {
     return envelope.data;
   }
 
+  /// Every studio, fetched page by page (the map shows them all at once).
+  Future<List<Studio>> getAllStudios() async {
+    final all = <Studio>[];
+    for (var page = 0; ; page++) {
+      final response = await getStudiosPage(page: page, size: 50);
+      all.addAll(response.content);
+      if (page >= response.totalPages - 1) return all;
+    }
+  }
+
   Future<Studio> getStudio(int id) async {
     final envelope = await _api.get('/api/studios/$id', decode: (data) => Studio.fromJson(asJsonMap(data)));
     return envelope.data;

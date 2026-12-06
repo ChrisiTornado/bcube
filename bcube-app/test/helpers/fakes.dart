@@ -1,10 +1,10 @@
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
 
 import 'package:app/core/bookings/booking_repository.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/payments/payment_repository.dart';
 import 'package:app/core/payments/payment_sheet.dart';
+import 'package:app/features/map/application/map_providers.dart';
 import 'package:app/features/payments/application/invoice_sharer.dart';
 import 'package:app/features/studios/application/checkout_controller.dart';
 import 'package:app/core/models/booking.dart';
@@ -21,6 +21,7 @@ import 'package:app/core/session/session_storage.dart';
 import 'package:app/core/users/user_repository.dart';
 import 'package:app/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,6 +95,8 @@ Future<List<Override>> testOverrides({
     // No real waiting between confirmation lookups.
     confirmationPollingProvider.overrideWithValue((interval: Duration.zero, attempts: 8)),
     if (now != null) clockProvider.overrideWithValue(() => now),
+    // No map tiles from the network.
+    mapTileLayerProvider.overrideWithValue(const SizedBox.shrink()),
   ];
 }
 
@@ -114,6 +117,17 @@ class FakeStudioRepository implements StudioRepository {
       totalPages: pages,
       last: page >= pages - 1,
     );
+  }
+
+  /// While set, getAllStudios fails (Riverpod retries failed providers by itself, so a
+  /// one-shot error would not reach the screen).
+  Exception? allError;
+
+  @override
+  Future<List<Studio>> getAllStudios() async {
+    final error = allError;
+    if (error != null) throw error;
+    return studios;
   }
 
   @override

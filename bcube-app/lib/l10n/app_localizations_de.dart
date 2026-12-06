@@ -651,4 +651,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get calendarAllBookings => 'Alle Buchungen';
+
+  @override
+  String get mapLoading => 'Karte wird geladen …';
+
+  @override
+  String get mapErrorTitle => 'Cubes konnten nicht geladen werden';
+
+  @override
+  String get mapEmptyTitle => 'Noch keine Cubes auf der Karte';
+
+  @override
+  String get mapEmptyMessage => 'Sobald ein Cube einen Standort hat, erscheint er hier.';
 }
