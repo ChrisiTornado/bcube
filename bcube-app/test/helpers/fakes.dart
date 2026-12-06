@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:app/core/admin/admin_user_repository.dart';
+import 'package:app/core/admin/admin_voucher_repository.dart';
 import 'package:app/core/bookings/booking_repository.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/payments/payment_repository.dart';
@@ -79,6 +80,7 @@ Future<List<Override>> testOverrides({
   FakePaymentSheet? paymentSheet,
   FakeInvoiceSharer? invoiceSharer,
   FakeAdminUserRepository? adminUsers,
+  FakeAdminVoucherRepository? adminVouchers,
   DateTime? now,
   bool installed = true,
 }) async {
@@ -95,6 +97,7 @@ Future<List<Override>> testOverrides({
     paymentSheetProvider.overrideWithValue(paymentSheet ?? FakePaymentSheet()),
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
     adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
+    adminVoucherRepositoryProvider.overrideWithValue(adminVouchers ?? FakeAdminVoucherRepository()),
     // No real waiting between confirmation lookups.
     confirmationPollingProvider.overrideWithValue((interval: Duration.zero, attempts: 8)),
     if (now != null) clockProvider.overrideWithValue(() => now),
@@ -319,8 +322,12 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<void> confirmCardVerification(int bookingId) async => cardChecks.add(bookingId);
 
+  /// Whose history was asked for, in order.
+  final List<int> requestedUserIds = [];
+
   @override
   Future<PageResponse<Payment>> getPaymentsPage({required int userId, required int page, int size = 10}) async {
+    requestedUserIds.add(userId);
     final start = page * pageSize;
     final end = (start + pageSize).clamp(0, payments.length);
     return PageResponse(
@@ -425,5 +432,80 @@ class FakeAdminUserRepository implements AdminUserRepository {
     if (error != null) throw error;
     deleted.add(id);
     users.removeWhere((user) => user.id == id);
+  }
+}
+
+/// `/api/admin/payments/vouchers`: vouchers in a list, newest first; created ones are added
+/// in front, deactivated ones flagged.
+class FakeAdminVoucherRepository implements AdminVoucherRepository {
+  FakeAdminVoucherRepository([List<Voucher> vouchers = const []]) : vouchers = [...vouchers];
+
+  final List<Voucher> vouchers;
+  Exception? createError;
+  final List<Map<String, Object?>> created = [];
+  final List<int> deactivated = [];
+
+  @override
+  Future<PageResponse<Voucher>> getVouchersPage({required int page, int size = 20}) async =>
+      PageResponse(content: page == 0 ? [...vouchers] : const [], totalPages: 1);
+
+  @override
+  Future<Voucher> createVoucher({
+    required String code,
+    required String name,
+    required VoucherDiscount discount,
+    required int maxRedemptionsPerUser,
+    int? maxRedemptionsTotal,
+    DateTime? expiresAt,
+    required bool requiresCardVerification,
+  }) async {
+    final error = createError;
+    if (error != null) throw error;
+    created.add({
+      'code': code,
+      'name': name,
+      'discountType': discount.type,
+      ...discount.json,
+      'maxRedemptionsPerUser': maxRedemptionsPerUser,
+      'maxRedemptionsTotal': maxRedemptionsTotal,
+      'expiresAt': expiresAt,
+      'requiresCardVerification': requiresCardVerification,
+    });
+    final voucher = Voucher(
+      id: 100 + created.length,
+      code: code.trim().toUpperCase(),
+      name: name,
+      discountType: discount.type,
+      discountPercentage: discount is PercentageDiscount ? discount.percent : null,
+      discountAmountCents: discount is FixedAmountDiscount ? discount.cents : null,
+      discountHours: discount is FreeHoursDiscount ? discount.hours : null,
+      maxRedemptionsPerUser: maxRedemptionsPerUser,
+      maxRedemptionsTotal: maxRedemptionsTotal,
+      expiresAt: expiresAt,
+      requiresCardVerification: requiresCardVerification,
+    );
+    vouchers.insert(0, voucher);
+    return voucher;
+  }
+
+  @override
+  Future<Voucher> deactivate(int id) async {
+    deactivated.add(id);
+    final index = vouchers.indexWhere((voucher) => voucher.id == id);
+    final old = vouchers[index];
+    return vouchers[index] = Voucher(
+      id: old.id,
+      code: old.code,
+      name: old.name,
+      discountType: old.discountType,
+      discountPercentage: old.discountPercentage,
+      discountAmountCents: old.discountAmountCents,
+      discountHours: old.discountHours,
+      maxRedemptionsPerUser: old.maxRedemptionsPerUser,
+      maxRedemptionsTotal: old.maxRedemptionsTotal,
+      expiresAt: old.expiresAt,
+      requiresCardVerification: old.requiresCardVerification,
+      active: false,
+    );
   }
 }

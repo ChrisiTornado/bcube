@@ -51,6 +51,9 @@ abstract final class AppRoutes {
 
   static String adminBookingDetail(int id) => '$adminBookings/$id';
   static String adminUserDetail(int id) => '$adminUsers/$id';
+  static String adminUserPayments(int id) => '$adminUsers/$id/payments';
+  static const adminVouchers = '$adminSettings/vouchers';
+  static const adminVoucherNew = '$adminVouchers/new';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
 
   /// Reachable without a session: login and everything below it.

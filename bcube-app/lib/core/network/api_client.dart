@@ -34,6 +34,13 @@ class ApiClient {
   Future<ApiEnvelope<T>> put<T>(String path, {required T Function(Object? data) decode, Object? body, String? token}) =>
       _send('PUT', path, decode: decode, body: body, token: token);
 
+  Future<ApiEnvelope<T>> patch<T>(
+    String path, {
+    required T Function(Object? data) decode,
+    Object? body,
+    String? token,
+  }) => _send('PATCH', path, decode: decode, body: body, token: token);
+
   Future<ApiEnvelope<T>> delete<T>(String path, {required T Function(Object? data) decode, String? token}) =>
       _send('DELETE', path, decode: decode, token: token);
 

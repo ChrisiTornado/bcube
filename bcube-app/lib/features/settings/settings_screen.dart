@@ -48,6 +48,13 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: l10n.settingsPaymentsHint,
                     onTap: () => context.go(AppRoutes.payments),
                   ),
+                if (user.isAdmin)
+                  _Link(
+                    icon: Icons.local_offer_rounded,
+                    title: l10n.settingsVouchers,
+                    subtitle: l10n.settingsVouchersHint,
+                    onTap: () => context.go(AppRoutes.adminVouchers),
+                  ),
               ],
             ),
             const SizedBox(height: BcubeSpacing.md),

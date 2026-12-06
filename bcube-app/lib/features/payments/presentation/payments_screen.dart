@@ -15,25 +15,31 @@ import '../application/payment_providers.dart';
 import 'invoice_button.dart';
 import 'payment_status_text.dart';
 
-/// The signed-in user's payments with status, voucher discount, refunds and invoice download
-/// (web: payment history view). Reached from the settings tab.
+/// A user's payments with status, voucher discount, refunds and invoice download (web: payment
+/// history view). The signed-in user's from the settings tab; admins open anyone's ([userId],
+/// [title]) from the user screen.
 class PaymentsScreen extends ConsumerWidget {
-  const PaymentsScreen({super.key});
+  const PaymentsScreen({super.key, this.userId, this.title});
+
+  final int? userId;
+  final String? title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final value = ref.watch(paymentsPageProvider);
-    final pageIndex = ref.watch(paymentsPageIndexProvider);
+    final pageProvider = paymentsPageProvider(userId);
+    final indexProvider = paymentsPageIndexProvider(userId);
+    final value = ref.watch(pageProvider);
+    final pageIndex = ref.watch(indexProvider);
 
     return DetailPage(
-      title: l10n.paymentsTitle,
+      title: title ?? l10n.paymentsTitle,
       child: AsyncValueView(
         value: value,
         loadingMessage: l10n.paymentsLoading,
-        onRetry: () => ref.invalidate(paymentsPageProvider),
+        onRetry: () => ref.invalidate(pageProvider),
         data: (page) => RefreshIndicator(
-          onRefresh: () => ref.refresh(paymentsPageProvider.future),
+          onRefresh: () => ref.refresh(pageProvider.future),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
             children: [
@@ -48,8 +54,8 @@ class PaymentsScreen extends ConsumerWidget {
                 currentPage: pageIndex,
                 totalPages: page.totalPages,
                 loading: value.isLoading,
-                onPrevious: () => ref.read(paymentsPageIndexProvider.notifier).goTo(pageIndex - 1),
-                onNext: () => ref.read(paymentsPageIndexProvider.notifier).goTo(pageIndex + 1),
+                onPrevious: () => ref.read(indexProvider.notifier).goTo(pageIndex - 1),
+                onNext: () => ref.read(indexProvider.notifier).goTo(pageIndex + 1),
               ),
             ],
           ),

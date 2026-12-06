@@ -98,6 +98,10 @@ class Voucher {
     this.discountHours,
     this.expiresAt,
     this.requiresCardVerification = false,
+    this.maxRedemptionsPerUser,
+    this.maxRedemptionsTotal,
+    this.active = true,
+    this.createdAt,
   });
 
   factory Voucher.fromJson(Map<String, dynamic> json) => Voucher(
@@ -110,6 +114,10 @@ class Voucher {
     discountHours: (json['discountHours'] as num?)?.toDouble(),
     expiresAt: json['expiresAt'] == null ? null : parseInstant(json['expiresAt']),
     requiresCardVerification: json['requiresCardVerification'] as bool? ?? false,
+    maxRedemptionsPerUser: (json['maxRedemptionsPerUser'] as num?)?.toInt(),
+    maxRedemptionsTotal: (json['maxRedemptionsTotal'] as num?)?.toInt(),
+    active: json['active'] as bool? ?? true,
+    createdAt: json['createdAt'] == null ? null : parseInstant(json['createdAt']),
   );
 
   final int id;
@@ -123,6 +131,14 @@ class Voucher {
 
   /// Covers the booking fully but still asks for a card (checked, not charged) against abuse.
   final bool requiresCardVerification;
+
+  /// Admin list only (null elsewhere): limits, state and creation time.
+  final int? maxRedemptionsPerUser;
+  final int? maxRedemptionsTotal;
+  final bool active;
+  final DateTime? createdAt;
+
+  bool isExpired(DateTime now) => expiresAt != null && now.isAfter(expiresAt!);
 }
 
 /// What a voucher would take off a booking (`POST /api/payments/vouchers/validate`).

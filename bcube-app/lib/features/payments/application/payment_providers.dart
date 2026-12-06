@@ -8,14 +8,16 @@ import '../../../shared/paging/page_index.dart';
 
 const paymentsPageSize = 10;
 
-final paymentsPageIndexProvider = NotifierProvider.autoDispose<PageIndex, int>(PageIndex.new);
+/// Page of a payment history; one per user (null = the signed-in user).
+final paymentsPageIndexProvider = NotifierProvider.autoDispose.family<PageIndex, int, int?>((_) => PageIndex());
 
-/// The signed-in user's payments, newest first, a page at a time.
-final paymentsPageProvider = FutureProvider.autoDispose<PageResponse<Payment>>((ref) async {
-  final userId = ref.watch(sessionControllerProvider.select((session) => session.value?.user.id));
-  if (userId == null) return const PageResponse(content: [], totalPages: 0);
-  final page = ref.watch(paymentsPageIndexProvider);
-  return ref.watch(paymentRepositoryProvider).getPaymentsPage(userId: userId, page: page, size: paymentsPageSize);
+/// A user's payments, newest first, a page at a time: [userId], or the signed-in user when null
+/// (admins look at anyone's; payment-service allows self or admin).
+final paymentsPageProvider = FutureProvider.autoDispose.family<PageResponse<Payment>, int?>((ref, userId) async {
+  final id = userId ?? ref.watch(sessionControllerProvider.select((session) => session.value?.user.id));
+  if (id == null) return const PageResponse(content: [], totalPages: 0);
+  final page = ref.watch(paymentsPageIndexProvider(userId));
+  return ref.watch(paymentRepositoryProvider).getPaymentsPage(userId: id, page: page, size: paymentsPageSize);
 });
 
 /// Vouchers the signed-in user can redeem, offered as chips in the checkout. A failed lookup

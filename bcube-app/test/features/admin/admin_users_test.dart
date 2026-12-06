@@ -8,7 +8,14 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
-const _eva = User(id: 3, email: 'eva@bcube.at', role: UserRole.user, firstName: 'Eva', lastName: 'Zett', phone: '+43 660 3');
+const _eva = User(
+  id: 3,
+  email: 'eva@bcube.at',
+  role: UserRole.user,
+  firstName: 'Eva',
+  lastName: 'Zett',
+  phone: '+43 660 3',
+);
 const _gina = User(
   id: 4,
   email: 'gina@gmail.com',
@@ -27,9 +34,8 @@ void main() {
   Future<void> openUsers(WidgetTester tester) async {
     admins = FakeAdminUserRepository(const [testAdmin, _eva, _gina]);
     final users = MockUserRepository();
-    when(() => users.getUser(any(), token: any(named: 'token'))).thenAnswer(
-      (call) async => admins.users.firstWhere((user) => user.id == call.positionalArguments.first),
-    );
+    when(() => users.getUser(any(), token: any(named: 'token')))
+        .thenAnswer((call) async => admins.users.firstWhere((user) => user.id == call.positionalArguments.first));
     await pumpApp(
       tester,
       await testOverrides(

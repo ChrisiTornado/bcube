@@ -801,4 +801,156 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminUserDeleted => 'Nutzer gelöscht.';
+
+  @override
+  String get settingsVouchers => 'Gutscheine';
+
+  @override
+  String get settingsVouchersHint => 'Anlegen und deaktivieren';
+
+  @override
+  String get adminVouchersLoading => 'Gutscheine werden geladen …';
+
+  @override
+  String get adminVouchersEmpty => 'Noch keine Gutscheine.';
+
+  @override
+  String get adminVoucherNew => 'Neuer Gutschein';
+
+  @override
+  String get adminVoucherActive => 'Aktiv';
+
+  @override
+  String get adminVoucherInactive => 'Deaktiviert';
+
+  @override
+  String get adminVoucherExpired => 'Abgelaufen';
+
+  @override
+  String adminVoucherExpires(String date) {
+    return 'Gültig bis $date';
+  }
+
+  @override
+  String adminVoucherLimits(int perUser, String total) {
+    return '$perUser× pro Person$total';
+  }
+
+  @override
+  String adminVoucherTotalLimit(int total) {
+    return ', insgesamt $total×';
+  }
+
+  @override
+  String get adminVoucherCardCheck => 'Kartenprüfung';
+
+  @override
+  String get adminVoucherDeactivate => 'Deaktivieren';
+
+  @override
+  String get adminVoucherDeactivateTitle => 'Gutschein deaktivieren?';
+
+  @override
+  String adminVoucherDeactivateMessage(String code) {
+    return '$code kann danach nicht mehr eingelöst werden. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String get adminVoucherDeactivated => 'Gutschein deaktiviert.';
+
+  @override
+  String voucherDiscountPercent(int percent) {
+    return '$percent % Rabatt';
+  }
+
+  @override
+  String voucherDiscountAmount(String amount) {
+    return '$amount Rabatt';
+  }
+
+  @override
+  String voucherDiscountHours(String hours) {
+    return '$hours Std. gratis';
+  }
+
+  @override
+  String get adminVoucherCode => 'Code';
+
+  @override
+  String get adminVoucherCodeHint => 'Wird in Großbuchstaben gespeichert, z. B. SOMMER25';
+
+  @override
+  String get adminVoucherName => 'Bezeichnung';
+
+  @override
+  String get adminVoucherNameHint => 'Wird beim Buchen angezeigt';
+
+  @override
+  String get adminVoucherType => 'Art';
+
+  @override
+  String get adminVoucherTypePercent => 'Prozent';
+
+  @override
+  String get adminVoucherTypeAmount => 'Betrag';
+
+  @override
+  String get adminVoucherTypeHours => 'Freistunden';
+
+  @override
+  String get adminVoucherPercent => 'Rabatt in %';
+
+  @override
+  String get adminVoucherAmount => 'Betrag in €';
+
+  @override
+  String get adminVoucherHours => 'Stunden';
+
+  @override
+  String get adminVoucherPerUser => 'Einlösungen pro Person';
+
+  @override
+  String get adminVoucherTotal => 'Einlösungen insgesamt (optional)';
+
+  @override
+  String get adminVoucherExpiry => 'Ablaufdatum';
+
+  @override
+  String get adminVoucherNoExpiry => 'Kein Ablaufdatum';
+
+  @override
+  String get adminVoucherCardCheckHint =>
+      'Bei Gutscheinen, die die ganze Buchung decken: Karte prüfen (ohne Abbuchung) gegen Mehrfachnutzung.';
+
+  @override
+  String get adminVoucherCreate => 'Gutschein anlegen';
+
+  @override
+  String get adminVoucherCreated => 'Gutschein angelegt.';
+
+  @override
+  String get validationVoucherCode => 'Bitte einen Code ohne Leerzeichen eingeben.';
+
+  @override
+  String get validationVoucherName => 'Bitte eine Bezeichnung eingeben.';
+
+  @override
+  String get validationPercent => 'Bitte eine Zahl von 1 bis 100 eingeben.';
+
+  @override
+  String get validationPositiveAmount => 'Bitte einen Betrag über 0 eingeben.';
+
+  @override
+  String get validationPositiveHours => 'Bitte eine Stundenanzahl über 0 eingeben (Viertelstunden: 0,25).';
+
+  @override
+  String get validationPositiveCount => 'Bitte eine ganze Zahl ab 1 eingeben.';
+
+  @override
+  String get adminUserPayments => 'Zahlungen ansehen';
+
+  @override
+  String adminUserPaymentsTitle(String name) {
+    return 'Zahlungen von $name';
+  }
 }

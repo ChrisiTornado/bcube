@@ -402,5 +402,109 @@
       }
     }
   },
-  "adminUserDeleted": "Nutzer gelöscht."
+  "adminUserDeleted": "Nutzer gelöscht.",
+  "settingsVouchers": "Gutscheine",
+  "settingsVouchersHint": "Anlegen und deaktivieren",
+  "adminVouchersLoading": "Gutscheine werden geladen …",
+  "adminVouchersEmpty": "Noch keine Gutscheine.",
+  "adminVoucherNew": "Neuer Gutschein",
+  "adminVoucherActive": "Aktiv",
+  "adminVoucherInactive": "Deaktiviert",
+  "adminVoucherExpired": "Abgelaufen",
+  "adminVoucherExpires": "Gültig bis {date}",
+  "@adminVoucherExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVoucherLimits": "{perUser}× pro Person{total}",
+  "@adminVoucherLimits": {
+    "placeholders": {
+      "perUser": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVoucherTotalLimit": ", insgesamt {total}×",
+  "@adminVoucherTotalLimit": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminVoucherCardCheck": "Kartenprüfung",
+  "adminVoucherDeactivate": "Deaktivieren",
+  "adminVoucherDeactivateTitle": "Gutschein deaktivieren?",
+  "adminVoucherDeactivateMessage": "{code} kann danach nicht mehr eingelöst werden. Das lässt sich nicht rückgängig machen.",
+  "@adminVoucherDeactivateMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVoucherDeactivated": "Gutschein deaktiviert.",
+  "voucherDiscountPercent": "{percent} % Rabatt",
+  "@voucherDiscountPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "voucherDiscountAmount": "{amount} Rabatt",
+  "@voucherDiscountAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "voucherDiscountHours": "{hours} Std. gratis",
+  "@voucherDiscountHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVoucherCode": "Code",
+  "adminVoucherCodeHint": "Wird in Großbuchstaben gespeichert, z. B. SOMMER25",
+  "adminVoucherName": "Bezeichnung",
+  "adminVoucherNameHint": "Wird beim Buchen angezeigt",
+  "adminVoucherType": "Art",
+  "adminVoucherTypePercent": "Prozent",
+  "adminVoucherTypeAmount": "Betrag",
+  "adminVoucherTypeHours": "Freistunden",
+  "adminVoucherPercent": "Rabatt in %",
+  "adminVoucherAmount": "Betrag in €",
+  "adminVoucherHours": "Stunden",
+  "adminVoucherPerUser": "Einlösungen pro Person",
+  "adminVoucherTotal": "Einlösungen insgesamt (optional)",
+  "adminVoucherExpiry": "Ablaufdatum",
+  "adminVoucherNoExpiry": "Kein Ablaufdatum",
+  "adminVoucherCardCheckHint": "Bei Gutscheinen, die die ganze Buchung decken: Karte prüfen (ohne Abbuchung) gegen Mehrfachnutzung.",
+  "adminVoucherCreate": "Gutschein anlegen",
+  "adminVoucherCreated": "Gutschein angelegt.",
+  "validationVoucherCode": "Bitte einen Code ohne Leerzeichen eingeben.",
+  "validationVoucherName": "Bitte eine Bezeichnung eingeben.",
+  "validationPercent": "Bitte eine Zahl von 1 bis 100 eingeben.",
+  "validationPositiveAmount": "Bitte einen Betrag über 0 eingeben.",
+  "validationPositiveHours": "Bitte eine Stundenanzahl über 0 eingeben (Viertelstunden: 0,25).",
+  "validationPositiveCount": "Bitte eine ganze Zahl ab 1 eingeben.",
+  "adminUserPayments": "Zahlungen ansehen",
+  "adminUserPaymentsTitle": "Zahlungen von {name}",
+  "@adminUserPaymentsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -193,6 +193,12 @@ class _AdminUserFormState extends ConsumerState<_AdminUserForm> with SubmitState
             ),
           ),
         ),
+        const SizedBox(height: BcubeSpacing.md),
+        BcubeSecondaryButton(
+          label: l10n.adminUserPayments,
+          icon: Icons.receipt_long_rounded,
+          onPressed: () => context.go(AppRoutes.adminUserPayments(widget.user.id)),
+        ),
         if (!self) ...[
           const SizedBox(height: BcubeSpacing.xl),
           BcubeSecondaryButton(

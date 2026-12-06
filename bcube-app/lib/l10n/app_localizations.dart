@@ -1578,6 +1578,276 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nutzer gelöscht.'**
   String get adminUserDeleted;
+
+  /// No description provided for @settingsVouchers.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutscheine'**
+  String get settingsVouchers;
+
+  /// No description provided for @settingsVouchersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen und deaktivieren'**
+  String get settingsVouchersHint;
+
+  /// No description provided for @adminVouchersLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutscheine werden geladen …'**
+  String get adminVouchersLoading;
+
+  /// No description provided for @adminVouchersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Gutscheine.'**
+  String get adminVouchersEmpty;
+
+  /// No description provided for @adminVoucherNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Gutschein'**
+  String get adminVoucherNew;
+
+  /// No description provided for @adminVoucherActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get adminVoucherActive;
+
+  /// No description provided for @adminVoucherInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'Deaktiviert'**
+  String get adminVoucherInactive;
+
+  /// No description provided for @adminVoucherExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelaufen'**
+  String get adminVoucherExpired;
+
+  /// No description provided for @adminVoucherExpires.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig bis {date}'**
+  String adminVoucherExpires(String date);
+
+  /// No description provided for @adminVoucherLimits.
+  ///
+  /// In de, this message translates to:
+  /// **'{perUser}× pro Person{total}'**
+  String adminVoucherLimits(int perUser, String total);
+
+  /// No description provided for @adminVoucherTotalLimit.
+  ///
+  /// In de, this message translates to:
+  /// **', insgesamt {total}×'**
+  String adminVoucherTotalLimit(int total);
+
+  /// No description provided for @adminVoucherCardCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenprüfung'**
+  String get adminVoucherCardCheck;
+
+  /// No description provided for @adminVoucherDeactivate.
+  ///
+  /// In de, this message translates to:
+  /// **'Deaktivieren'**
+  String get adminVoucherDeactivate;
+
+  /// No description provided for @adminVoucherDeactivateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein deaktivieren?'**
+  String get adminVoucherDeactivateTitle;
+
+  /// No description provided for @adminVoucherDeactivateMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{code} kann danach nicht mehr eingelöst werden. Das lässt sich nicht rückgängig machen.'**
+  String adminVoucherDeactivateMessage(String code);
+
+  /// No description provided for @adminVoucherDeactivated.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein deaktiviert.'**
+  String get adminVoucherDeactivated;
+
+  /// No description provided for @voucherDiscountPercent.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} % Rabatt'**
+  String voucherDiscountPercent(int percent);
+
+  /// No description provided for @voucherDiscountAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'{amount} Rabatt'**
+  String voucherDiscountAmount(String amount);
+
+  /// No description provided for @voucherDiscountHours.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} Std. gratis'**
+  String voucherDiscountHours(String hours);
+
+  /// No description provided for @adminVoucherCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code'**
+  String get adminVoucherCode;
+
+  /// No description provided for @adminVoucherCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird in Großbuchstaben gespeichert, z. B. SOMMER25'**
+  String get adminVoucherCodeHint;
+
+  /// No description provided for @adminVoucherName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get adminVoucherName;
+
+  /// No description provided for @adminVoucherNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird beim Buchen angezeigt'**
+  String get adminVoucherNameHint;
+
+  /// No description provided for @adminVoucherType.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get adminVoucherType;
+
+  /// No description provided for @adminVoucherTypePercent.
+  ///
+  /// In de, this message translates to:
+  /// **'Prozent'**
+  String get adminVoucherTypePercent;
+
+  /// No description provided for @adminVoucherTypeAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrag'**
+  String get adminVoucherTypeAmount;
+
+  /// No description provided for @adminVoucherTypeHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Freistunden'**
+  String get adminVoucherTypeHours;
+
+  /// No description provided for @adminVoucherPercent.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabatt in %'**
+  String get adminVoucherPercent;
+
+  /// No description provided for @adminVoucherAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrag in €'**
+  String get adminVoucherAmount;
+
+  /// No description provided for @adminVoucherHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden'**
+  String get adminVoucherHours;
+
+  /// No description provided for @adminVoucherPerUser.
+  ///
+  /// In de, this message translates to:
+  /// **'Einlösungen pro Person'**
+  String get adminVoucherPerUser;
+
+  /// No description provided for @adminVoucherTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Einlösungen insgesamt (optional)'**
+  String get adminVoucherTotal;
+
+  /// No description provided for @adminVoucherExpiry.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablaufdatum'**
+  String get adminVoucherExpiry;
+
+  /// No description provided for @adminVoucherNoExpiry.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Ablaufdatum'**
+  String get adminVoucherNoExpiry;
+
+  /// No description provided for @adminVoucherCardCheckHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei Gutscheinen, die die ganze Buchung decken: Karte prüfen (ohne Abbuchung) gegen Mehrfachnutzung.'**
+  String get adminVoucherCardCheckHint;
+
+  /// No description provided for @adminVoucherCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein anlegen'**
+  String get adminVoucherCreate;
+
+  /// No description provided for @adminVoucherCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschein angelegt.'**
+  String get adminVoucherCreated;
+
+  /// No description provided for @validationVoucherCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Code ohne Leerzeichen eingeben.'**
+  String get validationVoucherCode;
+
+  /// No description provided for @validationVoucherName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Bezeichnung eingeben.'**
+  String get validationVoucherName;
+
+  /// No description provided for @validationPercent.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl von 1 bis 100 eingeben.'**
+  String get validationPercent;
+
+  /// No description provided for @validationPositiveAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Betrag über 0 eingeben.'**
+  String get validationPositiveAmount;
+
+  /// No description provided for @validationPositiveHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Stundenanzahl über 0 eingeben (Viertelstunden: 0,25).'**
+  String get validationPositiveHours;
+
+  /// No description provided for @validationPositiveCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl ab 1 eingeben.'**
+  String get validationPositiveCount;
+
+  /// No description provided for @adminUserPayments.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungen ansehen'**
+  String get adminUserPayments;
+
+  /// No description provided for @adminUserPaymentsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungen von {name}'**
+  String adminUserPaymentsTitle(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

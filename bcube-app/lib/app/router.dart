@@ -9,7 +9,10 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/admin/users/presentation/admin_user_screen.dart';
+import '../features/admin/users/presentation/admin_user_payments_screen.dart';
 import '../features/admin/users/presentation/admin_users_screen.dart';
+import '../features/admin/vouchers/presentation/admin_voucher_form_screen.dart';
+import '../features/admin/vouchers/presentation/admin_vouchers_screen.dart';
 import '../features/bookings/presentation/booking_detail_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
@@ -158,7 +161,13 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
   AppTab.adminUsers => [
     GoRoute(
       path: ':userId',
-      builder: (_, state) => AdminUserScreen(userId: int.parse(state.pathParameters['userId']!)),
+      builder: (_, state) => AdminUserScreen(userId: _userId(state)),
+      routes: [
+        GoRoute(
+          path: 'payments',
+          builder: (_, state) => AdminUserPaymentsScreen(userId: _userId(state)),
+        ),
+      ],
     ),
   ],
   AppTab.adminSettings => [
@@ -167,10 +176,17 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       builder: (_, _) => const ProfileScreen(),
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
+    GoRoute(
+      path: 'vouchers',
+      builder: (_, _) => const AdminVouchersScreen(),
+      routes: [GoRoute(path: 'new', builder: (_, _) => const AdminVoucherFormScreen())],
+    ),
   ],
   _ => const [],
 };
 
 int _studioId(GoRouterState state) => int.parse(state.pathParameters['studioId']!);
+
+int _userId(GoRouterState state) => int.parse(state.pathParameters['userId']!);
 
 int _bookingId(GoRouterState state) => int.parse(state.pathParameters['bookingId']!);
