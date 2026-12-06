@@ -155,7 +155,8 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
         children: [
           Text(l10n.bookingSectionTitle, style: BcubeTextStyles.headline),
           const SizedBox(height: BcubeSpacing.sm),
-          if (widget.studio.smartlockId == null)
+          // No lock, or switched off by an admin (booking-service refuses it as well).
+          if (widget.studio.smartlockId == null || !widget.studio.isActive)
             Text(l10n.bookingNotBookable, style: BcubeTextStyles.bodySecondary)
           else
             switch (value) {

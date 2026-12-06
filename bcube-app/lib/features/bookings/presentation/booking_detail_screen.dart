@@ -10,6 +10,7 @@ import '../../../core/models/user.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/bookings/booking_repository.dart';
 import '../../../core/network/api_error_text.dart';
+import '../../../core/payments/payment_repository.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/vienna_time.dart';
 import '../../../l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ import '../../../shared/widgets/detail_row.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/headers.dart';
 import '../../../shared/widgets/screens.dart';
+import '../../payments/application/payment_providers.dart';
 import '../../payments/presentation/invoice_button.dart';
 import '../../payments/presentation/payment_status_text.dart';
 import '../../studios/application/studio_providers.dart';
@@ -64,6 +66,11 @@ class BookingDetailScreen extends ConsumerWidget {
               ],
               const SizedBox(height: BcubeSpacing.md),
               _Details(booking: booking, payment: ref.watch(bookingPaymentProvider(bookingId)).value),
+              if (ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false)) &&
+                  (ref.watch(bookingPaymentProvider(bookingId)).value?.refundableCents ?? 0) > 0) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                _RefundSection(payment: ref.watch(bookingPaymentProvider(bookingId)).value!),
+              ],
               if (BookingRules.canCancel(booking, ref.watch(clockProvider)())) ...[
                 const SizedBox(height: BcubeSpacing.lg),
                 _CancelSection(booking: booking),
@@ -299,5 +306,92 @@ class _CancelSectionState extends ConsumerState<_CancelSection> {
         Text(l10n.bookingCancelPolicy, style: BcubeTextStyles.caption, textAlign: TextAlign.center),
       ],
     );
+  }
+}
+
+/// Admin: refund part of a payment without cancelling (goodwill, a fault in the cube). Refunds
+/// add up; payment-service caps them at what is left.
+class _RefundSection extends ConsumerStatefulWidget {
+  const _RefundSection({required this.payment});
+
+  final Payment payment;
+
+  @override
+  ConsumerState<_RefundSection> createState() => _RefundSectionState();
+}
+
+class _RefundSectionState extends ConsumerState<_RefundSection> {
+  static const _choices = [25, 50, 75, 100];
+  bool _busy = false;
+
+  int _amountFor(int percent) =>
+      ((widget.payment.finalAmountCents * percent) / 100).round().clamp(0, widget.payment.refundableCents);
+
+  Future<int?> _askPercent(AppLocalizations l10n) {
+    final payment = widget.payment;
+    var percent = 100;
+    return showDialog<int>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(l10n.adminRefundTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminRefundMessage(
+                  formatEuro(payment.finalAmountCents),
+                  formatEuro(payment.refundedAmountCents ?? 0),
+                ),
+              ),
+              const SizedBox(height: BcubeSpacing.sm),
+              Wrap(
+                spacing: BcubeSpacing.xs,
+                children: [
+                  for (final choice in _choices)
+                    ChoiceChip(
+                      label: Text('$choice %'),
+                      selected: percent == choice,
+                      onSelected: (_) => setDialogState(() => percent = choice),
+                    ),
+                ],
+              ),
+              const SizedBox(height: BcubeSpacing.sm),
+              Text(l10n.adminRefundAmount(formatEuro(_amountFor(percent))), style: BcubeTextStyles.headline),
+              const SizedBox(height: BcubeSpacing.xs),
+              Text(l10n.adminRefundHint, style: BcubeTextStyles.caption),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+            TextButton(onPressed: () => Navigator.of(context).pop(percent), child: Text(l10n.adminRefund)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _refund() async {
+    final l10n = AppLocalizations.of(context);
+    final percent = await _askPercent(l10n);
+    if (percent == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(paymentRepositoryProvider).refund(widget.payment.bookingId, percent);
+      showAppMessage(ref, l10n.adminRefundDone);
+      ref.invalidate(bookingPaymentProvider(widget.payment.bookingId));
+      ref.invalidate(paymentsPageProvider);
+    } on Exception catch (error) {
+      showAppMessage(ref, error.describe(l10n));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BcubeSecondaryButton(label: l10n.adminRefund, icon: Icons.undo_rounded, loading: _busy, onPressed: _refund);
   }
 }

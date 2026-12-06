@@ -11,9 +11,11 @@ import '../network/api_providers.dart';
 /// Every studio shows exactly this many images (studio-service and the web enforce it).
 const studioImageCount = 5;
 
-/// The editable fields of a studio (`CreateStudioRequest` / `UpdateStudioRequest`). The backend
-/// geocodes the address into coordinates on every save; there is no field for them, nor for the
-/// active flag (new studios are active).
+/// The editable fields of a studio (`CreateStudioRequest` / `UpdateStudioRequest`).
+///
+/// [latitude]/[longitude]: a pin placed by hand. Without them studio-service geocodes the address
+/// (on update only when the address changed). [isActive]: update only; null keeps it, new
+/// studios are active.
 class StudioDraft {
   const StudioDraft({
     required this.smartlockId,
@@ -24,6 +26,9 @@ class StudioDraft {
     required this.city,
     required this.country,
     required this.hourlyRateCents,
+    this.latitude,
+    this.longitude,
+    this.isActive,
   });
 
   final int smartlockId;
@@ -34,6 +39,9 @@ class StudioDraft {
   final String city;
   final String country;
   final int hourlyRateCents;
+  final double? latitude;
+  final double? longitude;
+  final bool? isActive;
 
   Map<String, Object> toJson() => {
     'smartlockId': smartlockId,
@@ -44,6 +52,9 @@ class StudioDraft {
     'city': city.trim(),
     'country': country.trim(),
     'hourlyRateCents': hourlyRateCents,
+    'latitude': ?latitude,
+    'longitude': ?longitude,
+    'isActive': ?isActive,
   };
 }
 
@@ -52,6 +63,16 @@ class AdminStudioRepository {
   AdminStudioRepository(this._api);
 
   final ApiClient _api;
+
+  /// Every studio, inactive ones included (the public list shows active ones only).
+  Future<PageResponse<Studio>> getStudiosPage({required int page, int size = 10}) async {
+    final envelope = await _api.get(
+      '/api/admin/studios/page',
+      query: {'page': page, 'size': size},
+      decode: (data) => PageResponse.fromJson(data, Studio.fromJson),
+    );
+    return envelope.data;
+  }
 
   /// [images]: exactly [studioImageCount], the first is the thumbnail.
   Future<Studio> createStudio(StudioDraft draft, List<Uint8List> images) async {

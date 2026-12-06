@@ -9,6 +9,7 @@ import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/screens.dart';
 import '../../../shared/widgets/states.dart';
+import '../../admin/studios/application/admin_studio_providers.dart';
 import '../application/studio_providers.dart';
 import 'widgets/studio_card.dart';
 
@@ -22,17 +23,19 @@ class StudiosScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final value = ref.watch(studiosPageProvider);
-    final pageIndex = ref.watch(studiosPageIndexProvider);
+    final pageProvider = admin ? adminStudiosPageProvider : studiosPageProvider;
+    final indexProvider = admin ? adminStudiosPageIndexProvider : studiosPageIndexProvider;
+    final value = ref.watch(pageProvider);
+    final pageIndex = ref.watch(indexProvider);
 
     return TabPage(
       title: l10n.tabStudios,
       child: AsyncValueView(
         value: value,
         loadingMessage: l10n.studiosLoading,
-        onRetry: () => ref.invalidate(studiosPageProvider),
+        onRetry: () => ref.invalidate(pageProvider),
         data: (page) => RefreshIndicator(
-          onRefresh: () => ref.refresh(studiosPageProvider.future),
+          onRefresh: () => ref.refresh(pageProvider.future),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
             children: [
@@ -59,8 +62,8 @@ class StudiosScreen extends ConsumerWidget {
                 currentPage: pageIndex,
                 totalPages: page.totalPages,
                 loading: value.isLoading,
-                onPrevious: () => ref.read(studiosPageIndexProvider.notifier).goTo(pageIndex - 1),
-                onNext: () => ref.read(studiosPageIndexProvider.notifier).goTo(pageIndex + 1),
+                onPrevious: () => ref.read(indexProvider.notifier).goTo(pageIndex - 1),
+                onNext: () => ref.read(indexProvider.notifier).goTo(pageIndex + 1),
               ),
             ],
           ),

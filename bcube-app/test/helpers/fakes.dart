@@ -124,9 +124,11 @@ class FakeStudioRepository implements StudioRepository {
   @override
   Future<PageResponse<Studio>> getStudiosPage({required int page, int size = 10}) async {
     requestedPages.add(page);
-    final pages = (studios.length / pageSize).ceil();
+    // Like studio-service: visitors get active cubes only.
+    final visible = studios.where((studio) => studio.isActive).toList();
+    final pages = (visible.length / pageSize).ceil();
     return PageResponse(
-      content: studios.skip(page * pageSize).take(pageSize).toList(),
+      content: visible.skip(page * pageSize).take(pageSize).toList(),
       totalPages: pages,
       last: page >= pages - 1,
     );
@@ -140,7 +142,7 @@ class FakeStudioRepository implements StudioRepository {
   Future<List<Studio>> getAllStudios() async {
     final error = allError;
     if (error != null) throw error;
-    return studios;
+    return studios.where((studio) => studio.isActive).toList();
   }
 
   @override
@@ -289,11 +291,32 @@ class FakePaymentRepository implements PaymentRepository {
     this.payments = const [],
     this.pageSize = 10,
     this.invoiceError,
-    this.byBooking = const {},
-  });
+    Map<int, Payment> byBooking = const {},
+  }) : byBooking = {...byBooking};
 
-  /// The payment of each booking id ([getPaymentForBooking]).
+  /// The payment of each booking id ([getPaymentForBooking]); admin refunds update it.
   final Map<int, Payment> byBooking;
+
+  /// Admin refunds as (booking id, percent).
+  final List<(int, int)> refunds = [];
+
+  @override
+  Future<Payment> refund(int bookingId, int percent) async {
+    refunds.add((bookingId, percent));
+    final old = byBooking[bookingId]!;
+    final already = old.refundedAmountCents ?? 0;
+    final total = already + ((old.finalAmountCents * percent) / 100).round().clamp(0, old.finalAmountCents - already);
+    return byBooking[bookingId] = Payment(
+      id: old.id,
+      bookingId: old.bookingId,
+      status: total >= old.finalAmountCents ? PaymentStatus.refunded : PaymentStatus.partiallyRefunded,
+      finalAmountCents: old.finalAmountCents,
+      refundedAmountCents: total,
+      studioName: old.studioName,
+      bookingDate: old.bookingDate,
+      invoiceNumber: old.invoiceNumber,
+    );
+  }
 
   final List<Voucher> vouchers;
   VoucherPreview? Function(String code)? preview;
@@ -547,6 +570,10 @@ class FakeAdminStudioRepository implements AdminStudioRepository {
   final List<int> deleted = [];
   final List<String> downloaded = [];
 
+  @override
+  Future<PageResponse<Studio>> getStudiosPage({required int page, int size = 10}) async =>
+      PageResponse(content: page == 0 ? [...studios.studios] : const [], totalPages: 1);
+
   Studio _apply(int id, StudioDraft draft, Studio? old) => (old ?? Studio(id: id, name: draft.name)).copyWith(
     smartlockId: draft.smartlockId,
     name: draft.name,
@@ -556,6 +583,9 @@ class FakeAdminStudioRepository implements AdminStudioRepository {
     city: draft.city,
     country: draft.country,
     hourlyRateCents: draft.hourlyRateCents,
+    latitude: draft.latitude ?? old?.latitude,
+    longitude: draft.longitude ?? old?.longitude,
+    isActive: draft.isActive ?? old?.isActive ?? true,
   );
 
   @override

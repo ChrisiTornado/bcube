@@ -528,7 +528,6 @@
       }
     }
   },
-  "adminStudioCoordinatesHint": "Werden beim Speichern aus der Adresse bestimmt.",
   "adminStudioImages": "Bilder",
   "adminStudioImagesHint": "Genau {count} Bilder; das erste ist das Vorschaubild.",
   "@adminStudioImagesHint": {
@@ -586,5 +585,36 @@
     }
   },
   "validationPlz": "Bitte eine gültige Postleitzahl eingeben.",
-  "validationWholeNumber": "Bitte eine ganze Zahl eingeben."
+  "validationWholeNumber": "Bitte eine ganze Zahl eingeben.",
+  "adminRefund": "Erstatten",
+  "adminRefundTitle": "Zahlung erstatten",
+  "adminRefundMessage": "Bezahlt {paid}, bereits erstattet {refunded}. Welcher Anteil des bezahlten Betrags soll zurück?",
+  "@adminRefundMessage": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "refunded": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRefundAmount": "Erstattet werden {amount}.",
+  "@adminRefundAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRefundHint": "Die Buchung bleibt bestehen. Für Storno mit Erstattung „Buchung stornieren“ verwenden.",
+  "adminRefundDone": "Erstattung veranlasst.",
+  "adminStudioActive": "Buchbar",
+  "adminStudioActiveHint": "Aus: Der Cube ist für Kund:innen ausgeblendet und kann nicht gebucht werden. Bestehende Buchungen bleiben.",
+  "adminStudioPosition": "Position auf der Karte",
+  "adminStudioPositionHint": "Tippe auf die Karte, um den Pin zu setzen.",
+  "adminStudioPositionAuto": "Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.",
+  "adminStudioPositionAutoEdit": "Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.",
+  "adminStudioPositionManual": "Pin von Hand gesetzt.",
+  "adminStudioPositionReset": "Aus Adresse bestimmen"
 }

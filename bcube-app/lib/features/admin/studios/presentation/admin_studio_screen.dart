@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_messenger.dart';
@@ -21,6 +22,7 @@ import '../../../studios/application/studio_providers.dart';
 import '../../vouchers/presentation/admin_voucher_form_screen.dart' show parseDecimal;
 import '../application/admin_studio_providers.dart';
 import 'studio_gallery_editor.dart';
+import 'studio_pin_picker.dart';
 
 /// Admin: create a cube ([studioId] null) or edit one, with its gallery; delete it (web: create
 /// and update studio dialogs). Coordinates come from the address, geocoded by the backend.
@@ -70,6 +72,13 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
         ? null
         : (_original!.hourlyRateCents! / 100).toStringAsFixed(2).replaceAll('.', ','),
   );
+
+  /// The pin on the map, and whether the admin placed it (only then it is sent).
+  late LatLng? _pin = _original != null && _original.hasCoordinates
+      ? LatLng(_original.latitude!, _original.longitude!)
+      : null;
+  bool _pinMoved = false;
+  late bool _active = _original?.isActive ?? true;
   late List<GalleryImage> _images = [for (final url in _original?.imageUrls ?? const <String>[]) StoredImage(url)];
   String? _imagesError;
   bool _deleting = false;
@@ -93,7 +102,16 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
     city: _city.text,
     country: _country.text,
     hourlyRateCents: (parseDecimal(_rate.text)! * 100).round(),
+    latitude: _pinMoved ? _pin?.latitude : null,
+    longitude: _pinMoved ? _pin?.longitude : null,
+    isActive: _isNew ? null : _active,
   );
+
+  void _resetPin() => setState(() {
+    final original = _original;
+    _pin = original != null && original.hasCoordinates ? LatLng(original.latitude!, original.longitude!) : null;
+    _pinMoved = false;
+  });
 
   bool get _galleryUnchanged {
     final original = [for (final url in _original?.imageUrls ?? const <String>[]) StoredImage(url)];
@@ -168,7 +186,6 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final digits = [FilteringTextInputFormatter.digitsOnly];
-    final original = _original;
     return ListView(
       padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
       children: [
@@ -254,16 +271,50 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
                   textCapitalization: TextCapitalization.words,
                   validator: _text(l10n),
                 ),
+                const SizedBox(height: BcubeSpacing.lg),
+                Text(l10n.adminStudioPosition, style: BcubeTextStyles.body),
+                Text(l10n.adminStudioPositionHint, style: BcubeTextStyles.caption),
+                const SizedBox(height: BcubeSpacing.sm),
+                StudioPinPicker(
+                  pin: _pin,
+                  onChanged: (point) => setState(() {
+                    _pin = point;
+                    _pinMoved = true;
+                  }),
+                ),
                 const SizedBox(height: BcubeSpacing.xs),
-                if (original != null && original.hasCoordinates)
+                if (_pin != null)
                   Text(
-                    l10n.adminStudioCoordinates(
-                      original.latitude!.toStringAsFixed(5),
-                      original.longitude!.toStringAsFixed(5),
-                    ),
+                    l10n.adminStudioCoordinates(_pin!.latitude.toStringAsFixed(5), _pin!.longitude.toStringAsFixed(5)),
                     style: BcubeTextStyles.caption,
                   ),
-                Text(l10n.adminStudioCoordinatesHint, style: BcubeTextStyles.caption),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _pinMoved
+                            ? l10n.adminStudioPositionManual
+                            : (_isNew ? l10n.adminStudioPositionAuto : l10n.adminStudioPositionAutoEdit),
+                        style: BcubeTextStyles.caption,
+                      ),
+                    ),
+                    if (_pinMoved)
+                      TextButton(
+                        onPressed: _resetPin,
+                        child: Text(l10n.adminStudioPositionReset, style: const TextStyle(color: BcubeColors.accent)),
+                      ),
+                  ],
+                ),
+                if (!_isNew) ...[
+                  const SizedBox(height: BcubeSpacing.sm),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.adminStudioActive, style: BcubeTextStyles.body),
+                    subtitle: Text(l10n.adminStudioActiveHint, style: BcubeTextStyles.caption),
+                    value: _active,
+                    onChanged: (value) => setState(() => _active = value),
+                  ),
+                ],
                 const SizedBox(height: BcubeSpacing.lg),
                 StudioGalleryEditor(
                   images: _images,

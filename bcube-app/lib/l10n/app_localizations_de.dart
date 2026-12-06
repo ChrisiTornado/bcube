@@ -990,9 +990,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get adminStudioCoordinatesHint => 'Werden beim Speichern aus der Adresse bestimmt.';
-
-  @override
   String get adminStudioImages => 'Bilder';
 
   @override
@@ -1061,4 +1058,53 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get validationWholeNumber => 'Bitte eine ganze Zahl eingeben.';
+
+  @override
+  String get adminRefund => 'Erstatten';
+
+  @override
+  String get adminRefundTitle => 'Zahlung erstatten';
+
+  @override
+  String adminRefundMessage(String paid, String refunded) {
+    return 'Bezahlt $paid, bereits erstattet $refunded. Welcher Anteil des bezahlten Betrags soll zurück?';
+  }
+
+  @override
+  String adminRefundAmount(String amount) {
+    return 'Erstattet werden $amount.';
+  }
+
+  @override
+  String get adminRefundHint =>
+      'Die Buchung bleibt bestehen. Für Storno mit Erstattung „Buchung stornieren“ verwenden.';
+
+  @override
+  String get adminRefundDone => 'Erstattung veranlasst.';
+
+  @override
+  String get adminStudioActive => 'Buchbar';
+
+  @override
+  String get adminStudioActiveHint =>
+      'Aus: Der Cube ist für Kund:innen ausgeblendet und kann nicht gebucht werden. Bestehende Buchungen bleiben.';
+
+  @override
+  String get adminStudioPosition => 'Position auf der Karte';
+
+  @override
+  String get adminStudioPositionHint => 'Tippe auf die Karte, um den Pin zu setzen.';
+
+  @override
+  String get adminStudioPositionAuto => 'Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.';
+
+  @override
+  String get adminStudioPositionAutoEdit =>
+      'Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.';
+
+  @override
+  String get adminStudioPositionManual => 'Pin von Hand gesetzt.';
+
+  @override
+  String get adminStudioPositionReset => 'Aus Adresse bestimmen';
 }

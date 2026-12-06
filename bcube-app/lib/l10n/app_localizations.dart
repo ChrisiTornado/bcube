@@ -1915,12 +1915,6 @@ abstract class AppLocalizations {
   /// **'Koordinaten: {lat}, {lon}'**
   String adminStudioCoordinates(String lat, String lon);
 
-  /// No description provided for @adminStudioCoordinatesHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Werden beim Speichern aus der Adresse bestimmt.'**
-  String get adminStudioCoordinatesHint;
-
   /// No description provided for @adminStudioImages.
   ///
   /// In de, this message translates to:
@@ -2040,6 +2034,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bitte eine ganze Zahl eingeben.'**
   String get validationWholeNumber;
+
+  /// No description provided for @adminRefund.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstatten'**
+  String get adminRefund;
+
+  /// No description provided for @adminRefundTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung erstatten'**
+  String get adminRefundTitle;
+
+  /// No description provided for @adminRefundMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlt {paid}, bereits erstattet {refunded}. Welcher Anteil des bezahlten Betrags soll zurück?'**
+  String adminRefundMessage(String paid, String refunded);
+
+  /// No description provided for @adminRefundAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattet werden {amount}.'**
+  String adminRefundAmount(String amount);
+
+  /// No description provided for @adminRefundHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Buchung bleibt bestehen. Für Storno mit Erstattung „Buchung stornieren“ verwenden.'**
+  String get adminRefundHint;
+
+  /// No description provided for @adminRefundDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattung veranlasst.'**
+  String get adminRefundDone;
+
+  /// No description provided for @adminStudioActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchbar'**
+  String get adminStudioActive;
+
+  /// No description provided for @adminStudioActiveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus: Der Cube ist für Kund:innen ausgeblendet und kann nicht gebucht werden. Bestehende Buchungen bleiben.'**
+  String get adminStudioActiveHint;
+
+  /// No description provided for @adminStudioPosition.
+  ///
+  /// In de, this message translates to:
+  /// **'Position auf der Karte'**
+  String get adminStudioPosition;
+
+  /// No description provided for @adminStudioPositionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf die Karte, um den Pin zu setzen.'**
+  String get adminStudioPositionHint;
+
+  /// No description provided for @adminStudioPositionAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.'**
+  String get adminStudioPositionAuto;
+
+  /// No description provided for @adminStudioPositionAutoEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.'**
+  String get adminStudioPositionAutoEdit;
+
+  /// No description provided for @adminStudioPositionManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Pin von Hand gesetzt.'**
+  String get adminStudioPositionManual;
+
+  /// No description provided for @adminStudioPositionReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Adresse bestimmen'**
+  String get adminStudioPositionReset;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

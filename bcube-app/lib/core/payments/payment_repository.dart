@@ -77,6 +77,17 @@ class PaymentRepository {
     }
   }
 
+  /// Admin: refunds [percent] of what was paid (refunds add up; payment-service caps them at what
+  /// is left). The booking stays as it is.
+  Future<Payment> refund(int bookingId, int percent) async {
+    final envelope = await _api.post(
+      '/api/payments/$bookingId/refund',
+      body: {'refundPercentage': percent},
+      decode: (data) => Payment.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
   /// The invoice PDF of a payment (only when [Payment.hasInvoice]).
   Future<Uint8List> downloadInvoice(int paymentId) => _api.getBytes('/api/payments/$paymentId/invoice');
 }

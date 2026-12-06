@@ -1,8 +1,10 @@
 import 'package:app/core/models/booking.dart';
+import 'package:app/core/models/payment.dart';
 import 'package:app/core/models/studio.dart';
 import 'package:app/core/models/user.dart';
 import 'package:app/core/session/session.dart';
 import 'package:app/core/time/calendar_date.dart';
+import 'package:app/shared/format/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -44,7 +46,7 @@ void main() {
     ],
   );
 
-  Future<FakeBookingRepository> openAsAdmin(WidgetTester tester, String tab) async {
+  Future<FakeBookingRepository> openAsAdmin(WidgetTester tester, String tab, {FakePaymentRepository? payments}) async {
     final repository = FakeBookingRepository(existing: bookings);
     final users = MockUserRepository();
     when(() => users.getUser(testAdmin.id, token: 't')).thenAnswer((_) async => testAdmin);
@@ -56,6 +58,7 @@ void main() {
         studios: FakeStudioRepository(const [_studio]),
         bookings: repository,
         adminUsers: FakeAdminUserRepository(const [_max, _eva]),
+        payments: payments,
         now: CalendarDate(2026, 12, 8).atMinutes(9 * 60),
       ),
     );
@@ -113,5 +116,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Buchung #2'), findsOneWidget);
     expect(find.text('eva@bcube.at'), findsOneWidget);
+  });
+
+  testWidgets('admin refund: a share of the payment, adding up, booking unchanged', (tester) async {
+    final payments = FakePaymentRepository(
+      byBooking: {1: const Payment(id: 10, bookingId: 1, status: PaymentStatus.succeeded, finalAmountCents: 4000)},
+    );
+    final repository = await openAsAdmin(tester, 'Buchungen', payments: payments);
+    await tester.tap(find.text('Max Muster'));
+    await tester.pumpAndSettle();
+
+    await tapButton(tester, 'Erstatten');
+    await tester.tap(find.text('50 %'));
+    await tester.pumpAndSettle();
+    expect(find.text('Erstattet werden ${formatEuro(2000)}.'), findsOneWidget);
+    await tester.tap(find.text('Erstatten').last);
+    await tester.pumpAndSettle();
+
+    expect(payments.refunds, [(1, 50)]);
+    expect(find.text('Erstattung veranlasst.'), findsOneWidget);
+    expect(find.text('Erstattet ${formatEuro(2000)}'), findsOneWidget);
+    expect(repository.cancelled, isEmpty);
+
+    // The rest can still be refunded; 100 % is capped at what is left.
+    await tapButton(tester, 'Erstatten');
+    expect(find.text('Erstattet werden ${formatEuro(2000)}.'), findsOneWidget);
+    await tester.tap(find.text('Erstatten').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Erstattet ${formatEuro(4000)}'), findsOneWidget);
+    expect(find.bySemanticsLabel('Erstatten'), findsNothing, reason: 'nothing left to refund');
   });
 }

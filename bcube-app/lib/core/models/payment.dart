@@ -70,6 +70,11 @@ class Payment {
   final String? invoiceNumber;
 
   bool get hasInvoice => invoiceNumber != null;
+
+  /// What an admin can still refund: paid and not yet fully refunded (payment-service rules).
+  int get refundableCents => status == PaymentStatus.succeeded || status == PaymentStatus.partiallyRefunded
+      ? (finalAmountCents - (refundedAmountCents ?? 0)).clamp(0, finalAmountCents)
+      : 0;
 }
 
 enum DiscountType {

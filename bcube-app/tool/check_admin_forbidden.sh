@@ -44,6 +44,8 @@ call POST   /api/admin/studios "$STUDIO"
 call PUT    /api/admin/studios/999999 "$STUDIO"
 call DELETE /api/admin/studios/999999
 call GET    /api/payments/user/$((ID + 1))
+call POST   /api/payments/1/refund '{"refundPercentage":100}'
+call GET    /api/admin/studios/page
 
 curl -s -o /dev/null -X DELETE "$B/api/users/me" -H "Authorization: Bearer $T"
 (( failed )) && { echo "Some admin calls were allowed for a USER token."; exit 1; }

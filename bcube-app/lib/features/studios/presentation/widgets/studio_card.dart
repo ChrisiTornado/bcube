@@ -5,6 +5,7 @@ import '../../../../core/models/studio.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/format/formatters.dart';
 import '../../../../shared/widgets/bcube_card.dart';
+import '../../../../shared/widgets/headers.dart';
 import 'studio_image.dart';
 
 /// A studio in a list: thumbnail, name, address and hourly price.
@@ -39,6 +40,15 @@ class StudioCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(studio.name, style: BcubeTextStyles.headline),
+                        // Only admins get inactive cubes (the public list hides them).
+                        if (!studio.isActive) ...[
+                          const SizedBox(height: 4),
+                          BcubeTag(
+                            label: l10n.adminStudioInactive,
+                            icon: Icons.visibility_off_rounded,
+                            color: BcubeColors.textSecondary,
+                          ),
+                        ],
                         if (studio.address.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(studio.address, style: BcubeTextStyles.bodySecondary),
