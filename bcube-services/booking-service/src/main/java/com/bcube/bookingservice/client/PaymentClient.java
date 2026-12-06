@@ -20,6 +20,12 @@ public class PaymentClient {
     @Value("${payment-service.base-url}")
     private String paymentServiceBaseUrl;
 
+    @Value("${payment-service.internal-url}")
+    private String paymentServiceInternalUrl;
+
+    @Value("${bcube.security.internal-service-key}")
+    private String internalServiceKey;
+
     private final RestClient.Builder restClientBuilder;
     private final ObjectMapper objectMapper;
 
@@ -53,15 +59,18 @@ public class PaymentClient {
     }
 
     /**
-     * Refund failures are logged by the caller and never block the storno itself - same
-     * operational tradeoff already accepted for AccessCodeClient.deleteAccessCode failures.
+     * Refunds through payment-service's internal endpoint, authenticated by the shared
+     * X-Internal-Key: the public refund endpoint is admin-only, so a user can only get money back
+     * by cancelling (the storno rules decide the percentage here, not the client). Refund failures
+     * are logged by the caller and never block the storno itself - same operational tradeoff
+     * already accepted for AccessCodeClient.deleteAccessCode failures.
      */
-    public void refund(Long bookingId, int refundPercentage, String token) {
+    public void refund(Long bookingId, int refundPercentage) {
         try {
             restClientBuilder.build()
                     .post()
-                    .uri(paymentServiceBaseUrl + "/" + bookingId + "/refund")
-                    .headers(headers -> headers.setBearerAuth(token))
+                    .uri(paymentServiceInternalUrl + "/" + bookingId + "/refund")
+                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
                     .body(Map.of("refundPercentage", refundPercentage))
                     .retrieve()
                     .toBodilessEntity();

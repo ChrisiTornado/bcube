@@ -32,7 +32,7 @@ public class StudioController {
 
     @GetMapping("/page")
     public ResponseEntity<ApiResponse<Page<StudioResponse>>> getStudiosPagination(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)   {
-        Page<StudioResponse> response = studioService.getStudiosPagination(page, size);
+        Page<StudioResponse> response = studioService.getStudiosPagination(page, size, false);
         return ResponseEntity.ok(new ApiResponse<>("Studios erfolgreich gesendet", response));
     }
 

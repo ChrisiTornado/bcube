@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Objects;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -46,9 +47,13 @@ public class AdminStudioImpl implements AdminStudioService {
                 createStudioRequest.getCity(),
                 createStudioRequest.getCountry());
 
-        // 2. Geolocation bestimmen (hier Dummywerte oder externen Service aufrufen)
-        Double latitude = geocodeLatitude(fullAddress);
-        Double longitude = geocodeLongitude(fullAddress);
+        // 2. Position: vom Admin gesetzt, sonst aus der Adresse
+        double[] position = requestedPosition(createStudioRequest.getLatitude(), createStudioRequest.getLongitude());
+        if (position == null) {
+            position = geocodeCoordinates(fullAddress);
+        }
+        Double latitude = position[0];
+        Double longitude = position[1];
 
         List<byte[]> images = StudioImageMapper.normalizeImages(
                 createStudioRequest.getImages(),
@@ -108,9 +113,18 @@ public class AdminStudioImpl implements AdminStudioService {
                 request.getCity(),
                 request.getCountry());
 
-        // 3. Geolocation aktualisieren (Dummy oder realer Service)
-        Double latitude = geocodeLatitude(fullAddress);
-        Double longitude = geocodeLongitude(fullAddress);
+        // 3. Position: vom Admin gesetzt; sonst neu bestimmen, wenn sich die Adresse geändert hat
+        double[] position = requestedPosition(request.getLatitude(), request.getLongitude());
+        boolean addressChanged = !Objects.equals(studio.getStreet(), request.getStreet())
+                || studio.getPlz() != request.getPlz()
+                || !Objects.equals(studio.getCity(), request.getCity())
+                || !Objects.equals(studio.getCountry(), request.getCountry())
+                || studio.getLatitude() == null || studio.getLongitude() == null;
+        if (position == null && addressChanged) {
+            position = geocodeCoordinates(fullAddress);
+        }
+        Double latitude = position != null ? position[0] : studio.getLatitude();
+        Double longitude = position != null ? position[1] : studio.getLongitude();
 
         // 4. Felder aktualisieren
         studio.setSmartlockId(request.getSmartlockId());
@@ -123,6 +137,9 @@ public class AdminStudioImpl implements AdminStudioService {
         studio.setLatitude(latitude);
         studio.setLongitude(longitude);
         studio.setHourlyRateCents(request.getHourlyRateCents());
+        if (request.getIsActive() != null) {
+            studio.setActive(request.getIsActive());
+        }
 
         List<byte[]> images = StudioImageMapper.normalizeImages(request.getImages(), request.getImage());
         if (!images.isEmpty()) {
@@ -136,12 +153,15 @@ public class AdminStudioImpl implements AdminStudioService {
         return studioMapper.toDetail(updated, studioImageService.imagesOf(updated.getId()));
     }
 
-    private Double geocodeLatitude(String address) {
-        return geocodeCoordinates(address)[0];
-    }
-
-    private Double geocodeLongitude(String address) {
-        return geocodeCoordinates(address)[1];
+    /** The admin's pin: both coordinates, or null when none were sent. Only one is a mistake. */
+    private static double[] requestedPosition(Double latitude, Double longitude) {
+        if (latitude == null && longitude == null) {
+            return null;
+        }
+        if (latitude == null || longitude == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Breiten- und Längengrad nur gemeinsam angeben");
+        }
+        return new double[]{latitude, longitude};
     }
 
     private static final HttpClient GEOCODING_HTTP_CLIENT = HttpClient.newBuilder()

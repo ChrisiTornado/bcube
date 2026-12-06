@@ -1,5 +1,7 @@
 package com.bcube.paymentservice.controller;
 
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import com.bcube.paymentservice.persistance.entity.Voucher;
 import com.bcube.security.RequestingUser;
 import com.bcube.paymentservice.service.PaymentService;
@@ -72,7 +74,12 @@ public class PaymentController {
 
     @PostMapping("/{bookingId}/refund")
     public ResponseEntity<ApiResponse<PaymentResponse>> refund(@PathVariable Long bookingId, @Valid @RequestBody RefundRequest request, @AuthenticationPrincipal Jwt jwt) {
-        PaymentResponse response = paymentService.refund(bookingId, request, RequestingUser.from(jwt));
+        // Admins only: users get money back by cancelling, where booking-service applies the storno
+        // rules and calls the internal endpoint. (Also enforced in WebSecurityConfig.)
+        if (!RequestingUser.from(jwt).admin()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nur Administratoren können Zahlungen erstatten");
+        }
+        PaymentResponse response = paymentService.refund(bookingId, request);
         return ResponseEntity.ok(new ApiResponse<>("Rückerstattung erfolgreich verarbeitet", response));
     }
 

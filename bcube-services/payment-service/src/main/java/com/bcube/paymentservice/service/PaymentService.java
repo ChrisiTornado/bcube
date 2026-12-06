@@ -12,7 +12,11 @@ public interface PaymentService {
     PaymentResponse getById(Long id, RequestingUser requester);
     PaymentResponse getByBookingId(Long bookingId, RequestingUser requester);
     Page<PaymentResponse> getByUserId(Long userId, Pageable pageable, RequestingUser requester);
-    PaymentResponse refund(Long bookingId, RefundRequest request, RequestingUser requester);
+    /**
+     * Refunds a share of the payment for a booking. Refunds add up and never exceed the amount
+     * paid. Callers are trusted (admin or booking-service's storno); there is no user check here.
+     */
+    PaymentResponse refund(Long bookingId, RefundRequest request);
     void confirmCardVerification(Long bookingId, RequestingUser requester);
     void handleWebhookEvent(String payload, String sigHeader);
     byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken);

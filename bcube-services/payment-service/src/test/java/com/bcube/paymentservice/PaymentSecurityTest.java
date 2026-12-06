@@ -43,6 +43,19 @@ class PaymentSecurityTest {
     }
 
     @Test
+    void onlyAdminsMayRefundThroughThePublicApi() throws Exception {
+        // A user gets money back only by cancelling (booking-service -> /internal/payments).
+        assertThat(status("POST", "/api/payments/1/refund", TestTokens.user(1L, "USER"))).isEqualTo(403);
+        assertThat(status("POST", "/api/payments/1/refund", TestTokens.user(1L, "ADMIN"))).isNotIn(401, 403);
+    }
+
+    @Test
+    void theInternalRefundNeedsTheInternalKeyNotAUserToken() throws Exception {
+        assertThat(status("POST", "/internal/payments/1/refund", null)).isIn(401, 403);
+        assertThat(status("POST", "/internal/payments/1/refund", TestTokens.user(1L, "ADMIN"))).isIn(401, 403);
+    }
+
+    @Test
     void paymentsNeedAToken() throws Exception {
         assertThat(status("GET", "/api/payments/user/1", null)).isEqualTo(401);
     }

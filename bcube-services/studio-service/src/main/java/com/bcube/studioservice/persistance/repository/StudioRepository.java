@@ -15,6 +15,11 @@ public interface StudioRepository extends JpaRepository<Studio, Long> {
     Studio findByName(String name);
     Optional<Studio> findById(Long id);
 
+    /** What visitors see: inactive cubes are hidden (admins list all through /api/admin/studios). */
+    Page<Studio> findAllByIsActiveTrue(Pageable pageable);
+
+    java.util.List<Studio> findAllByIsActiveTrue(org.springframework.data.domain.Sort sort);
+
     @Query("""
          select new com.bcube.studioservice.service.dto.response.StudioNameResponse(
               studio.id,

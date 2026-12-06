@@ -164,25 +164,43 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public PaymentResponse refund(Long bookingId, RefundRequest request, RequestingUser requester) {
-        Payment payment = paymentRepository.findFirstByBookingIdOrderByIdDesc(bookingId)
+    public PaymentResponse refund(Long bookingId, RefundRequest request) {
+        Payment payment = paymentRepository.findFirstForUpdateByBookingIdOrderByIdDesc(bookingId)
                 .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
-        requester.requireSelfOrAdmin(payment.getUserId());
 
         if (payment.getStatus() == PaymentStatus.FREE) {
             return toResponse(payment, null);
         }
+        if (payment.getStatus() == PaymentStatus.REFUNDED) {
+            throw new IllegalStateException("Diese Zahlung wurde bereits vollständig erstattet");
+        }
+        if (payment.getStatus() != PaymentStatus.SUCCEEDED && payment.getStatus() != PaymentStatus.PARTIALLY_REFUNDED) {
+            throw new IllegalStateException("Diese Zahlung ist nicht abgeschlossen und kann nicht erstattet werden");
+        }
 
-        int refundAmountCents = BigDecimal.valueOf(payment.getFinalAmountCents())
+        int alreadyRefunded = payment.getRefundedAmountCents() == null ? 0 : payment.getRefundedAmountCents();
+        int remaining = payment.getFinalAmountCents() - alreadyRefunded;
+        if (remaining <= 0) {
+            throw new IllegalStateException("Diese Zahlung wurde bereits vollständig erstattet");
+        }
+
+        int requested = BigDecimal.valueOf(payment.getFinalAmountCents())
                 .multiply(BigDecimal.valueOf(request.getRefundPercentage()))
                 .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP)
                 .intValueExact();
+        int refundAmountCents = Math.min(requested, remaining);
 
-        Refund refund = stripeService.createRefund(payment.getStripePaymentIntentId(), refundAmountCents);
+        // The key makes a retried call (same payment, same amount already refunded) a no-op at Stripe.
+        Refund refund = stripeService.createRefund(
+                payment.getStripePaymentIntentId(),
+                refundAmountCents,
+                "refund-" + payment.getId() + "-" + alreadyRefunded
+        );
 
+        int totalRefunded = alreadyRefunded + refundAmountCents;
         payment.setStripeRefundId(refund.getId());
-        payment.setRefundedAmountCents(refundAmountCents);
-        payment.setStatus(refundAmountCents >= payment.getFinalAmountCents()
+        payment.setRefundedAmountCents(totalRefunded);
+        payment.setStatus(totalRefunded >= payment.getFinalAmountCents()
                 ? PaymentStatus.REFUNDED
                 : PaymentStatus.PARTIALLY_REFUNDED);
 

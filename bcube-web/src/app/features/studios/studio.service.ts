@@ -36,12 +36,14 @@ export class StudioService extends CollectionStore<Studio> {
       );
   }
 
-  getStudiosPagination(page: number = 0, size: number = 10): Observable<PageResponse<Studio>> {
+  /** Visitors see active cubes only; admins ([includeInactive]) see every cube. */
+  getStudiosPagination(page: number = 0, size: number = 10, includeInactive = false): Observable<PageResponse<Studio>> {
     this.setLoading(true);
+    const baseUrl = includeInactive ? environment.adminStudioApiUrl : environment.studioApiUrl;
 
     return this.http
       .get<ApiResponse<PageResponse<Studio>>>(
-        `${environment.studioApiUrl}/page?page=${page}&size=${size}`
+        `${baseUrl}/page?page=${page}&size=${size}`
       )
       .pipe(
         map(res => res.data),

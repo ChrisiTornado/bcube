@@ -1,0 +1,28 @@
+package com.bcube.paymentservice.controller;
+
+import com.bcube.paymentservice.service.PaymentService;
+import com.bcube.paymentservice.service.dto.request.RefundRequest;
+import com.bcube.paymentservice.service.dto.response.PaymentResponse;
+import com.bcube.paymentservice.service.dto.response.ApiResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * Server-to-server endpoints of payment-service. Under /internal/**, so only callers with the
+ * shared X-Internal-Key get through (bcube-security), and the Ingress never routes it.
+ */
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/internal/payments")
+public class InternalPaymentController {
+    private final PaymentService paymentService;
+
+    /** booking-service's storno: it applies the refund rules and sends the percentage. */
+    @PostMapping("/{bookingId}/refund")
+    public ResponseEntity<ApiResponse<PaymentResponse>> refund(@PathVariable Long bookingId, @Valid @RequestBody RefundRequest request) {
+        PaymentResponse response = paymentService.refund(bookingId, request);
+        return ResponseEntity.ok(new ApiResponse<>("Rückerstattung erfolgreich verarbeitet", response));
+    }
+}

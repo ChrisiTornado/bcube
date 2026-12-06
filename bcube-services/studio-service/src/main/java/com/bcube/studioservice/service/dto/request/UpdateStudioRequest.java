@@ -1,5 +1,8 @@
 package com.bcube.studioservice.service.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -36,4 +39,17 @@ public class UpdateStudioRequest {
     @NotNull(message = "Stundensatz ist erforderlich")
     @Positive(message = "Stundensatz muss positiv sein")
     private Integer hourlyRateCents;
+    /**
+     * Optional map position. Both or neither; without them the address is geocoded (on update
+     * only when the address changed, so a pin placed by hand stays put).
+     */
+    @DecimalMin(value = "-90", message = "Breitengrad muss zwischen -90 und 90 liegen")
+    @DecimalMax(value = "90", message = "Breitengrad muss zwischen -90 und 90 liegen")
+    private Double latitude;
+    @DecimalMin(value = "-180", message = "Längengrad muss zwischen -180 und 180 liegen")
+    @DecimalMax(value = "180", message = "Längengrad muss zwischen -180 und 180 liegen")
+    private Double longitude;
+    /** Optional: false hides the cube from visitors and stops new bookings; null keeps it. */
+    @JsonProperty("isActive")
+    private Boolean isActive;
 }

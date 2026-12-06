@@ -86,6 +86,7 @@ services:
       STUDIO_SERVICE_BASE_URL: http://studio-service:8082/api/studios
       ACCESS_SERVICE_BASE_URL: http://access-service:8084/internal/access
       PAYMENT_SERVICE_BASE_URL: http://payment-service:8085/api/payments
+      PAYMENT_SERVICE_INTERNAL_URL: http://payment-service:8085/internal/payments
       NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications
       JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}

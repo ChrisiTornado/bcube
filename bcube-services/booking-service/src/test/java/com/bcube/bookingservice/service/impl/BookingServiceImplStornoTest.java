@@ -61,7 +61,7 @@ class BookingServiceImplStornoTest {
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
-        verify(paymentClient).refund(1L, 100, "token");
+        verify(paymentClient).refund(1L, 100);
     }
 
     @Test
@@ -70,7 +70,7 @@ class BookingServiceImplStornoTest {
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
-        verify(paymentClient).refund(1L, 50, "token");
+        verify(paymentClient).refund(1L, 50);
     }
 
     @Test
@@ -91,13 +91,13 @@ class BookingServiceImplStornoTest {
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
-        verify(paymentClient, never()).refund(anyLong(), anyInt(), anyString());
+        verify(paymentClient, never()).refund(anyLong(), anyInt());
     }
 
     @Test
     void stornoSucceedsEvenWhenRefundCallFails() {
         confirmedBooking(Instant.now().plusSeconds(48 * 3600));
-        doThrow(new RuntimeException("payment-service down")).when(paymentClient).refund(anyLong(), anyInt(), anyString());
+        doThrow(new RuntimeException("payment-service down")).when(paymentClient).refund(anyLong(), anyInt());
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 

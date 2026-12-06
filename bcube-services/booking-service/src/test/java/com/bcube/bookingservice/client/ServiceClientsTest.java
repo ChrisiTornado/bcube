@@ -155,6 +155,21 @@ class ServiceClientsTest {
     }
 
     @Test
+    void refundsGoToTheInternalEndpointWithTheInternalKeyNotTheUsersToken() {
+        stubs.put("/internal/payments/9/refund", new Stub(200, "{\"message\":\"ok\",\"data\":null}"));
+        PaymentClient client = new PaymentClient(builder, JsonMapper.builder().build());
+        ReflectionTestUtils.setField(client, "paymentServiceInternalUrl", base + "/internal/payments");
+        ReflectionTestUtils.setField(client, "internalServiceKey", "secret-key");
+
+        client.refund(9L, 50);
+
+        assertThat(lastMethod.get()).isEqualTo("POST");
+        assertThat(lastHeaders.get().getFirst("X-Internal-Key")).isEqualTo("secret-key");
+        assertThat(lastHeaders.get().getFirst("Authorization")).isNull();
+        assertThat(lastBody.get()).contains("\"refundPercentage\":50");
+    }
+
+    @Test
     void aMissingAccessCodeIsNullAndDeletingAMissingOneIsHarmless() {
         assertThat(accessClient().getAccessCode(42L)).isNull();
 

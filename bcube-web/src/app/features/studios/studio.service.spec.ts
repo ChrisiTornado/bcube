@@ -53,6 +53,14 @@ describe('StudioService', () => {
       expect(req.request.method).toBe('GET');
       req.flush({ message: 'ok', data: { content: [studio(1)], totalPages: 1, number: 2, last: true } });
     });
+
+    it('lists every cube, inactive ones included, from the admin endpoint for admins', () => {
+      service.getStudiosPagination(0, 10, true).subscribe();
+
+      const req = httpMock.expectOne(`${environment.adminStudioApiUrl}/page?page=0&size=10`);
+      expect(req.request.method).toBe('GET');
+      req.flush({ message: 'ok', data: { content: [studio(1)], totalPages: 1, number: 0, last: true } });
+    });
   });
 
   describe('getStudioById', () => {

@@ -10,6 +10,7 @@ import java.time.Instant;
 @AllArgsConstructor
 public class StudioDto {
     private int id;
+    private Long smartlockId;
     private String name;
     private String description;
     private String street;

@@ -11,6 +11,7 @@ import com.stripe.model.Refund;
 import com.stripe.model.SetupIntent;
 import com.stripe.net.Webhook;
 import com.stripe.param.PaymentIntentCreateParams;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,13 +43,13 @@ public class StripeService {
         }
     }
 
-    public Refund createRefund(String paymentIntentId, long amountCents) {
+    public Refund createRefund(String paymentIntentId, long amountCents, String idempotencyKey) {
         try {
             RefundCreateParams params = RefundCreateParams.builder()
                     .setPaymentIntent(paymentIntentId)
                     .setAmount(amountCents)
                     .build();
-            return Refund.create(params);
+            return Refund.create(params, RequestOptions.builder().setIdempotencyKey(idempotencyKey).build());
         } catch (StripeException e) {
             throw new StripeOperationException("Rückerstattung fehlgeschlagen: " + e.getMessage(), e);
         }

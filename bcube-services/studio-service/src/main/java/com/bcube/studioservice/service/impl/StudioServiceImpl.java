@@ -6,6 +6,7 @@ import com.bcube.studioservice.service.StudioService;
 import com.bcube.studioservice.service.dto.response.StudioNameResponse;
 import com.bcube.studioservice.service.dto.response.StudioResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +24,15 @@ public class StudioServiceImpl implements StudioService {
     private final StudioMapper studioMapper;
     private final StudioImageService studioImageService;
 
+    // In a transaction: legacy rows keep an image as a Postgres large object, readable only there.
+    @Transactional(readOnly = true)
     @Override
-    public Page<StudioResponse> getStudiosPagination(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Studio> studios = studioRepository.findAll(pageable);
+    public Page<StudioResponse> getStudiosPagination(int page, int size, boolean includeInactive) {
+        // Sorted, so pages do not overlap or skip cubes.
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        Page<Studio> studios = includeInactive
+                ? studioRepository.findAll(pageable)
+                : studioRepository.findAllByIsActiveTrue(pageable);
         return new PageImpl<>(studioMapper.toList(studios.getContent()), pageable, studios.getTotalElements());
     }
 
@@ -55,8 +61,11 @@ public class StudioServiceImpl implements StudioService {
         return result;
     }
 
+    // In a transaction: legacy rows keep an image as a Postgres large object, readable only there.
+    @Transactional(readOnly = true)
     @Override
     public StudioResponse[] getAllStudios() {
-        return studioMapper.toList(studioRepository.findAll()).toArray(new StudioResponse[0]);
+        return studioMapper.toList(studioRepository.findAllByIsActiveTrue(Sort.by(Sort.Direction.ASC, "id")))
+                .toArray(new StudioResponse[0]);
     }
 }

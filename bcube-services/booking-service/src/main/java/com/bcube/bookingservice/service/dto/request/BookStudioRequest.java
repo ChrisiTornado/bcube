@@ -12,7 +12,7 @@ public class BookStudioRequest {
     private Long userID;
     @NotNull
     private Long studioID;
-    @NotNull
+    /** Ignored: the booking uses the studio's own smartlock. Still accepted for older clients. */
     private Long smartlockID;
     @NotBlank
     private String date;

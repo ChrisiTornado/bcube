@@ -291,7 +291,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private loadStudiosPage(page: number, append: boolean): void {
     this.studioService
-      .getStudiosPagination(page, this.pageSize)
+      .getStudiosPagination(page, this.pageSize, this.isAdmin)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {

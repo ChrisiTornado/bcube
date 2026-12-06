@@ -289,7 +289,7 @@ public class BookingServiceImpl implements BookingService {
         accessCodeClient.deleteAccessCode(bookingId);
 
         if (previousStatus == BookingStatus.CONFIRMED) {
-            refundIfPaid(booking, token);
+            refundIfPaid(booking);
         }
 
         UserDto user = userClient.getUserById(booking.getUserId(), token);
@@ -322,12 +322,12 @@ public class BookingServiceImpl implements BookingService {
      * storno itself - the booking is cancelled and access revoked either way, same tradeoff
      * already accepted for accessCodeClient.deleteAccessCode failures.
      */
-    private void refundIfPaid(Booking booking, String token) {
+    private void refundIfPaid(Booking booking) {
         boolean moreThan24hOut = Duration.between(Instant.now(), booking.getStartTime()).toHours() >= 24;
         int refundPercentage = moreThan24hOut ? 100 : 50;
 
         try {
-            paymentClient.refund(booking.getId(), refundPercentage, token);
+            paymentClient.refund(booking.getId(), refundPercentage);
         } catch (Exception e) {
             log.error("Rückerstattung für Buchung {} fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
         }
@@ -359,7 +359,7 @@ public class BookingServiceImpl implements BookingService {
                 }
 
                 if (booking.getStatus() == BookingStatus.CONFIRMED) {
-                    refundIfPaid(booking, token);
+                    refundIfPaid(booking);
                 }
             }
         }
@@ -379,10 +379,14 @@ public class BookingServiceImpl implements BookingService {
         requester.requireSelfOrAdmin(bookStudioRequest.getUserID());
         ipAbuseGuardService.assertNotBanned(ipAddress);
 
-        Booking booking = createBookingEntity(bookStudioRequest);
+        StudioDto studio = studioClient.getStudioById(bookStudioRequest.getStudioID());
+        if (!studio.isActive()) {
+            throw new IllegalArgumentException("Dieser Cube ist derzeit nicht buchbar");
+        }
+
+        Booking booking = createBookingEntity(bookStudioRequest, studio);
         ipAbuseGuardService.recordBooking(ipAddress);
 
-        StudioDto studio = studioClient.getStudioById(booking.getStudioId());
         BigDecimal durationHours = BigDecimal.valueOf(Duration.between(booking.getStartTime(), booking.getEndTime()).toMinutes())
                 .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
 
@@ -490,7 +494,11 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
-    public Booking createBookingEntity(BookStudioRequest bookStudioRequest) {
+    /**
+     * The smartlock comes from the studio, never from the request: the access code is issued for
+     * this lock, so a client must not be able to pick another cube's lock.
+     */
+    public Booking createBookingEntity(BookStudioRequest bookStudioRequest, StudioDto studio) {
         LocalDate date;
         LocalDateTime start;
         LocalDateTime end;
@@ -541,7 +549,7 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = Booking.builder()
                 .userId(bookStudioRequest.getUserID())
                 .studioId(bookStudioRequest.getStudioID())
-                .smartlockId(bookStudioRequest.getSmartlockID())
+                .smartlockId(studio.getSmartlockId())
                 .date(date)
                 .startTime(startTime)
                 .endTime(endTime)
