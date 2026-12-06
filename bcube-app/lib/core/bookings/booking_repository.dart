@@ -54,11 +54,17 @@ class BookingRepository {
     return (booking: envelope.data, message: envelope.message);
   }
 
-  /// The bookings of [userId], latest appointment first, a page at a time.
-  Future<PageResponse<Booking>> getUserBookingsPage({required int userId, required int page, int size = 10}) async {
+  /// The bookings of [userId] (only at [studioId] if given), latest appointment first, a page
+  /// at a time.
+  Future<PageResponse<Booking>> getUserBookingsPage({
+    required int userId,
+    required int page,
+    int size = 10,
+    int? studioId,
+  }) async {
     final envelope = await _api.get(
       '/api/bookings/user/$userId',
-      query: {'page': page, 'size': size, 'sortBy': 'startTime', 'sortDirection': 'desc'},
+      query: {'page': page, 'size': size, 'sortBy': 'startTime', 'sortDirection': 'desc', 'studioId': ?studioId},
       decode: (data) => PageResponse.fromJson(data, Booking.fromJson),
     );
     return envelope.data;

@@ -38,6 +38,8 @@ abstract final class AppRoutes {
   /// The own profile, below the settings tab of either shell.
   static const profile = '$settings/profile';
   static const adminProfile = '$adminSettings/profile';
+  static const password = '$profile/password';
+  static const adminPassword = '$adminProfile/password';
 
   // Admin shell.
   static const adminPrefix = '/admin';

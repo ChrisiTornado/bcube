@@ -13,6 +13,7 @@ import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/map/presentation/map_screen.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
+import '../features/profile/presentation/change_password_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -142,10 +143,20 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.settings => [
-    GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(
+      path: 'profile',
+      builder: (_, _) => const ProfileScreen(),
+      routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
+    ),
     GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
   ],
-  AppTab.adminSettings => [GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen())],
+  AppTab.adminSettings => [
+    GoRoute(
+      path: 'profile',
+      builder: (_, _) => const ProfileScreen(),
+      routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
+    ),
+  ],
   _ => const [],
 };
 

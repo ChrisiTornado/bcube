@@ -1410,6 +1410,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Dein Konto wurde gelöscht.'**
   String get profileDeleted;
+
+  /// No description provided for @passwordChangeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort ändern'**
+  String get passwordChangeTitle;
+
+  /// No description provided for @passwordChangeIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir schicken dir einen 6-stelligen Code an {email}. Damit legst du ein neues Passwort fest.'**
+  String passwordChangeIntro(String email);
+
+  /// No description provided for @passwordChangeSendCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code senden'**
+  String get passwordChangeSendCode;
+
+  /// No description provided for @bookingsFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Cubes'**
+  String get bookingsFilterAll;
+
+  /// No description provided for @bookingsFilteredEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Buchungen in diesem Cube.'**
+  String get bookingsFilteredEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

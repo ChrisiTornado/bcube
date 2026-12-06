@@ -202,4 +202,49 @@ void main() {
     expect(find.text('Buchung hat bereits gestartet'), findsOneWidget);
     expect(find.bySemanticsLabel('Buchung stornieren'), findsOneWidget, reason: 'unchanged');
   });
+
+  testWidgets('several cubes: filter chips limit the list', (tester) async {
+    const west = Studio(id: 2, smartlockId: 6, name: 'bcube Westbahnhof');
+    final atWest = _booking(80, CalendarDate(2026, 12, 12), BookingStatus.confirmed, studio: west);
+    final users = MockUserRepository();
+    when(() => users.getUser(1, token: 't')).thenAnswer((_) async => testUser);
+    await pumpApp(
+      tester,
+      await testOverrides(
+        storage: InMemorySessionStorage(const Session(token: 't', user: testUser)),
+        users: users,
+        studios: FakeStudioRepository(const [_studio, west]),
+        bookings: FakeBookingRepository(existing: [_upcoming, atWest]),
+        now: now,
+      ),
+    );
+    await tester.tap(find.text('Buchungen').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Donnerstag, 10. Dezember 2026'), findsOneWidget);
+    expect(find.text('Samstag, 12. Dezember 2026'), findsOneWidget);
+
+    // The chip row scrolls sideways.
+    final chips = find.byWidgetPredicate(
+      (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.right,
+    );
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, 'bcube Westbahnhof'), 100, scrollable: chips);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'bcube Westbahnhof'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'bcube Westbahnhof'));
+    await tester.pumpAndSettle();
+    expect(find.text('Donnerstag, 10. Dezember 2026'), findsNothing);
+    expect(find.text('Samstag, 12. Dezember 2026'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, 'Alle Cubes'), -100, scrollable: chips);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Alle Cubes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Alle Cubes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Donnerstag, 10. Dezember 2026'), findsOneWidget);
+  });
+
+  testWidgets('a single cube: no filter shown', (tester) async {
+    await openBookings(tester, bookings: FakeBookingRepository(existing: [_upcoming]));
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
 }

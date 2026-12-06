@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_messenger.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme.dart';
 import '../../../core/models/user.dart';
 import '../../../core/network/api_error_text.dart';
@@ -174,6 +176,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
         const SizedBox(height: BcubeSpacing.xl),
         SectionEyebrow(title: l10n.profileDanger),
         const SizedBox(height: BcubeSpacing.sm),
+        // Google accounts sign in without a password.
+        if (!google) ...[
+          BcubeSecondaryButton(
+            label: l10n.passwordChangeTitle,
+            icon: Icons.key_rounded,
+            onPressed: () => context.go(widget.user.isAdmin ? AppRoutes.adminPassword : AppRoutes.password),
+          ),
+          const SizedBox(height: BcubeSpacing.sm),
+        ],
         BcubeSecondaryButton(
           label: l10n.profileDelete,
           icon: Icons.delete_forever_rounded,

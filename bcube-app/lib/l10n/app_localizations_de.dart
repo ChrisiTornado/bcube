@@ -710,4 +710,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileDeleted => 'Dein Konto wurde gelöscht.';
+
+  @override
+  String get passwordChangeTitle => 'Passwort ändern';
+
+  @override
+  String passwordChangeIntro(String email) {
+    return 'Wir schicken dir einen 6-stelligen Code an $email. Damit legst du ein neues Passwort fest.';
+  }
+
+  @override
+  String get passwordChangeSendCode => 'Code senden';
+
+  @override
+  String get bookingsFilterAll => 'Alle Cubes';
+
+  @override
+  String get bookingsFilteredEmpty => 'Keine Buchungen in diesem Cube.';
 }

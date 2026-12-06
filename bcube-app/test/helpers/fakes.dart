@@ -193,12 +193,21 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<PageResponse<Booking>> getUserBookingsPage({required int userId, required int page, int size = 10}) async {
+  Future<PageResponse<Booking>> getUserBookingsPage({
+    required int userId,
+    required int page,
+    int size = 10,
+    int? studioId,
+  }) async {
+    final matching = [
+      for (final booking in existing)
+        if (studioId == null || booking.studio?.id == studioId) booking,
+    ];
     final start = page * size;
-    final end = (start + size).clamp(0, existing.length);
+    final end = (start + size).clamp(0, matching.length);
     return PageResponse(
-      content: start < existing.length ? existing.sublist(start, end) : const [],
-      totalPages: (existing.length / size).ceil(),
+      content: start < matching.length ? matching.sublist(start, end) : const [],
+      totalPages: (matching.length / size).ceil(),
     );
   }
 

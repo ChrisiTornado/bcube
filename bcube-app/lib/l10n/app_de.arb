@@ -353,5 +353,17 @@
   "profileDeleteTitle": "Konto löschen?",
   "profileDeleteMessage": "Dein Konto und deine Daten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Offene Buchungen musst du vorher stornieren.",
   "profileDeleteConfirm": "Endgültig löschen",
-  "profileDeleted": "Dein Konto wurde gelöscht."
+  "profileDeleted": "Dein Konto wurde gelöscht.",
+  "passwordChangeTitle": "Passwort ändern",
+  "passwordChangeIntro": "Wir schicken dir einen 6-stelligen Code an {email}. Damit legst du ein neues Passwort fest.",
+  "@passwordChangeIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordChangeSendCode": "Code senden",
+  "bookingsFilterAll": "Alle Cubes",
+  "bookingsFilteredEmpty": "Keine Buchungen in diesem Cube."
 }

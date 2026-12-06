@@ -15,13 +15,15 @@ void main() {
   });
 
   late MockUserRepository users;
+  late MockAuthRepository auth;
   late InMemorySessionStorage storage;
 
   Future<void> openProfile(WidgetTester tester, {User user = testUser}) async {
     users = MockUserRepository();
+    auth = MockAuthRepository();
     storage = InMemorySessionStorage(Session(token: 't', user: user));
     when(() => users.getUser(user.id, token: 't')).thenAnswer((_) async => user);
-    await pumpApp(tester, await testOverrides(storage: storage, users: users));
+    await pumpApp(tester, await testOverrides(storage: storage, users: users, auth: auth));
     await tester.tap(find.text('Einstellungen').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profil bearbeiten'));
@@ -116,5 +118,33 @@ void main() {
     verify(() => users.deleteOwnAccount()).called(1);
     expect(find.text('Dein Konto wurde gelöscht.'), findsOneWidget);
     expect(await storage.read(), isNull);
+  });
+
+  testWidgets('change password: code to the own email, new password, still signed in', (tester) async {
+    await openProfile(tester);
+    when(() => auth.requestPasswordReset('max@bcube.at')).thenAnswer((_) async => 'Code erfolgreich gesendet');
+    when(() => auth.verifyResetCode(email: 'max@bcube.at', code: '123456')).thenAnswer((_) async => 'reset-token');
+    when(() => auth.changePassword(email: 'max@bcube.at', resetToken: 'reset-token', password: 'neu-und-lang'))
+        .thenAnswer((_) async => 'Neues Passwort gespeichert');
+
+    await tester.scrollUntilVisible(find.text('Passwort ändern'), 200, scrollable: find.byType(Scrollable).last);
+    await tapButton(tester, 'Passwort ändern');
+    expect(find.textContaining('an max@bcube.at'), findsOneWidget);
+
+    await tapButton(tester, 'Code senden');
+    await tester.enterText(find.byType(TextField).last, '123 456');
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Neues Passwort'), 'neu-und-lang');
+    await tester.enterText(field('Passwort wiederholen'), 'neu-und-lang');
+    await tapButton(tester, 'Passwort speichern');
+
+    expect(find.text('Neues Passwort gespeichert'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget, reason: 'back on the profile');
+    expect(await storage.read(), isNotNull);
+  });
+
+  testWidgets('Google accounts have no password to change', (tester) async {
+    await openProfile(tester, user: testUser.copyWith(authProvider: 'GOOGLE'));
+    expect(find.text('Passwort ändern'), findsNothing);
   });
 }
