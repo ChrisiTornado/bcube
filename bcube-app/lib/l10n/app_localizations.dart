@@ -1266,6 +1266,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.'**
   String get bookingCancelPolicy;
+
+  /// No description provided for @calendarLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Kalender wird geladen …'**
+  String get calendarLoading;
+
+  /// No description provided for @calendarMonthEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.'**
+  String get calendarMonthEmpty;
+
+  /// No description provided for @calendarDayEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.'**
+  String get calendarDayEmpty;
+
+  /// No description provided for @calendarShowMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganzer Monat'**
+  String get calendarShowMonth;
+
+  /// No description provided for @calendarAllBookings.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Buchungen'**
+  String get calendarAllBookings;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

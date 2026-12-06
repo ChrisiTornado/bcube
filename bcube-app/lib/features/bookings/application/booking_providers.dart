@@ -21,6 +21,17 @@ final bookingsPageProvider = FutureProvider<PageResponse<Booking>>((ref) async {
   return ref.watch(bookingRepositoryProvider).getUserBookingsPage(userId: userId, page: page, size: bookingsPageSize);
 });
 
+/// The bookings the calendar shows: confirmed and done ones (as on the web), by start.
+final calendarBookingsProvider = FutureProvider<List<Booking>>((ref) async {
+  final userId = ref.watch(sessionControllerProvider.select((session) => session.value?.user.id));
+  if (userId == null) return const [];
+  final all = await ref.watch(bookingRepositoryProvider).getAllUserBookings(userId);
+  return all
+      .where((booking) => booking.status == BookingStatus.confirmed || booking.status == BookingStatus.done)
+      .toList()
+    ..sort((a, b) => a.start.compareTo(b.start));
+});
+
 /// One booking with its access code.
 final bookingProvider = FutureProvider.autoDispose.family<Booking, int>(
   (ref, id) => ref.watch(bookingRepositoryProvider).getBooking(id),
@@ -36,9 +47,10 @@ final bookingPaymentProvider = FutureProvider.autoDispose.family<Payment?, int>(
   }
 });
 
-/// Reloads everything that shows bookings (list, details, a cube's free times).
+/// Reloads everything that shows the user's bookings (list, calendar, details).
 void refreshBookings(WidgetRef ref) {
   ref.invalidate(bookingsPageProvider);
+  ref.invalidate(calendarBookingsProvider);
   ref.invalidate(bookingProvider);
   ref.invalidate(bookingPaymentProvider);
 }

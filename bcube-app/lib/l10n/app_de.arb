@@ -329,5 +329,10 @@
   },
   "bookingCancelConfirm": "Stornieren",
   "bookingCancelKeep": "Behalten",
-  "bookingCancelPolicy": "Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich."
+  "bookingCancelPolicy": "Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.",
+  "calendarLoading": "Kalender wird geladen …",
+  "calendarMonthEmpty": "In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.",
+  "calendarDayEmpty": "Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.",
+  "calendarShowMonth": "Ganzer Monat",
+  "calendarAllBookings": "Alle Buchungen"
 }

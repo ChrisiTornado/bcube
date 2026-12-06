@@ -64,6 +64,16 @@ class BookingRepository {
     return envelope.data;
   }
 
+  /// Every booking of [userId], fetched page by page (web: `getAllBookingsByUserId`).
+  Future<List<Booking>> getAllUserBookings(int userId) async {
+    final all = <Booking>[];
+    for (var page = 0; ; page++) {
+      final response = await getUserBookingsPage(userId: userId, page: page, size: 50);
+      all.addAll(response.content);
+      if (page >= response.totalPages - 1) return all;
+    }
+  }
+
   /// One booking of the signed-in user (or any, for admins).
   Future<Booking> getBooking(int id) async {
     final envelope = await _api.get('/api/bookings/$id', decode: (data) => Booking.fromJson(asJsonMap(data)));

@@ -29,6 +29,9 @@ abstract final class AppRoutes {
 
   static String bookingDetail(int id) => '$bookings/$id';
 
+  /// The same details, pushed inside the calendar tab.
+  static String calendarBookingDetail(int id) => '$calendar/$id';
+
   /// Below the settings tab (users only; the admin overview of all payments is phase 6).
   static const payments = '$settings/payments';
 

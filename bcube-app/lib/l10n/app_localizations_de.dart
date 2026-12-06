@@ -636,4 +636,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get bookingCancelPolicy =>
       'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.';
+
+  @override
+  String get calendarLoading => 'Kalender wird geladen …';
+
+  @override
+  String get calendarMonthEmpty => 'In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.';
+
+  @override
+  String get calendarDayEmpty => 'Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.';
+
+  @override
+  String get calendarShowMonth => 'Ganzer Monat';
+
+  @override
+  String get calendarAllBookings => 'Alle Buchungen';
 }

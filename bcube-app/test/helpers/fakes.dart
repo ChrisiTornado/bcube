@@ -189,6 +189,9 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
+  Future<List<Booking>> getAllUserBookings(int userId) async => [...existing];
+
+  @override
   Future<Booking> getBooking(int id) async {
     for (final booking in existing) {
       if (booking.id == id) return booking;
