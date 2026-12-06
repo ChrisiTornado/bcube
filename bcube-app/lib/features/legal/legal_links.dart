@@ -6,7 +6,8 @@ import '../../core/config/api_base_url.dart';
 /// Sections of the web app's legal page (`/legal?section=…`).
 enum LegalSection { agb, datenschutz, impressum }
 
-/// Opens the web app's legal page in an in-app browser. Phase 5 replaces this with a native page.
+/// Opens the web app's legal page in an in-app browser: one source for the texts, which the
+/// legal side maintains on the web.
 Future<void> openLegalPage(WidgetRef ref, LegalSection section) async {
   final base = ref.read(apiBaseUrlProvider);
   await launchUrl(Uri.parse('$base/legal?section=${section.name}'), mode: LaunchMode.inAppBrowserView);

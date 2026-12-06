@@ -13,6 +13,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   firstName: json['firstName'] as String?,
   lastName: json['lastName'] as String?,
   phone: json['phone'] as String?,
+  authProvider: json['authProvider'] as String?,
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -22,6 +23,7 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'firstName': instance.firstName,
   'lastName': instance.lastName,
   'phone': instance.phone,
+  'authProvider': instance.authProvider,
 };
 
 const _$UserRoleEnumMap = {UserRole.user: 'USER', UserRole.admin: 'ADMIN'};

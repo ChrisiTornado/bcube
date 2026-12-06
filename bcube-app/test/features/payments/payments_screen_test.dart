@@ -5,7 +5,6 @@ import 'package:app/core/session/session.dart';
 import 'package:app/core/time/calendar_date.dart';
 import 'package:app/shared/format/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fakes.dart';
@@ -112,6 +111,6 @@ void main() {
   testWidgets('admins have no personal payment history entry', (tester) async {
     await openPayments(tester, user: testAdmin);
     expect(find.text('Zahlungen'), findsNothing);
-    expect(find.byType(ListTile), findsNothing);
+    expect(find.text('Profil bearbeiten'), findsOneWidget, reason: 'admins still edit their profile');
   });
 }

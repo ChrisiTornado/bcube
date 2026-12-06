@@ -13,6 +13,7 @@ import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/map/presentation/map_screen.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studios/presentation/booking_checkout_screen.dart';
@@ -140,7 +141,11 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       builder: (_, state) => BookingDetailScreen(bookingId: _bookingId(state)),
     ),
   ],
-  AppTab.settings => [GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen())],
+  AppTab.settings => [
+    GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
+  ],
+  AppTab.adminSettings => [GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen())],
   _ => const [],
 };
 

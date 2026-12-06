@@ -21,6 +21,9 @@ abstract class User with _$User {
     String? firstName,
     String? lastName,
     String? phone,
+
+    /// `LOCAL` or `GOOGLE`; Google accounts keep the name and email Google provided.
+    String? authProvider,
   }) = _User;
 
   /// Some responses carry `role`, others only `isAdmin` (same fallback as the iOS model).
@@ -28,6 +31,8 @@ abstract class User with _$User {
       _$UserFromJson({...json, 'role': json['role'] ?? (json['isAdmin'] == true ? 'ADMIN' : 'USER')});
 
   bool get isAdmin => role == UserRole.admin;
+
+  bool get isGoogleAccount => authProvider == 'GOOGLE';
 
   /// Google sign-in never provides a phone number (and sometimes no name). Until these are set
   /// the app only allows the complete-profile screen, as the web app's profileCompleteGuard does:

@@ -663,4 +663,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapEmptyMessage => 'Sobald ein Cube einen Standort hat, erscheint er hier.';
+
+  @override
+  String get settingsProfile => 'Profil bearbeiten';
+
+  @override
+  String get settingsProfileHint => 'Name, E-Mail und Telefonnummer';
+
+  @override
+  String get settingsLegal => 'Rechtliches';
+
+  @override
+  String get legalImprint => 'Impressum';
+
+  @override
+  String get legalPrivacy => 'Datenschutz';
+
+  @override
+  String get legalTerms => 'AGB';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get profileGoogleHint =>
+      'Name und E-Mail kommen von deinem Google-Konto und können hier nicht geändert werden.';
+
+  @override
+  String get profileEmailChanged => 'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.';
+
+  @override
+  String get profileDanger => 'Konto';
+
+  @override
+  String get profileDelete => 'Konto löschen';
+
+  @override
+  String get profileDeleteTitle => 'Konto löschen?';
+
+  @override
+  String get profileDeleteMessage =>
+      'Dein Konto und deine Daten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Offene Buchungen musst du vorher stornieren.';
+
+  @override
+  String get profileDeleteConfirm => 'Endgültig löschen';
+
+  @override
+  String get profileDeleted => 'Dein Konto wurde gelöscht.';
 }

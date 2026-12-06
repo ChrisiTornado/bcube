@@ -1,0 +1,120 @@
+import 'package:app/core/models/user.dart';
+import 'package:app/core/network/api_exception.dart';
+import 'package:app/core/session/session.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  setUpAll(() {
+    initAppForTests();
+    registerFallbackValue(testUser);
+  });
+
+  late MockUserRepository users;
+  late InMemorySessionStorage storage;
+
+  Future<void> openProfile(WidgetTester tester, {User user = testUser}) async {
+    users = MockUserRepository();
+    storage = InMemorySessionStorage(Session(token: 't', user: user));
+    when(() => users.getUser(user.id, token: 't')).thenAnswer((_) async => user);
+    await pumpApp(tester, await testOverrides(storage: storage, users: users));
+    await tester.tap(find.text('Einstellungen').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profil bearbeiten'));
+    await tester.pumpAndSettle();
+  }
+
+  void answerUpdate(User Function(Invocation) answer) => when(
+    () => users.updateOwnProfile(
+      user: any(named: 'user'),
+      firstName: any(named: 'firstName'),
+      lastName: any(named: 'lastName'),
+      phone: any(named: 'phone'),
+      email: any(named: 'email'),
+    ),
+  ).thenAnswer((invocation) async => answer(invocation));
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  testWidgets('edit name and phone: saved, settings show the new name', (tester) async {
+    await openProfile(tester);
+    answerUpdate((call) => testUser.copyWith(firstName: call.namedArguments[#firstName] as String));
+
+    await tester.enterText(field('Vorname'), 'Erika');
+    await tapButton(tester, 'Speichern');
+    expect(find.text('Profil gespeichert.'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Erika'), findsOneWidget);
+  });
+
+  testWidgets('invalid email is caught before sending', (tester) async {
+    await openProfile(tester);
+    await tester.enterText(field('E-Mail'), 'kein-at');
+    await tapButton(tester, 'Speichern');
+    verifyNever(
+      () => users.updateOwnProfile(
+        user: any(named: 'user'),
+        firstName: any(named: 'firstName'),
+        lastName: any(named: 'lastName'),
+        phone: any(named: 'phone'),
+        email: any(named: 'email'),
+      ),
+    );
+  });
+
+  testWidgets('email changed: saved, then signed out to sign in with the new address', (tester) async {
+    await openProfile(tester);
+    answerUpdate((_) => testUser.copyWith(email: 'neu@example.com'));
+
+    await tester.enterText(field('E-Mail'), 'neu@example.com');
+    await tapButton(tester, 'Speichern');
+    expect(find.text('E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.'), findsOneWidget);
+    expect(await storage.read(), isNull);
+    expect(find.text('Anmelden'), findsWidgets);
+  });
+
+  testWidgets('Google account: name and email locked, phone editable', (tester) async {
+    await openProfile(tester, user: testUser.copyWith(authProvider: 'GOOGLE'));
+    expect(find.textContaining('Google-Konto'), findsOneWidget);
+    expect(tester.widget<TextFormField>(field('Vorname')).enabled, isFalse);
+    expect(tester.widget<TextFormField>(field('E-Mail')).enabled, isFalse);
+    expect(tester.widget<TextFormField>(field('Telefonnummer')).enabled, isTrue);
+  });
+
+  testWidgets('delete with open bookings: backend reason, still signed in', (tester) async {
+    await openProfile(tester);
+    when(() => users.deleteOwnAccount())
+        .thenThrow(const ApiException(ApiErrorKind.conflict, serverMessage: 'Es gibt noch offene Buchungen'));
+
+    await tester.scrollUntilVisible(find.text('Konto löschen'), 200, scrollable: find.byType(Scrollable).last);
+    await tapButton(tester, 'Konto löschen');
+    await tester.tap(find.text('Endgültig löschen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Es gibt noch offene Buchungen'), findsOneWidget);
+    expect(await storage.read(), isNotNull);
+  });
+
+  testWidgets('delete confirmed: account gone, signed out; cancel keeps it', (tester) async {
+    await openProfile(tester);
+    when(() => users.deleteOwnAccount()).thenAnswer((_) async {});
+    await tester.scrollUntilVisible(find.text('Konto löschen'), 200, scrollable: find.byType(Scrollable).last);
+
+    await tapButton(tester, 'Konto löschen');
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    verifyNever(() => users.deleteOwnAccount());
+
+    await tapButton(tester, 'Konto löschen');
+    await tester.tap(find.text('Endgültig löschen'));
+    await tester.pumpAndSettle();
+    verify(() => users.deleteOwnAccount()).called(1);
+    expect(find.text('Dein Konto wurde gelöscht.'), findsOneWidget);
+    expect(await storage.read(), isNull);
+  });
+}

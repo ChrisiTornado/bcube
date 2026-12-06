@@ -14,9 +14,9 @@ import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/headers.dart';
 import '../../shared/widgets/screens.dart';
 import '../../shared/widgets/user_avatar.dart';
+import '../legal/legal_links.dart';
 
-/// Account summary, payment history (users) and logout, for both shells. Profile editing and
-/// legal follow later.
+/// Account summary, profile, payment history (users), legal and logout, for both shells.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -30,21 +30,41 @@ class SettingsScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(BcubeSpacing.md),
         children: [
-          if (user != null) _AccountCard(user: user),
-          const SizedBox(height: BcubeSpacing.md),
-          if (user != null && !user.isAdmin) ...[
-            BcubeCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                leading: const Icon(Icons.receipt_long_rounded, color: BcubeColors.accent),
-                title: Text(l10n.settingsPayments, style: BcubeTextStyles.body),
-                subtitle: Text(l10n.settingsPaymentsHint, style: BcubeTextStyles.caption),
-                trailing: const Icon(Icons.chevron_right_rounded, color: BcubeColors.textSecondary),
-                onTap: () => context.go(AppRoutes.payments),
-              ),
+          if (user != null) ...[
+            _AccountCard(user: user),
+            const SizedBox(height: BcubeSpacing.md),
+            _LinkCard(
+              links: [
+                _Link(
+                  icon: Icons.person_rounded,
+                  title: l10n.settingsProfile,
+                  subtitle: l10n.settingsProfileHint,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminProfile : AppRoutes.profile),
+                ),
+                if (!user.isAdmin)
+                  _Link(
+                    icon: Icons.receipt_long_rounded,
+                    title: l10n.settingsPayments,
+                    subtitle: l10n.settingsPaymentsHint,
+                    onTap: () => context.go(AppRoutes.payments),
+                  ),
+              ],
             ),
             const SizedBox(height: BcubeSpacing.md),
           ],
+          SectionEyebrow(title: l10n.settingsLegal),
+          const SizedBox(height: BcubeSpacing.sm),
+          _LinkCard(
+            links: [
+              for (final (section, icon, title) in [
+                (LegalSection.impressum, Icons.description_rounded, l10n.legalImprint),
+                (LegalSection.datenschutz, Icons.verified_user_rounded, l10n.legalPrivacy),
+                (LegalSection.agb, Icons.gavel_rounded, l10n.legalTerms),
+              ])
+                _Link(icon: icon, title: title, external: true, onTap: () => openLegalPage(ref, section)),
+            ],
+          ),
+          const SizedBox(height: BcubeSpacing.lg),
           BcubeSecondaryButton(
             label: l10n.logout,
             icon: Icons.logout_rounded,
@@ -56,6 +76,47 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Link {
+  const _Link({required this.icon, required this.title, required this.onTap, this.subtitle, this.external = false});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  /// Opens outside the app's screens (in-app browser).
+  final bool external;
+}
+
+/// Rows of links in one card, separated by thin lines.
+class _LinkCard extends StatelessWidget {
+  const _LinkCard({required this.links});
+
+  final List<_Link> links;
+
+  @override
+  Widget build(BuildContext context) => BcubeCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (var i = 0; i < links.length; i++) ...[
+          if (i > 0) const Divider(height: 1, color: BcubeColors.panelStroke),
+          ListTile(
+            leading: Icon(links[i].icon, color: BcubeColors.accent),
+            title: Text(links[i].title, style: BcubeTextStyles.body),
+            subtitle: links[i].subtitle == null ? null : Text(links[i].subtitle!, style: BcubeTextStyles.caption),
+            trailing: Icon(
+              links[i].external ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
+              color: BcubeColors.textSecondary,
+            ),
+            onTap: links[i].onTap,
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class _AccountCard extends StatelessWidget {

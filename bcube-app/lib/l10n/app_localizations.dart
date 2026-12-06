@@ -1320,6 +1320,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sobald ein Cube einen Standort hat, erscheint er hier.'**
   String get mapEmptyMessage;
+
+  /// No description provided for @settingsProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil bearbeiten'**
+  String get settingsProfile;
+
+  /// No description provided for @settingsProfileHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, E-Mail und Telefonnummer'**
+  String get settingsProfileHint;
+
+  /// No description provided for @settingsLegal.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechtliches'**
+  String get settingsLegal;
+
+  /// No description provided for @legalImprint.
+  ///
+  /// In de, this message translates to:
+  /// **'Impressum'**
+  String get legalImprint;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenschutz'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In de, this message translates to:
+  /// **'AGB'**
+  String get legalTerms;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @profileGoogleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name und E-Mail kommen von deinem Google-Konto und können hier nicht geändert werden.'**
+  String get profileGoogleHint;
+
+  /// No description provided for @profileEmailChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.'**
+  String get profileEmailChanged;
+
+  /// No description provided for @profileDanger.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get profileDanger;
+
+  /// No description provided for @profileDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto löschen'**
+  String get profileDelete;
+
+  /// No description provided for @profileDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto löschen?'**
+  String get profileDeleteTitle;
+
+  /// No description provided for @profileDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Konto und deine Daten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Offene Buchungen musst du vorher stornieren.'**
+  String get profileDeleteMessage;
+
+  /// No description provided for @profileDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Endgültig löschen'**
+  String get profileDeleteConfirm;
+
+  /// No description provided for @profileDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Konto wurde gelöscht.'**
+  String get profileDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -35,6 +35,10 @@ abstract final class AppRoutes {
   /// Below the settings tab (users only; the admin overview of all payments is phase 6).
   static const payments = '$settings/payments';
 
+  /// The own profile, below the settings tab of either shell.
+  static const profile = '$settings/profile';
+  static const adminProfile = '$adminSettings/profile';
+
   // Admin shell.
   static const adminPrefix = '/admin';
   static const adminStudios = '/admin/studios';
