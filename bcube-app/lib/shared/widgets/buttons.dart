@@ -107,36 +107,46 @@ class _ButtonBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(fontSize: 16, fontWeight: fontWeight, color: foreground);
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(BcubeRadius.md),
-        onTap: onPressed,
-        child: Semantics(
-          // Own node: without it the button role merges into the parent, and a screen reader
-          // reads a whole card (text and button) as one button.
-          container: true,
-          button: true,
-          enabled: onPressed != null,
-          label: label,
-          excludeSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-            child: Center(
-              child: loading
-                  ? SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.4, color: foreground),
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (icon != null) ...[Icon(icon, size: 18, color: foreground), const SizedBox(width: 8)],
-                        Flexible(
-                          child: Text(label, style: style, overflow: TextOverflow.ellipsis),
-                        ),
-                      ],
-                    ),
+    // One node with label and tap: the label outside the InkWell, so its tap action merges into
+    // the labelled node (inside, a screen reader would find an unnamed tappable around the label).
+    // Own node: without it the button role merges into the parent, and a screen reader reads a
+    // whole card (text and button) as one button.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(BcubeRadius.md),
+          onTap: onPressed,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+              child: Center(
+                child: loading
+                    ? SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.4, color: foreground),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[Icon(icon, size: 18, color: foreground), const SizedBox(width: 8)],
+                          Flexible(
+                            // Two lines at large text sizes rather than cut off.
+                            child: Text(
+                              label,
+                              style: style,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),

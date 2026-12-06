@@ -15,7 +15,8 @@ abstract final class BcubeColors {
   static const fieldStroke = Color(0x14FFFFFF);
   static const textPrimary = Colors.white;
   static const textSecondary = Color(0xB8FFFFFF); // white 72 %
-  static const danger = Color(0xFFE64D4D);
+  // Lighter than the iOS app's E64D4D: red text needs 4.5:1 on the dark panels (WCAG AA).
+  static const danger = Color(0xFFFF6B6B);
   static const success = Color(0xFF34C759);
   static const warning = Color(0xFFFFD60A);
 }

@@ -25,20 +25,17 @@ void main() {
     await tap(tester, button('Weiter'));
 
     await waitFor(tester, find.text('Buchung prüfen'));
-    await tap(tester, button('Jetzt buchen'));
-
-    final outcome = await waitForAny(tester, [
-      find.textContaining('erfolgreich gebucht'),
-      find.text('Zahlung erforderlich'),
-    ]);
-    if (outcome == 0) {
-      debugPrint('booking: confirmed (nothing to pay)');
+    // "Jetzt buchen" when nothing is owed, "Zahlungspflichtig buchen" for a paid cube.
+    const labels = ['Jetzt buchen', 'Zahlungspflichtig buchen'];
+    final paid = await waitForAny(tester, [for (final label in labels) find.bySemanticsLabel(label)]) == 1;
+    if (paid) {
+      // Booking now opens Stripe's native sheet, which a Dart test can neither fill nor close: the
+      // run stops at the summary. Paying is checked by hand (see README).
+      expect(find.text('Gesamt'), findsOneWidget);
+      debugPrint('booking: paid cube, stopping before the payment sheet');
       return;
     }
-    // A paid cube: the booking is PENDING. Discarding cancels it so the slot is free again.
-    debugPrint('booking: payment due, discarding');
-    await tap(tester, button('Buchung verwerfen'));
-    await waitFor(tester, find.text('Die Buchung wurde verworfen.'));
-    expect(find.text('Jetzt buchen'), findsOneWidget);
+    await tap(tester, button(labels.first));
+    await waitFor(tester, find.textContaining('erfolgreich gebucht'));
   });
 }

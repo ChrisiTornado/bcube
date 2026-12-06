@@ -6,10 +6,12 @@ without mocks: real HTTP, Keychain/Keystore, navigation, page transitions and re
 - `auth_flow_test.dart`: register → relaunch (session restored from secure storage) → logout →
   wrong password → login → relaunch while signed out → password reset step 1; also checks that no
   tab label wraps (only measurable with real fonts).
-- `booking_flow_test.dart`: studio list → detail → preselected range → checkout → book. A paid cube
-  answers "payment due" (PENDING); the test then discards it, which cancels the booking.
+- `booking_flow_test.dart`: studio list → detail → preselected range → checkout → book. On a paid
+  cube booking opens Stripe's native sheet, so the test stops at the summary (total shown).
 
-Stripe's payment sheet is native, so these tests cannot fill it. To pay on a device by hand,
+Stripe's payment sheet is native, so these tests cannot fill it. On the Android emulator the host
+can fill it with adb (`uiautomator dump`, then `input tap`/`input text` on the card fields) while a
+test waits for the booking to be confirmed. To pay on a device by hand,
 forward Stripe's webhooks to the local stack first, otherwise bookings stay PENDING:
 see "Stripe webhooks locally" in `bcube-services/payment-service/README.md`.
 

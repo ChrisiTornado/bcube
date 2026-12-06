@@ -155,11 +155,14 @@ class _DayCell extends StatelessWidget {
                   color: selected ? BcubeColors.accent : null,
                   border: today && !selected ? Border.all(color: BcubeColors.accent, width: 1.5) : null,
                 ),
+                // The number has to fit the 38 pt circle: it grows with the system text size only
+                // up to 1.2 times (screen readers read the full date from the label above).
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       '${day.day}',
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                       style: TextStyle(color: foreground, fontWeight: FontWeight.w600, fontSize: 15),
                     ),
                     Container(

@@ -18,6 +18,7 @@ import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/markdown_text.dart';
 import '../../../shared/widgets/month_calendar.dart';
 import '../../../shared/widgets/screens.dart';
+import '../../../shared/widgets/text_scale.dart';
 import '../application/studio_providers.dart';
 import '../domain/booking_availability.dart';
 import 'widgets/studio_card.dart';
@@ -85,31 +86,40 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rate = studio.hourlyRateCents;
+    final price = rate != null && rate > 0 ? PriceChip(label: l10n.pricePerHour(formatEuro(rate))) : null;
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(studio.name, style: BcubeTextStyles.title),
+        if (studio.address.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(Icons.place_outlined, size: 18, color: BcubeColors.accent),
+              const SizedBox(width: 6),
+              Expanded(child: Text(studio.address, style: BcubeTextStyles.bodySecondary)),
+            ],
+          ),
+        ],
+      ],
+    );
     return BcubeCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
+      // At large text sizes the price goes below the name: side by side they overflow.
+      child: usesLargeText(context)
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(studio.name, style: BcubeTextStyles.title),
-                if (studio.address.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.place_outlined, size: 18, color: BcubeColors.accent),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(studio.address, style: BcubeTextStyles.bodySecondary)),
-                    ],
-                  ),
-                ],
+                details,
+                if (price != null) ...[const SizedBox(height: BcubeSpacing.xs), price],
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: details),
+                ?price,
               ],
             ),
-          ),
-          if (rate != null && rate > 0) PriceChip(label: l10n.pricePerHour(formatEuro(rate))),
-        ],
-      ),
     );
   }
 }

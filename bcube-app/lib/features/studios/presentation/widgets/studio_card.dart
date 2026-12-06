@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/format/formatters.dart';
 import '../../../../shared/widgets/bcube_card.dart';
 import '../../../../shared/widgets/headers.dart';
+import '../../../../shared/widgets/text_scale.dart';
 import 'studio_image.dart';
 
 /// A studio in a list: thumbnail, name, address and hourly price.
@@ -19,6 +20,26 @@ class StudioCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rate = studio.hourlyRateCents;
+    final price = rate != null && rate > 0 ? PriceChip(label: l10n.pricePerHour(formatEuro(rate))) : null;
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(studio.name, style: BcubeTextStyles.headline),
+        // Only admins get inactive cubes (the public list hides them).
+        if (!studio.isActive) ...[
+          const SizedBox(height: 4),
+          BcubeTag(
+            label: l10n.adminStudioInactive,
+            icon: Icons.visibility_off_rounded,
+            color: BcubeColors.textSecondary,
+          ),
+        ],
+        if (studio.address.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(studio.address, style: BcubeTextStyles.bodySecondary),
+        ],
+      ],
+    );
     return BcubeCard(
       padding: EdgeInsets.zero,
       child: InkWell(
@@ -32,36 +53,22 @@ class StudioCard extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(BcubeSpacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
+              // At large text sizes the price goes below the name: side by side they overflow.
+              child: usesLargeText(context)
+                  ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(studio.name, style: BcubeTextStyles.headline),
-                        // Only admins get inactive cubes (the public list hides them).
-                        if (!studio.isActive) ...[
-                          const SizedBox(height: 4),
-                          BcubeTag(
-                            label: l10n.adminStudioInactive,
-                            icon: Icons.visibility_off_rounded,
-                            color: BcubeColors.textSecondary,
-                          ),
-                        ],
-                        if (studio.address.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(studio.address, style: BcubeTextStyles.bodySecondary),
-                        ],
+                        details,
+                        if (price != null) ...[const SizedBox(height: BcubeSpacing.xs), price],
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: details),
+                        if (price != null) ...[const SizedBox(width: BcubeSpacing.sm), price],
                       ],
                     ),
-                  ),
-                  if (rate != null && rate > 0) ...[
-                    const SizedBox(width: BcubeSpacing.sm),
-                    PriceChip(label: l10n.pricePerHour(formatEuro(rate))),
-                  ],
-                ],
-              ),
             ),
           ],
         ),

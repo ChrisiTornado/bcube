@@ -47,25 +47,30 @@ class BrandBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'bcube',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: DecoratedBox(
         decoration: BoxDecoration(
           color: BcubeColors.panelStrong.withValues(alpha: 0.78 * 0.82),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: BcubeColors.panelStroke),
         ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BrandLogoMark(),
-            SizedBox(width: 14),
-            ExcludeSemantics(
-              child: Text(
-                'cube',
-                style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: BcubeColors.textPrimary),
-              ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          // A logo: the same size at every system text size.
+          child: MediaQuery.withNoTextScaling(
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BrandLogoMark(),
+                SizedBox(width: 14),
+                ExcludeSemantics(
+                  child: Text(
+                    'cube',
+                    style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: BcubeColors.textPrimary),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
