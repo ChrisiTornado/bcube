@@ -7,7 +7,9 @@ import com.bcube.bookingservice.service.dto.request.BookStudioRequest;
 import com.bcube.bookingservice.service.dto.request.AdminBookingQueryRequest;
 import com.bcube.bookingservice.service.dto.request.UserBookingQueryRequest;
 import com.bcube.bookingservice.service.dto.response.ApiResponse;
+import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.service.dto.response.BookedSlotResponse;
+import com.bcube.bookingservice.service.dto.response.BookingRulesResponse;
 import com.bcube.bookingservice.service.dto.response.BookingDetailsResponse;
 import com.bcube.bookingservice.service.dto.response.BookingResponse;
 import com.bcube.bookingservice.service.impl.BookingServiceImpl;
@@ -29,6 +31,7 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final ClientIpResolver clientIpResolver;
+    private final BookingRules bookingRules;
 
     private String extractToken(String authorizationHeader) {
         return authorizationHeader.replace("Bearer ", "");
@@ -102,6 +105,12 @@ public class BookingController {
         String message = "Buchung: " + bookingId + " erfolgreich storniert"
                 + (booking.getWarning() != null ? " " + booking.getWarning() : "");
         return ResponseEntity.ok(new ApiResponse<>(message, booking));
+    }
+
+    /** Public: the booking rules (slot grid, preselected range, horizon, storno refund), see BookingRules. */
+    @GetMapping("/rules")
+    public ResponseEntity<ApiResponse<BookingRulesResponse>> getRules() {
+        return ResponseEntity.ok(new ApiResponse<>("Buchungsregeln erfolgreich geladen", BookingRulesResponse.of(bookingRules)));
     }
 
     /** Public (no auth) - lets guests see a studio's occupancy without exposing who booked it. */

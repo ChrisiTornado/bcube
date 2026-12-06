@@ -27,7 +27,7 @@ public class CreateStudioRequest {
     @Size(max = 50, message = "Land darf höchstens 50 Zeichen lang sein")
     private String country;
     private byte[] image;
-    @Size(min = 5, max = 5, message = "Es müssen genau 5 Cubebilder hochgeladen werden")
+    // The count is checked against StudioRules (bcube.studio.rules.image-count) in AdminStudioImpl.
     private List<byte[]> images;
     @NotBlank(message = "Name ist erforderlich")
     @Size(max = 50, message = "Name darf höchstens 50 Zeichen lang sein")

@@ -156,4 +156,17 @@ class StudioAdminApiTest {
             studioRepository.delete(legacy);
         }
     }
+
+    @Test
+    void theImageCountComesFromTheRulesAndIsEnforced() throws Exception {
+        HttpResponse<String> rules = send("GET", "/api/studios/rules", null);
+        assertThat(rules.statusCode()).isEqualTo(200);
+        assertThat(data(rules).get("imageCount").asInt()).isEqualTo(5);
+
+        ObjectNode update = updateOfSeededStudio();
+        update.putArray("images").add("AQID").add("AQID");
+        HttpResponse<String> response = send("PUT", "/api/admin/studios/1", update.toString());
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.body()).contains("Es müssen genau 5 Cubebilder hochgeladen werden");
+    }
 }

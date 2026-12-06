@@ -17,6 +17,7 @@ public class WebSecurityConfig {
         return auth -> auth
                 // Anonymous occupancy of a studio for guests browsing the calendar.
                 .requestMatchers(HttpMethod.GET, "/api/bookings/studio/*/slots").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/bookings/rules").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/bookings/studio/*").hasRole("ADMIN");
     }

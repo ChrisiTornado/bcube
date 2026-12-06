@@ -1,6 +1,7 @@
 package com.bcube.bookingservice.service.impl;
 
 import com.bcube.bookingservice.client.AccessCodeClient;
+import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.client.NotificationClient;
 import com.bcube.bookingservice.client.PaymentClient;
 import com.bcube.bookingservice.client.StudioClient;
@@ -32,7 +33,7 @@ class BookingServiceImplStornoTest {
     private final IpAbuseGuardService ipAbuseGuardService = mock(IpAbuseGuardService.class);
 
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
-            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, notificationClient, ipAbuseGuardService
+            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, notificationClient, ipAbuseGuardService, BookingRules.DEFAULTS
     );
 
     private static final RequestingUser OWNER = new RequestingUser(2L, false);

@@ -1,5 +1,6 @@
 package com.bcube.bookingservice.service.impl;
 
+import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.client.AccessCodeClient;
 import com.bcube.bookingservice.client.NotificationClient;
 import com.bcube.bookingservice.client.PaymentClient;
@@ -99,6 +100,7 @@ public class BookingServiceImpl implements BookingService {
     private final PaymentClient paymentClient;
     private final NotificationClient notificationClient;
     private final IpAbuseGuardService ipAbuseGuardService;
+    private final BookingRules bookingRules;
 
     private String formatEmailDate(Booking booking) {
         return EMAIL_DATE_FMT.format(booking.getStartTime());
@@ -317,14 +319,14 @@ public class BookingServiceImpl implements BookingService {
     }
 
     /**
-     * >24h before the booking's start time -> 100% refund, otherwise 50%. A no-op server-side
+     * Refund per {@link BookingRules#refundPercent} (by default 100% from 24h before the start,
+     * otherwise 50%). A no-op server-side
      * for FREE (voucher-covered) payments. Refund failures are logged but never block the
      * storno itself - the booking is cancelled and access revoked either way, same tradeoff
      * already accepted for accessCodeClient.deleteAccessCode failures.
      */
     private void refundIfPaid(Booking booking) {
-        boolean moreThan24hOut = Duration.between(Instant.now(), booking.getStartTime()).toHours() >= 24;
-        int refundPercentage = moreThan24hOut ? 100 : 50;
+        int refundPercentage = bookingRules.refundPercent(booking.getStartTime(), Instant.now());
 
         try {
             paymentClient.refund(booking.getId(), refundPercentage);
@@ -522,8 +524,16 @@ public class BookingServiceImpl implements BookingService {
         Instant endTime = end.atZone(ZoneId.of("Europe/Vienna")).toInstant();
         Instant now = Instant.now();
 
-        if (startTime.isAfter(endTime)) {
-            throw new IllegalArgumentException("Start time is after end time");
+        if (!endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("Das Ende muss nach dem Beginn liegen");
+        }
+        if (!bookingRules.isOnGrid(start.toLocalTime()) || !bookingRules.isOnGrid(end.toLocalTime())) {
+            throw new IllegalArgumentException(
+                    "Beginn und Ende müssen auf " + bookingRules.slotMinutes() + " Minuten genau liegen");
+        }
+        if (date.isAfter(LocalDate.now(ZoneId.of("Europe/Vienna")).plusMonths(bookingRules.bookingHorizonMonths()))) {
+            throw new IllegalArgumentException(
+                    "Buchungen sind höchstens " + bookingRules.bookingHorizonMonths() + " Monate im Voraus möglich");
         }
 
         if (now.isAfter(endTime)) {

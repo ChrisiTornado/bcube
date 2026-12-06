@@ -13,10 +13,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.bcube.studioservice.config.StudioRules;
 
 import java.util.Objects;
 import java.net.URI;
@@ -37,6 +39,7 @@ public class AdminStudioImpl implements AdminStudioService {
     private final BookingClient bookingClient;
     private final StudioImageService studioImageService;
     private final StudioMapper studioMapper;
+    private final StudioRules studioRules;
 
     @Override
     public StudioResponse createStudio(CreateStudioRequest createStudioRequest) {
@@ -55,6 +58,7 @@ public class AdminStudioImpl implements AdminStudioService {
         Double latitude = position[0];
         Double longitude = position[1];
 
+        requireImageCount(createStudioRequest.getImages());
         List<byte[]> images = StudioImageMapper.normalizeImages(
                 createStudioRequest.getImages(),
                 createStudioRequest.getImage()
@@ -141,6 +145,7 @@ public class AdminStudioImpl implements AdminStudioService {
             studio.setActive(request.getIsActive());
         }
 
+        requireImageCount(request.getImages());
         List<byte[]> images = StudioImageMapper.normalizeImages(request.getImages(), request.getImage());
         if (!images.isEmpty()) {
             studioImageService.replaceImages(studio.getId(), images);
@@ -164,6 +169,13 @@ public class AdminStudioImpl implements AdminStudioService {
         return new double[]{latitude, longitude};
     }
 
+    /** Nominatim's usage policy asks for an identifying User-Agent; see geocoding.user-agent. */
+    @Value("${geocoding.user-agent}")
+    private String geocodingUserAgent;
+
+    @Value("${geocoding.url}")
+    private String geocodingUrl;
+
     private static final HttpClient GEOCODING_HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
             .build();
@@ -173,12 +185,12 @@ public class AdminStudioImpl implements AdminStudioService {
             String encodedAddress = URLEncoder.encode(address, StandardCharsets.UTF_8)
                     .replace("+", "%20");
 
-            String url = "https://nominatim.openstreetmap.org/search?q=" + encodedAddress + "&format=json&limit=1";
+            String url = geocodingUrl + "?q=" + encodedAddress + "&format=json&limit=1";
             log.debug("Geocoding request URL: {}", url);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", "bcube (christophe.andunda@gmail.com)")
+                    .header("User-Agent", geocodingUserAgent)
                     .header("Accept", "application/json")
                     .timeout(Duration.ofSeconds(5))
                     .build();
@@ -199,6 +211,14 @@ public class AdminStudioImpl implements AdminStudioService {
             return new double[]{lat, lon};
         } catch (Exception e) {
             throw new GeocodingException("Geocoding fehlgeschlagen für Adresse: " + address);
+        }
+    }
+
+    /** A gallery, when sent, has exactly {@link StudioRules#imageCount()} images. */
+    private void requireImageCount(List<byte[]> images) {
+        if (images != null && images.size() != studioRules.imageCount()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Es müssen genau " + studioRules.imageCount() + " Cubebilder hochgeladen werden");
         }
     }
 }

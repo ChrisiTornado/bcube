@@ -85,6 +85,7 @@ class BookingSecurityTest {
     @Test
     void studioSlotsArePublicForGuests() throws Exception {
         assertThat(status("GET", "/api/bookings/studio/1/slots", null)).isNotIn(401, 403);
+        assertThat(status("GET", "/api/bookings/rules", null)).isEqualTo(200);
     }
 
     /** Wrong URLs are the client's mistake: 404/405, never 500 (see bcube-security ClientErrors). */

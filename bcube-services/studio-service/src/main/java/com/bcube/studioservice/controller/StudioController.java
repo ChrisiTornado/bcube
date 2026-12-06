@@ -1,5 +1,6 @@
 package com.bcube.studioservice.controller;
 
+import com.bcube.studioservice.config.StudioRules;
 import com.bcube.studioservice.persistance.entity.StudioImage;
 import com.bcube.studioservice.service.impl.StudioImageService;
 import org.springframework.http.CacheControl;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class StudioController {
     private final StudioService studioService;
     private final StudioImageService studioImageService;
+    private final StudioRules studioRules;
 
     @GetMapping
     public ResponseEntity<ApiResponse<StudioResponse[]>> getStudios() {
@@ -75,6 +77,12 @@ public class StudioController {
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
                 .eTag(etag)
                 .body(data);
+    }
+
+    /** Public: the studio rules (image count), see StudioRules. */
+    @GetMapping("/rules")
+    public ResponseEntity<ApiResponse<StudioRules>> getRules() {
+        return ResponseEntity.ok(new ApiResponse<>("Cuberegeln erfolgreich geladen", studioRules));
     }
 
     @GetMapping("/filters")
