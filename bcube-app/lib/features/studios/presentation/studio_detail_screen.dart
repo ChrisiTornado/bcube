@@ -11,6 +11,7 @@ import '../../../core/time/calendar_date.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/vienna_time.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/guest_prompt.dart';
 import '../../../shared/format/formatters.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/bcube_card.dart';
@@ -278,10 +279,18 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
             style: BcubeTextStyles.caption,
           ),
         const SizedBox(height: BcubeSpacing.md),
-        BcubePrimaryButton(
-          label: l10n.bookingContinue,
-          onPressed: problem == null ? () => context.go(AppRoutes.studioCheckout(_id)) : null,
-        ),
+        // Guests see the free times too; booking goes through the login and back to the checkout
+        // (the chosen range is kept).
+        if (ref.watch(isGuestProvider))
+          BcubePrimaryButton(
+            label: l10n.bookingSignInToBook,
+            onPressed: problem == null ? () => context.go(AppRoutes.loginFrom(AppRoutes.studioCheckout(_id))) : null,
+          )
+        else
+          BcubePrimaryButton(
+            label: l10n.bookingContinue,
+            onPressed: problem == null ? () => context.go(AppRoutes.studioCheckout(_id)) : null,
+          ),
       ],
     );
   }

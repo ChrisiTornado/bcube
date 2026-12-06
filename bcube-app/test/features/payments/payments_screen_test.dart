@@ -108,9 +108,9 @@ void main() {
     expect(find.text('Noch keine Zahlungen'), findsOneWidget);
   });
 
-  testWidgets('admins have no personal payment history entry', (tester) async {
+  testWidgets('admins have their own payment history too (as on the web)', (tester) async {
     await openPayments(tester, user: testAdmin);
-    expect(find.text('Zahlungen'), findsNothing);
-    expect(find.text('Profil bearbeiten'), findsOneWidget, reason: 'admins still edit their profile');
+    expect(find.text('Zahlungen'), findsOneWidget);
+    expect(find.text('Profil bearbeiten'), findsOneWidget);
   });
 }

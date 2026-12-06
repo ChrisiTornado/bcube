@@ -132,6 +132,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
                 loading: _googleRunning,
                 onPressed: busy ? null : _loginWithGoogle,
               ),
+              const SizedBox(height: BcubeSpacing.sm),
+              // Cubes, details and the map need no account (as on the web).
+              TextButton(
+                onPressed: busy ? null : () => context.go(AppRoutes.studios),
+                child: Text(l10n.loginBrowseAsGuest),
+              ),
             ],
           ),
         ),

@@ -13,10 +13,12 @@ import '../../shared/widgets/bcube_card.dart';
 import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/headers.dart';
 import '../../shared/widgets/screens.dart';
+import '../../shared/widgets/states.dart';
 import '../../shared/widgets/user_avatar.dart';
 import '../legal/legal_links.dart';
 
-/// Account summary, profile, payment history (users), legal and logout, for both shells.
+/// Account summary, profile, payment history, vouchers (admins), legal and logout, for both
+/// shells; guests get sign-in and registration instead.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -41,13 +43,13 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: l10n.settingsProfileHint,
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminProfile : AppRoutes.profile),
                 ),
-                if (!user.isAdmin)
-                  _Link(
-                    icon: Icons.receipt_long_rounded,
-                    title: l10n.settingsPayments,
-                    subtitle: l10n.settingsPaymentsHint,
-                    onTap: () => context.go(AppRoutes.payments),
-                  ),
+                // Admins have their own payment history too (web: admin payment-history).
+                _Link(
+                  icon: Icons.receipt_long_rounded,
+                  title: l10n.settingsPayments,
+                  subtitle: l10n.settingsPaymentsHint,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminPayments : AppRoutes.payments),
+                ),
                 if (user.isAdmin)
                   _Link(
                     icon: Icons.local_offer_rounded,
@@ -57,6 +59,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
               ],
             ),
+            const SizedBox(height: BcubeSpacing.md),
+          ] else ...[
+            EmptyStateCard(
+              title: l10n.guestSettingsTitle,
+              message: l10n.guestSettingsMessage,
+              actionLabel: l10n.loginButton,
+              onAction: () => context.go(AppRoutes.loginFrom(AppRoutes.settings)),
+            ),
+            const SizedBox(height: BcubeSpacing.sm),
+            BcubeSecondaryButton(label: l10n.registerTitle, onPressed: () => context.go(AppRoutes.register)),
             const SizedBox(height: BcubeSpacing.md),
           ],
           SectionEyebrow(title: l10n.settingsLegal),
@@ -71,13 +83,19 @@ class SettingsScreen extends ConsumerWidget {
                 _Link(icon: icon, title: title, external: true, onTap: () => openLegalPage(ref, section)),
             ],
           ),
-          const SizedBox(height: BcubeSpacing.lg),
-          BcubeSecondaryButton(
-            label: l10n.logout,
-            icon: Icons.logout_rounded,
-            foreground: BcubeColors.danger,
-            onPressed: () => ref.read(sessionControllerProvider.notifier).logout(),
-          ),
+          if (user != null) ...[
+            const SizedBox(height: BcubeSpacing.lg),
+            BcubeSecondaryButton(
+              label: l10n.logout,
+              icon: Icons.logout_rounded,
+              foreground: BcubeColors.danger,
+              onPressed: () async {
+                await ref.read(sessionControllerProvider.notifier).logout();
+                // Guests could stay here; after logging out the login screen is the expected place.
+                if (context.mounted) context.go(AppRoutes.login);
+              },
+            ),
+          ],
           if (kDebugMode) ...[const SizedBox(height: BcubeSpacing.lg), const _ServerOverrideCard()],
         ],
       ),

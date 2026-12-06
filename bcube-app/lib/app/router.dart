@@ -39,8 +39,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     debugLogDiagnostics: kDebugMode,
-    redirect: (context, state) =>
-        resolveRedirect(session: ref.read(sessionControllerProvider), location: state.matchedLocation),
+    redirect: (context, state) => resolveRedirect(
+      session: ref.read(sessionControllerProvider),
+      location: state.matchedLocation,
+      from: state.uri.queryParameters['from'],
+    ),
     routes: [
       GoRoute(path: AppRoutes.splash, pageBuilder: (_, state) => _rootPage(state, const SplashScreen())),
       GoRoute(
@@ -184,6 +187,7 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       builder: (_, _) => const ProfileScreen(),
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
+    GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
     GoRoute(
       path: 'vouchers',
       builder: (_, _) => const AdminVouchersScreen(),

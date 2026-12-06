@@ -19,20 +19,39 @@ void main() {
     expect(go(loading, AppRoutes.splash), isNull);
   });
 
-  test('signed out: login and its sub-screens are reachable, nothing else', () {
+  test('signed out (guest): login, cubes, map and the tabs that ask to sign in; nothing else', () {
     for (final route in [
       AppRoutes.login,
       AppRoutes.register,
       AppRoutes.resetPassword,
       AppRoutes.resetCode,
       AppRoutes.resetNewPassword,
+      AppRoutes.studios,
+      AppRoutes.studioDetail(3),
+      AppRoutes.map,
+      AppRoutes.bookings,
+      AppRoutes.calendar,
+      AppRoutes.settings,
     ]) {
       expect(go(signedOut, route), isNull, reason: route);
     }
-    expect(go(signedOut, AppRoutes.splash), AppRoutes.login);
-    expect(go(signedOut, AppRoutes.bookings), AppRoutes.login);
+    expect(go(signedOut, AppRoutes.splash), AppRoutes.studios, reason: 'guests start on the cubes');
+    // What needs an account goes through the login and comes back.
+    expect(go(signedOut, AppRoutes.studioCheckout(3)), '/login?from=%2Fstudios%2F3%2Fbook');
+    expect(go(signedOut, AppRoutes.bookingDetail(7)), '/login?from=%2Fbookings%2F7');
+    expect(go(signedOut, AppRoutes.payments), '/login?from=%2Fsettings%2Fpayments');
     expect(go(signedOut, AppRoutes.adminUsers), AppRoutes.login);
     expect(go(signedOut, AppRoutes.completeProfile), AppRoutes.login);
+  });
+
+  test('after signing in: back to where the login started, if it belongs to the role', () {
+    String? afterLogin(AsyncValue<Session?> session, String from) =>
+        resolveRedirect(session: session, location: AppRoutes.login, from: from);
+    expect(afterLogin(userSession, AppRoutes.studioCheckout(3)), AppRoutes.studioCheckout(3));
+    expect(afterLogin(userSession, AppRoutes.adminUsers), AppRoutes.studios);
+    expect(afterLogin(adminSession, AppRoutes.studioCheckout(3)), AppRoutes.adminStudios);
+    expect(afterLogin(userSession, 'https://example.com'), AppRoutes.studios);
+    expect(afterLogin(userSession, AppRoutes.register), AppRoutes.studios);
   });
 
   test('user: lands on studios and cannot open admin or auth routes', () {

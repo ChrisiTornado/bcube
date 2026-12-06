@@ -81,10 +81,13 @@ Finder tab(String label) => find.widgetWithText(NavigationDestination, label);
 final loginScreen = find.text('Melde dich mit deinem bcube-Konto an.');
 final userShell = find.text('Cubes');
 
+/// The settings tab of a guest.
+final guestSettings = find.text('Nicht angemeldet');
+
 const testPassword = 'Testpass123';
 
 /// Registers a fresh `native-<timestamp>@bcube.test` account (with its own phone number, so it
-/// gets the welcome voucher) through the app; ends on the user shell. Returns the email.
+/// gets the welcome voucher) through the app; ends on the Cubes tab. Returns the email.
 Future<String> registerFreshAccount(WidgetTester tester) async {
   final stamp = DateTime.now().millisecondsSinceEpoch;
   final email = 'native-$stamp@bcube.test';
@@ -101,15 +104,23 @@ Future<String> registerFreshAccount(WidgetTester tester) async {
   await tap(tester, button('Konto erstellen'));
   await waitFor(tester, find.textContaining('willkommen'));
   await waitFor(tester, userShell);
+  // Signing up returns to where the login was opened (e.g. Einstellungen): start on the cubes.
+  await tap(tester, tab('Cubes'));
   return email;
 }
 
-/// Signs out from the settings tab if signed in; ends on the login screen.
+/// Signs out from the settings tab if signed in (guests start on the cubes); ends on the login
+/// screen.
 Future<void> ensureSignedOut(WidgetTester tester) async {
   final index = await waitForAny(tester, [loginScreen, userShell]);
   if (index == 0) return;
   await tap(tester, tab('Einstellungen'));
-  await tap(tester, button('Abmelden'));
+  final signedIn = await waitForAny(tester, [find.bySemanticsLabel('Abmelden'), guestSettings]) == 0;
+  if (signedIn) {
+    await tap(tester, button('Abmelden'));
+  } else {
+    await tap(tester, button('Anmelden'));
+  }
   await waitFor(tester, loginScreen);
 }
 

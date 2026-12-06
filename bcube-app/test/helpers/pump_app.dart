@@ -31,3 +31,11 @@ Future<void> tapButton(WidgetTester tester, String label) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+/// Guests start on the cubes (as on the web); this opens the login like a guest would:
+/// Einstellungen -> Anmelden.
+Future<void> openLogin(WidgetTester tester) async {
+  await tester.tap(find.text('Einstellungen').last);
+  await tester.pumpAndSettle();
+  await tapButton(tester, 'Anmelden');
+}

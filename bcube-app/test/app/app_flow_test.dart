@@ -17,6 +17,10 @@ void main() {
     ).thenAnswer((_) async => (session: const Session(token: 't', user: testUser), message: 'Willkommen zurück Max!'));
 
     await pumpApp(tester, await testOverrides(storage: InMemorySessionStorage(), auth: auth));
+    // Guests start on the cubes, like on the web.
+    expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsNothing);
+    expect(find.text('Cubes'), findsWidgets);
+    await openLogin(tester);
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
 
     // Validation runs before any request.
@@ -38,10 +42,8 @@ void main() {
     for (final label in ['Cubes', 'Karte', 'Buchungen', 'Kalender', 'Einstellungen']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
-    expect(find.text('Nutzer'), findsNothing);
-
-    await tester.tap(find.byIcon(Icons.settings_rounded));
-    await tester.pumpAndSettle();
+    expect(find.text('Studios'), findsNothing, reason: 'no admin tabs');
+    // Back where the login started (Einstellungen), now with the account.
     expect(find.text('Max Muster'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Abmelden'));
@@ -61,6 +63,7 @@ void main() {
     );
 
     await pumpApp(tester, await testOverrides(storage: InMemorySessionStorage(), auth: auth));
+    await openLogin(tester);
     await tester.enterText(find.byType(TextFormField).at(0), 'max@bcube.at');
     await tester.enterText(find.byType(TextFormField).at(1), 'falsch');
     await tester.tap(find.bySemanticsLabel('Anmelden').last);

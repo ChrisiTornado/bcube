@@ -53,6 +53,7 @@ void main() {
       );
 
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Registrieren');
 
       await tester.enterText(field('Vorname'), 'Max');
@@ -101,6 +102,7 @@ void main() {
           .thenAnswer((_) async => 'Neues Passwort gespeichert');
 
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Passwort vergessen?');
 
       await tester.enterText(field('E-Mail'), 'max@bcube.at');
@@ -134,6 +136,7 @@ void main() {
       ).thenThrow(const ApiException(ApiErrorKind.badRequest, serverMessage: 'Ungültiger Code'));
 
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Passwort vergessen?');
       await tester.enterText(field('E-Mail'), 'max@bcube.at');
       await tapButton(tester, 'Code senden');
@@ -146,6 +149,7 @@ void main() {
 
     testWidgets('opening a later step directly offers a restart', (tester) async {
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(AppRoutes.resetNewPassword);
       await tester.pumpAndSettle();
       expect(find.text('Zurücksetzen neu starten'), findsOneWidget);
@@ -165,6 +169,7 @@ void main() {
       ).thenAnswer((_) async => googleUser.copyWith(phone: '+43 664 7654321'));
 
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Mit Google anmelden');
 
       expect(find.text('Profil vervollständigen'), findsOneWidget);
@@ -188,6 +193,7 @@ void main() {
     testWidgets('closing the browser changes nothing', (tester) async {
       when(() => google.signIn()).thenAnswer((_) async => null);
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Mit Google anmelden');
       expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
       expect(find.text('Die Anmeldung mit Google ist fehlgeschlagen.'), findsNothing);
@@ -196,6 +202,7 @@ void main() {
     testWidgets('unverified Google email is explained', (tester) async {
       when(() => google.signIn()).thenThrow(const GoogleSignInException('oauth_email_unverified'));
       await pumpApp(tester, await overrides());
+      await openLogin(tester);
       await tapButton(tester, 'Mit Google anmelden');
       expect(find.text('Deine Google-E-Mail-Adresse ist nicht bestätigt.'), findsOneWidget);
     });

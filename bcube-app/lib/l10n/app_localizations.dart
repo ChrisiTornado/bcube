@@ -193,6 +193,54 @@ abstract class AppLocalizations {
   /// **'Anmelden'**
   String get loginButton;
 
+  /// No description provided for @loginBrowseAsGuest.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Anmeldung umsehen'**
+  String get loginBrowseAsGuest;
+
+  /// No description provided for @guestBookingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Melde dich an, um deine Buchungen zu sehen'**
+  String get guestBookingsTitle;
+
+  /// No description provided for @guestBookingsMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach der Anmeldung findest du hier alle deine geplanten und vergangenen Cube-Sessions.'**
+  String get guestBookingsMessage;
+
+  /// No description provided for @guestCalendarTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Sessions im Kalender'**
+  String get guestCalendarTitle;
+
+  /// No description provided for @guestCalendarMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach der Anmeldung siehst du hier deine geplanten und vergangenen Cube-Sessions im Kalender.'**
+  String get guestCalendarMessage;
+
+  /// No description provided for @guestSettingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht angemeldet'**
+  String get guestSettingsTitle;
+
+  /// No description provided for @guestSettingsMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Melde dich an oder erstelle ein Konto, um Cubes zu buchen und deine Buchungen zu sehen.'**
+  String get guestSettingsMessage;
+
+  /// No description provided for @bookingSignInToBook.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Buchen anmelden'**
+  String get bookingSignInToBook;
+
   /// No description provided for @validationEmail.
   ///
   /// In de, this message translates to:

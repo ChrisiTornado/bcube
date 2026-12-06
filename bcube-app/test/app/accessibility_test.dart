@@ -103,6 +103,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final semantics = tester.ensureSemantics();
       await open(tester);
+      await openLogin(tester);
       if (!large) await checkGuidelines(tester, 'Anmelden');
       await tapButton(tester, 'Registrieren');
       if (!large) await checkGuidelines(tester, 'Registrieren');

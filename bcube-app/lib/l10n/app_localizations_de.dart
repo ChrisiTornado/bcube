@@ -61,6 +61,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loginButton => 'Anmelden';
 
   @override
+  String get loginBrowseAsGuest => 'Ohne Anmeldung umsehen';
+
+  @override
+  String get guestBookingsTitle => 'Melde dich an, um deine Buchungen zu sehen';
+
+  @override
+  String get guestBookingsMessage =>
+      'Nach der Anmeldung findest du hier alle deine geplanten und vergangenen Cube-Sessions.';
+
+  @override
+  String get guestCalendarTitle => 'Deine Sessions im Kalender';
+
+  @override
+  String get guestCalendarMessage =>
+      'Nach der Anmeldung siehst du hier deine geplanten und vergangenen Cube-Sessions im Kalender.';
+
+  @override
+  String get guestSettingsTitle => 'Nicht angemeldet';
+
+  @override
+  String get guestSettingsMessage =>
+      'Melde dich an oder erstelle ein Konto, um Cubes zu buchen und deine Buchungen zu sehen.';
+
+  @override
+  String get bookingSignInToBook => 'Zum Buchen anmelden';
+
+  @override
   String get validationEmail => 'Bitte gib eine gültige E-Mail-Adresse ein.';
 
   @override

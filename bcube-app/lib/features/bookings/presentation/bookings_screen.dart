@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../app/theme.dart';
 import '../../../core/admin/admin_user_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/guest_prompt.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/screens.dart';
 import '../../../shared/widgets/states.dart';
@@ -23,6 +24,16 @@ class BookingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    if (!admin && ref.watch(isGuestProvider)) {
+      return TabPage(
+        title: l10n.tabBookings,
+        child: GuestPrompt(
+          title: l10n.guestBookingsTitle,
+          message: l10n.guestBookingsMessage,
+          returnTo: AppRoutes.bookings,
+        ),
+      );
+    }
     final pageProvider = admin ? adminBookingsPageProvider : bookingsPageProvider;
     final indexProvider = admin ? adminBookingsPageIndexProvider : bookingsPageIndexProvider;
     final value = ref.watch(pageProvider);

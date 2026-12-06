@@ -9,6 +9,7 @@ import '../../../core/time/calendar_date.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/vienna_time.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/guest_prompt.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/bcube_card.dart';
 import '../../../shared/widgets/headers.dart';
@@ -43,6 +44,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (!widget.admin && ref.watch(isGuestProvider)) {
+      return TabPage(
+        title: l10n.tabCalendar,
+        child: GuestPrompt(
+          title: l10n.guestCalendarTitle,
+          message: l10n.guestCalendarMessage,
+          returnTo: AppRoutes.calendar,
+        ),
+      );
+    }
     final today = CalendarDate.ofInstant(ref.watch(clockProvider)());
     final month = _month ?? today;
     final selected = _selected;

@@ -8,7 +8,7 @@ import 'helpers.dart';
 void main() {
   setUpDeviceTests();
 
-  testWidgets('register, relaunch, logout, wrong password, login, reset error', (tester) async {
+  testWidgets('register, relaunch, logout, wrong password, login, guest after relaunch, reset error', (tester) async {
     await launch(tester);
     await ensureSignedOut(tester);
     final email = await registerFreshAccount(tester);
@@ -38,11 +38,16 @@ void main() {
     await tap(tester, button('Anmelden'));
     await waitFor(tester, userShell);
 
-    // Logout again; after a relaunch the login screen stays.
+    // Logout again; after a relaunch the app opens signed out, on the cubes (as a guest).
     await tap(tester, tab('Einstellungen'));
     await tap(tester, button('Abmelden'));
     await waitFor(tester, loginScreen);
     await launch(tester);
+    await waitFor(tester, userShell);
+    expect(loginScreen, findsNothing);
+    await tap(tester, tab('Einstellungen'));
+    await waitFor(tester, guestSettings);
+    await tap(tester, button('Anmelden'));
     await waitFor(tester, loginScreen);
 
     // Password reset step 1. A dev stack without mail credentials answers 500; either way the

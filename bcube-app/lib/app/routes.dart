@@ -32,8 +32,9 @@ abstract final class AppRoutes {
   /// The same details, pushed inside the calendar tab.
   static String calendarBookingDetail(int id) => '$calendar/$id';
 
-  /// Below the settings tab (users only; the admin overview of all payments is phase 6).
+  /// The own payment history, below the settings tab of either shell.
   static const payments = '$settings/payments';
+  static const adminPayments = '$adminSettings/payments';
 
   /// The own profile, below the settings tab of either shell.
   static const profile = '$settings/profile';
@@ -61,6 +62,16 @@ abstract final class AppRoutes {
   /// Reachable without a session: login and everything below it.
   static bool isPublic(String location) => location == login || location.startsWith('$login/');
 
+  /// What guests may browse, as on the web: cubes, their details, the map, and the bookings,
+  /// calendar and settings tabs (which then ask them to sign in). Not the checkout, booking
+  /// details, profile or payments.
+  static bool isGuestAllowed(String location) =>
+      const {studios, map, bookings, calendar, settings}.contains(location) ||
+      RegExp(r'^/studios/\d+$').hasMatch(location);
+
+  /// The login screen, returning to [location] after signing in.
+  static String loginFrom(String location) => Uri(path: login, queryParameters: {'from': location}).toString();
+
   static String homeFor(UserRole role) => role == UserRole.admin ? adminStudios : studios;
 
   static bool isAdminLocation(String location) => location == adminPrefix || location.startsWith('$adminPrefix/');
@@ -69,11 +80,12 @@ abstract final class AppRoutes {
 /// Where the router must go instead of [location], or null to stay.
 ///
 /// - while the session restores: the splash screen
-/// - signed out: only public routes, everything else goes to login
+/// - signed out (guest): public routes and what guests may browse ([AppRoutes.isGuestAllowed]);
+///   splash goes to the cubes, everything else to login with `from`, to come back after signing in
 /// - signed in with an incomplete profile: only the complete-profile screen
 /// - signed in: public routes and splash go home; each role stays in its own shell. The backend
 ///   enforces the roles anyway (`/api/admin/**` needs ROLE_ADMIN), this only keeps the UI tidy.
-String? resolveRedirect({required AsyncValue<Session?> session, required String location}) {
+String? resolveRedirect({required AsyncValue<Session?> session, required String location, String? from}) {
   if (session.isLoading && !session.hasValue) {
     return location == AppRoutes.splash ? null : AppRoutes.splash;
   }
@@ -82,7 +94,11 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   final isPublic = AppRoutes.isPublic(location);
 
   if (user == null) {
-    return isPublic ? null : AppRoutes.login;
+    if (isPublic || AppRoutes.isGuestAllowed(location)) return null;
+    // Guests start on the cubes; anything that needs an account goes through the login and back.
+    if (location == AppRoutes.splash) return AppRoutes.studios;
+    if (AppRoutes.isAdminLocation(location) || location == AppRoutes.completeProfile) return AppRoutes.login;
+    return AppRoutes.loginFrom(location);
   }
 
   if (!user.isProfileComplete) {
@@ -90,7 +106,17 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   }
 
   final home = AppRoutes.homeFor(user.role);
-  if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) return home;
+  if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) {
+    // Back to where the sign-in started (e.g. the checkout), if that is in this role's shell.
+    final back = from;
+    final canReturn =
+        back != null &&
+        back.startsWith('/') &&
+        !AppRoutes.isPublic(back) &&
+        back != AppRoutes.splash &&
+        user.isAdmin == AppRoutes.isAdminLocation(back);
+    return canReturn ? back : home;
+  }
   if (user.isAdmin != AppRoutes.isAdminLocation(location)) return home;
   return null;
 }
