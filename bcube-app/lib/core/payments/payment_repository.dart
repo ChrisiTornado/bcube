@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/payment.dart';
 import '../network/api_client.dart';
 import '../network/api_envelope.dart';
+import '../network/api_exception.dart';
 import '../network/api_providers.dart';
 
 /// `/api/payments` (payment-service). Charging itself happens in Stripe's sheet with the
@@ -60,6 +61,20 @@ class PaymentRepository {
       decode: (data) => PageResponse.fromJson(data, Payment.fromJson),
     );
     return envelope.data;
+  }
+
+  /// The payment of a booking, or null when it has none (free booking, deleted payment).
+  Future<Payment?> getPaymentForBooking(int bookingId) async {
+    try {
+      final envelope = await _api.get(
+        '/api/payments/booking/$bookingId',
+        decode: (data) => Payment.fromJson(asJsonMap(data)),
+      );
+      return envelope.data;
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.notFound) return null;
+      rethrow;
+    }
   }
 
   /// The invoice PDF of a payment (only when [Payment.hasInvoice]).

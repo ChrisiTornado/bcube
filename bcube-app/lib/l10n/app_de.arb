@@ -93,6 +93,7 @@
   "serverFieldLabel": "Server-URL, z. B. http://192.168.0.95:4200",
   "serverInvalid": "Bitte gib eine gültige http(s)-Adresse ein.",
   "serverSaved": "Server gespeichert.",
+  "cancel": "Abbrechen",
   "save": "Speichern",
   "reset": "Zurücksetzen",
   "paginationPrevious": "Zurück",
@@ -265,5 +266,68 @@
   "paymentStatusFree": "Kostenlos",
   "paymentStatusRefunded": "Erstattet",
   "paymentStatusPartiallyRefunded": "Teilweise erstattet",
-  "paymentStatusUnknown": "Unbekannt"
+  "paymentStatusUnknown": "Unbekannt",
+  "bookingsLoading": "Buchungen werden geladen …",
+  "bookingsEmptyTitle": "Noch keine Buchungen",
+  "bookingsEmptyMessage": "Buche einen Cube – deine Termine erscheinen dann hier.",
+  "bookingsEmptyAction": "Cubes ansehen",
+  "bookingStudioDeleted": "Cube gelöscht",
+  "bookingStatusConfirmed": "Bestätigt",
+  "bookingStatusPending": "Ausstehend",
+  "bookingStatusDone": "Abgeschlossen",
+  "bookingStatusCancelled": "Storniert",
+  "bookingStatusFailed": "Fehlgeschlagen",
+  "bookingTimeRange": "{start} – {end} Uhr",
+  "@bookingTimeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDetailTitle": "Buchung #{id}",
+  "@bookingDetailTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingDetailLoading": "Buchung wird geladen …",
+  "bookingDetailDate": "Datum",
+  "bookingDetailTime": "Zeit",
+  "bookingDetailAddress": "Adresse",
+  "bookingDetailCreatedAt": "Gebucht am",
+  "bookingDetailPaid": "Betrag",
+  "bookingAccessCode": "Zutrittscode",
+  "bookingAccessCodeHint": "Gib diesen Code während deiner Buchung am Schloss des Cubes ein.",
+  "bookingAccessCodeCopy": "Code kopieren",
+  "bookingAccessCodeCopied": "Zutrittscode kopiert",
+  "bookingCancel": "Buchung stornieren",
+  "bookingCancelTitle": "Buchung stornieren?",
+  "bookingCancelMessage": "Deine Buchung im {studio} am {date} wird storniert.",
+  "@bookingCancelMessage": {
+    "placeholders": {
+      "studio": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingCancelRefund": "{percent} % der Zahlung werden automatisch erstattet.",
+  "@bookingCancelRefund": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingCancelConfirm": "Stornieren",
+  "bookingCancelKeep": "Behalten",
+  "bookingCancelPolicy": "Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich."
 }

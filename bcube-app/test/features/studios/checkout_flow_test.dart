@@ -15,8 +15,8 @@ import '../../helpers/pump_app.dart';
 const _studio = Studio(id: 1, smartlockId: 5, name: 'bcube Hauptbahnhof', hourlyRateCents: 1500);
 
 /// What the backend answers for a booking that still needs [amountDueCents] (0 = card check).
-BookingDetails Function(Studio, CalendarDate, int, int) _pending(int amountDueCents) =>
-    (studio, date, start, end) => BookingDetails(
+Booking Function(Studio, CalendarDate, int, int) _pending(int amountDueCents) =>
+    (studio, date, start, end) => Booking(
       id: 77,
       studio: studio,
       date: date,

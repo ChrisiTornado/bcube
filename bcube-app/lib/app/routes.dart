@@ -27,6 +27,8 @@ abstract final class AppRoutes {
   static String studioDetail(int id) => '$studios/$id';
   static String studioCheckout(int id) => '$studios/$id/book';
 
+  static String bookingDetail(int id) => '$bookings/$id';
+
   /// Below the settings tab (users only; the admin overview of all payments is phase 6).
   static const payments = '$settings/payments';
 

@@ -8,6 +8,8 @@ import '../features/auth/presentation/complete_profile_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
+import '../features/bookings/presentation/booking_detail_screen.dart';
+import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/placeholder/placeholder_tab_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -108,6 +110,7 @@ StatefulShellRoute _shell(List<AppTab> tabs) {
 
 Widget _screenFor(AppTab tab) => switch (tab) {
   AppTab.studios => const StudiosScreen(),
+  AppTab.bookings => const BookingsScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
   _ => PlaceholderTabScreen(tab: tab),
 };
@@ -126,8 +129,16 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       ],
     ),
   ],
+  AppTab.bookings => [
+    GoRoute(
+      path: ':bookingId',
+      builder: (_, state) => BookingDetailScreen(bookingId: _bookingId(state)),
+    ),
+  ],
   AppTab.settings => [GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen())],
   _ => const [],
 };
 
 int _studioId(GoRouterState state) => int.parse(state.pathParameters['studioId']!);
+
+int _bookingId(GoRouterState state) => int.parse(state.pathParameters['bookingId']!);

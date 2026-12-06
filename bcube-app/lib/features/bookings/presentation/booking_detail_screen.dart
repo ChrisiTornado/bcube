@@ -1,0 +1,267 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_messenger.dart';
+import '../../../app/theme.dart';
+import '../../../core/models/booking.dart';
+import '../../../core/models/payment.dart';
+import '../../../core/bookings/booking_repository.dart';
+import '../../../core/network/api_error_text.dart';
+import '../../../core/time/clock.dart';
+import '../../../core/time/vienna_time.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/format/formatters.dart';
+import '../../../shared/widgets/async_value_view.dart';
+import '../../../shared/widgets/bcube_card.dart';
+import '../../../shared/widgets/buttons.dart';
+import '../../../shared/widgets/detail_row.dart';
+import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/headers.dart';
+import '../../../shared/widgets/screens.dart';
+import '../../payments/presentation/invoice_button.dart';
+import '../../payments/presentation/payment_status_text.dart';
+import '../../studios/application/studio_providers.dart';
+import '../../studios/presentation/widgets/studio_image.dart';
+import '../application/booking_providers.dart';
+import '../domain/booking_rules.dart';
+import 'booking_status_text.dart';
+
+/// One booking: where and when, the access code, what was paid (invoice) and cancellation
+/// (web: booking details).
+class BookingDetailScreen extends ConsumerWidget {
+  const BookingDetailScreen({super.key, required this.bookingId});
+
+  final int bookingId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return DetailPage(
+      title: l10n.bookingDetailTitle(bookingId),
+      child: AsyncValueView(
+        value: ref.watch(bookingProvider(bookingId)),
+        loadingMessage: l10n.bookingDetailLoading,
+        onRetry: () => ref.invalidate(bookingProvider(bookingId)),
+        data: (booking) => RefreshIndicator(
+          onRefresh: () {
+            ref.invalidate(bookingPaymentProvider(bookingId));
+            return ref.refresh(bookingProvider(bookingId).future);
+          },
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
+            children: [
+              _Overview(booking: booking),
+              if (BookingRules.showsAccessCode(booking)) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                _AccessCode(code: booking.accessCode!),
+              ],
+              const SizedBox(height: BcubeSpacing.md),
+              _Details(booking: booking, payment: ref.watch(bookingPaymentProvider(bookingId)).value),
+              if (BookingRules.canCancel(booking, ref.watch(clockProvider)())) ...[
+                const SizedBox(height: BcubeSpacing.lg),
+                _CancelSection(booking: booking),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Overview extends ConsumerWidget {
+  const _Overview({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final studioId = booking.studio?.id;
+    // booking-service sends the studio without image URLs.
+    final thumbnail = studioId == null ? null : ref.watch(studioProvider(studioId)).value?.thumbnailUrl;
+    return BcubeCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: StudioImage(path: thumbnail),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(BcubeSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(booking.studioName(l10n), style: BcubeTextStyles.title),
+                const SizedBox(height: BcubeSpacing.sm),
+                BcubeTag(label: booking.status.label(l10n), icon: Icons.circle, color: booking.status.color),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccessCode extends ConsumerWidget {
+  const _AccessCode({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return BcubeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.lock_open_rounded, color: BcubeColors.accent, size: 20),
+              const SizedBox(width: BcubeSpacing.xs),
+              Expanded(child: Text(l10n.bookingAccessCode, style: BcubeTextStyles.headline)),
+              IconButton(
+                tooltip: l10n.bookingAccessCodeCopy,
+                icon: const Icon(Icons.copy_rounded, color: BcubeColors.textSecondary),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: code));
+                  showAppMessage(ref, l10n.bookingAccessCodeCopied);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: BcubeSpacing.xs),
+          SelectableText(
+            code,
+            style: BcubeTextStyles.title.copyWith(
+              color: BcubeColors.accent,
+              fontSize: 32,
+              letterSpacing: 6,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: BcubeSpacing.xs),
+          Text(l10n.bookingAccessCodeHint, style: BcubeTextStyles.caption),
+        ],
+      ),
+    );
+  }
+}
+
+class _Details extends StatelessWidget {
+  const _Details({required this.booking, required this.payment});
+
+  final Booking booking;
+  final Payment? payment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final address = booking.studio?.address ?? '';
+    final createdAt = booking.createdAt;
+    final payment = this.payment;
+    final refunded = payment?.refundedAmountCents ?? 0;
+    return BcubeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DetailRow(label: l10n.bookingDetailDate, value: ViennaTime.formatLongWeekdayDate(booking.start)),
+          DetailRow(
+            label: l10n.bookingDetailTime,
+            value: l10n.bookingTimeRange(ViennaTime.formatTime(booking.start), ViennaTime.formatTime(booking.end)),
+          ),
+          if (address.isNotEmpty) DetailRow(label: l10n.bookingDetailAddress, value: address),
+          if (createdAt != null)
+            DetailRow(
+              label: l10n.bookingDetailCreatedAt,
+              value: '${ViennaTime.formatBookingDate(createdAt)}, ${ViennaTime.formatTime(createdAt)}',
+            ),
+          if (payment != null) ...[
+            DetailRow(label: l10n.bookingDetailPaid, value: formatEuro(payment.finalAmountCents), emphasized: true),
+            const SizedBox(height: BcubeSpacing.xs),
+            Wrap(
+              spacing: BcubeSpacing.xs,
+              runSpacing: BcubeSpacing.xs,
+              children: [
+                BcubeTag(label: payment.status.label(l10n), icon: Icons.circle, color: payment.status.color),
+                if (refunded > 0)
+                  BcubeTag(label: l10n.paymentsRefunded(formatEuro(refunded)), icon: Icons.undo_rounded),
+              ],
+            ),
+            if (payment.hasInvoice) ...[const SizedBox(height: BcubeSpacing.md), InvoiceButton(payment: payment)],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CancelSection extends ConsumerStatefulWidget {
+  const _CancelSection({required this.booking});
+
+  final Booking booking;
+
+  @override
+  ConsumerState<_CancelSection> createState() => _CancelSectionState();
+}
+
+class _CancelSectionState extends ConsumerState<_CancelSection> {
+  bool _cancelling = false;
+
+  Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context);
+    final booking = widget.booking;
+    final payment = ref.read(bookingPaymentProvider(booking.id)).value;
+    final paid = payment != null && payment.status == PaymentStatus.succeeded && payment.finalAmountCents > 0;
+    final now = ref.read(clockProvider)();
+    final message = [
+      l10n.bookingCancelMessage(booking.studioName(l10n), ViennaTime.formatLongWeekdayDate(booking.start)),
+      if (paid) l10n.bookingCancelRefund(BookingRules.refundPercent(booking, now)),
+    ].join('\n\n');
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.bookingCancelTitle,
+      message: message,
+      confirmLabel: l10n.bookingCancelConfirm,
+      dismissLabel: l10n.bookingCancelKeep,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _cancelling = true);
+    try {
+      final result = await ref.read(bookingRepositoryProvider).cancelBooking(booking.id);
+      showAppMessage(ref, result);
+      refreshBookings(ref);
+      final studioId = booking.studio?.id;
+      if (studioId != null) ref.invalidate(bookingAvailabilityProvider(studioId));
+    } on Exception catch (error) {
+      showAppMessage(ref, error.describe(l10n));
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BcubeSecondaryButton(
+          label: l10n.bookingCancel,
+          icon: Icons.event_busy_rounded,
+          foreground: BcubeColors.danger,
+          loading: _cancelling,
+          onPressed: _cancel,
+        ),
+        const SizedBox(height: BcubeSpacing.sm),
+        Text(l10n.bookingCancelPolicy, style: BcubeTextStyles.caption, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}

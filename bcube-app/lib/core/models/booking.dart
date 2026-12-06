@@ -58,11 +58,12 @@ class BookedSlot with BookingTimeRange {
   final BookingStatus status;
 }
 
-/// `BookingDetailsResponse`: the answer to `POST /api/bookings` and `GET /api/bookings/{id}`.
-class BookingDetails with BookingTimeRange {
-  const BookingDetails({
+/// A booking of the user: `BookingDetailsResponse` (`POST /api/bookings`, `GET /api/bookings/{id}`)
+/// or, in lists, `BookingResponse` (no access code or payment fields).
+class Booking with BookingTimeRange {
+  const Booking({
     required this.id,
-    required this.studio,
+    this.studio,
     required this.date,
     required this.start,
     required this.end,
@@ -70,11 +71,12 @@ class BookingDetails with BookingTimeRange {
     this.accessCode,
     this.clientSecret,
     this.amountDueCents,
+    this.createdAt,
   });
 
-  factory BookingDetails.fromJson(Map<String, dynamic> json) => BookingDetails(
+  factory Booking.fromJson(Map<String, dynamic> json) => Booking(
     id: (json['id'] as num).toInt(),
-    studio: Studio.fromJson(asJsonMap(json['studio'])),
+    studio: json['studio'] == null ? null : Studio.fromJson(asJsonMap(json['studio'])),
     date: parseLocalDate(json['date']),
     start: parseInstant(json['startTime']),
     end: parseInstant(json['endTime']),
@@ -82,10 +84,13 @@ class BookingDetails with BookingTimeRange {
     accessCode: _nonEmpty(json['accessCode']),
     clientSecret: _nonEmpty(json['clientSecret']),
     amountDueCents: (json['amountDueCents'] as num?)?.toInt(),
+    createdAt: json['createdAt'] == null ? null : parseInstant(json['createdAt']),
   );
 
   final int id;
-  final Studio studio;
+
+  /// Null when the cube has been deleted since.
+  final Studio? studio;
   @override
   final CalendarDate date;
   @override
@@ -104,7 +109,22 @@ class BookingDetails with BookingTimeRange {
   /// What is owed; 0 with a [clientSecret] means card verification only (welcome voucher).
   final int? amountDueCents;
 
+  final DateTime? createdAt;
+
   bool get needsPayment => clientSecret != null;
+
+  Booking withStatus(BookingStatus status) => Booking(
+    id: id,
+    studio: studio,
+    date: date,
+    start: start,
+    end: end,
+    status: status,
+    accessCode: accessCode,
+    clientSecret: clientSecret,
+    amountDueCents: amountDueCents,
+    createdAt: createdAt,
+  );
 }
 
 CalendarDate parseLocalDate(Object? value) {

@@ -121,8 +121,8 @@ class FakeStudioRepository implements StudioRepository {
       studios.firstWhere((studio) => studio.id == id, orElse: () => throw const ApiException(ApiErrorKind.notFound));
 }
 
-/// Occupied slots per studio; createBooking answers with [createAnswer] (or throws [createError])
-/// and records the request. getBooking answers the created booking with the next status of
+/// The user's [existing] bookings (list, details, cancel) and occupied slots per studio;
+/// createBooking answers with [createAnswer] (or throws [createError]) and records the request. getBooking answers the created booking with the next status of
 /// [statuses] (the last one repeats), as the backend does while Stripe's webhook arrives.
 class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({
@@ -130,23 +130,29 @@ class FakeBookingRepository implements BookingRepository {
     this.createAnswer,
     this.createError,
     this.statuses = const [BookingStatus.confirmed],
-  });
+    List<Booking> existing = const [],
+    this.cancelError,
+  }) : existing = [...existing];
+
+  /// The user's bookings in the order the backend lists them; cancelling marks one cancelled.
+  final List<Booking> existing;
+  Exception? cancelError;
 
   final Map<int, List<BookedSlot>> slots;
-  BookingDetails Function(Studio studio, CalendarDate date, int start, int end)? createAnswer;
+  Booking Function(Studio studio, CalendarDate date, int start, int end)? createAnswer;
   Exception? createError;
   final List<({int studioId, CalendarDate date, int start, int end})> created = [];
   final List<int> cancelled = [];
   final List<String?> voucherCodes = [];
   final List<BookingStatus> statuses;
   final List<int> lookedUp = [];
-  BookingDetails? _last;
+  Booking? _last;
 
   @override
   Future<List<BookedSlot>> getBookedSlots(int studioId) async => slots[studioId] ?? const [];
 
   @override
-  Future<({BookingDetails booking, String message})> createBooking({
+  Future<({Booking booking, String message})> createBooking({
     required User user,
     required Studio studio,
     required CalendarDate date,
@@ -160,7 +166,7 @@ class FakeBookingRepository implements BookingRepository {
     if (error != null) throw error;
     final booking =
         createAnswer?.call(studio, date, startMinutes, endMinutes) ??
-        BookingDetails(
+        Booking(
           id: 99,
           studio: studio,
           date: date,
@@ -173,12 +179,25 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<BookingDetails> getBooking(int id) async {
+  Future<PageResponse<Booking>> getUserBookingsPage({required int userId, required int page, int size = 10}) async {
+    final start = page * size;
+    final end = (start + size).clamp(0, existing.length);
+    return PageResponse(
+      content: start < existing.length ? existing.sublist(start, end) : const [],
+      totalPages: (existing.length / size).ceil(),
+    );
+  }
+
+  @override
+  Future<Booking> getBooking(int id) async {
+    for (final booking in existing) {
+      if (booking.id == id) return booking;
+    }
     final booking = _last;
     if (booking == null || booking.id != id) throw const ApiException(ApiErrorKind.notFound);
     final status = statuses[lookedUp.length < statuses.length ? lookedUp.length : statuses.length - 1];
     lookedUp.add(id);
-    return BookingDetails(
+    return Booking(
       id: booking.id,
       studio: booking.studio,
       date: booking.date,
@@ -191,6 +210,10 @@ class FakeBookingRepository implements BookingRepository {
   @override
   Future<String> cancelBooking(int id) async {
     cancelled.add(id);
+    final error = cancelError;
+    if (error != null) throw error;
+    final index = existing.indexWhere((booking) => booking.id == id);
+    if (index >= 0) existing[index] = existing[index].withStatus(BookingStatus.cancelled);
     return 'Buchung storniert';
   }
 }
@@ -204,7 +227,11 @@ class FakePaymentRepository implements PaymentRepository {
     this.payments = const [],
     this.pageSize = 10,
     this.invoiceError,
+    this.byBooking = const {},
   });
+
+  /// The payment of each booking id ([getPaymentForBooking]).
+  final Map<int, Payment> byBooking;
 
   final List<Voucher> vouchers;
   VoucherPreview? Function(String code)? preview;
@@ -249,6 +276,9 @@ class FakePaymentRepository implements PaymentRepository {
       totalPages: (payments.length / pageSize).ceil(),
     );
   }
+
+  @override
+  Future<Payment?> getPaymentForBooking(int bookingId) async => byBooking[bookingId];
 
   @override
   Future<Uint8List> downloadInvoice(int paymentId) async {

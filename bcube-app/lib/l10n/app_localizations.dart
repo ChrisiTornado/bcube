@@ -565,6 +565,12 @@ abstract class AppLocalizations {
   /// **'Server gespeichert.'**
   String get serverSaved;
 
+  /// No description provided for @cancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get cancel;
+
   /// No description provided for @save.
   ///
   /// In de, this message translates to:
@@ -1086,6 +1092,180 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Unbekannt'**
   String get paymentStatusUnknown;
+
+  /// No description provided for @bookingsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungen werden geladen …'**
+  String get bookingsLoading;
+
+  /// No description provided for @bookingsEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Buchungen'**
+  String get bookingsEmptyTitle;
+
+  /// No description provided for @bookingsEmptyMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Buche einen Cube – deine Termine erscheinen dann hier.'**
+  String get bookingsEmptyMessage;
+
+  /// No description provided for @bookingsEmptyAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Cubes ansehen'**
+  String get bookingsEmptyAction;
+
+  /// No description provided for @bookingStudioDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube gelöscht'**
+  String get bookingStudioDeleted;
+
+  /// No description provided for @bookingStatusConfirmed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigt'**
+  String get bookingStatusConfirmed;
+
+  /// No description provided for @bookingStatusPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausstehend'**
+  String get bookingStatusPending;
+
+  /// No description provided for @bookingStatusDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgeschlossen'**
+  String get bookingStatusDone;
+
+  /// No description provided for @bookingStatusCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Storniert'**
+  String get bookingStatusCancelled;
+
+  /// No description provided for @bookingStatusFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlgeschlagen'**
+  String get bookingStatusFailed;
+
+  /// No description provided for @bookingTimeRange.
+  ///
+  /// In de, this message translates to:
+  /// **'{start} – {end} Uhr'**
+  String bookingTimeRange(String start, String end);
+
+  /// No description provided for @bookingDetailTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung #{id}'**
+  String bookingDetailTitle(int id);
+
+  /// No description provided for @bookingDetailLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung wird geladen …'**
+  String get bookingDetailLoading;
+
+  /// No description provided for @bookingDetailDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get bookingDetailDate;
+
+  /// No description provided for @bookingDetailTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeit'**
+  String get bookingDetailTime;
+
+  /// No description provided for @bookingDetailAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse'**
+  String get bookingDetailAddress;
+
+  /// No description provided for @bookingDetailCreatedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebucht am'**
+  String get bookingDetailCreatedAt;
+
+  /// No description provided for @bookingDetailPaid.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrag'**
+  String get bookingDetailPaid;
+
+  /// No description provided for @bookingAccessCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Zutrittscode'**
+  String get bookingAccessCode;
+
+  /// No description provided for @bookingAccessCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib diesen Code während deiner Buchung am Schloss des Cubes ein.'**
+  String get bookingAccessCodeHint;
+
+  /// No description provided for @bookingAccessCodeCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopieren'**
+  String get bookingAccessCodeCopy;
+
+  /// No description provided for @bookingAccessCodeCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Zutrittscode kopiert'**
+  String get bookingAccessCodeCopied;
+
+  /// No description provided for @bookingCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung stornieren'**
+  String get bookingCancel;
+
+  /// No description provided for @bookingCancelTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung stornieren?'**
+  String get bookingCancelTitle;
+
+  /// No description provided for @bookingCancelMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Buchung im {studio} am {date} wird storniert.'**
+  String bookingCancelMessage(String studio, String date);
+
+  /// No description provided for @bookingCancelRefund.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} % der Zahlung werden automatisch erstattet.'**
+  String bookingCancelRefund(int percent);
+
+  /// No description provided for @bookingCancelConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get bookingCancelConfirm;
+
+  /// No description provided for @bookingCancelKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Behalten'**
+  String get bookingCancelKeep;
+
+  /// No description provided for @bookingCancelPolicy.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.'**
+  String get bookingCancelPolicy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

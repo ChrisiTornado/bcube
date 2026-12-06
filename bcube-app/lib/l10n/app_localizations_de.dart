@@ -251,6 +251,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serverSaved => 'Server gespeichert.';
 
   @override
+  String get cancel => 'Abbrechen';
+
+  @override
   String get save => 'Speichern';
 
   @override
@@ -537,4 +540,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paymentStatusUnknown => 'Unbekannt';
+
+  @override
+  String get bookingsLoading => 'Buchungen werden geladen …';
+
+  @override
+  String get bookingsEmptyTitle => 'Noch keine Buchungen';
+
+  @override
+  String get bookingsEmptyMessage => 'Buche einen Cube – deine Termine erscheinen dann hier.';
+
+  @override
+  String get bookingsEmptyAction => 'Cubes ansehen';
+
+  @override
+  String get bookingStudioDeleted => 'Cube gelöscht';
+
+  @override
+  String get bookingStatusConfirmed => 'Bestätigt';
+
+  @override
+  String get bookingStatusPending => 'Ausstehend';
+
+  @override
+  String get bookingStatusDone => 'Abgeschlossen';
+
+  @override
+  String get bookingStatusCancelled => 'Storniert';
+
+  @override
+  String get bookingStatusFailed => 'Fehlgeschlagen';
+
+  @override
+  String bookingTimeRange(String start, String end) {
+    return '$start – $end Uhr';
+  }
+
+  @override
+  String bookingDetailTitle(int id) {
+    return 'Buchung #$id';
+  }
+
+  @override
+  String get bookingDetailLoading => 'Buchung wird geladen …';
+
+  @override
+  String get bookingDetailDate => 'Datum';
+
+  @override
+  String get bookingDetailTime => 'Zeit';
+
+  @override
+  String get bookingDetailAddress => 'Adresse';
+
+  @override
+  String get bookingDetailCreatedAt => 'Gebucht am';
+
+  @override
+  String get bookingDetailPaid => 'Betrag';
+
+  @override
+  String get bookingAccessCode => 'Zutrittscode';
+
+  @override
+  String get bookingAccessCodeHint => 'Gib diesen Code während deiner Buchung am Schloss des Cubes ein.';
+
+  @override
+  String get bookingAccessCodeCopy => 'Code kopieren';
+
+  @override
+  String get bookingAccessCodeCopied => 'Zutrittscode kopiert';
+
+  @override
+  String get bookingCancel => 'Buchung stornieren';
+
+  @override
+  String get bookingCancelTitle => 'Buchung stornieren?';
+
+  @override
+  String bookingCancelMessage(String studio, String date) {
+    return 'Deine Buchung im $studio am $date wird storniert.';
+  }
+
+  @override
+  String bookingCancelRefund(int percent) {
+    return '$percent % der Zahlung werden automatisch erstattet.';
+  }
+
+  @override
+  String get bookingCancelConfirm => 'Stornieren';
+
+  @override
+  String get bookingCancelKeep => 'Behalten';
+
+  @override
+  String get bookingCancelPolicy =>
+      'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.';
 }

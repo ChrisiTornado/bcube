@@ -67,7 +67,7 @@ class CheckoutState {
   final Object? voucherError;
 
   /// The created booking while it still needs payment.
-  final BookingDetails? booking;
+  final Booking? booking;
 
   /// The last failure: ApiException, PaymentSheetException or [CheckoutProblem].
   final Object? error;
@@ -87,7 +87,7 @@ class CheckoutState {
     VoucherPreview? Function()? voucher,
     bool? validatingVoucher,
     Object? Function()? voucherError,
-    BookingDetails? Function()? booking,
+    Booking? Function()? booking,
     Object? Function()? error,
     CheckoutOutcome? Function()? outcome,
     String? Function()? message,
@@ -152,7 +152,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     final user = ref.read(sessionControllerProvider).value?.user;
     if (user == null || state.busy || state.step != CheckoutStep.review) return;
     state = state.copyWith(busy: true, error: () => null, outcome: () => null);
-    final ({BookingDetails booking, String message}) created;
+    final ({Booking booking, String message}) created;
     try {
       created = await _bookings.createBooking(
         user: user,

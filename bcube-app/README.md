@@ -145,6 +145,11 @@ Follow these so the phases stay consistent and nothing is written twice:
 | Take a payment | `paymentSheetProvider` (`PaymentSheet` interface; fake in tests: `FakePaymentSheet`) - never call `Stripe.instance` directly | `core/payments/payment_sheet.dart` |
 | Share a file (PDF) | `invoiceSharerProvider` (`InvoiceSharer`; fake: `FakeInvoiceSharer`) | `features/payments/application/` |
 | Free / taken booking times | `BookingAvailability` (pure Dart, tested) | `features/studios/domain/` |
+| Can a booking be cancelled, refund %, show the access code | `BookingRules` (mirrors booking-service) | `features/bookings/domain/` |
+| After booking or cancelling | `refreshBookings(ref)` (list, details, payment) | `features/bookings/application/` |
+| Ask before an irreversible action | `showConfirmDialog(...)` | `shared/widgets/dialogs.dart` |
+| Label/value rows in a summary | `DetailRow` | `shared/widgets/detail_row.dart` |
+| Invoice download | `InvoiceButton(payment: ...)` | `features/payments/presentation/` |
 | Colours, spacing, text | `BcubeColors`, `BcubeSpacing`, `BcubeRadius`, `BcubeTextStyles` (no inline colours) | `app/theme.dart` |
 | UI texts | `lib/l10n/app_de.arb`, then `flutter gen-l10n` | |
 | A new MaterialApp (e.g. in a widget test) | `localizationsDelegates: appLocalizationsDelegates`, `locale: appLocale` (not the generated `AppLocalizations.localizationsDelegates`) | `app/localization.dart` |

@@ -15,9 +15,11 @@ import '../../../shared/format/formatters.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/widgets/bcube_card.dart';
 import '../../../shared/widgets/buttons.dart';
+import '../../../shared/widgets/detail_row.dart';
 import '../../../shared/widgets/headers.dart';
 import '../../../shared/widgets/screens.dart';
 import '../../payments/application/payment_providers.dart';
+import '../../bookings/application/booking_providers.dart';
 import '../application/checkout_controller.dart';
 import '../application/studio_providers.dart';
 
@@ -51,8 +53,9 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
           ref,
           outcome == CheckoutOutcome.booked ? next.message ?? l10n.checkoutBook : l10n.checkoutConfirmationPending,
         );
-        // The bookings tab lists it; booking details follow in phase 5. First put the Cubes tab
-        // back on its list: tabs keep their stack, and it would otherwise show this checkout.
+        // Show it in the bookings tab. First put the Cubes tab back on its list: tabs keep
+        // their stack, and it would otherwise show this checkout.
+        refreshBookings(ref);
         final router = GoRouter.of(context);
         router.go(AppRoutes.studios);
         WidgetsBinding.instance.addPostFrameCallback((_) => router.go(AppRoutes.bookings));
@@ -151,15 +154,18 @@ class _Summary extends StatelessWidget {
     return BcubeCard(
       child: Column(
         children: [
-          _Row(label: l10n.checkoutStudio, value: studio.name),
-          _Row(label: l10n.checkoutDate, value: ViennaTime.formatLongWeekdayDate(draft.day.noon)),
-          _Row(label: l10n.checkoutTime, value: '${formatMinutes(draft.start)} – ${formatMinutes(draft.end)}'),
-          _Row(label: l10n.checkoutDuration, value: formatDuration(l10n, draft.minutes)),
+          DetailRow(label: l10n.checkoutStudio, value: studio.name),
+          DetailRow(label: l10n.checkoutDate, value: ViennaTime.formatLongWeekdayDate(draft.day.noon)),
+          DetailRow(label: l10n.checkoutTime, value: '${formatMinutes(draft.start)} – ${formatMinutes(draft.end)}'),
+          DetailRow(label: l10n.checkoutDuration, value: formatDuration(l10n, draft.minutes)),
           if (baseCents > 0) ...[
             const Divider(height: BcubeSpacing.lg, color: BcubeColors.fieldStroke),
             if (voucher != null)
-              _Row(label: l10n.checkoutDiscount(voucher.code), value: '−${formatEuro(voucher.discountAmountCents)}'),
-            _Row(
+              DetailRow(
+                label: l10n.checkoutDiscount(voucher.code),
+                value: '−${formatEuro(voucher.discountAmountCents)}',
+              ),
+            DetailRow(
               label: l10n.checkoutTotal,
               value: formatEuro(voucher?.finalAmountCents ?? baseCents),
               emphasized: true,
@@ -169,32 +175,6 @@ class _Summary extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.emphasized = false});
-
-  final String label;
-  final String value;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(width: 96, child: Text(label, style: BcubeTextStyles.caption)),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: emphasized ? BcubeTextStyles.headline.copyWith(color: BcubeColors.accent) : BcubeTextStyles.body,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Code field plus the user's own vouchers as chips (web: booking payment step).

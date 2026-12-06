@@ -27,8 +27,8 @@ class BookingRepository {
   /// Books [studio] on [date] from [startMinutes] to [endMinutes] (Vienna wall clock).
   ///
   /// Returns the booking and the backend message (`"<Studio> erfolgreich gebucht"`). The booking
-  /// is CONFIRMED when nothing is owed; otherwise PENDING with [BookingDetails.clientSecret].
-  Future<({BookingDetails booking, String message})> createBooking({
+  /// is CONFIRMED when nothing is owed; otherwise PENDING with [Booking.clientSecret].
+  Future<({Booking booking, String message})> createBooking({
     required User user,
     required Studio studio,
     required CalendarDate date,
@@ -49,14 +49,24 @@ class BookingRepository {
         'endTime': formatMinutes(endMinutes),
         if (voucherCode != null && voucherCode.trim().isNotEmpty) 'voucherCode': voucherCode.trim(),
       },
-      decode: (data) => BookingDetails.fromJson(asJsonMap(data)),
+      decode: (data) => Booking.fromJson(asJsonMap(data)),
     );
     return (booking: envelope.data, message: envelope.message);
   }
 
+  /// The bookings of [userId], latest appointment first, a page at a time.
+  Future<PageResponse<Booking>> getUserBookingsPage({required int userId, required int page, int size = 10}) async {
+    final envelope = await _api.get(
+      '/api/bookings/user/$userId',
+      query: {'page': page, 'size': size, 'sortBy': 'startTime', 'sortDirection': 'desc'},
+      decode: (data) => PageResponse.fromJson(data, Booking.fromJson),
+    );
+    return envelope.data;
+  }
+
   /// One booking of the signed-in user (or any, for admins).
-  Future<BookingDetails> getBooking(int id) async {
-    final envelope = await _api.get('/api/bookings/$id', decode: (data) => BookingDetails.fromJson(asJsonMap(data)));
+  Future<Booking> getBooking(int id) async {
+    final envelope = await _api.get('/api/bookings/$id', decode: (data) => Booking.fromJson(asJsonMap(data)));
     return envelope.data;
   }
 
