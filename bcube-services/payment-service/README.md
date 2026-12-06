@@ -36,6 +36,31 @@ cd bcube-services && docker compose up -d      # databases
 OpenAPI: `http://localhost:8085/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
 Health: `/actuator/health`. Every response carries an `X-Request-Id` that also appears in the logs.
 
+## Stripe webhooks locally
+
+Paid bookings are only confirmed through Stripe's webhook (`payment_intent.succeeded` /
+`payment_intent.payment_failed`); without it they stay `PENDING`. Locally the Stripe CLI
+(`brew install stripe/stripe-cli/stripe`) forwards them with `./stripe-listen.sh`:
+
+- **IntelliJ:** the shared run configuration **Stripe webhooks** (`bcube-services/.run/`) runs the
+  script; add it to your compound with the services (Run → Edit Configurations → the compound →
+  +). Stopping the compound stops the CLI.
+- **Docker stack:** `./stripe-listen.sh --docker` (forwards through the frontend on `:4200`).
+
+Once per machine: put the CLI's signing secret into `.env` as `STRIPE_WEBHOOK_SECRET` and restart
+the service. It stays the same for your machine and Stripe account; the script warns when they
+differ.
+
+```bash
+stripe listen --api-key "$(grep ^STRIPE_SECRET_KEY= .env | cut -d= -f2-)" --print-secret
+```
+
+The script only runs with a test key (`sk_test_...`). Started from the IDE, the service reads this
+`.env` itself (`spring.config.import` in `application.properties`). A payment-service in the IDE
+takes host port 8085 even while the Docker one runs; a `400` "Ungültige Webhook-Signatur" means
+the instance that answered has a different secret. Test card: `4242 4242 4242 4242`, any future
+date, any CVC.
+
 ## Test
 
 ```bash
