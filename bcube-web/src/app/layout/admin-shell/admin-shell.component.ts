@@ -83,6 +83,24 @@ export class AdminShellComponent implements OnInit {
         styleClass: this.isRouteActive(['bookings', 'booking-details', 'booking-confirmation']) ? 'p-menuitem-link-active' : ''
       },
       {
+        label: 'Kalender',
+        icon: 'pi pi-fw pi-calendar',
+        routerLink: 'calendar',
+        styleClass: this.isRouteActive(['calendar']) ? 'p-menuitem-link-active' : ''
+      },
+      {
+        label: 'Gutscheine',
+        icon: 'pi pi-fw pi-ticket',
+        routerLink: 'vouchers',
+        styleClass: this.isRouteActive(['vouchers']) ? 'p-menuitem-link-active' : ''
+      },
+      {
+        label: 'Profil',
+        icon: 'pi pi-fw pi-user',
+        routerLink: 'profile',
+        styleClass: this.isRouteActive(['profile', 'payment-history']) ? 'p-menuitem-link-active' : ''
+      },
+      {
         label: 'Schlösser',
         icon: 'pi pi-fw pi-lock'
       },

@@ -10,4 +10,9 @@ export interface UpdateStudioRequest {
     image: number[];
     images: number[][];
     hourlyRateCents: number;
+    /** Only when the admin placed the pin; otherwise the address is geocoded. */
+    latitude?: number;
+    longitude?: number;
+    /** "Buchbar". */
+    isActive?: boolean;
 }

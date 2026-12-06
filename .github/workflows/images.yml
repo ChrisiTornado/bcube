@@ -51,6 +51,7 @@ jobs:
             adminStudioApiUrl: '/api/admin/studios',
             accessApiUrl: '/api/access',
             paymentApiUrl: '/api/payments',
+            adminPaymentApiUrl: '/api/admin/payments',
             stripePublishableKey: '$STRIPE_PUBLISHABLE_KEY',
             mapboxToken: '$MAPBOX_TOKEN'
           };

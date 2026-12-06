@@ -26,3 +26,18 @@
 .image-count-complete {
   color: var(--bcube-orange);
 }
+
+.active-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.active-switch input {
+  margin-top: 0.3rem;
+}
+
+.active-switch small {
+  color: #6b7280;
+}

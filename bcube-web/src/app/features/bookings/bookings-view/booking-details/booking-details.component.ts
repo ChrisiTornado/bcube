@@ -17,6 +17,7 @@ import { getDashboardPath } from '@shared/util/dashboard-path.util';
 import { PaymentService } from '@features/payments/payment.service';
 import { PaymentResponse } from '@models/responses/payment/payment-response';
 import { finalize } from 'rxjs';
+import { RefundPaymentComponent, refundableCents } from '@features/payments/refund-payment/refund-payment.component';
 
 import { BackButtonComponent } from '@shared/ui/back-button/back-button.component';
 @Component({
@@ -25,7 +26,8 @@ import { BackButtonComponent } from '@shared/ui/back-button/back-button.componen
         CommonModule,
         FormsModule,
         ButtonModule,
-        LoadingSpinnerComponent
+        LoadingSpinnerComponent,
+        RefundPaymentComponent
     ],
     templateUrl: './booking-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -46,6 +48,11 @@ export class BookingDetailsComponent implements OnInit {
 
   payment: PaymentResponse | null = null;
   downloadingInvoice = false;
+
+  /** Admins can refund part of a paid booking without cancelling it (as in the app). */
+  get canRefund(): boolean {
+    return !this.isUser && !!this.payment && refundableCents(this.payment) > 0;
+  }
 
   getStatusLabel(status: string): string {
     return getBookingStatusLabel(status);

@@ -104,3 +104,17 @@
     </div>
   }
 </div>
+<div class="mb-4">
+  <app-studio-pin-picker [form]="form" [editing]="editing"></app-studio-pin-picker>
+</div>
+@if (editing) {
+  <div class="mb-4">
+    <label class="active-switch">
+      <input type="checkbox" [formControl]="isActive">
+      <span>
+        <span class="text-900 font-medium">Buchbar</span><br>
+        <small>Aus: Der Cube ist für Kund:innen ausgeblendet und kann nicht gebucht werden. Bestehende Buchungen bleiben.</small>
+      </span>
+    </label>
+  </div>
+}

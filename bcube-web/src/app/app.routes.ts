@@ -83,6 +83,15 @@ export const routes: Routes = [
             {
                 path: 'payment-history',
                 loadComponent: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent)
+            },
+            {
+                // A customer's payments (from the users list), like the app's admin user details.
+                path: 'users/:userId/payments',
+                loadComponent: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent)
+            },
+            {
+                path: 'vouchers',
+                loadComponent: () => import('@features/vouchers/vouchers-view/vouchers-view.component').then(m => m.VouchersViewComponent)
             }
         ]
     },

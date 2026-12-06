@@ -15,7 +15,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.util';
-import { buildStudioForm } from '@features/studios/shared/studio-form.util';
+import { buildStudioForm, studioPositionFields } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
 import { RulesService } from '@core/services/rules.service';
@@ -61,7 +61,11 @@ openDialog() {
     plz: this.studio.plz,
     street: this.studio.street,
     hourlyRate: this.studio.hourlyRateCents / 100,
-    images: this.getExistingGallery()
+    images: this.getExistingGallery(),
+    latitude: this.studio.latitude ?? null,
+    longitude: this.studio.longitude ?? null,
+    pinMoved: false,
+    isActive: this.studio.isActive
   });
 }
 
@@ -87,7 +91,8 @@ submit() {
       street: this.street.value,
       image: galleryBytes[0] ?? [],
       images: galleryBytes,
-      hourlyRateCents: Math.round(this.hourlyRate.value * 100)
+      hourlyRateCents: Math.round(this.hourlyRate.value * 100),
+      ...studioPositionFields(this.createForm, true)
     };
 
     this.studioService.update(payload)

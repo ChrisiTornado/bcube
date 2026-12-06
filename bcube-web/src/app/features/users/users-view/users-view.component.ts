@@ -13,9 +13,10 @@ import { CommonModule } from '@angular/common';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 
 import { PagerComponent } from '@shared/ui/pager/pager.component';
+import { RouterLink } from '@angular/router';
 @Component({
     selector: 'app-users-view',
-    imports: [PagerComponent, 
+    imports: [PagerComponent, RouterLink, 
         CommonModule,
         LoadingSpinnerComponent,
         TableModule,

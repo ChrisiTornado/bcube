@@ -1,0 +1,16 @@
+.refund-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.refund-amount {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.refund-hint {
+  color: var(--text-secondary, #6b7280);
+  font-size: 0.875rem;
+}

@@ -3,6 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import localeDeAt from '@angular/common/locales/de-AT';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { PaymentHistoryViewComponent } from './payment-history-view.component';
 import { AuthService } from '@core/services/auth.service';
 import { PaymentService } from '@features/payments/payment.service';
@@ -34,7 +35,7 @@ describe('PaymentHistoryViewComponent', () => {
     last: true
   };
 
-  function setup(): void {
+  function setup(params: Record<string, string> = {}): void {
     authService = jasmine.createSpyObj('AuthService', ['getUser']);
     authService.getUser.and.returnValue({ id: 1, firstName: 'Test', lastName: 'User', email: 't@e.com', phone: '', role: 'USER' });
 
@@ -46,6 +47,7 @@ describe('PaymentHistoryViewComponent', () => {
       providers: [
         { provide: AuthService, useValue: authService },
         { provide: PaymentService, useValue: paymentService },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(params) } } },
         MessageService
       ]
     }).compileComponents();
@@ -61,6 +63,14 @@ describe('PaymentHistoryViewComponent', () => {
     expect(component.payments.length).toBe(1);
     expect(component.totalPages).toBe(1);
     expect(paymentService.getHistory).toHaveBeenCalledWith(1, 0, 10);
+  });
+
+  it('shows a customer\'s payments when opened from the users list (admin)', () => {
+    setup({ userId: '7' });
+    fixture.detectChanges();
+
+    expect(paymentService.getHistory).toHaveBeenCalledWith(7, 0, 10);
+    expect(component.title).toBe('Zahlungen von Kunde #7');
   });
 
   it('formats cents as a EUR currency string', () => {

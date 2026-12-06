@@ -14,6 +14,7 @@ export const environment = {
   adminStudioApiUrl: '',      // e.g. '/api/admin/studios'
   accessApiUrl: '',           // e.g. '/api/access'
   paymentApiUrl: '',          // e.g. '/api/payments'
+  adminPaymentApiUrl: '',     // e.g. '/api/admin/payments'
   stripePublishableKey: '',   // Stripe publishable key (pk_test_... / pk_live_...)
   mapboxToken: ''                   // Mapbox public access token (pk.ey...)
 };

@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
@@ -33,23 +33,41 @@ export class PaymentHistoryViewComponent implements OnInit {
   totalPages = 0;
   downloadingInvoiceId: number | null = null;
 
+  /** Set when an admin looks at a customer's payments (users/:userId/payments); else the own. */
+  customerId: number | null = null;
+  /** The customer's name, handed over by the users list (the route only has the id). */
+  customerName: string | null = null;
+
   constructor(
     private paymentService: PaymentService,
     private authService: AuthService,
     private messageService: MessageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    const param = this.route.snapshot.paramMap.get('userId');
+    this.customerId = param ? Number(param) : null;
+    this.customerName = history.state?.userName ?? null;
     this.loadPage(0);
   }
 
+  get title(): string {
+    if (this.customerId === null) return 'Zahlungsverlauf';
+    return this.customerName ? `Zahlungen von ${this.customerName}` : `Zahlungen von Kunde #${this.customerId}`;
+  }
+
   goBack(): void {
-    this.router.navigate([getDashboardPath(this.authService.isAdmin(), 'profile')]);
+    if (this.customerId !== null) {
+      this.router.navigate([getDashboardPath(true, 'users')]);
+    } else {
+      this.router.navigate([getDashboardPath(this.authService.isAdmin(), 'profile')]);
+    }
   }
 
   loadPage(page: number): void {
-    const userId = this.authService.getUser()?.id;
+    const userId = this.customerId ?? this.authService.getUser()?.id;
     if (!userId) return;
 
     this.loading = true;

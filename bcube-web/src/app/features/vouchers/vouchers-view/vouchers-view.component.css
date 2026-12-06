@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.voucher-code {
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.voucher-tag,
+.voucher-status {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #f3f4f6;
+}
+
+.voucher-status {
+  margin-left: 0;
+}
+
+.voucher-status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.voucher-status-inactive {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.voucher-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.voucher-form label,
+.voucher-label {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.voucher-form small {
+  color: #6b7280;
+}
+
+.voucher-form small.p-error {
+  color: #dc2626;
+}
+
+.voucher-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.voucher-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-weight: 400 !important;
+}
+
+.voucher-check input {
+  margin-top: 0.25rem;
+}

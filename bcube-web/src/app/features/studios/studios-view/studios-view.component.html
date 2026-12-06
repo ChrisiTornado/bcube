@@ -61,6 +61,9 @@
                 </div>
               }
               <span class="studio-badge">Bcube Spot</span>
+              @if (isAdmin && !studio.isActive) {
+                <span class="studio-badge" style="left: auto; right: 1rem; background: #4b5563" title="Für Kund:innen ausgeblendet, nicht buchbar">Inaktiv</span>
+              }
             </div>
             <div class="studio-copy">
               <div class="studio-heading">

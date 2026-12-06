@@ -1,3 +1,4 @@
+import { StudioPinPickerComponent } from '@features/studios/shared/studio-pin-picker/studio-pin-picker.component';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,7 +10,7 @@ import { RulesService } from '@core/services/rules.service';
 
 @Component({
   selector: 'app-studio-form-fields',
-  imports: [ReactiveFormsModule, InputTextModule, TextareaModule, InputNumberModule, StudioImagePickerComponent],
+  imports: [StudioPinPickerComponent, ReactiveFormsModule, InputTextModule, TextareaModule, InputNumberModule, StudioImagePickerComponent],
   templateUrl: './studio-form-fields.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './studio-form-fields.component.css'
@@ -22,6 +23,8 @@ export class StudioFormFieldsComponent {
   @Input() submitted = false;
   @Input() pickedImages: PickedImage[] = [];
   @Input() showImageError = false;
+  /** Editing an existing cube: shows the "Buchbar" switch. */
+  @Input() editing = false;
   @Output() imagesChange = new EventEmitter<PickedImage[]>();
 
   get name() { return this.form.get('name') as FormControl; }
@@ -33,4 +36,5 @@ export class StudioFormFieldsComponent {
   get smartlockId() { return this.form.get('smartlockId') as FormControl; }
   get hourlyRate() { return this.form.get('hourlyRate') as FormControl; }
   get images() { return this.form.get('images')!; }
+  get isActive() { return this.form.get('isActive') as FormControl; }
 }

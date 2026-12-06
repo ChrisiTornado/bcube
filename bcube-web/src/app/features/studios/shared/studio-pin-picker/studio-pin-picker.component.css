@@ -1,0 +1,28 @@
+.pin-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pin-map {
+  height: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+}
+
+.pin-hint,
+.pin-status small {
+  color: #6b7280;
+}
+
+.pin-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pin-open {
+  align-self: flex-start;
+}

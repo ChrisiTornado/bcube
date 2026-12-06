@@ -14,7 +14,7 @@ import { DialogModule } from 'primeng/dialog';
 import { AuthService } from '@core/services/auth.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.util';
-import { buildStudioForm } from '@features/studios/shared/studio-form.util';
+import { buildStudioForm, studioPositionFields } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
 import { RulesService } from '@core/services/rules.service';
@@ -95,7 +95,8 @@ export class CreateStudioComponent implements OnInit{
         street: this.street.value,
         image: imageBytes[0] ?? [],
         images: imageBytes,
-        hourlyRateCents: Math.round(this.hourlyRate.value * 100)
+        hourlyRateCents: Math.round(this.hourlyRate.value * 100),
+        ...studioPositionFields(this.createForm, false)
       };
 
       this.studioService.create(payload)

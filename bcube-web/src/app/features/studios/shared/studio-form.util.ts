@@ -28,6 +28,25 @@ export function buildStudioForm(fb: FormBuilder, imageCount: number, studio?: St
     images: [
       studio ? (studio.imageGalleryBase64 ?? [studio.imageBase64]) : null,
       exactImageCountValidator(imageCount)
-    ]
+    ],
+    // The map pin. Sent only when the admin placed it (pinMoved); otherwise studio-service
+    // geocodes the address (new cube, or changed address) or keeps the position.
+    latitude: [studio?.latitude ?? null],
+    longitude: [studio?.longitude ?? null],
+    pinMoved: [false],
+    // "Buchbar": off hides the cube from customers and stops new bookings. Only when editing.
+    isActive: [studio?.isActive ?? true]
   });
+}
+
+/** The form's position and bookable state as request fields (same rules as the app). */
+export function studioPositionFields(form: FormGroup, editing: boolean): { latitude?: number; longitude?: number; isActive?: boolean } {
+  const value = form.value;
+  const fields: { latitude?: number; longitude?: number; isActive?: boolean } = {};
+  if (value.pinMoved && value.latitude != null && value.longitude != null) {
+    fields.latitude = value.latitude;
+    fields.longitude = value.longitude;
+  }
+  if (editing) fields.isActive = !!value.isActive;
+  return fields;
 }

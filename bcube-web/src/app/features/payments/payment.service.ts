@@ -46,6 +46,14 @@ export class PaymentService {
       .pipe(map(() => undefined));
   }
 
+  /** Admin: refunds [percent] of what was paid. Refunds add up; payment-service caps them at
+   *  what is left, and the booking stays as it is. */
+  refund(bookingId: number, percent: number): Observable<PaymentResponse> {
+    return this.http
+      .post<ApiResponse<PaymentResponse>>(`${environment.paymentApiUrl}/${bookingId}/refund`, { refundPercentage: percent })
+      .pipe(map(res => res.data));
+  }
+
   downloadInvoice(paymentId: number): Observable<Blob> {
     return this.http.get(`${environment.paymentApiUrl}/${paymentId}/invoice`, { responseType: 'blob' });
   }
