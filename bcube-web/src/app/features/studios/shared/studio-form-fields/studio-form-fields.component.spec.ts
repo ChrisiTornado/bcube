@@ -56,11 +56,11 @@ describe('StudioFormFieldsComponent', () => {
     component.submitted = true;
     component.showImageError = false;
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('Mindestens ein Cubebild ist erforderlich');
+    expect(fixture.nativeElement.textContent).not.toContain('Es müssen genau 5 Cubebilder ausgewählt werden');
 
     component.showImageError = true;
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Mindestens ein Cubebild ist erforderlich');
+    expect(fixture.nativeElement.textContent).toContain('Es müssen genau 5 Cubebilder ausgewählt werden');
   });
 
   it('emits imagesChange when the image picker reports new images', () => {

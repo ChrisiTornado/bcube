@@ -26,11 +26,11 @@ describe('StudioGalleryComponent', () => {
       expect(component.galleryImages).toEqual([]);
     });
 
-    it('pads the studio gallery up to 5 images with fallback previews', () => {
+    it('shows only the uploaded images, never padded with stock photos', () => {
       component.studio = { id: 1, imageGalleryBase64: ['abc123'] } as Studio;
 
       const images = component.galleryImages;
-      expect(images.length).toBe(5);
+      expect(images.length).toBe(1);
       expect(images[0]).toBe('data:image/jpeg;base64,abc123');
     });
 
@@ -44,23 +44,24 @@ describe('StudioGalleryComponent', () => {
       expect(component.galleryImages[0]).toBe('data:image/jpeg;base64,solo123');
     });
 
-    it('truncates to at most 5 images when the studio already has enough', () => {
+    it('shows a featured image and at most 4 more, even when more are stored', () => {
       component.studio = {
         id: 1,
         imageGalleryBase64: ['a', 'b', 'c', 'd', 'e', 'f']
       } as Studio;
 
-      expect(component.galleryImages.length).toBe(5);
+      expect(component.featuredGalleryImage).toBe('data:image/jpeg;base64,a');
+      expect(component.secondaryGalleryImages.length).toBe(4);
     });
   });
 
   describe('featuredGalleryImage / secondaryGalleryImages', () => {
-    it('splits the gallery into a featured first image and up to 4 secondary images', () => {
+    it('splits the gallery into the featured first image and the rest', () => {
       component.studio = { id: 1, imageGalleryBase64: ['a', 'b', 'c'] } as Studio;
 
       expect(component.featuredGalleryImage).toBe(component.galleryImages[0]);
       expect(component.secondaryGalleryImages).toEqual(component.galleryImages.slice(1, 5));
-      expect(component.secondaryGalleryImages.length).toBe(4);
+      expect(component.secondaryGalleryImages.length).toBe(2);
     });
   });
 

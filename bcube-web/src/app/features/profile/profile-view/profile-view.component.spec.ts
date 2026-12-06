@@ -30,7 +30,7 @@ describe('ProfileViewComponent', () => {
     authService.isAuthenticated.and.returnValue(true);
     authService.persistUserUpdate.and.callFake((patch: Partial<User>) => user ? { ...user, ...patch } : null);
 
-    userService = jasmine.createSpyObj('UserService', ['getById', 'updateUser', 'deleteUser']);
+    userService = jasmine.createSpyObj('UserService', ['getById', 'updateUser', 'deleteOwnAccount']);
     userService.getById.and.returnValue(of(user ?? ({} as User)));
 
     router = jasmine.createSpyObj('Router', ['navigate'], { url: '/profile' });
@@ -158,14 +158,14 @@ describe('ProfileViewComponent', () => {
     it('deletes the account, shows a success toast and logs out on confirm', () => {
       setup();
       fixture.detectChanges();
-      userService.deleteUser.and.returnValue(of({ message: 'ok', data: 1 } as any));
+      userService.deleteOwnAccount.and.returnValue(of({ message: 'ok', data: undefined } as any));
       const confirmSpy = spyOn(confirmationService, 'confirm').and.callFake((c: any) => c.accept());
       const addSpy = spyOn(messageService, 'add');
 
       component.openDeleteAccountDialog();
 
       expect(confirmSpy).toHaveBeenCalled();
-      expect(userService.deleteUser).toHaveBeenCalledWith(1);
+      expect(userService.deleteOwnAccount).toHaveBeenCalled();
       expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
       expect(authService.logout).toHaveBeenCalled();
     });
@@ -173,7 +173,7 @@ describe('ProfileViewComponent', () => {
     it('shows an error toast when account deletion fails', () => {
       setup();
       fixture.detectChanges();
-      userService.deleteUser.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      userService.deleteOwnAccount.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
       spyOn(confirmationService, 'confirm').and.callFake((c: any) => c.accept());
       const addSpy = spyOn(messageService, 'add');
 

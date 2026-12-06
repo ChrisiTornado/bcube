@@ -137,10 +137,11 @@ describe('AuthService', () => {
     });
 
     it('posts to the change-password endpoint', () => {
-      service.changePassword({ email: 'user@example.com', password: 'newpass' }).subscribe();
+      service.changePassword({ email: 'user@example.com', resetToken: 'reset-token', password: 'newpass' }).subscribe();
 
       const req = httpMock.expectOne(environment.authUrl + '/change-password');
       expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ email: 'user@example.com', resetToken: 'reset-token', password: 'newpass' });
       req.flush({ message: 'ok', data: { success: true } });
     });
   });
