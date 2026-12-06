@@ -49,7 +49,7 @@ bcube
 ├── bcube-web
 │   └── Angular SPA
 ├── bcube-app
-│   └── Flutter app for iOS + Android (replaces bcube-ios, see docs/flutter-migration-strategy.md)
+│   └── Flutter app for iOS + Android (see docs/flutter-migration-strategy.md)
 ├── bcube-services
 │   ├── pom.xml                (parent: Spring Boot/Java versions, builds every module)
 │   ├── libs

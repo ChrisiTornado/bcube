@@ -1,7 +1,7 @@
 # bcube app (Flutter)
 
-The bcube mobile app for iOS and Android, with user and admin screens, in German. It replaces the
-SwiftUI app in `bcube-ios/`. The plan and the phases are in
+The bcube mobile app for iOS and Android, with user and admin screens, in German. It replaced the
+earlier SwiftUI app (`bcube-ios/`, removed; it is in the git history). The plan and the phases are in
 [`docs/flutter-migration-strategy.md`](../docs/flutter-migration-strategy.md).
 
 | | iOS | Android |
