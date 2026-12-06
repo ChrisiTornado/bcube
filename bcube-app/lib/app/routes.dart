@@ -50,6 +50,8 @@ abstract final class AppRoutes {
   static const adminSettings = '/admin/settings';
 
   static String adminBookingDetail(int id) => '$adminBookings/$id';
+  static String adminStudioDetail(int id) => '$adminStudios/$id';
+  static const adminStudioNew = '$adminStudios/new';
   static String adminUserDetail(int id) => '$adminUsers/$id';
   static String adminUserPayments(int id) => '$adminUsers/$id/payments';
   static const adminVouchers = '$adminSettings/vouchers';

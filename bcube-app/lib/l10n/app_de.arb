@@ -8,8 +8,6 @@
   "tabSettings": "Einstellungen",
   "tabAdminStudios": "Studios",
   "tabUsers": "Nutzer",
-  "comingSoonTitle": "Bald verfügbar",
-  "comingSoonMessage": "Dieser Bereich wird gerade gebaut.",
   "loadingSession": "Sitzung wird geladen …",
   "loading": "Wird geladen …",
   "retry": "Erneut versuchen",
@@ -506,5 +504,87 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminStudioNew": "Neuer Cube",
+  "adminStudioTitle": "Cube bearbeiten",
+  "adminStudioLoading": "Cube wird geladen …",
+  "adminStudioSmartlock": "Smartlock-ID",
+  "adminStudioName": "Name",
+  "adminStudioDescription": "Beschreibung",
+  "adminStudioStreet": "Straße",
+  "adminStudioPlz": "Postleitzahl",
+  "adminStudioCity": "Stadt",
+  "adminStudioCountry": "Land",
+  "adminStudioRate": "Preis pro Stunde in €",
+  "adminStudioAddress": "Adresse",
+  "adminStudioCoordinates": "Koordinaten: {lat}, {lon}",
+  "@adminStudioCoordinates": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lon": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStudioCoordinatesHint": "Werden beim Speichern aus der Adresse bestimmt.",
+  "adminStudioImages": "Bilder",
+  "adminStudioImagesHint": "Genau {count} Bilder; das erste ist das Vorschaubild.",
+  "@adminStudioImagesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStudioImagesCount": "{current} von {count}",
+  "@adminStudioImagesCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStudioImagesAdd": "Bilder hinzufügen",
+  "adminStudioImageRemove": "Bild entfernen",
+  "adminStudioImageLeft": "Nach vorne",
+  "adminStudioImagesMissing": "Bitte genau {count} Bilder auswählen.",
+  "@adminStudioImagesMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStudioImagesFailed": "Die Bilder konnten nicht gelesen werden.",
+  "adminStudioCreate": "Cube anlegen",
+  "adminStudioCreated": "Cube angelegt.",
+  "adminStudioSaved": "Cube gespeichert.",
+  "adminStudioInactive": "Inaktiv",
+  "adminStudioDelete": "Cube löschen",
+  "adminStudioDeleteTitle": "Cube löschen?",
+  "adminStudioDeleteMessage": "{name} wird endgültig gelöscht. Alle Buchungen dieses Cubes werden storniert, bezahlte erstattet und die Zugangscodes widerrufen.",
+  "@adminStudioDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStudioDeleted": "Cube gelöscht.",
+  "validationRequiredField": "Bitte ausfüllen.",
+  "validationMaxLength": "Höchstens {max} Zeichen.",
+  "@validationMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "validationPlz": "Bitte eine gültige Postleitzahl eingeben.",
+  "validationWholeNumber": "Bitte eine ganze Zahl eingeben."
 }

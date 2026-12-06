@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../app/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_value_view.dart';
+import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/screens.dart';
 import '../../../shared/widgets/states.dart';
 import '../application/studio_providers.dart';
@@ -13,7 +14,10 @@ import 'widgets/studio_card.dart';
 
 /// "Cubes" tab: the bookable studios, a page at a time.
 class StudiosScreen extends ConsumerWidget {
-  const StudiosScreen({super.key});
+  const StudiosScreen({super.key, this.admin = false});
+
+  /// Admin "Cubes" tab: a button for a new cube; a card opens the cube's edit screen.
+  final bool admin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,11 +36,23 @@ class StudiosScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
             children: [
+              if (admin) ...[
+                BcubePrimaryButton(
+                  label: l10n.adminStudioNew,
+                  icon: Icons.add_rounded,
+                  onPressed: () => context.go(AppRoutes.adminStudioNew),
+                ),
+                const SizedBox(height: BcubeSpacing.md),
+              ],
               if (page.content.isEmpty)
                 EmptyStateCard(title: l10n.studiosEmptyTitle, message: l10n.studiosEmptyMessage)
               else
                 for (final studio in page.content) ...[
-                  StudioCard(studio: studio, onTap: () => context.go(AppRoutes.studioDetail(studio.id))),
+                  StudioCard(
+                    studio: studio,
+                    onTap: () =>
+                        context.go(admin ? AppRoutes.adminStudioDetail(studio.id) : AppRoutes.studioDetail(studio.id)),
+                  ),
                   const SizedBox(height: BcubeSpacing.md),
                 ],
               PaginationFooter(

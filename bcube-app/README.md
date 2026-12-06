@@ -86,6 +86,7 @@ fvm flutter analyze
 fvm flutter test
 fvm flutter test integration_test -d <device-id> --dart-define-from-file=env/dev.json  # on a device, see integration_test/README.md
 tool/format.sh               # 120 columns; skips generated files (build_runner writes them at 80)
+tool/check_admin_forbidden.sh  # local stack running: a USER token gets 403 on every admin call
 ```
 
 ## Structure

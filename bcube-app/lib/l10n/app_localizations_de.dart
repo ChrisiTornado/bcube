@@ -34,12 +34,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabUsers => 'Nutzer';
 
   @override
-  String get comingSoonTitle => 'Bald verfügbar';
-
-  @override
-  String get comingSoonMessage => 'Dieser Bereich wird gerade gebaut.';
-
-  @override
   String get loadingSession => 'Sitzung wird geladen …';
 
   @override
@@ -953,4 +947,118 @@ class AppLocalizationsDe extends AppLocalizations {
   String adminUserPaymentsTitle(String name) {
     return 'Zahlungen von $name';
   }
+
+  @override
+  String get adminStudioNew => 'Neuer Cube';
+
+  @override
+  String get adminStudioTitle => 'Cube bearbeiten';
+
+  @override
+  String get adminStudioLoading => 'Cube wird geladen …';
+
+  @override
+  String get adminStudioSmartlock => 'Smartlock-ID';
+
+  @override
+  String get adminStudioName => 'Name';
+
+  @override
+  String get adminStudioDescription => 'Beschreibung';
+
+  @override
+  String get adminStudioStreet => 'Straße';
+
+  @override
+  String get adminStudioPlz => 'Postleitzahl';
+
+  @override
+  String get adminStudioCity => 'Stadt';
+
+  @override
+  String get adminStudioCountry => 'Land';
+
+  @override
+  String get adminStudioRate => 'Preis pro Stunde in €';
+
+  @override
+  String get adminStudioAddress => 'Adresse';
+
+  @override
+  String adminStudioCoordinates(String lat, String lon) {
+    return 'Koordinaten: $lat, $lon';
+  }
+
+  @override
+  String get adminStudioCoordinatesHint => 'Werden beim Speichern aus der Adresse bestimmt.';
+
+  @override
+  String get adminStudioImages => 'Bilder';
+
+  @override
+  String adminStudioImagesHint(int count) {
+    return 'Genau $count Bilder; das erste ist das Vorschaubild.';
+  }
+
+  @override
+  String adminStudioImagesCount(int current, int count) {
+    return '$current von $count';
+  }
+
+  @override
+  String get adminStudioImagesAdd => 'Bilder hinzufügen';
+
+  @override
+  String get adminStudioImageRemove => 'Bild entfernen';
+
+  @override
+  String get adminStudioImageLeft => 'Nach vorne';
+
+  @override
+  String adminStudioImagesMissing(int count) {
+    return 'Bitte genau $count Bilder auswählen.';
+  }
+
+  @override
+  String get adminStudioImagesFailed => 'Die Bilder konnten nicht gelesen werden.';
+
+  @override
+  String get adminStudioCreate => 'Cube anlegen';
+
+  @override
+  String get adminStudioCreated => 'Cube angelegt.';
+
+  @override
+  String get adminStudioSaved => 'Cube gespeichert.';
+
+  @override
+  String get adminStudioInactive => 'Inaktiv';
+
+  @override
+  String get adminStudioDelete => 'Cube löschen';
+
+  @override
+  String get adminStudioDeleteTitle => 'Cube löschen?';
+
+  @override
+  String adminStudioDeleteMessage(String name) {
+    return '$name wird endgültig gelöscht. Alle Buchungen dieses Cubes werden storniert, bezahlte erstattet und die Zugangscodes widerrufen.';
+  }
+
+  @override
+  String get adminStudioDeleted => 'Cube gelöscht.';
+
+  @override
+  String get validationRequiredField => 'Bitte ausfüllen.';
+
+  @override
+  String validationMaxLength(int max) {
+    return 'Höchstens $max Zeichen.';
+  }
+
+  @override
+  String get validationPlz => 'Bitte eine gültige Postleitzahl eingeben.';
+
+  @override
+  String get validationWholeNumber => 'Bitte eine ganze Zahl eingeben.';
 }

@@ -92,6 +92,7 @@ class BcubeTextField extends StatelessWidget {
     this.inputFormatters,
     this.enabled = true,
     this.onSubmitted,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -105,9 +106,14 @@ class BcubeTextField extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String>? onSubmitted;
 
+  /// More than 1 for longer text; the field then grows up to this many lines.
+  final int maxLines;
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      minLines: 1,
+      maxLines: maxLines,
       controller: controller,
       enabled: enabled,
       decoration: InputDecoration(labelText: label),

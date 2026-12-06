@@ -99,12 +99,7 @@ final adminBookingsPageProvider = FutureProvider<PageResponse<Booking>>((ref) {
 /// Every user's name, for the admin's user filter (all pages; the user base is small).
 final adminUserNamesProvider = FutureProvider<List<UserName>>((ref) async {
   final repository = ref.watch(adminUserRepositoryProvider);
-  final all = <UserName>[];
-  for (var page = 0; ; page++) {
-    final response = await repository.getUserNamesPage(page: page, size: 100);
-    all.addAll(response.content);
-    if (page >= response.totalPages - 1) break;
-  }
+  final all = await fetchAllPages((page, size) => repository.getUserNamesPage(page: page, size: size), pageSize: 100);
   return all..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
 });
 

@@ -94,24 +94,12 @@ class BookingRepository {
   }
 
   /// Admin: every booking, page by page (the admin calendar).
-  Future<List<Booking>> getEveryBooking() async {
-    final all = <Booking>[];
-    for (var page = 0; ; page++) {
-      final response = await getAllBookingsPage(page: page, size: 100);
-      all.addAll(response.content);
-      if (page >= response.totalPages - 1) return all;
-    }
-  }
+  Future<List<Booking>> getEveryBooking() =>
+      fetchAllPages((page, size) => getAllBookingsPage(page: page, size: size), pageSize: 100);
 
   /// Every booking of [userId], fetched page by page (web: `getAllBookingsByUserId`).
-  Future<List<Booking>> getAllUserBookings(int userId) async {
-    final all = <Booking>[];
-    for (var page = 0; ; page++) {
-      final response = await getUserBookingsPage(userId: userId, page: page, size: 50);
-      all.addAll(response.content);
-      if (page >= response.totalPages - 1) return all;
-    }
-  }
+  Future<List<Booking>> getAllUserBookings(int userId) =>
+      fetchAllPages((page, size) => getUserBookingsPage(userId: userId, page: page, size: size));
 
   /// One booking of the signed-in user (or any, for admins).
   Future<Booking> getBooking(int id) async {

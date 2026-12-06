@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:app/core/admin/admin_studio_repository.dart';
 import 'package:app/core/admin/admin_user_repository.dart';
 import 'package:app/core/admin/admin_voucher_repository.dart';
+import 'package:app/features/admin/studios/application/studio_image_picker.dart';
 import 'package:app/core/bookings/booking_repository.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/payments/payment_repository.dart';
@@ -81,6 +84,8 @@ Future<List<Override>> testOverrides({
   FakeInvoiceSharer? invoiceSharer,
   FakeAdminUserRepository? adminUsers,
   FakeAdminVoucherRepository? adminVouchers,
+  FakeAdminStudioRepository? adminStudios,
+  FakeStudioImagePicker? imagePicker,
   DateTime? now,
   bool installed = true,
 }) async {
@@ -98,6 +103,8 @@ Future<List<Override>> testOverrides({
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
     adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
     adminVoucherRepositoryProvider.overrideWithValue(adminVouchers ?? FakeAdminVoucherRepository()),
+    if (adminStudios != null) adminStudioRepositoryProvider.overrideWithValue(adminStudios),
+    studioImagePickerProvider.overrideWithValue(imagePicker ?? FakeStudioImagePicker()),
     // No real waiting between confirmation lookups.
     confirmationPollingProvider.overrideWithValue((interval: Duration.zero, attempts: 8)),
     if (now != null) clockProvider.overrideWithValue(() => now),
@@ -108,7 +115,7 @@ Future<List<Override>> testOverrides({
 
 /// Studios from a list, [pageSize] per page.
 class FakeStudioRepository implements StudioRepository {
-  FakeStudioRepository([this.studios = const [], this.pageSize = 10]);
+  FakeStudioRepository([List<Studio> studios = const [], this.pageSize = 10]) : studios = [...studios];
 
   final List<Studio> studios;
   final int pageSize;
@@ -507,5 +514,76 @@ class FakeAdminVoucherRepository implements AdminVoucherRepository {
       requiresCardVerification: old.requiresCardVerification,
       active: false,
     );
+  }
+}
+
+/// A valid 1×1 PNG, so picked images can be shown.
+final testPng = Uint8List.fromList(
+  base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),
+);
+
+/// Hands out [testPng] images, as many as asked for (or [count] when set).
+class FakeStudioImagePicker implements StudioImagePicker {
+  FakeStudioImagePicker([this.count]);
+
+  final int? count;
+  final List<int> limits = [];
+
+  @override
+  Future<List<Uint8List>> pick({required int limit}) async {
+    limits.add(limit);
+    return List.filled(count ?? limit, testPng);
+  }
+}
+
+/// `/api/admin/studios` against a [FakeStudioRepository], so lists show the changes.
+class FakeAdminStudioRepository implements AdminStudioRepository {
+  FakeAdminStudioRepository(this.studios);
+
+  final FakeStudioRepository studios;
+  Exception? deleteError;
+  final List<({StudioDraft draft, int imageCount})> created = [];
+  final List<({int id, StudioDraft draft, int? imageCount})> updated = [];
+  final List<int> deleted = [];
+  final List<String> downloaded = [];
+
+  Studio _apply(int id, StudioDraft draft, Studio? old) => (old ?? Studio(id: id, name: draft.name)).copyWith(
+    smartlockId: draft.smartlockId,
+    name: draft.name,
+    description: draft.description,
+    street: draft.street,
+    plz: draft.plz,
+    city: draft.city,
+    country: draft.country,
+    hourlyRateCents: draft.hourlyRateCents,
+  );
+
+  @override
+  Future<Studio> createStudio(StudioDraft draft, List<Uint8List> images) async {
+    created.add((draft: draft, imageCount: images.length));
+    final studio = _apply(100 + created.length, draft, null);
+    studios.studios.add(studio);
+    return studio;
+  }
+
+  @override
+  Future<Studio> updateStudio(int id, StudioDraft draft, {List<Uint8List>? images}) async {
+    updated.add((id: id, draft: draft, imageCount: images?.length));
+    final index = studios.studios.indexWhere((studio) => studio.id == id);
+    return studios.studios[index] = _apply(id, draft, studios.studios[index]);
+  }
+
+  @override
+  Future<void> deleteStudio(int id) async {
+    final error = deleteError;
+    if (error != null) throw error;
+    deleted.add(id);
+    studios.studios.removeWhere((studio) => studio.id == id);
+  }
+
+  @override
+  Future<Uint8List> downloadImage(String url) async {
+    downloaded.add(url);
+    return testPng;
   }
 }

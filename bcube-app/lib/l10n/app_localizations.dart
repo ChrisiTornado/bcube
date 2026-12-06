@@ -139,18 +139,6 @@ abstract class AppLocalizations {
   /// **'Nutzer'**
   String get tabUsers;
 
-  /// No description provided for @comingSoonTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Bald verfügbar'**
-  String get comingSoonTitle;
-
-  /// No description provided for @comingSoonMessage.
-  ///
-  /// In de, this message translates to:
-  /// **'Dieser Bereich wird gerade gebaut.'**
-  String get comingSoonMessage;
-
   /// No description provided for @loadingSession.
   ///
   /// In de, this message translates to:
@@ -1848,6 +1836,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Zahlungen von {name}'**
   String adminUserPaymentsTitle(String name);
+
+  /// No description provided for @adminStudioNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Cube'**
+  String get adminStudioNew;
+
+  /// No description provided for @adminStudioTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube bearbeiten'**
+  String get adminStudioTitle;
+
+  /// No description provided for @adminStudioLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube wird geladen …'**
+  String get adminStudioLoading;
+
+  /// No description provided for @adminStudioSmartlock.
+  ///
+  /// In de, this message translates to:
+  /// **'Smartlock-ID'**
+  String get adminStudioSmartlock;
+
+  /// No description provided for @adminStudioName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get adminStudioName;
+
+  /// No description provided for @adminStudioDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung'**
+  String get adminStudioDescription;
+
+  /// No description provided for @adminStudioStreet.
+  ///
+  /// In de, this message translates to:
+  /// **'Straße'**
+  String get adminStudioStreet;
+
+  /// No description provided for @adminStudioPlz.
+  ///
+  /// In de, this message translates to:
+  /// **'Postleitzahl'**
+  String get adminStudioPlz;
+
+  /// No description provided for @adminStudioCity.
+  ///
+  /// In de, this message translates to:
+  /// **'Stadt'**
+  String get adminStudioCity;
+
+  /// No description provided for @adminStudioCountry.
+  ///
+  /// In de, this message translates to:
+  /// **'Land'**
+  String get adminStudioCountry;
+
+  /// No description provided for @adminStudioRate.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis pro Stunde in €'**
+  String get adminStudioRate;
+
+  /// No description provided for @adminStudioAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse'**
+  String get adminStudioAddress;
+
+  /// No description provided for @adminStudioCoordinates.
+  ///
+  /// In de, this message translates to:
+  /// **'Koordinaten: {lat}, {lon}'**
+  String adminStudioCoordinates(String lat, String lon);
+
+  /// No description provided for @adminStudioCoordinatesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Werden beim Speichern aus der Adresse bestimmt.'**
+  String get adminStudioCoordinatesHint;
+
+  /// No description provided for @adminStudioImages.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder'**
+  String get adminStudioImages;
+
+  /// No description provided for @adminStudioImagesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Genau {count} Bilder; das erste ist das Vorschaubild.'**
+  String adminStudioImagesHint(int count);
+
+  /// No description provided for @adminStudioImagesCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{current} von {count}'**
+  String adminStudioImagesCount(int current, int count);
+
+  /// No description provided for @adminStudioImagesAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder hinzufügen'**
+  String get adminStudioImagesAdd;
+
+  /// No description provided for @adminStudioImageRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild entfernen'**
+  String get adminStudioImageRemove;
+
+  /// No description provided for @adminStudioImageLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach vorne'**
+  String get adminStudioImageLeft;
+
+  /// No description provided for @adminStudioImagesMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte genau {count} Bilder auswählen.'**
+  String adminStudioImagesMissing(int count);
+
+  /// No description provided for @adminStudioImagesFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Bilder konnten nicht gelesen werden.'**
+  String get adminStudioImagesFailed;
+
+  /// No description provided for @adminStudioCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube anlegen'**
+  String get adminStudioCreate;
+
+  /// No description provided for @adminStudioCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube angelegt.'**
+  String get adminStudioCreated;
+
+  /// No description provided for @adminStudioSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube gespeichert.'**
+  String get adminStudioSaved;
+
+  /// No description provided for @adminStudioInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'Inaktiv'**
+  String get adminStudioInactive;
+
+  /// No description provided for @adminStudioDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube löschen'**
+  String get adminStudioDelete;
+
+  /// No description provided for @adminStudioDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube löschen?'**
+  String get adminStudioDeleteTitle;
+
+  /// No description provided for @adminStudioDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wird endgültig gelöscht. Alle Buchungen dieses Cubes werden storniert, bezahlte erstattet und die Zugangscodes widerrufen.'**
+  String adminStudioDeleteMessage(String name);
+
+  /// No description provided for @adminStudioDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube gelöscht.'**
+  String get adminStudioDeleted;
+
+  /// No description provided for @validationRequiredField.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ausfüllen.'**
+  String get validationRequiredField;
+
+  /// No description provided for @validationMaxLength.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {max} Zeichen.'**
+  String validationMaxLength(int max);
+
+  /// No description provided for @validationPlz.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine gültige Postleitzahl eingeben.'**
+  String get validationPlz;
+
+  /// No description provided for @validationWholeNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl eingeben.'**
+  String get validationWholeNumber;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

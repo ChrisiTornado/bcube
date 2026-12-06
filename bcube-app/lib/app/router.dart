@@ -9,6 +9,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screens.dart';
 import '../features/admin/users/presentation/admin_user_screen.dart';
+import '../features/admin/studios/presentation/admin_studio_screen.dart';
 import '../features/admin/users/presentation/admin_user_payments_screen.dart';
 import '../features/admin/users/presentation/admin_users_screen.dart';
 import '../features/admin/vouchers/presentation/admin_voucher_form_screen.dart';
@@ -17,7 +18,6 @@ import '../features/bookings/presentation/booking_detail_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/map/presentation/map_screen.dart';
-import '../features/placeholder/placeholder_tab_screen.dart';
 import '../features/profile/presentation/change_password_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
@@ -121,12 +121,12 @@ Widget _screenFor(AppTab tab) => switch (tab) {
   AppTab.studios => const StudiosScreen(),
   AppTab.bookings => const BookingsScreen(),
   AppTab.calendar => const CalendarScreen(),
+  AppTab.adminStudios => const StudiosScreen(admin: true),
   AppTab.adminBookings => const BookingsScreen(admin: true),
   AppTab.adminUsers => const AdminUsersScreen(),
   AppTab.adminCalendar => const CalendarScreen(admin: true),
   AppTab.map => const MapScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
-  _ => PlaceholderTabScreen(tab: tab),
 };
 
 /// Screens pushed inside a tab. Paths are relative to the tab (see AppRoutes for the full ones).
@@ -157,6 +157,14 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
     GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
+  ],
+  AppTab.adminStudios => [
+    // Before ':studioId', which would otherwise match "new".
+    GoRoute(path: 'new', builder: (_, _) => const AdminStudioScreen()),
+    GoRoute(
+      path: ':studioId',
+      builder: (_, state) => AdminStudioScreen(studioId: _studioId(state)),
+    ),
   ],
   AppTab.adminUsers => [
     GoRoute(
