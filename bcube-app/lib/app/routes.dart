@@ -49,6 +49,9 @@ abstract final class AppRoutes {
   static const adminCalendar = '/admin/calendar';
   static const adminSettings = '/admin/settings';
 
+  static String adminBookingDetail(int id) => '$adminBookings/$id';
+  static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
+
   /// Reachable without a session: login and everything below it.
   static bool isPublic(String location) => location == login || location.startsWith('$login/');
 

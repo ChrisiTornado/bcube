@@ -70,6 +70,39 @@ class BookingRepository {
     return envelope.data;
   }
 
+  /// Admin: everyone's bookings (only of [userId] / at [studioId] if given), latest appointment
+  /// first.
+  Future<PageResponse<Booking>> getAllBookingsPage({
+    required int page,
+    int size = 10,
+    int? userId,
+    int? studioId,
+  }) async {
+    final envelope = await _api.get(
+      '/api/bookings',
+      query: {
+        'page': page,
+        'size': size,
+        'sortBy': 'startTime',
+        'sortDirection': 'desc',
+        'userId': ?userId,
+        'studioId': ?studioId,
+      },
+      decode: (data) => PageResponse.fromJson(data, Booking.fromJson),
+    );
+    return envelope.data;
+  }
+
+  /// Admin: every booking, page by page (the admin calendar).
+  Future<List<Booking>> getEveryBooking() async {
+    final all = <Booking>[];
+    for (var page = 0; ; page++) {
+      final response = await getAllBookingsPage(page: page, size: 100);
+      all.addAll(response.content);
+      if (page >= response.totalPages - 1) return all;
+    }
+  }
+
   /// Every booking of [userId], fetched page by page (web: `getAllBookingsByUserId`).
   Future<List<Booking>> getAllUserBookings(int userId) async {
     final all = <Booking>[];

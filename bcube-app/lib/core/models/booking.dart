@@ -2,6 +2,7 @@ import '../network/api_envelope.dart';
 import '../time/calendar_date.dart';
 import '../time/vienna_time.dart';
 import 'studio.dart';
+import 'user.dart';
 
 enum BookingStatus {
   confirmed('CONFIRMED'),
@@ -64,6 +65,7 @@ class Booking with BookingTimeRange {
   const Booking({
     required this.id,
     this.studio,
+    this.user,
     required this.date,
     required this.start,
     required this.end,
@@ -77,6 +79,7 @@ class Booking with BookingTimeRange {
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
     id: (json['id'] as num).toInt(),
     studio: json['studio'] == null ? null : Studio.fromJson(asJsonMap(json['studio'])),
+    user: json['user'] == null ? null : User.fromJson(asJsonMap(json['user'])),
     date: parseLocalDate(json['date']),
     start: parseInstant(json['startTime']),
     end: parseInstant(json['endTime']),
@@ -91,6 +94,9 @@ class Booking with BookingTimeRange {
 
   /// Null when the cube has been deleted since.
   final Studio? studio;
+
+  /// Who booked it (admins see it; null when the account was deleted).
+  final User? user;
   @override
   final CalendarDate date;
   @override
@@ -116,6 +122,7 @@ class Booking with BookingTimeRange {
   Booking withStatus(BookingStatus status) => Booking(
     id: id,
     studio: studio,
+    user: user,
     date: date,
     start: start,
     end: end,

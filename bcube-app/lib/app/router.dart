@@ -116,6 +116,8 @@ Widget _screenFor(AppTab tab) => switch (tab) {
   AppTab.studios => const StudiosScreen(),
   AppTab.bookings => const BookingsScreen(),
   AppTab.calendar => const CalendarScreen(),
+  AppTab.adminBookings => const BookingsScreen(admin: true),
+  AppTab.adminCalendar => const CalendarScreen(admin: true),
   AppTab.map => const MapScreen(),
   AppTab.settings || AppTab.adminSettings => const SettingsScreen(),
   _ => PlaceholderTabScreen(tab: tab),
@@ -136,7 +138,7 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
     ),
   ],
   // The calendar opens the same details inside its own tab.
-  AppTab.bookings || AppTab.calendar => [
+  AppTab.bookings || AppTab.calendar || AppTab.adminBookings || AppTab.adminCalendar => [
     GoRoute(
       path: ':bookingId',
       builder: (_, state) => BookingDetailScreen(bookingId: _bookingId(state)),

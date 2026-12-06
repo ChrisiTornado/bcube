@@ -1440,6 +1440,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Keine Buchungen in diesem Cube.'**
   String get bookingsFilteredEmpty;
+
+  /// No description provided for @adminBookingsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Buchungen gefunden.'**
+  String get adminBookingsEmpty;
+
+  /// No description provided for @adminFilterAllUsers.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Nutzer'**
+  String get adminFilterAllUsers;
+
+  /// No description provided for @adminFilterPickUser.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzer auswählen'**
+  String get adminFilterPickUser;
+
+  /// No description provided for @adminFilterSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Name suchen'**
+  String get adminFilterSearch;
+
+  /// No description provided for @adminFilterReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter zurücksetzen'**
+  String get adminFilterReset;
+
+  /// No description provided for @bookingCustomer.
+  ///
+  /// In de, this message translates to:
+  /// **'Kunde'**
+  String get bookingCustomer;
+
+  /// No description provided for @bookingCustomerId.
+  ///
+  /// In de, this message translates to:
+  /// **'Kunden-ID'**
+  String get bookingCustomerId;
+
+  /// No description provided for @bookingCustomerName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get bookingCustomerName;
+
+  /// No description provided for @bookingCustomerDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto gelöscht'**
+  String get bookingCustomerDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

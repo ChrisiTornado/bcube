@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:app/core/admin/admin_user_repository.dart';
 import 'package:app/core/bookings/booking_repository.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/payments/payment_repository.dart';
@@ -77,6 +78,7 @@ Future<List<Override>> testOverrides({
   FakePaymentRepository? payments,
   FakePaymentSheet? paymentSheet,
   FakeInvoiceSharer? invoiceSharer,
+  FakeAdminUserRepository? adminUsers,
   DateTime? now,
   bool installed = true,
 }) async {
@@ -92,6 +94,7 @@ Future<List<Override>> testOverrides({
     paymentRepositoryProvider.overrideWithValue(payments ?? FakePaymentRepository()),
     paymentSheetProvider.overrideWithValue(paymentSheet ?? FakePaymentSheet()),
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
+    adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
     // No real waiting between confirmation lookups.
     confirmationPollingProvider.overrideWithValue((interval: Duration.zero, attempts: 8)),
     if (now != null) clockProvider.overrideWithValue(() => now),
@@ -213,6 +216,29 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<List<Booking>> getAllUserBookings(int userId) async => [...existing];
+
+  @override
+  Future<PageResponse<Booking>> getAllBookingsPage({
+    required int page,
+    int size = 10,
+    int? userId,
+    int? studioId,
+  }) async {
+    final matching = [
+      for (final booking in existing)
+        if ((userId == null || booking.user?.id == userId) && (studioId == null || booking.studio?.id == studioId))
+          booking,
+    ];
+    final start = page * size;
+    final end = (start + size).clamp(0, matching.length);
+    return PageResponse(
+      content: start < matching.length ? matching.sublist(start, end) : const [],
+      totalPages: (matching.length / size).ceil(),
+    );
+  }
+
+  @override
+  Future<List<Booking>> getEveryBooking() async => [...existing];
 
   @override
   Future<Booking> getBooking(int id) async {
@@ -338,4 +364,66 @@ class FakeInvoiceSharer implements InvoiceSharer {
   @override
   Future<void> share(Uint8List pdf, {required String fileName, Rect? origin}) async =>
       shared.add((fileName: fileName, pdf: pdf));
+}
+
+/// `/api/admin/users`: users in a list, [pageSize] per page; updates and deletions are applied
+/// to the list (unless [deleteError] / [updateError] is set).
+class FakeAdminUserRepository implements AdminUserRepository {
+  FakeAdminUserRepository([List<User> users = const [], this.pageSize = 10]) : users = [...users];
+
+  final List<User> users;
+  final int pageSize;
+  Exception? deleteError;
+  Exception? updateError;
+  final List<int> deleted = [];
+  final List<({int id, bool isAdmin})> updated = [];
+
+  @override
+  Future<PageResponse<User>> getUsersPage({required int page, int size = 10}) async {
+    final start = page * pageSize;
+    final end = (start + pageSize).clamp(0, users.length);
+    return PageResponse(
+      content: start < users.length ? users.sublist(start, end) : const [],
+      totalPages: (users.length / pageSize).ceil(),
+    );
+  }
+
+  @override
+  Future<PageResponse<UserName>> getUserNamesPage({required int page, int size = 50}) async => PageResponse(
+    content: page == 0
+        ? [for (final user in users) UserName(id: user.id, firstName: user.firstName, lastName: user.lastName)]
+        : const [],
+    totalPages: 1,
+  );
+
+  @override
+  Future<User> updateUser(
+    User user, {
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String phone,
+    required bool isAdmin,
+  }) async {
+    final error = updateError;
+    if (error != null) throw error;
+    updated.add((id: user.id, isAdmin: isAdmin));
+    final saved = user.copyWith(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      phone: phone,
+      role: isAdmin ? UserRole.admin : UserRole.user,
+    );
+    users[users.indexWhere((candidate) => candidate.id == user.id)] = saved;
+    return saved;
+  }
+
+  @override
+  Future<void> deleteUser(int id) async {
+    final error = deleteError;
+    if (error != null) throw error;
+    deleted.add(id);
+    users.removeWhere((user) => user.id == id);
+  }
 }

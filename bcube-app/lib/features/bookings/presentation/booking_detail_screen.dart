@@ -6,6 +6,8 @@ import '../../../app/app_messenger.dart';
 import '../../../app/theme.dart';
 import '../../../core/models/booking.dart';
 import '../../../core/models/payment.dart';
+import '../../../core/models/user.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../core/bookings/booking_repository.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/time/clock.dart';
@@ -55,6 +57,10 @@ class BookingDetailScreen extends ConsumerWidget {
               if (BookingRules.showsAccessCode(booking)) ...[
                 const SizedBox(height: BcubeSpacing.md),
                 _AccessCode(code: booking.accessCode!),
+              ],
+              if (ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false))) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                _Customer(user: booking.user),
               ],
               const SizedBox(height: BcubeSpacing.md),
               _Details(booking: booking, payment: ref.watch(bookingPaymentProvider(bookingId)).value),
@@ -146,6 +152,36 @@ class _AccessCode extends ConsumerWidget {
           ),
           const SizedBox(height: BcubeSpacing.xs),
           Text(l10n.bookingAccessCodeHint, style: BcubeTextStyles.caption),
+        ],
+      ),
+    );
+  }
+}
+
+/// Admins: who booked it (web: "Kundendaten").
+class _Customer extends StatelessWidget {
+  const _Customer({required this.user});
+
+  final User? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final user = this.user;
+    return BcubeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionEyebrow(title: l10n.bookingCustomer),
+          const SizedBox(height: BcubeSpacing.xs),
+          if (user == null)
+            Text(l10n.bookingCustomerDeleted, style: BcubeTextStyles.bodySecondary)
+          else ...[
+            DetailRow(label: l10n.bookingCustomerId, value: '${user.id}'),
+            DetailRow(label: l10n.bookingCustomerName, value: user.displayName),
+            DetailRow(label: l10n.emailLabel, value: user.email),
+            if ((user.phone ?? '').isNotEmpty) DetailRow(label: l10n.phoneLabel, value: user.phone!),
+          ],
         ],
       ),
     );

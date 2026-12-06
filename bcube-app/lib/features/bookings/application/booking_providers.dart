@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/admin/admin_user_repository.dart';
 import '../../../core/bookings/booking_repository.dart';
 import '../../../core/models/booking.dart';
 import '../../../core/models/payment.dart';
@@ -48,12 +49,74 @@ final bookingsPageProvider = FutureProvider<PageResponse<Booking>>((ref) async {
 final calendarBookingsProvider = FutureProvider<List<Booking>>((ref) async {
   final userId = ref.watch(sessionControllerProvider.select((session) => session.value?.user.id));
   if (userId == null) return const [];
-  final all = await ref.watch(bookingRepositoryProvider).getAllUserBookings(userId);
-  return all
-      .where((booking) => booking.status == BookingStatus.confirmed || booking.status == BookingStatus.done)
-      .toList()
-    ..sort((a, b) => a.start.compareTo(b.start));
+  return _calendarBookings(await ref.watch(bookingRepositoryProvider).getAllUserBookings(userId));
 });
+
+// --- Admin: everyone's bookings ---
+
+/// Who and where the admin bookings list is limited to (null = all).
+class AdminBookingsFilterState {
+  const AdminBookingsFilterState({this.user, this.studioId});
+
+  final UserName? user;
+  final int? studioId;
+}
+
+class AdminBookingsFilter extends Notifier<AdminBookingsFilterState> {
+  @override
+  AdminBookingsFilterState build() => const AdminBookingsFilterState();
+
+  void selectUser(UserName? user) => _set(AdminBookingsFilterState(user: user, studioId: state.studioId));
+
+  void selectStudio(int? studioId) => _set(AdminBookingsFilterState(user: state.user, studioId: studioId));
+
+  void clear() => _set(const AdminBookingsFilterState());
+
+  void _set(AdminBookingsFilterState next) {
+    state = next;
+    ref.read(adminBookingsPageIndexProvider.notifier).goTo(0);
+  }
+}
+
+final adminBookingsFilterProvider = NotifierProvider<AdminBookingsFilter, AdminBookingsFilterState>(
+  AdminBookingsFilter.new,
+);
+
+final adminBookingsPageIndexProvider = NotifierProvider<PageIndex, int>(PageIndex.new);
+
+final adminBookingsPageProvider = FutureProvider<PageResponse<Booking>>((ref) {
+  final filter = ref.watch(adminBookingsFilterProvider);
+  return ref
+      .watch(bookingRepositoryProvider)
+      .getAllBookingsPage(
+        page: ref.watch(adminBookingsPageIndexProvider),
+        size: bookingsPageSize,
+        userId: filter.user?.id,
+        studioId: filter.studioId,
+      );
+});
+
+/// Every user's name, for the admin's user filter (all pages; the user base is small).
+final adminUserNamesProvider = FutureProvider<List<UserName>>((ref) async {
+  final repository = ref.watch(adminUserRepositoryProvider);
+  final all = <UserName>[];
+  for (var page = 0; ; page++) {
+    final response = await repository.getUserNamesPage(page: page, size: 100);
+    all.addAll(response.content);
+    if (page >= response.totalPages - 1) break;
+  }
+  return all..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+});
+
+/// The admin calendar: everyone's confirmed and done bookings, by start.
+final adminCalendarBookingsProvider = FutureProvider<List<Booking>>((ref) async {
+  final all = await ref.watch(bookingRepositoryProvider).getEveryBooking();
+  return _calendarBookings(all);
+});
+
+List<Booking> _calendarBookings(List<Booking> all) =>
+    all.where((booking) => booking.status == BookingStatus.confirmed || booking.status == BookingStatus.done).toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
 
 /// One booking with its access code.
 final bookingProvider = FutureProvider.autoDispose.family<Booking, int>(
@@ -74,6 +137,8 @@ final bookingPaymentProvider = FutureProvider.autoDispose.family<Payment?, int>(
 void refreshBookings(WidgetRef ref) {
   ref.invalidate(bookingsPageProvider);
   ref.invalidate(calendarBookingsProvider);
+  ref.invalidate(adminBookingsPageProvider);
+  ref.invalidate(adminCalendarBookingsProvider);
   ref.invalidate(bookingProvider);
   ref.invalidate(bookingPaymentProvider);
 }

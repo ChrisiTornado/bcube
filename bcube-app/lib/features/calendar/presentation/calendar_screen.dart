@@ -21,7 +21,10 @@ import '../../bookings/presentation/widgets/booking_card.dart';
 /// Below it the bookings of the selected day, or of the month when no day is selected (web:
 /// calendar view).
 class CalendarScreen extends ConsumerStatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.admin = false});
+
+  /// Everyone's bookings, with the customer on each card.
+  final bool admin;
 
   @override
   ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
@@ -43,21 +46,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final today = CalendarDate.ofInstant(ref.watch(clockProvider)());
     final month = _month ?? today;
     final selected = _selected;
-    final value = ref.watch(calendarBookingsProvider);
+    final provider = widget.admin ? adminCalendarBookingsProvider : calendarBookingsProvider;
+    final value = ref.watch(provider);
 
     return TabPage(
       title: l10n.tabCalendar,
       child: AsyncValueView(
         value: value,
         loadingMessage: l10n.calendarLoading,
-        onRetry: () => ref.invalidate(calendarBookingsProvider),
+        onRetry: () => ref.invalidate(provider),
         data: (bookings) {
           final days = {for (final booking in bookings) booking.date};
           final shown = bookings
               .where((booking) => selected == null ? booking.date.isSameMonth(month) : booking.date == selected)
               .toList();
           return RefreshIndicator(
-            onRefresh: () => ref.refresh(calendarBookingsProvider.future),
+            onRefresh: () => ref.refresh(provider.future),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
               children: [
@@ -99,13 +103,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   )
                 else
                   for (final Booking booking in shown) ...[
-                    BookingCard(booking: booking, onTap: () => context.go(AppRoutes.calendarBookingDetail(booking.id))),
+                    BookingCard(
+                      booking: booking,
+                      showCustomer: widget.admin,
+                      onTap: () => context.go(
+                        widget.admin
+                            ? AppRoutes.adminCalendarBookingDetail(booking.id)
+                            : AppRoutes.calendarBookingDetail(booking.id),
+                      ),
+                    ),
                     const SizedBox(height: BcubeSpacing.md),
                   ],
                 const SizedBox(height: BcubeSpacing.sm),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.go(AppRoutes.bookings),
+                    onPressed: () => context.go(widget.admin ? AppRoutes.adminBookings : AppRoutes.bookings),
                     child: Text(l10n.calendarAllBookings, style: const TextStyle(color: BcubeColors.accent)),
                   ),
                 ),

@@ -727,4 +727,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookingsFilteredEmpty => 'Keine Buchungen in diesem Cube.';
+
+  @override
+  String get adminBookingsEmpty => 'Keine Buchungen gefunden.';
+
+  @override
+  String get adminFilterAllUsers => 'Alle Nutzer';
+
+  @override
+  String get adminFilterPickUser => 'Nutzer auswählen';
+
+  @override
+  String get adminFilterSearch => 'Name suchen';
+
+  @override
+  String get adminFilterReset => 'Filter zurücksetzen';
+
+  @override
+  String get bookingCustomer => 'Kunde';
+
+  @override
+  String get bookingCustomerId => 'Kunden-ID';
+
+  @override
+  String get bookingCustomerName => 'Name';
+
+  @override
+  String get bookingCustomerDeleted => 'Konto gelöscht';
 }

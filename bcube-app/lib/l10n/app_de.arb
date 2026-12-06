@@ -365,5 +365,14 @@
   },
   "passwordChangeSendCode": "Code senden",
   "bookingsFilterAll": "Alle Cubes",
-  "bookingsFilteredEmpty": "Keine Buchungen in diesem Cube."
+  "bookingsFilteredEmpty": "Keine Buchungen in diesem Cube.",
+  "adminBookingsEmpty": "Keine Buchungen gefunden.",
+  "adminFilterAllUsers": "Alle Nutzer",
+  "adminFilterPickUser": "Nutzer auswählen",
+  "adminFilterSearch": "Name suchen",
+  "adminFilterReset": "Filter zurücksetzen",
+  "bookingCustomer": "Kunde",
+  "bookingCustomerId": "Kunden-ID",
+  "bookingCustomerName": "Name",
+  "bookingCustomerDeleted": "Konto gelöscht"
 }
