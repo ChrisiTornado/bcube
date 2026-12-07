@@ -132,10 +132,11 @@ public class AdminStudioImpl implements AdminStudioService {
 
         // 4. Felder aktualisieren. Another lock: the upcoming bookings move first (new codes on the
         // new lock, old ones revoked); if that fails, the cube keeps its old lock.
-        if (!Objects.equals(studio.getSmartlockId(), request.getSmartlockId())) {
+        // No smartlock in the request keeps the current one (a cube with bookings needs its lock).
+        if (request.getSmartlockId() != null && !Objects.equals(studio.getSmartlockId(), request.getSmartlockId())) {
             bookingClient.moveBookingsToSmartlock(studio.getId(), request.getSmartlockId(), token);
+            studio.setSmartlockId(request.getSmartlockId());
         }
-        studio.setSmartlockId(request.getSmartlockId());
         studio.setName(request.getName());
         studio.setDescription(request.getDescription());
         studio.setStreet(request.getStreet());

@@ -53,8 +53,9 @@ public class AccessServiceImpl implements AccessService {
         }
 
         // A new code for a booking (a retry, or a cube that moved to another lock) replaces the old
-        // one: that is revoked in its lock first.
-        revokeAll(accessRequest.getBookingId());
+        // one. The new code goes into the lock first: if that fails, everything rolls back and the
+        // old code still works (deleting it in Nuki first could not be rolled back).
+        List<AccessPermission> previous = accessRepository.findAllByBookingIdAndRevokeRequestedAtIsNull(accessRequest.getBookingId());
 
         AccessPermission accessPermission = new AccessPermission();
         accessPermission.setBookingId(accessRequest.getBookingId());
@@ -66,6 +67,7 @@ public class AccessServiceImpl implements AccessService {
         // Saved first: the code's name in Nuki carries the row id. If Nuki fails, all of it rolls back.
         accessPermission = accessRepository.save(accessPermission);
         nukiService.addSmartKeyCode(accessRequest.getBookingId(), accessPermission.getId(), pinCode, accessRequest.smartlockId, validFrom, validUntil);
+        revoke(previous);
         return new AccessCodeResponse(pinCode, validFrom, validUntil);
     }
 
@@ -85,8 +87,12 @@ public class AccessServiceImpl implements AccessService {
     }
 
     private void revokeAll(Long bookingId) {
+        revoke(accessRepository.findAllByBookingIdAndRevokeRequestedAtIsNull(bookingId));
+    }
+
+    private void revoke(List<AccessPermission> permissions) {
         Instant now = Instant.now();
-        for (AccessPermission permission : accessRepository.findAllByBookingIdAndRevokeRequestedAtIsNull(bookingId)) {
+        for (AccessPermission permission : permissions) {
             permission.setRevokeRequestedAt(now);
             nukiCleanupService.removeFromLock(permission);
             accessRepository.save(permission);

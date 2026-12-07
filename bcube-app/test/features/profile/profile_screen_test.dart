@@ -126,6 +126,9 @@ void main() {
     when(() => auth.verifyResetCode(email: 'max@bcube.at', code: '123456')).thenAnswer((_) async => 'reset-token');
     when(() => auth.changePassword(email: 'max@bcube.at', resetToken: 'reset-token', password: 'neu-und-lang'))
         .thenAnswer((_) async => 'Neues Passwort gespeichert');
+    when(() => auth.login(email: 'max@bcube.at', password: 'neu-und-lang')).thenAnswer(
+      (_) async => (session: const Session(token: 't2', refreshToken: 'r2', user: testUser), message: 'Login erfolgreich'),
+    );
 
     await tester.scrollUntilVisible(find.text('Passwort ändern'), 200, scrollable: find.byType(Scrollable).last);
     await tapButton(tester, 'Passwort ändern');
@@ -140,7 +143,8 @@ void main() {
 
     expect(find.text('Neues Passwort gespeichert'), findsOneWidget);
     expect(find.text('Profil'), findsOneWidget, reason: 'back on the profile');
-    expect(await storage.read(), isNotNull);
+    final session = await storage.read();
+    expect(session?.refreshToken, 'r2', reason: 'signed in again: the new password ended the old session');
   });
 
   testWidgets('Google accounts have no password to change', (tester) async {

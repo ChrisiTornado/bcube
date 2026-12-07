@@ -12,6 +12,7 @@ import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/bcube_card.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/screens.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/password_reset_controller.dart';
 import '../../auth/presentation/widgets/code_input.dart';
 
@@ -65,8 +66,21 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> wit
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final ok = await runSubmit(() async => showAppMessage(ref, await _flow.changePassword(_password.text)));
-    if (ok && mounted) context.pop();
+    final email = ref.read(passwordResetProvider).email;
+    final password = _password.text;
+    final ok = await runSubmit(() async => showAppMessage(ref, await _flow.changePassword(password)));
+    if (!ok) return;
+    // A new password ends every session, this one too: sign in again with it, so only the other
+    // devices are signed out.
+    if (email != null) {
+      try {
+        final result = await ref.read(authRepositoryProvider).login(email: email, password: password);
+        await ref.read(sessionControllerProvider.notifier).start(result.session);
+      } on Exception {
+        // The current access token still works for a while; afterwards the usual sign-in.
+      }
+    }
+    if (mounted) context.pop();
   }
 
   @override

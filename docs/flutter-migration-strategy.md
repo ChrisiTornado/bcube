@@ -284,6 +284,7 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
 - **Door codes are revoked in Nuki:**
   - A storno, a deleted cube or a new code for the booking marks the old code as revoked (`revoke_requested_at`), and access-service deletes it from the lock straight away.
   - If Nuki doesn't answer, `NukiCleanupService` retries every 5 minutes (`nuki.cleanup.delay-ms`). It also removes codes whose validity has ended, so the keypad doesn't fill up.
+  - A new code goes into the lock before the old one is removed: if adding it fails, nothing changes and the old code still works.
   - Each code has its own name in Nuki (`Booking {bookingId}/{codeId}`), so removing an old code never hits its replacement. Codes created before this change still carry `Booking {bookingId}` and are removed under that name.
 - **Another smartlock for a cube:** changing a cube's `smartlockId` first moves its open bookings to the new lock (`PATCH /api/bookings/studio/{id}/smartlock`, admin). Paid bookings get a new code on the new lock, valid from the booking start (a running booking: from now); the old code is revoked. If the move fails, the cube keeps its old lock.
 - **Code validity:** booking details carry `accessCodeValidFrom` / `accessCodeValidUntil` from access-service. App and web show "Gültig von … bis …" under the code.
@@ -296,7 +297,7 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
 - **Sessions:**
   - Access tokens last 15 minutes (`jwt.expiration`). Login, registration and Google sign-in also return a refresh token (`jwt.refresh-expiration-days`, 30 days); only its SHA-256 is stored, in `refresh_tokens`.
   - `POST /api/auth/refresh` exchanges it for a new access token and a new refresh token, and the old one stops working. Using an already-used refresh token ends every session of that user, because it means the token was copied.
-  - `POST /api/auth/logout` ends the session. A new password and a Google takeover end all sessions.
+  - `POST /api/auth/logout` ends the session. A new password and a Google takeover end all sessions. After a password change in the profile, app and web sign in again with the new password, so only the other devices are signed out.
   - **App:** the refresh token is kept in the Keychain/Keystore. On a 401 the app renews once and repeats the request, and parallel requests share one renewal. If renewal is refused the user is signed out; if the server is unreachable the user stays signed in. At start an expired token is renewed the same way.
   - **Web:** the refresh token is kept in localStorage (`auth_refresh`). An expired token is renewed before a request is sent, and a 401 renews once. A Web Lock makes several tabs renew one after another, since a reused refresh token would end every session.
 - **Credit notes (Gutschriften):**

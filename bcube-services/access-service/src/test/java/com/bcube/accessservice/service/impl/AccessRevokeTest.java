@@ -85,9 +85,23 @@ class AccessRevokeTest {
 
         verify(nuki).removeSmartKeyCode(7L, 1L, 5L);
         assertThat(old.getRevokeRequestedAt()).isNotNull();
-        AccessPermission fresh = saved.get(saved.size() - 1);
+        AccessPermission fresh = saved.stream().filter(p -> p != old).findFirst().orElseThrow();
         assertThat(fresh.getSmartLockId()).isEqualTo(9L);
         verify(nuki).addSmartKeyCode(eq(7L), eq(fresh.getId()), eq(response.getAccessCode()), eq(9L), any(), any());
         assertThat(response.getValidFrom()).isEqualTo(from);
+    }
+
+    @Test
+    void whenTheNewCodeCannotBeAddedTheOldOneStaysInTheLock() {
+        AccessPermission old = existing(1L, 5L);
+        when(repository.findAllByBookingIdAndRevokeRequestedAtIsNull(7L)).thenReturn(List.of(old));
+        doThrow(new RuntimeException("Nuki down")).when(nuki).addSmartKeyCode(any(), any(), anyInt(), any(), any(), any());
+        Instant from = Instant.now().plus(1, ChronoUnit.HOURS);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.createPermission(new AccessRequest(7L, 5L, from.toString(), from.plus(1, ChronoUnit.HOURS).toString())));
+
+        verify(nuki, never()).removeSmartKeyCode(any(), any(), any());
+        assertThat(old.getRevokeRequestedAt()).isNull();
     }
 }

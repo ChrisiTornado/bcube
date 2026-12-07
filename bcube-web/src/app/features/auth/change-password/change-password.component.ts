@@ -92,6 +92,7 @@ export class ChangePasswordComponent implements OnInit {
       .pipe(finalize(() => this.loading = false))
       .subscribe({
         next: (res) => {
+          const returnUrl = this.passwordResetService.getReturnUrl();
           this.passwordResetService.clearEmail();
           this.passwordResetService.clearReturnUrl();
           this.messageService.add({
@@ -99,7 +100,11 @@ export class ChangePasswordComponent implements OnInit {
             summary: 'Erfolgreich',
             detail: res.message
           });
-          setTimeout(() => this.router.navigate(['/login']), 1200);
+          if (this.authService.isAuthenticated()) {
+            this.signInAgain(payload.email, payload.password, returnUrl);
+          } else {
+            setTimeout(() => this.router.navigate(['/login']), 1200);
+          }
         },
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
@@ -109,6 +114,25 @@ export class ChangePasswordComponent implements OnInit {
           });
         }
       });
+  }
+
+  /**
+   * A new password ends every session, this one too: signed-in users are signed in again with it,
+   * so only their other devices are signed out.
+   */
+  private signInAgain(email: string, password: string, returnUrl: string): void {
+    this.authService.login({ email, password }).subscribe({
+      next: (res) => {
+        const jwt = res.data;
+        const user = this.authService.resolveStoredUser();
+        this.authService.storeAuth(jwt.token, user ?? {
+          id: jwt.id, email: jwt.email, role: jwt.role, firstName: jwt.firstName, lastName: jwt.lastName, phone: jwt.phone, authProvider: jwt.authProvider
+        }, jwt.refreshToken);
+        setTimeout(() => this.router.navigateByUrl(returnUrl || '/profile'), 1200);
+      },
+      // The current token still works for a while; afterwards the usual sign-in.
+      error: () => setTimeout(() => this.router.navigateByUrl(returnUrl || '/profile'), 1200)
+    });
   }
 
   /** Returns to enter-code, carrying forward the original entry point of the reset flow. */
