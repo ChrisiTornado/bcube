@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../../core/rules/rules.dart';
+import '../bookings/application/booking_reminder_sync.dart';
 import '../admin/incidents/application/admin_incident_providers.dart';
 import '../../app/theme.dart';
 import '../../core/config/api_base_url.dart';
@@ -71,6 +73,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: BcubeSpacing.md),
+            if (!user.isAdmin) ...[const _RemindersCard(), const SizedBox(height: BcubeSpacing.md)],
           ] else ...[
             EmptyStateCard(
               title: l10n.guestSettingsTitle,
@@ -257,6 +260,38 @@ class _ServerOverrideCardState extends ConsumerState<_ServerOverrideCard> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Phone reminders before the start and the end of a booking; the minutes come from the backend.
+class _RemindersCard extends ConsumerWidget {
+  const _RemindersCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final policy = ref.watch(bookingPolicyProvider).value;
+    final denied = ref.watch(remindersPermissionDeniedProvider);
+    return BcubeCard(
+      padding: EdgeInsets.zero,
+      child: SwitchListTile(
+        secondary: const Icon(Icons.notifications_rounded, color: BcubeColors.accent),
+        title: Text(l10n.settingsReminders, style: BcubeTextStyles.body),
+        subtitle: Text(
+          denied
+              ? l10n.settingsRemindersDenied
+              : policy == null
+              ? ''
+              : l10n.settingsRemindersHint(
+                  policy.reminderMinutesBeforeStart,
+                  policy.reminderMinutesBeforeEnd.join(', '),
+                ),
+          style: BcubeTextStyles.caption,
+        ),
+        value: ref.watch(remindersEnabledProvider),
+        onChanged: (enabled) => ref.read(remindersEnabledProvider.notifier).set(enabled),
       ),
     );
   }

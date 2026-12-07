@@ -2514,6 +2514,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Buchung öffnen'**
   String get incidentOpenBooking;
+
+  /// No description provided for @reminderStartTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleich geht\'s los'**
+  String get reminderStartTitle;
+
+  /// No description provided for @reminderStartBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Buchung im {studio} beginnt um {start} Uhr. Einchecken kannst du ab {checkIn} Uhr.'**
+  String reminderStartBody(String studio, String start, String checkIn);
+
+  /// No description provided for @reminderEndTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{minutes, plural, =1{Noch 1 Minute} other{Noch {minutes} Minuten}}'**
+  String reminderEndTitle(int minutes);
+
+  /// No description provided for @reminderEndBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Buchung im {studio} endet um {end} Uhr. Denk ans Auschecken.'**
+  String reminderEndBody(String studio, String end);
+
+  /// No description provided for @reminderStudioFallback.
+  ///
+  /// In de, this message translates to:
+  /// **'Cube'**
+  String get reminderStudioFallback;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungserinnerungen'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Vor Beginn und vor Ende deiner Buchungen'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerungen'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsRemindersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{start} Min. vor Beginn und {end} Min. vor Ende deiner Buchungen'**
+  String settingsRemindersHint(int start, String end);
+
+  /// No description provided for @settingsRemindersDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen.'**
+  String get settingsRemindersDenied;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

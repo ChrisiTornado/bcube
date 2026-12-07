@@ -755,5 +755,55 @@
   "incidentNote": "Notiz (intern)",
   "incidentSave": "Speichern",
   "incidentSaved": "Meldung gespeichert",
-  "incidentOpenBooking": "Buchung öffnen"
+  "incidentOpenBooking": "Buchung öffnen",
+  "reminderStartTitle": "Gleich geht's los",
+  "reminderStartBody": "Deine Buchung im {studio} beginnt um {start} Uhr. Einchecken kannst du ab {checkIn} Uhr.",
+  "@reminderStartBody": {
+    "placeholders": {
+      "studio": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "checkIn": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEndTitle": "{minutes, plural, =1{Noch 1 Minute} other{Noch {minutes} Minuten}}",
+  "@reminderEndTitle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderEndBody": "Deine Buchung im {studio} endet um {end} Uhr. Denk ans Auschecken.",
+  "@reminderEndBody": {
+    "placeholders": {
+      "studio": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderStudioFallback": "Cube",
+  "reminderChannelName": "Buchungserinnerungen",
+  "reminderChannelDescription": "Vor Beginn und vor Ende deiner Buchungen",
+  "settingsReminders": "Erinnerungen",
+  "settingsRemindersHint": "{start} Min. vor Beginn und {end} Min. vor Ende deiner Buchungen",
+  "@settingsRemindersHint": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemindersDenied": "Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen."
 }

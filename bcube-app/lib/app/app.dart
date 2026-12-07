@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bookings/application/booking_reminder_sync.dart';
+
 import '../l10n/app_localizations.dart';
 import 'app_messenger.dart';
 import 'localization.dart';
@@ -12,6 +14,7 @@ class BcubeApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(bookingReminderSyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,

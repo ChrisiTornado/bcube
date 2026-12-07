@@ -15,6 +15,7 @@ import 'package:app/features/map/application/map_providers.dart';
 import 'package:app/features/payments/application/invoice_sharer.dart';
 import 'package:app/features/studios/application/checkout_controller.dart';
 import 'package:app/core/media/photo_picker.dart';
+import 'package:app/core/notifications/local_notifications.dart';
 import 'package:app/core/models/booking.dart';
 import 'package:app/core/models/incident.dart';
 import 'package:app/core/models/studio.dart';
@@ -88,6 +89,7 @@ Future<List<Override>> testOverrides({
   FakePaymentSheet? paymentSheet,
   FakeInvoiceSharer? invoiceSharer,
   PhotoPicker? photos,
+  FakeLocalNotifications? notifications,
   FakeAdminUserRepository? adminUsers,
   FakeAdminVoucherRepository? adminVouchers,
   FakeAdminIncidentRepository? adminIncidents,
@@ -111,6 +113,7 @@ Future<List<Override>> testOverrides({
     paymentSheetProvider.overrideWithValue(paymentSheet ?? FakePaymentSheet()),
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
     photoPickerProvider.overrideWithValue(photos ?? FakePhotoPicker()),
+    localNotificationsProvider.overrideWithValue(notifications ?? FakeLocalNotifications()),
     adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
     adminVoucherRepositoryProvider.overrideWithValue(adminVouchers ?? FakeAdminVoucherRepository()),
     adminIncidentRepositoryProvider.overrideWithValue(adminIncidents ?? FakeAdminIncidentRepository()),
@@ -739,4 +742,26 @@ class FakeAdminIncidentRepository implements AdminIncidentRepository {
   @override
   Future<int> getUnresolvedCount() async =>
       incidents.where((incident) => incident.status != IncidentStatus.resolved).length;
+}
+
+/// Records what would be scheduled on the phone.
+class FakeLocalNotifications implements LocalNotifications {
+  FakeLocalNotifications({this.grant = true});
+
+  final bool grant;
+  int permissionRequests = 0;
+  List<ScheduledReminder> scheduled = const [];
+  void Function(int bookingId)? onTap;
+
+  @override
+  Future<void> init({required void Function(int bookingId) onTap}) async => this.onTap = onTap;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return grant;
+  }
+
+  @override
+  Future<void> replaceAll(List<ScheduledReminder> reminders) async => scheduled = reminders;
 }

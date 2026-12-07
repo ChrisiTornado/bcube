@@ -46,8 +46,8 @@ void main() {
     // Back where the login started (Einstellungen), now with the account.
     expect(find.text('Max Muster'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Abmelden'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Abmelden'), 200, scrollable: find.byType(Scrollable).last);
+    await tapButton(tester, 'Abmelden');
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
   });
 

@@ -1343,4 +1343,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get incidentOpenBooking => 'Buchung öffnen';
+
+  @override
+  String get reminderStartTitle => 'Gleich geht\'s los';
+
+  @override
+  String reminderStartBody(String studio, String start, String checkIn) {
+    return 'Deine Buchung im $studio beginnt um $start Uhr. Einchecken kannst du ab $checkIn Uhr.';
+  }
+
+  @override
+  String reminderEndTitle(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Noch $minutes Minuten',
+      one: 'Noch 1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderEndBody(String studio, String end) {
+    return 'Deine Buchung im $studio endet um $end Uhr. Denk ans Auschecken.';
+  }
+
+  @override
+  String get reminderStudioFallback => 'Cube';
+
+  @override
+  String get reminderChannelName => 'Buchungserinnerungen';
+
+  @override
+  String get reminderChannelDescription => 'Vor Beginn und vor Ende deiner Buchungen';
+
+  @override
+  String get settingsReminders => 'Erinnerungen';
+
+  @override
+  String settingsRemindersHint(int start, String end) {
+    return '$start Min. vor Beginn und $end Min. vor Ende deiner Buchungen';
+  }
+
+  @override
+  String get settingsRemindersDenied =>
+      'Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen.';
 }
