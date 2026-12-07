@@ -214,75 +214,47 @@ The wishes, as written down:
 2. When finishing the session, the user checks out (a button or similar).
 3. Notifications/reminders: last 30 min, last 15 min, last 5 min or similar.
 
-Below: how each could be built on what exists, in the order I would build them. Every number (time windows, reminder offsets, photo count) goes into the rules endpoints from phase 7, so the clients stay free of constants.
+**Status (2026-12-07): all three are built** in booking-service, user-service, the app and the web, with the same rules everywhere. Every number comes from `GET /api/bookings/rules` (`bcube.booking.rules.*`), so the clients have no constants.
 
-### 11.1 Reminders before the end (feature 3) - build first, ~2-3 days
+### Decisions
 
-**Local notifications on the phone, no server push.** When the app loads the user's bookings (start, after booking, pull to refresh, return to the foreground), it schedules for every upcoming confirmed booking one notification per offset before the end ("Noch 15 Minuten in bcube Hauptbahnhof") and, optionally, one before the start. It cancels them when the booking is cancelled, checked out (11.3) or gone from the list.
+- **The door code appears only after the check-in** (Option B). booking-service returns `accessCode` to the customer only once `checked_in_at` is set; admins always see it. Confirmation and reminder mails no longer contain the code.
+- **Incident mails** go to `INCIDENT_NOTIFY_EMAILS` (user-service, comma-separated); if it is empty, every admin gets them.
+- **Leaving early changes nothing:** no refund, the code is not revoked and the slot is not freed. A checked-in booking can no longer be cancelled.
+- **Reminders** before the start and before the end, as phone notifications; the mail 24 h before the start stays as it was.
 
-- Package: `flutter_local_notifications` with `timezone` (booking times are instants, so no Vienna conversion is needed).
-- Offsets from the backend: `reminderMinutesBeforeEnd: [30, 15, 5]` and `reminderMinutesBeforeStart: 60` in `BookingRules` / `GET /api/bookings/rules`.
-- Notification ID = `bookingId * 10 + index`, so rescheduling replaces instead of duplicating. iOS allows 64 pending notifications, plenty for ~100 users.
-- Tapping opens the booking details (payload `/bookings/{id}`, then `context.go`).
-- Permission: ask after the first successful booking, not at launch (iOS prompt; Android 13+ `POST_NOTIFICATIONS`). A switch "Erinnerungen" in Einstellungen.
-- Android timing: exact alarms (`SCHEDULE_EXACT_ALARM`) are restricted for apps that are not alarm clocks or calendars (Play policy, Android 14+). `inexactAllowWhileIdle` can be a few minutes late, which hurts most at 5 minutes. Test on a real phone; if it is too late, ask for the exact-alarm permission with a short explanation, or drop the 5-minute reminder on Android.
-- Limits: works without Firebase, a server or an Apple push key, and offline. A booking made on the web is only scheduled once the app has been opened. If that matters, add the e-mail below or server push later.
-- Mail before the start, server side: user-service already has `POST /internal/notifications/booking-reminder` with a template ("Dein Termin steht bald an"), and booking-service has `NotificationClient.sendBookingReminder`, but nothing calls it. A booking-service `@Scheduled` job (like `BookingStatusMaintenanceService`) could send it e.g. 24 h before the start, with a `reminder_sent_at` column so it goes out once. This also covers web users.
-- Server push (FCM/APNs) later only if needed (e.g. for admins on new incidents). It needs a Firebase project, the APNs key from the Apple account, a device-token table and an endpoint, so it waits for the Apple setup.
+### 11.1 Reminders
 
-### 11.2 Check-in with a condition report (feature 1) - ~1-1.5 weeks with 11.3
+- **App:** `flutter_local_notifications`.
+  - One notification `reminderMinutesBeforeStart` (60) before the start, which also says when the check-in opens; none once checked in.
+  - One per `reminderMinutesBeforeEnd` (30, 15, 5) before the end; none after the check-out.
+  - Rescheduled whenever the customer's bookings reload (booking, storno, check-in, check-out, app start). IDs are `bookingId * 10 + index`, capped at 60 because iOS allows 64 pending.
+  - The permission is asked the first time there is something to remind of. Einstellungen > Erinnerungen turns it off. Tapping a reminder opens the booking. Admins get none.
+- **Android:** uses exact alarms when the system allows them (`SCHEDULE_EXACT_ALARM`; Android 14+ asks the user), otherwise inexact ones (a few minutes late possible). Needs compileSdk 37 and core library desugaring.
+- **Mail:** `BookingReminderService` already sent `booking-reminder` 24 h before the start (`emailReminderHoursBeforeStart`; an earlier version of this section wrongly said nothing called it). Its text now says that the code comes with the check-in.
+- **Web:** no browser notifications; web-only users get the mail.
 
-**Flow (app and web, same rules):** from `checkInOpensMinutesBefore` (e.g. 15) before the start until the end, a confirmed booking shows "Einchecken" in its details (and on the bookings tab for the current booking). The check-in screen has two big choices:
+### 11.2 Check-in with a condition report
 
-- **"Alles in Ordnung"** checks in.
-- **"Problem melden"** asks for a short description (required) and 1-`incidentMaxImages` photos (camera or library; scaled on the device like the gallery editor, 1600 px), then checks in.
+- **Window:** from `checkInOpensMinutesBefore` (15) before the start until the end; the booking details show "Einchecken ab HH:mm" before that.
+- **Report:** "Alles in Ordnung", or "Problem melden" with a required description and up to `incidentMaxImages` (3) photos. Photos are scaled to 1600 px JPEG (in the app by the camera/library picker, on the web with a canvas) and sent as base64. The backend accepts JPEG/PNG up to 5 MB each.
+- **booking-service** (Flyway V2: `bookings.checked_in_at` / `checked_out_at`, tables `incidents` and `incident_images`):
+  - `POST /api/bookings/{id}/check-in` `{ condition: OK | ISSUE, description?, images? }`: owner only, once (409 afterwards), inside the window.
+  - An `ISSUE` creates an incident. After the commit, user-service's `POST /internal/notifications/incident-reported` mails it (template `incident-reported`, linking `/admin-dashboard/incidents/{id}`; photos stay out of the mail).
+- **Admin** (`/api/bookings/incidents`, ROLE_ADMIN; under `/api/bookings` so the existing proxy and ingress routes cover it):
+  - list with status filter (newest first), details, `PATCH { status, adminNote }`, and `unresolved-count`;
+  - the details include the photos as data URLs and the previous booking of the same cube.
+- **Admin UI:**
+  - Web: "Meldungen" in the menu with the open count, the list, and details at `/admin-dashboard/incidents/:id`.
+  - App: Einstellungen > Meldungen with the same list and details.
 
-The smart-lock code appears after the check-in. This nudges people to report. Is it enforced? Today the code is in `GET /api/bookings/...`; enforcing would mean booking-service returns `accessCode` only once `checkedInAt` is set. That is a product decision, see the open questions.
+### 11.3 Check-out
 
-**Backend (booking-service, which owns the booking):**
+- "Auschecken" in the booking details while checked in, until `checkOutGraceMinutes` (60) after the end, with the same condition report (phase `CHECK_OUT`). It sets `checked_out_at` and the status `DONE`.
+- Forgotten check-outs: the scheduler still marks bookings `DONE` at the end. The booking details (customer and admin) show the check-in and check-out times, and the incident details show whether the previous customer checked out.
 
-- `booking`: new columns `checked_in_at`, `checked_out_at` (nullable).
-- `incident`: `id`, `booking_id`, `studio_id`, `user_id`, `phase` (`CHECK_IN`, `CHECK_OUT`, `DURING`), `description`, `status` (`OPEN`, `IN_PROGRESS`, `RESOLVED`), `admin_note`, `created_at`, `resolved_at`.
-- `incident_image`: bytes plus position, stored like studio-service's `StudioImage`; served by `GET /api/bookings/incidents/{id}/images/{pos}` to the reporter and admins.
-- `POST /api/bookings/{id}/check-in` `{ condition: OK | ISSUE, description?, images?: base64[] }`:
-  - owner only, inside the window, once (409 after that), `@Transactional`;
-  - creates the incident on `ISSUE`;
-  - mails the admins after the commit, so a mail failure does not undo the check-in;
-  - **the request body size limit** for photos is the same topic as the studio images (Ingress `proxy-body-size`).
-- Admin:
-  - `GET /api/admin/incidents?status=&studioId=&page=` (newest first, open first);
-  - `GET /api/admin/incidents/{id}`, which includes **the previous booking of the same cube** (who was there before; that is who an incident at check-in most likely concerns);
-  - `PATCH /api/admin/incidents/{id}` `{ status, adminNote }`.
-- Mail: a new user-service `POST /internal/notifications/incident-reported` with a template (cube, time, customer, description, number of photos, link to `/admin-dashboard/incidents/{id}`). Photos stay as a link, not attachments: they are personal data, and only signed-in admins should see them.
-  - Recipients: `bcube.incidents.notify-emails` (configurable, env var) or all ADMIN users from user-service.
-- Rules: `checkInOpensMinutesBefore`, `incidentMaxImages` in `GET /api/bookings/rules`.
+### Still open
 
-**Admin UI:**
-
-- Web: menu entry "Meldungen" with a count of open incidents; a list filterable by status and cube; details with photos (lightbox), booking, customer, previous booking, status and note.
-- App: the admin bottom bar already has five tabs, so "Meldungen" goes in the admin Einstellungen with the open count (or replaces "Kalender" if incidents matter more day to day), and the same details.
-- Privacy: say in the Datenschutz text that photos are stored for handling the report; delete resolved incidents' photos after e.g. 90 days (a scheduled job).
-
-### 11.3 Check-out (feature 2) - together with 11.2
-
-- "Auschecken" in the booking details while checked in (until the end plus a grace period). Optional short checklist from the rules, e.g. "Licht aus", "Fenster zu", "Tür geschlossen"; this list is also served by the backend.
-- The same condition choice as at check-in ("Alles in Ordnung" / "Problem melden", `phase = CHECK_OUT`). Reports at both ends make it clear in which session something happened.
-- `POST /api/bookings/{id}/check-out` `{ condition, description?, images? }`:
-  - sets `checked_out_at` and the status `DONE` at once (the scheduler still does it at the end for those who forget);
-  - cancels the local reminders (11.1).
-- Optional: revoke the smart-lock code early through access-service, so the code stops working after the check-out.
-- Not recommended at first: freeing the rest of the slot for others, or a partial refund for leaving early. Both change pricing and availability rules and invite abuse; add them only if customers ask.
-- Forgotten check-outs: booking-service marks them `DONE` as now. Admins see "nicht ausgecheckt" in the booking details. Optionally a reminder notification at the end ("Bitte checke aus").
-
-### Order and open questions
-
-1. Local reminders (11.1); afterwards the mail before the start through the existing template.
-2. Check-in, check-out and incidents (11.2 and 11.3) together, because they share the booking columns, the condition screen and the admin view; backend first with tests, then app and web.
-3. Server push when the Apple account is ready, if admins want incident alerts on the phone.
-
-Questions to decide before 11.2 and 11.3:
-
-- Is the smart-lock code shown only after the check-in?
-- Who gets incident mails: a fixed address, or every admin?
-- Does leaving early free the time or refund anything (recommended: no)?
-- Should reminders also come before the start, and by mail for web-only users?
+- Privacy text: mention that report photos are stored to handle the report. Consider deleting the photos of resolved incidents after e.g. 90 days with a scheduled job.
+- Server push (FCM/APNs) for admins on new incidents, once the Apple account exists.
+- A checklist at check-out ("Licht aus", "Fenster zu") would be another rules field if wanted.
