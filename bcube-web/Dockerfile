@@ -1,5 +1,5 @@
 # === Build Stage ===
-FROM node:22 AS build
+FROM node:26 AS build
 WORKDIR /app
 COPY package*.json .npmrc ./
 RUN npm ci
