@@ -16,9 +16,8 @@ The token check itself comes from the shared [`bcube-security`](../libs/bcube-se
 
 ## Configuration
 
-Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/user-service/.env` (template: `.env.example`):
+All values come from the project's one `.env` at the repo root (template: `.env.example`; see the root
+README). Locally the service loads it itself; in Docker, `docker-compose.yml` passes user-service only these:
 
 `GOOGLE_CLIENT_SECRET`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD` (optional), `OAUTH_REDIRECT_URI`, `OAUTH_APP_REDIRECT_URI` (optional, default `at.bcube.app://oauth-callback`: where Google sign-in returns when the mobile app started it with `/oauth2/authorization/google?client=app`), `FRONTEND_URL`, `PAYMENT_SERVICE_BASE_URL`, `BOOKING_SERVICE_BASE_URL`
 

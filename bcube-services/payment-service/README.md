@@ -16,9 +16,8 @@ The token check itself comes from the shared [`bcube-security`](../libs/bcube-se
 
 ## Configuration
 
-Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/payment-service/.env` (template: `.env.example`):
+All values come from the project's one `.env` at the repo root (template: `.env.example`; see the root
+README). Locally the service loads it itself; in Docker, `docker-compose.yml` passes payment-service only these:
 
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `USER_SERVICE_BASE_URL`, `BOOKING_SERVICE_BASE_URL`, `NOTIFICATION_SERVICE_BASE_URL`
 

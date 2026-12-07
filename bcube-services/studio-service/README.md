@@ -17,9 +17,8 @@ this service only declares its rules (`security/WebSecurityConfig`).
 
 ## Configuration
 
-Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/studio-service/.env` (template: `.env.example`):
+All values come from the project's one `.env` at the repo root (template: `.env.example`; see the root
+README). Locally the service loads it itself; in Docker, `docker-compose.yml` passes studio-service only these:
 
 `BOOKING_SERVICE_BASE_URL`, `AWS_S3_REGION`/`AWS_S3_BUCKET`/`AWS_S3_PUBLIC_URL_BASE` (optional, S3 is not wired in yet)
 

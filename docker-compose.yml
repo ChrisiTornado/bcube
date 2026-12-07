@@ -27,15 +27,25 @@ services:
       context: ./bcube-services
       dockerfile: user-service/Dockerfile
     container_name: user-service
-    env_file:
-      - ./bcube-services/user-service/.env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_user_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
-      # Container-network addresses. Set here (not only in the docker profile) because the
-      # service's .env (env_file) holds the localhost URLs for IDE runs and would win otherwise.
+      # From the root .env - only what this service needs.
+      SHOW_SQL: ${SHOW_SQL:-false}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      JWT_KEY_ID: ${JWT_KEY_ID:-bcube-1}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      OAUTH_REDIRECT_URI: ${OAUTH_REDIRECT_URI:-http://localhost:4200/login/oauth2/code/google}
+      OAUTH_APP_REDIRECT_URI: ${OAUTH_APP_REDIRECT_URI:-at.bcube.app://oauth-callback}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD}
+      INCIDENT_NOTIFY_EMAILS: ${INCIDENT_NOTIFY_EMAILS:-}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+      # Container-network addresses (the defaults in application.properties are for IDE runs).
       PAYMENT_SERVICE_BASE_URL: http://payment-service:8085/api/payments
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/api/bookings
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
@@ -52,13 +62,16 @@ services:
       context: ./bcube-services   # multi-module build: needs bcube-security next to the service
       dockerfile: studio-service/Dockerfile
     container_name: studio-service
-    env_file:
-      - ./bcube-services/studio-service/.env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_studio_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      # From the root .env - only what this service needs.
+      SHOW_SQL: ${SHOW_SQL:-false}
+      AWS_S3_REGION: ${AWS_S3_REGION:-eu-central-1}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+      AWS_S3_PUBLIC_URL_BASE: ${AWS_S3_PUBLIC_URL_BASE:-}
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/api/bookings
       JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
     ports:
@@ -74,13 +87,13 @@ services:
       context: ./bcube-services
       dockerfile: booking-service/Dockerfile
     container_name: booking-service
-    env_file:
-      - ./bcube-services/booking-service/.env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_booking_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      # From the root .env - only what this service needs.
+      SHOW_SQL: ${SHOW_SQL:-false}
       USER_SERVICE_BASE_URL: http://user-service:8081/api/users
       USER_SERVICE_INTERNAL_URL: http://user-service:8081/internal/users
       STUDIO_SERVICE_BASE_URL: http://studio-service:8082/api/studios
@@ -103,13 +116,16 @@ services:
       context: ./bcube-services
       dockerfile: access-service/Dockerfile
     container_name: access-service
-    env_file:
-      - ./bcube-services/access-service/.env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_access_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      # From the root .env - only what this service needs.
+      SHOW_SQL: ${SHOW_SQL:-false}
+      ACCESS_AES_KEY: ${ACCESS_AES_KEY}
+      NUKI_API_TOKEN: ${NUKI_API_TOKEN}
+      NUKI_MOCK_ENABLED: ${NUKI_MOCK_ENABLED:-true}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
     ports:
       - "8084:8084"
@@ -124,13 +140,15 @@ services:
       context: ./bcube-services
       dockerfile: payment-service/Dockerfile
     container_name: payment-service
-    env_file:
-      - ./bcube-services/payment-service/.env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bcube_payment_service
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
+      # From the root .env - only what this service needs.
+      SHOW_SQL: ${SHOW_SQL:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
       USER_SERVICE_BASE_URL: http://user-service:8081/api/users
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/internal/bookings
       NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications

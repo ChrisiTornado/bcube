@@ -29,7 +29,7 @@ Each run registers a fresh `native-<timestamp>@bcube.test` account in the dev da
 
 - Use a simulator or emulator: the dev defaults are `localhost:4200` (iOS) and `10.0.2.2:4200`
   (Android emulator). A real phone needs a server override to the laptop's LAN address.
-- Without mail credentials (`SPRING_MAIL_*` in `bcube-services/user-service/.env`) the backend answers
+- Without mail credentials (`SPRING_MAIL_*` in the root `.env`) the backend answers
   the reset request with 500; the test accepts that and only checks that the app shows the error.
   The code and new-password steps are covered by `test/features/auth/auth_screens_test.dart`.
 - Google sign-in is not covered here: it goes through Google's real login page.

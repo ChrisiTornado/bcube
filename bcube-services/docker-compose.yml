@@ -3,8 +3,9 @@
 # Local development: run just the database and start the Spring services from your IDE:
 #   cd bcube-services && docker compose up -d
 # Defaults (admin/admin, port 5432, bcube_<x>_service) match each service's application.properties.
-# Override DB_USER / DB_PASSWORD in bcube-services/.env if needed (the services started from the IDE
-# read the same file).
+# Other credentials: set DB_USER / DB_PASSWORD in the root .env and start with
+#   docker compose --env-file ../.env up -d
+# (the services started from the IDE read the same file).
 #
 # Full stack: the root docker-compose.yml includes this file and adds the services on top.
 # The databases are created once, on first start of an empty volume (init-databases.sql);

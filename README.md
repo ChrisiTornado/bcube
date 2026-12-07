@@ -80,14 +80,10 @@ The application is split into domain-focused services:
 
 ## Environment Setup
 
-Secrets are never committed. Every `.env` is git-ignored; a committed `.env.example` next to it lists the required variables. Run this once after cloning:
+Secrets are never committed. The project has **one** `.env` at the repo root (git-ignored); the committed `.env.example` lists every variable with a short note. Run this once after cloning:
 
 ```bash
-cp .env.example .env                                  # full stack (docker compose)
-cp bcube-services/.env.example bcube-services/.env    # local development (IDE + databases only)
-for s in user studio booking access payment; do
-  cp bcube-services/$s-service/.env.example bcube-services/$s-service/.env
-done
+cp .env.example .env
 cp bcube-web/src/environments/environment.example.ts bcube-web/src/environments/environment.ts
 ```
 
@@ -95,12 +91,15 @@ Then fill in the placeholders:
 
 | File | Used by | Contains |
 | --- | --- | --- |
-| `.env` (root) | full stack: `docker compose` in the root folder | `DB_USER`, `DB_PASSWORD`, `INTERNAL_SERVICE_KEY` |
-| `bcube-services/.env` | local development: databases compose file + services started from the IDE | the same four shared values (DB values default to `admin`/`admin`) |
-| `bcube-services/<service>/.env` | that service only | service-specific secrets (Stripe, Google, SMTP, ...) and URLs |
+| `.env` (root) | the full stack (`docker compose` in the root folder) **and** every service started from the IDE | database credentials, `INTERNAL_SERVICE_KEY`, and each service's secrets (token key, Google, SMTP, Stripe, Nuki, ...) |
 | `bcube-web/src/environments/environment.ts` | Angular frontend (`ng serve`, `ng build`, Docker image) | API paths, Stripe publishable key, Mapbox token |
 
-Shared values are defined once per mode and passed to the containers by `docker-compose.yml`, so they are not repeated in the service `.env` files. `INTERNAL_SERVICE_KEY` must be the same in the root `.env` and `bcube-services/.env` if you switch between both modes. Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY` in `bcube-services/user-service/.env`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
+- **Docker:** `docker-compose.yml` passes each container only the variables that service needs, so the Stripe key or the token-signing key never reach a service that has no use for them.
+- **IDE:** every service loads the root `.env` itself (`spring.config.import`), whichever folder it is started in. No IDE configuration is needed.
+- **Service URLs** are not in `.env`: the defaults in each `application.properties` fit IDE runs, and `docker-compose.yml` sets the container addresses.
+- **Production** does not use `.env`; Kubernetes reads `infra/k8s/secrets.env` (see `infra/README.md`).
+
+Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
 
 Generate secrets with `openssl rand -base64 48` (for `ACCESS_AES_KEY` use `openssl rand -base64 32`).
 
@@ -113,9 +112,9 @@ cd bcube-services
 docker compose up -d      # one Postgres (bcube-db) on :5432 with a database per service
 ```
 
-Each service loads `bcube-services/.env` automatically (`spring.config.import`) plus its own `bcube-services/<service>/.env`, so no IDE configuration is needed. The root `docker-compose.yml` includes this same file, so the databases are defined in one place.
+Each service loads the root `.env` automatically (`spring.config.import`), so no IDE configuration is needed. With database credentials other than the default `admin`/`admin`, start the database with the same file: `docker compose --env-file ../.env up -d`. The root `docker-compose.yml` includes this same file, so the database is defined in one place.
 
-> The database containers have fixed names (`user-db`, ...), so the development databases and the full stack
+> The database container has a fixed name (`bcube-db`), so the development database and the full stack
 > cannot run at the same time. Stop one (`docker compose down`) before starting the other.
 
 ## Quick Start (full stack)

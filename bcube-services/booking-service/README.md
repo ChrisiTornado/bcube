@@ -16,9 +16,8 @@ The token check itself comes from the shared [`bcube-security`](../libs/bcube-se
 
 ## Configuration
 
-Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/booking-service/.env` (template: `.env.example`):
+All values come from the project's one `.env` at the repo root (template: `.env.example`; see the root
+README). Locally the service loads it itself; in Docker, `docker-compose.yml` passes booking-service only these:
 
 `USER_SERVICE_BASE_URL`, `STUDIO_SERVICE_BASE_URL`, `ACCESS_SERVICE_BASE_URL`, `PAYMENT_SERVICE_BASE_URL`, `NOTIFICATION_SERVICE_BASE_URL`
 

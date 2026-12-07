@@ -16,9 +16,8 @@ The filter and the deny-by-default chain come from the shared [`bcube-security`]
 
 ## Configuration
 
-Shared values (`INTERNAL_SERVICE_KEY`, DB credentials) come from `bcube-services/.env`
-(local) or the root `.env` (Docker) - see the root README. Service-specific values go into
-`bcube-services/access-service/.env` (template: `.env.example`):
+All values come from the project's one `.env` at the repo root (template: `.env.example`; see the root
+README). Locally the service loads it itself; in Docker, `docker-compose.yml` passes access-service only these:
 
 `ACCESS_AES_KEY` (base64, 32 bytes - encrypts stored codes), `NUKI_API_TOKEN`, `NUKI_MOCK_ENABLED` (default `true`, set `false` in production)
 

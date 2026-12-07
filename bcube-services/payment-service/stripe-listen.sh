@@ -15,16 +15,18 @@ target="localhost:8085"
 
 command -v stripe >/dev/null || { echo "Stripe CLI missing: brew install stripe/stripe-cli/stripe" >&2; exit 1; }
 
-env_value() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- || true; }
+# The project's one .env at the repo root.
+env_file="../../.env"
+env_value() { grep -E "^$1=" "$env_file" 2>/dev/null | head -1 | cut -d= -f2- || true; }
 key=$(env_value STRIPE_SECRET_KEY)
 if [[ "$key" != sk_test_* ]]; then
-  echo "STRIPE_SECRET_KEY in payment-service/.env must be a Stripe test key (sk_test_...)." >&2
+  echo "STRIPE_SECRET_KEY in the root .env must be a Stripe test key (sk_test_...)." >&2
   exit 1
 fi
 
 # The CLI signs forwarded events with its own secret (the same every time on this machine).
 if [[ "$(env_value STRIPE_WEBHOOK_SECRET)" != "$(stripe listen --api-key "$key" --print-secret)" ]]; then
-  echo "Warning: STRIPE_WEBHOOK_SECRET in payment-service/.env is not this CLI's secret; payment-service" >&2
+  echo "Warning: STRIPE_WEBHOOK_SECRET in the root .env is not this CLI's secret; payment-service" >&2
   echo "will reject the events. Set it to the output of 'stripe listen --print-secret' and restart it." >&2
 fi
 
