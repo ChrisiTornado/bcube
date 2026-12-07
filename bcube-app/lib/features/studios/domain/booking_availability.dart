@@ -4,7 +4,7 @@ import '../../../core/time/calendar_date.dart';
 import '../../../core/time/vienna_time.dart';
 
 /// Why a chosen time range cannot be booked.
-enum BookingRangeProblem { dayInPast, beyondHorizon, fullyBooked, endNotAfterStart, startInPast, overlap }
+enum BookingRangeProblem { dayInPast, beyondHorizon, fullyBooked, endNotAfterStart, startTooSoon, overlap }
 
 /// Which times of a cube are free, from its occupied slots. Port of the iOS
 /// `StudioDetailViewModel` / web `booking-time-picker` rules:
@@ -13,14 +13,16 @@ enum BookingRangeProblem { dayInPast, beyondHorizon, fullyBooked, endNotAfterSta
 ///   one Vienna day, up to [BookingPolicy.lastSlot] (the backend takes `HH:mm` on the booking's
 ///   date, so a booking cannot run past midnight);
 /// - days lie within the booking window ([BookingPolicy.bookingHorizonMonths]);
-/// - a range must start in the future and end after it starts;
-/// - it may not overlap a blocking booking ([BookingStatus.blocking]); touching is fine
-///   (10:00–12:00 next to 12:00–14:00).
+/// - a range must start at least [BookingPolicy.bookingLeadMinutes] from now and end after it
+///   starts;
+/// - it may not overlap a blocking booking ([BookingStatus.blocking]) or the break of
+///   [BookingPolicy.breakMinutes] before and after it: with a 15-minute break, 10:00–12:00 blocks
+///   09:45–12:15, so the next booking can start at 12:15.
 ///
 /// All methods take `now` so they are deterministic in tests.
 class BookingAvailability {
   BookingAvailability(Iterable<BookedSlot> slots, this.policy)
-    : _byDay = _group(slots),
+    : _byDay = _group(slots, policy.breakMinutes),
       allSlots = [for (var minutes = 0; minutes <= policy.lastSlot; minutes += policy.slotMinutes) minutes];
 
   final BookingPolicy policy;
@@ -37,10 +39,10 @@ class BookingAvailability {
 
   final Map<CalendarDate, List<_Range>> _byDay;
 
-  static Map<CalendarDate, List<_Range>> _group(Iterable<BookedSlot> slots) {
+  static Map<CalendarDate, List<_Range>> _group(Iterable<BookedSlot> slots, int breakMinutes) {
     final byDay = <CalendarDate, List<_Range>>{};
     for (final slot in slots.where((slot) => slot.status.isBlocking)) {
-      final range = _Range.of(slot);
+      final range = _Range.of(slot, breakMinutes);
       if (range != null) (byDay[slot.date] ??= []).add(range);
     }
     for (final ranges in byDay.values) {
@@ -55,9 +57,24 @@ class BookingAvailability {
   /// The blocking bookings of [day], sorted by start.
   List<BookedSlot> bookingsOn(CalendarDate day) => [for (final range in _byDay[day] ?? const <_Range>[]) range.slot];
 
+  /// The times of [day] that cannot be booked because of bookings and their breaks, in minutes
+  /// after midnight, sorted, touching or overlapping ones merged.
+  List<({int start, int end})> blockedOn(CalendarDate day) {
+    final merged = <({int start, int end})>[];
+    for (final range in _byDay[day] ?? const <_Range>[]) {
+      if (merged.isNotEmpty && range.start <= merged.last.end) {
+        final last = merged.removeLast();
+        merged.add((start: last.start, end: range.end > last.end ? range.end : last.end));
+      } else {
+        merged.add((start: range.start, end: range.end));
+      }
+    }
+    return merged;
+  }
+
   /// Valid end times for a range starting at [start] on [day].
   List<int> endSlotsFor(CalendarDate day, int start, {required DateTime now}) {
-    if (!_startsInFuture(day, start, now)) return const [];
+    if (!_startsInTime(day, start, now)) return const [];
     final ranges = _byDay[day] ?? const <_Range>[];
     // The first booking that starts at or after [start] caps the range; one that contains
     // [start] blocks it entirely.
@@ -92,7 +109,7 @@ class BookingAvailability {
     if (day.isAfter(lastBookableDay(now))) return BookingRangeProblem.beyondHorizon;
     if (isFullyBooked(day, now: now)) return BookingRangeProblem.fullyBooked;
     if (end <= start) return BookingRangeProblem.endNotAfterStart;
-    if (!_startsInFuture(day, start, now)) return BookingRangeProblem.startInPast;
+    if (!_startsInTime(day, start, now)) return BookingRangeProblem.startTooSoon;
     final overlaps = (_byDay[day] ?? const <_Range>[]).any((range) => range.start < end && start < range.end);
     if (overlaps) return BookingRangeProblem.overlap;
     return null;
@@ -119,22 +136,25 @@ class BookingAvailability {
     return (a.start - defaultStart).abs() <= (b.start - defaultStart).abs();
   }
 
-  static bool _startsInFuture(CalendarDate day, int start, DateTime now) => day.atMinutes(start).isAfter(now);
+  bool _startsInTime(CalendarDate day, int start, DateTime now) =>
+      !day.atMinutes(start).isBefore(policy.earliestStart(now));
 }
 
-/// A blocking booking as minutes of its Vienna day.
+/// A blocking booking with its breaks, as minutes of its Vienna day.
 class _Range {
   _Range(this.slot, this.start, this.end);
 
   final BookedSlot slot;
+
+  /// The booking's start minus the break, and its end plus the break, within the day.
   final int start;
   final int end;
 
-  static _Range? of(BookedSlot slot) {
+  static _Range? of(BookedSlot slot, int breakMinutes) {
     final start = _minutesOn(slot.date, slot.start);
     final end = _minutesOn(slot.date, slot.end);
     if (start == null || end == null || end <= start) return null;
-    return _Range(slot, start, end);
+    return _Range(slot, (start - breakMinutes).clamp(0, 24 * 60), (end + breakMinutes).clamp(0, 24 * 60));
   }
 
   /// Minutes after midnight of [day]; instants before or after that day clamp to 0 / 24:00.

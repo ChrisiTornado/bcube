@@ -7,6 +7,7 @@ import { finalize } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { RulesService } from '@core/services/rules.service';
+import { AuthService } from '@core/services/auth.service';
 
 /** Shared confirm-then-cancel-booking flow, reused by both the admin and user booking views. */
 @Injectable({
@@ -17,7 +18,8 @@ export class BookingActionService {
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private bookingService: BookingService,
-    private rulesService: RulesService) { }
+    private rulesService: RulesService,
+    private authService: AuthService) { }
 
   confirmStorno(
     booking: BookingResponse,
@@ -25,8 +27,11 @@ export class BookingActionService {
     onError?: () => void,
     setLoading?: (loading: boolean) => void
   ): void {
-    // The refund share follows booking-service's rule (GET /api/bookings/rules).
-    const refund = this.rulesService.refundPercent(new Date(booking.startTime));
+    // The refund share follows booking-service's rule (GET /api/bookings/rules); an admin
+    // cancelling someone else's booking refunds it in full.
+    const user = this.authService.getUser();
+    const byAdmin = this.authService.isAdmin(user) && booking.user?.id !== user?.id;
+    const refund = byAdmin ? 100 : this.rulesService.refundPercent(new Date(booking.startTime));
     const refundNote = refund === null ? '' : ` Eine bezahlte Buchung wird zu ${refund} % erstattet.`;
     this.confirmationService.confirm({
       message: `Möchten Sie die Buchung "${booking.id}" für den Cube "${booking.studio?.name ?? 'gelöschter Cube'}" wirklich stornieren?${refundNote}`,

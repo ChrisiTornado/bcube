@@ -25,4 +25,11 @@ public class InternalPaymentController {
         PaymentResponse response = paymentService.refund(bookingId, request);
         return ResponseEntity.ok(new ApiResponse<>("Rückerstattung erfolgreich verarbeitet", response));
     }
+
+    /** booking-service: the booking expired unpaid, was left in the payment step, or failed to be created. */
+    @PostMapping("/{bookingId}/cancel")
+    public ResponseEntity<ApiResponse<Void>> cancel(@PathVariable Long bookingId) {
+        paymentService.cancel(bookingId);
+        return ResponseEntity.ok(new ApiResponse<>("Zahlung abgebrochen", null));
+    }
 }

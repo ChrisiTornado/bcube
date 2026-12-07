@@ -107,12 +107,54 @@ class BookingServiceImplBookTest {
 
     @Test
     void theRefundFollowsTheConfiguredRule() {
-        BookingRules rules = new BookingRules(30, java.time.LocalTime.NOON, java.time.LocalTime.of(14, 0), 6, 48, 25, 15, 60, 3, 60, List.of(30, 15, 5), 24);
+        BookingRules rules = new BookingRules(30, java.time.LocalTime.NOON, java.time.LocalTime.of(14, 0), 6, 48, 25, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15);
         java.time.Instant now = java.time.Instant.parse("2026-12-01T10:00:00Z");
 
         assertThat(rules.refundPercent(now.plusSeconds(49 * 3600), now)).isEqualTo(100);
         assertThat(rules.refundPercent(now.plusSeconds(47 * 3600), now)).isEqualTo(25);
         assertThat(rules.isOnGrid(java.time.LocalTime.of(10, 30))).isTrue();
         assertThat(rules.isOnGrid(java.time.LocalTime.of(10, 15))).isFalse();
+    }
+
+    @Test
+    void aBookingMustStartAtLeastTheLeadTimeAhead() {
+        StudioDto studio = studio(true);
+        java.time.ZonedDateTime soon = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Vienna")).plusMinutes(30);
+        // Skip around midnight: the request carries one date for start and end.
+        org.junit.jupiter.api.Assumptions.assumeTrue(soon.getHour() < 22 && soon.getHour() > 0);
+        java.time.LocalTime start = soon.toLocalTime().withSecond(0).withNano(0)
+                .withMinute(soon.getMinute() / 15 * 15).plusMinutes(15);
+
+        assertThatThrownBy(() -> bookingService.createBookingEntity(request(soon.toLocalDate(),
+                start.toString(), start.plusHours(1).toString()), studio))
+                .hasMessage("Buchungen sind bis spätestens 60 Minuten vor Beginn möglich");
+    }
+
+    @Test
+    void theOverlapCheckKeepsTheBreakFreeOnBothSides() {
+        StudioDto studio = studio(true);
+        when(bookingRepository.findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(anyLong(), any(), any(), any()))
+                .thenReturn(List.of(Booking.builder().id(9L).build()));
+
+        assertThatThrownBy(() -> bookingService.createBookingEntity(request(), studio))
+                .hasMessage("Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung oder der Pause von 15 Minuten davor oder danach");
+
+        ArgumentCaptor<java.time.Instant> to = ArgumentCaptor.forClass(java.time.Instant.class);
+        ArgumentCaptor<java.time.Instant> from = ArgumentCaptor.forClass(java.time.Instant.class);
+        verify(bookingRepository).findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(eq(3L), any(), to.capture(), from.capture());
+        // 10:00-12:00 Vienna: blocked by anything from 09:45 to 12:15.
+        assertThat(java.time.Duration.between(from.getValue(), to.getValue())).isEqualTo(java.time.Duration.ofMinutes(150));
+    }
+
+    @Test
+    void newBookingsOfACubeAreSerialised() {
+        studio(true);
+        when(bookingRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(bookingRepository.findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(anyLong(), any(), any(), any()))
+                .thenReturn(List.of(Booking.builder().id(9L).build()));
+
+        assertThatThrownBy(() -> bookingService.bookTimeSlot(request(), "127.0.0.1", "token", OWNER));
+
+        verify(bookingRepository).lockStudioForBooking(3L);
     }
 }

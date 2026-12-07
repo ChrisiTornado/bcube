@@ -17,7 +17,10 @@ public record BookingRulesResponse(
         int checkOutGraceMinutes,
         int incidentMaxImages,
         int reminderMinutesBeforeStart,
-        List<Integer> reminderMinutesBeforeEnd
+        List<Integer> reminderMinutesBeforeEnd,
+        int bookingLeadMinutes,
+        int paymentHoldMinutes,
+        int breakMinutes
 ) {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -33,7 +36,10 @@ public record BookingRulesResponse(
                 rules.checkOutGraceMinutes(),
                 rules.incidentMaxImages(),
                 rules.reminderMinutesBeforeStart(),
-                rules.reminderMinutesBeforeEnd()
+                rules.reminderMinutesBeforeEnd(),
+                rules.bookingLeadMinutes(),
+                rules.paymentHoldMinutes(),
+                rules.breakMinutes()
         );
     }
 }

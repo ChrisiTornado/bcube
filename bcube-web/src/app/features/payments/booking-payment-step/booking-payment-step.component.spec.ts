@@ -2,12 +2,15 @@ import { BookingPaymentStepComponent } from './booking-payment-step.component';
 import { BookingService } from '@features/bookings/booking.service';
 import { PaymentService } from '@features/payments/payment.service';
 import { Studio } from '@models/studio.model';
+import { TestBed } from '@angular/core/testing';
+import { provideTestRules } from '@core/services/rules.service.testing';
 
 describe('BookingPaymentStepComponent', () => {
   let component: BookingPaymentStepComponent;
 
   beforeEach(() => {
-    component = new BookingPaymentStepComponent({} as BookingService, {} as PaymentService);
+    TestBed.configureTestingModule({ providers: [provideTestRules()] });
+    component = TestBed.runInInjectionContext(() => new BookingPaymentStepComponent({} as BookingService, {} as PaymentService));
     component.studio = { hourlyRateCents: 1500 } as Studio;
     component.times = {
       startTime: new Date('2026-09-01T10:00:00'),
@@ -61,5 +64,9 @@ describe('BookingPaymentStepComponent', () => {
     component.voucherPreview = { code: 'TEST', discountAmountCents: 500, baseAmountCents: 2250, finalAmountCents: 1750 };
     component.confirmBooking();
     expect(emitted).toBe('TEST');
+  });
+
+  it('knows how long the time is held for the note in the card step', () => {
+    expect(component.holdMinutes).toBe(15);
   });
 });

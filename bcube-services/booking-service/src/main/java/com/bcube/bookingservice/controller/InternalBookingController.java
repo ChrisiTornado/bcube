@@ -1,5 +1,7 @@
 package com.bcube.bookingservice.controller;
 
+import java.util.Map;
+
 import com.bcube.bookingservice.service.BookingService;
 import com.bcube.bookingservice.service.dto.request.BookingPaymentStatusRequest;
 import com.bcube.bookingservice.service.dto.response.ApiResponse;
@@ -22,13 +24,16 @@ public class InternalBookingController {
 
     private final BookingService bookingService;
 
-    /** Called by payment-service's Stripe webhook handler, which has no user JWT to forward. */
+    /**
+     * Called by payment-service's Stripe webhook handler, which has no user JWT to forward.
+     * {@code confirmed: false} after a successful payment means payment-service must refund it.
+     */
     @PatchMapping("/{bookingId}/payment-status")
-    public ResponseEntity<ApiResponse<Void>> updatePaymentStatus(
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> updatePaymentStatus(
             @PathVariable Long bookingId,
             @RequestBody BookingPaymentStatusRequest request
     ) {
-        bookingService.updatePaymentStatus(bookingId, request.getStatus());
-        return ResponseEntity.ok(new ApiResponse<>("Zahlungsstatus aktualisiert", null));
+        boolean confirmed = bookingService.updatePaymentStatus(bookingId, request.getStatus());
+        return ResponseEntity.ok(new ApiResponse<>("Zahlungsstatus aktualisiert", Map.of("confirmed", confirmed)));
     }
 }

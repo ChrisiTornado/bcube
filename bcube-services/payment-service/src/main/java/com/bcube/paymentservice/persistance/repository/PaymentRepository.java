@@ -18,5 +18,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Payment> findFirstForUpdateByBookingIdOrderByIdDesc(Long bookingId);
     Optional<Payment> findByStripePaymentIntentId(String stripePaymentIntentId);
+
+    /** The webhook's lookup, locked like the refund's: a webhook and a cancel never run side by side. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Payment> findForUpdateByStripePaymentIntentId(String stripePaymentIntentId);
     Page<Payment> findAllByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 }

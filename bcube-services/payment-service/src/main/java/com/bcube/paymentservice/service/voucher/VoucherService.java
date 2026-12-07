@@ -85,6 +85,25 @@ public class VoucherService {
     }
 
     /**
+     * Gives a redemption back after its booking did not come about (expired unpaid, left in the
+     * payment step, card check refused): a granted voucher (welcome voucher) is granted again, a
+     * code entered at checkout counts as unused again.
+     */
+    public void release(VoucherRedemption redemption) {
+        boolean wasGranted = redemption.getExpiresAt() != null || redemption.getPhoneHash() != null;
+        if (!wasGranted) {
+            voucherRedemptionRepository.delete(redemption);
+            return;
+        }
+        redemption.setStatus(RedemptionStatus.GRANTED);
+        redemption.setBookingId(null);
+        redemption.setPaymentId(null);
+        redemption.setRedeemedAt(null);
+        redemption.setCardFingerprint(null);
+        voucherRedemptionRepository.save(redemption);
+    }
+
+    /**
      * Idempotently grants the welcome voucher at registration. Never throws - a payment-service
      * outage or an abuse-guard rejection must never fail registration itself; the caller
      * (user-service) fires this without inspecting the outcome.

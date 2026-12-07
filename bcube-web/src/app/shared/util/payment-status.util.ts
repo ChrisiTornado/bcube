@@ -8,7 +8,8 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
   FAILED: 'Fehlgeschlagen',
   FREE: 'Kostenlos',
   REFUNDED: 'Erstattet',
-  PARTIALLY_REFUNDED: 'Teilweise erstattet'
+  PARTIALLY_REFUNDED: 'Teilweise erstattet',
+  CANCELLED: 'Abgebrochen'
 };
 
 export function getPaymentStatusLabel(status: PaymentStatus | string): string {

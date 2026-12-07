@@ -12,6 +12,9 @@ enum PaymentStatus {
   free('FREE'),
   refunded('REFUNDED'),
   partiallyRefunded('PARTIALLY_REFUNDED'),
+
+  /// The booking expired unpaid or was left in the payment step; nothing was charged.
+  cancelled('CANCELLED'),
   unknown('');
 
   const PaymentStatus(this.json);

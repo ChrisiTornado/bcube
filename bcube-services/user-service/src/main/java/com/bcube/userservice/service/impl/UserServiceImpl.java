@@ -1,5 +1,9 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.userservice.exception.EmailAlreadyTakenException;
+
+import com.bcube.userservice.client.PaymentClient;
+
 import com.bcube.userservice.client.BookingClient;
 import com.bcube.userservice.exception.UserHasOpenBookingsException;
 import com.bcube.userservice.exception.UserNotFoundException;
@@ -20,6 +24,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final BookingClient bookingClient;
     private final MailService mailService;
+    private final PaymentClient paymentClient;
 
     @Override
     public UserResponse getUserById(long id) {
@@ -38,9 +43,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUserById(String email, UpdateOwnUserRequest request) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User nicht gefunden:  " + email));
+    public UserResponse updateOwnUser(long userId, UpdateOwnUserRequest request, String token) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User nicht gefunden: " + userId));
+        boolean hadPhone = StringUtils.hasText(user.getPhone());
 
         // Google-supplied fields (name, email) aren't user-editable once Google has actually
         // provided them - only ever accept a change here for whichever of them is still blank
@@ -56,10 +62,20 @@ public class UserServiceImpl implements UserService {
         } else {
             user.setFirstName(request.getFirstName());
             user.setLastName(request.getLastName());
+            if (!user.getEmail().equalsIgnoreCase(request.getEmail())
+                    && userRepository.existsByEmailIgnoreCaseAndIdNot(request.getEmail(), user.getId())) {
+                throw new EmailAlreadyTakenException("Diese E-Mail-Adresse wird bereits verwendet");
+            }
             user.setEmail(request.getEmail());
         }
         user.setPhone(request.getPhone());
         userRepository.save(user);
+
+        // Google accounts give their phone number only here (completing the profile): this is
+        // their registration, so they get the welcome voucher now, like email sign-ups.
+        if (user.getAuthProvider() == AuthProvider.GOOGLE && !hadPhone && StringUtils.hasText(user.getPhone())) {
+            paymentClient.grantWelcomeVoucher(user.getId(), user.getPhone(), token);
+        }
         return new UserResponse(
                 user.getId(),
                 user.getRole() == Role.ADMIN,
@@ -72,9 +88,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void deleteOwnAccount(String email, String token) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User nicht gefunden: " + email));
+    public void deleteOwnAccount(long userId, String token) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User nicht gefunden: " + userId));
 
         if (bookingClient.hasOpenBookings(user.getId(), token)) {
             throw new UserHasOpenBookingsException(

@@ -48,6 +48,20 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             Instant to
     );
 
+    /** The bookings of a cube in these statuses that overlap the range from {@code from} to {@code to}. */
+    List<Booking> findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(
+            Long studioId, Collection<BookingStatus> statuses, Instant to, Instant from);
+
+    /** Unpaid bookings created before {@code cutoff}: their hold has run out. */
+    List<Booking> findAllByStatusAndCreatedAtBefore(BookingStatus status, Instant cutoff);
+
+    /**
+     * Serialises new bookings of one cube until the transaction ends, so two requests for the same
+     * time cannot both pass the overlap check (Postgres advisory lock, keyed by the cube's id).
+     */
+    @Query(value = "select 1 from (select pg_advisory_xact_lock(:studioId)) locked", nativeQuery = true)
+    Integer lockStudioForBooking(@Param("studioId") long studioId);
+
     /** For check-in/out: one change at a time per booking. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Booking b where b.id = :id")

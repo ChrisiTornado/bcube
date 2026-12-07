@@ -13,7 +13,10 @@ export const TEST_BOOKING_RULES: BookingRules = {
   checkOutGraceMinutes: 60,
   incidentMaxImages: 3,
   reminderMinutesBeforeStart: 60,
-  reminderMinutesBeforeEnd: [30, 15, 5]
+  reminderMinutesBeforeEnd: [30, 15, 5],
+  bookingLeadMinutes: 60,
+  paymentHoldMinutes: 15,
+  breakMinutes: 15
 };
 
 export const TEST_STUDIO_RULES: StudioRules = { imageCount: 5 };

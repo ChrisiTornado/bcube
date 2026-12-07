@@ -1,4 +1,8 @@
 package com.bcube.userservice.controller;
+
+import com.bcube.security.RequestingUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import com.bcube.userservice.service.UserService;
 import com.bcube.userservice.service.dto.request.UpdateOwnUserRequest;
 import com.bcube.userservice.service.dto.response.ApiResponse;
@@ -7,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -18,33 +21,34 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable long id, Authentication authentication) {
-        UserResponse user = userService.getUserById(id);
-
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
-        boolean isOwnProfile = user.getEmail().equals(authentication.getName());
-        if (!isAdmin && !isOwnProfile) {
+    public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        // By the user id in the token, not its email: the email can change, the id cannot.
+        RequestingUser requester = RequestingUser.from(jwt);
+        if (!requester.admin() && requester.userId() != id) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Kein Zugriff auf dieses Profil");
         }
+        UserResponse user = userService.getUserById(id);
 
         return ResponseEntity.ok(new ApiResponse<>("User erfolgreich geladen", user));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>> updateUser(Authentication authentication, @Valid @RequestBody UpdateOwnUserRequest updateOwnUserRequest) {
-        String email = authentication.getName();
-
-        UserResponse user = userService.updateUserById(email, updateOwnUserRequest);
+    public ResponseEntity<ApiResponse<UserResponse>> updateUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader("Authorization") String authorizationHeader,
+            @Valid @RequestBody UpdateOwnUserRequest updateOwnUserRequest
+    ) {
+        UserResponse user = userService.updateOwnUser(
+                RequestingUser.from(jwt).userId(), updateOwnUserRequest, authorizationHeader.replace("Bearer ", ""));
         return ResponseEntity.ok(new ApiResponse<>("User erfolgreich aktualisiert", user));
     }
 
     @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<Void>> deleteOwnAccount(
-            Authentication authentication,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestHeader("Authorization") String authorizationHeader
     ) {
-        userService.deleteOwnAccount(authentication.getName(), authorizationHeader.replace("Bearer ", ""));
+        userService.deleteOwnAccount(RequestingUser.from(jwt).userId(), authorizationHeader.replace("Bearer ", ""));
         return ResponseEntity.ok(new ApiResponse<>("Account erfolgreich gelöscht", null));
     }
 }

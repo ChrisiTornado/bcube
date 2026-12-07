@@ -119,19 +119,21 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Donnerstag, 10. Dezember 2026'));
     await tester.pumpAndSettle();
-    expect(find.text('12:00 – 14:00'), findsOneWidget);
-    // 12:00–15:00 is taken, so the next three free hours are suggested.
-    expect(find.bySemanticsLabel('Von 14:00'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bis 17:00'), findsOneWidget);
+    // The booking with its 15-minute breaks.
+    expect(find.text('11:45 – 14:15'), findsOneWidget);
+    expect(find.text('Inklusive 15 Minuten Pause vor und nach jeder Buchung.'), findsOneWidget);
+    // 12:00–15:00 is taken, so the next three free hours are suggested (after the break).
+    expect(find.bySemanticsLabel('Von 14:15'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bis 17:15'), findsOneWidget);
 
-    // Start at 11:00: the end may not pass the booking at 12:00.
-    await tester.tap(find.bySemanticsLabel('Von 14:00'));
+    // Start at 11:00: the end may not pass the break before the booking at 12:00.
+    await tester.tap(find.bySemanticsLabel('Von 14:15'));
     await tester.pumpAndSettle();
     await pickTime(tester, '11:00', up: true);
-    expect(find.bySemanticsLabel('Bis 12:00'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bis 11:45'), findsOneWidget);
 
     // A taken end cannot be chosen.
-    await tester.tap(find.bySemanticsLabel('Bis 12:00'));
+    await tester.tap(find.bySemanticsLabel('Bis 11:45'));
     await tester.pumpAndSettle();
     await pickTime(tester, '13:00');
     expect(find.text('Bis wählen'), findsOneWidget, reason: 'sheet stays open');

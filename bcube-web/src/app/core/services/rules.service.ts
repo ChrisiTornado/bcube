@@ -25,6 +25,12 @@ export interface BookingRules {
   /** App reminders (the web shows them as a hint only). */
   reminderMinutesBeforeStart: number;
   reminderMinutesBeforeEnd: number[];
+  /** A booking (and its payment) must be made at least this many minutes before the start. */
+  bookingLeadMinutes: number;
+  /** An unpaid booking holds its time this many minutes, then it expires. */
+  paymentHoldMinutes: number;
+  /** Free minutes before and after every booking of a cube (cleaning, handover). */
+  breakMinutes: number;
 }
 
 /** studio-service's studio rules (GET /api/studios/rules, `bcube.studio.rules.*`). */
@@ -64,6 +70,17 @@ export class RulesService {
     if (!rules) return null;
     const hours = Math.floor((start.getTime() - now.getTime()) / 3_600_000);
     return hours >= rules.fullRefundHoursBefore ? 100 : rules.lateRefundPercent;
+  }
+
+  /** A booking's range with its breaks: the time no other booking may use. */
+  blockedRange(start: Date, end: Date): { start: Date; end: Date } {
+    const pause = (this.booking?.breakMinutes ?? 0) * 60_000;
+    return { start: new Date(start.getTime() - pause), end: new Date(end.getTime() + pause) };
+  }
+
+  /** The earliest start a booking made now may have, or null without rules. */
+  earliestStart(now: Date = new Date()): Date | null {
+    return this.booking ? new Date(now.getTime() + this.booking.bookingLeadMinutes * 60_000) : null;
   }
 
   /** The last bookable day: today plus the horizon (same day, clamped to the month's end like Java's plusMonths). */

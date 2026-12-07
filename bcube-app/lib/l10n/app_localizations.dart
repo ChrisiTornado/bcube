@@ -823,11 +823,17 @@ abstract class AppLocalizations {
   /// **'Die Endzeit muss nach der Startzeit liegen.'**
   String get bookingProblemEndNotAfterStart;
 
-  /// No description provided for @bookingProblemStartInPast.
+  /// No description provided for @bookingProblemStartTooSoon.
   ///
   /// In de, this message translates to:
-  /// **'Diese Startzeit liegt bereits in der Vergangenheit.'**
-  String get bookingProblemStartInPast;
+  /// **'Buchungen sind bis spätestens {minutes} Minuten vor Beginn möglich.'**
+  String bookingProblemStartTooSoon(int minutes);
+
+  /// No description provided for @bookingBreakHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Inklusive {minutes} Minuten Pause vor und nach jeder Buchung.'**
+  String bookingBreakHint(int minutes);
 
   /// No description provided for @bookingProblemOverlap.
   ///
@@ -982,8 +988,14 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutCancellationNote.
   ///
   /// In de, this message translates to:
-  /// **'Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.'**
-  String get checkoutCancellationNote;
+  /// **'Kostenlos stornierbar bis {hours} Stunden vor Beginn, danach werden {percent} % erstattet.'**
+  String checkoutCancellationNote(int hours, int percent);
+
+  /// No description provided for @checkoutHoldNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Termin bleibt {minutes} Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.'**
+  String checkoutHoldNote(int minutes);
 
   /// No description provided for @checkoutCardCheckTitle.
   ///
@@ -1128,6 +1140,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Teilweise erstattet'**
   String get paymentStatusPartiallyRefunded;
+
+  /// No description provided for @paymentStatusCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get paymentStatusCancelled;
 
   /// No description provided for @paymentStatusUnknown.
   ///

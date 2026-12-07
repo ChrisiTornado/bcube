@@ -5,12 +5,16 @@ import { of, throwError } from 'rxjs';
 import { BookingActionService } from './booking-action.service';
 import { BookingService } from '@features/bookings/booking.service';
 import { BookingResponse } from '@models/responses/booking/booking-response';
+import { AuthService } from '@core/services/auth.service';
+import { provideTestRules } from '@core/services/rules.service.testing';
+import { User } from '@models/user.model';
 
 describe('BookingActionService', () => {
   let service: BookingActionService;
   let confirmationService: jasmine.SpyObj<ConfirmationService>;
   let messageService: jasmine.SpyObj<MessageService>;
   let bookingService: jasmine.SpyObj<BookingService>;
+  let authService: jasmine.SpyObj<AuthService>;
 
   const booking = { id: 5, studio: { name: 'Test Cube' } } as BookingResponse;
 
@@ -18,13 +22,18 @@ describe('BookingActionService', () => {
     confirmationService = jasmine.createSpyObj('ConfirmationService', ['confirm']);
     messageService = jasmine.createSpyObj('MessageService', ['add']);
     bookingService = jasmine.createSpyObj('BookingService', ['storno', 'reloadBookings']);
+    authService = jasmine.createSpyObj('AuthService', ['getUser', 'isAdmin']);
+    authService.getUser.and.returnValue({ id: 2 } as User);
+    authService.isAdmin.and.returnValue(false);
 
     TestBed.configureTestingModule({
       providers: [
         BookingActionService,
         { provide: ConfirmationService, useValue: confirmationService },
         { provide: MessageService, useValue: messageService },
-        { provide: BookingService, useValue: bookingService }
+        { provide: BookingService, useValue: bookingService },
+        { provide: AuthService, useValue: authService },
+        provideTestRules()
       ]
     });
 
@@ -43,6 +52,14 @@ describe('BookingActionService', () => {
       const config = confirmationService.confirm.calls.mostRecent().args[0] as Confirmation;
       expect(config.message).toContain('5');
       expect(config.message).toContain('Test Cube');
+    });
+
+    it('tells an admin cancelling someone else\'s booking that it is refunded in full', () => {
+      authService.isAdmin.and.returnValue(true);
+      service.confirmStorno({ ...booking, user: { id: 7 } as User, startTime: new Date().toISOString() } as BookingResponse);
+
+      const config = confirmationService.confirm.calls.mostRecent().args[0] as Confirmation;
+      expect(config.message).toContain('zu 100 % erstattet');
     });
 
     it('does not call storno before the user confirms', () => {

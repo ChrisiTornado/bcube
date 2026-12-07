@@ -50,21 +50,35 @@ describe('BookingTimePickerComponent', () => {
     });
   });
 
-  describe('isBookingInPast', () => {
-    it('treats a missing date or start time as in the past', () => {
-      expect(component.isBookingInPast()).toBeTrue();
+  describe('isTooSoon', () => {
+    it('treats a missing date or start time as too soon', () => {
+      expect(component.isTooSoon()).toBeTrue();
     });
 
     it('is true for a date/time far in the past', () => {
       component.date = new Date(2000, 0, 1);
       component.startTime = new Date(2000, 0, 1, 9, 0);
-      expect(component.isBookingInPast()).toBeTrue();
+      expect(component.isTooSoon()).toBeTrue();
+    });
+
+    it('is true within the cut-off and false from it on', () => {
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date(2099, 0, 1, 9, 0));
+      try {
+        component.date = new Date(2099, 0, 1);
+        component.startTime = new Date(2099, 0, 1, 9, 45);
+        expect(component.isTooSoon()).toBeTrue();
+        component.startTime = new Date(2099, 0, 1, 10, 0);
+        expect(component.isTooSoon()).toBeFalse();
+      } finally {
+        jasmine.clock().uninstall();
+      }
     });
 
     it('is false for a date/time far in the future', () => {
       component.date = new Date(2099, 0, 1);
       component.startTime = new Date(2099, 0, 1, 9, 0);
-      expect(component.isBookingInPast()).toBeFalse();
+      expect(component.isTooSoon()).toBeFalse();
     });
   });
 
@@ -94,14 +108,17 @@ describe('BookingTimePickerComponent', () => {
       expect(component.hasTimeConflict).toBeTrue();
     });
 
-    it('does not flag adjacent (non-overlapping) bookings', () => {
+    it('keeps the break before and after a booking free', () => {
       component.date = new Date(2099, 0, 1);
       component.startTime = new Date(2099, 0, 1, 10, 0);
       component.endTime = new Date(2099, 0, 1, 12, 0);
       component.bookings = [makeBooking('2099-01-01', '2099-01-01T12:00:00', '2099-01-01T13:00:00')];
 
       component.checkTimeConflict();
+      expect(component.hasTimeConflict).toBeTrue();
 
+      component.endTime = new Date(2099, 0, 1, 11, 45);
+      component.checkTimeConflict();
       expect(component.hasTimeConflict).toBeFalse();
     });
 

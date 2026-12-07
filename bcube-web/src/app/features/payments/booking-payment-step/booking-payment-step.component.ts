@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { RulesService } from '@core/services/rules.service';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -45,6 +46,9 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges {
   voucherError: string | null = null;
   validatingVoucher = false;
   availableVouchers: VoucherResponse[] = [];
+
+  /** How long an unpaid booking holds its time (booking-service rule), for the note in the card step. */
+  readonly holdMinutes = inject(RulesService).booking?.paymentHoldMinutes ?? null;
 
   constructor(private bookingService: BookingService, private paymentService: PaymentService) {}
 
@@ -174,7 +178,8 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges {
           return;
         }
 
-        if (details.status === 'FAILED') {
+        // FAILED: the hold ran out (or the card check was refused); CANCELLED: left meanwhile.
+        if (details.status === 'FAILED' || details.status === 'CANCELLED') {
           this.pollError = 'Die Zahlung konnte nicht bestätigt werden.';
           this.paymentFailed.emit(this.pollError);
           return;

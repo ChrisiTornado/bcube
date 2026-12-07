@@ -209,8 +209,43 @@ public class PaymentServiceImpl implements PaymentService {
         return toResponse(saved, null);
     }
 
+    /**
+     * The booking will not happen (its hold expired, it was left in the payment step, or creating
+     * it failed): stops the payment at Stripe and gives the voucher back. A payment that already
+     * went through is left to the webhook, which refunds it because the booking no longer waits.
+     */
     @Override
     @Transactional
+    public void cancel(Long bookingId) {
+        Payment payment = paymentRepository.findFirstForUpdateByBookingIdOrderByIdDesc(bookingId)
+                .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
+
+        switch (payment.getStatus()) {
+            case REQUIRES_PAYMENT -> {
+                if (!stripeService.cancelPaymentIntent(payment.getStripePaymentIntentId())) {
+                    return;
+                }
+            }
+            case REQUIRES_CARD_VERIFICATION -> stripeService.cancelSetupIntent(payment.getStripeSetupIntentId());
+            case FREE, PENDING -> { }
+            default -> { return; }
+        }
+        payment.setStatus(PaymentStatus.CANCELLED);
+        paymentRepository.save(payment);
+        releaseVoucher(payment);
+    }
+
+    private void releaseVoucher(Payment payment) {
+        if (payment.getVoucherId() == null) {
+            return;
+        }
+        voucherRedemptionRepository.findFirstByPaymentIdOrderByIdDesc(payment.getId())
+                .ifPresent(voucherService::release);
+    }
+
+    /** A refused card is not an error of the whole transaction: its outcome must be saved. */
+    @Override
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
     public void confirmCardVerification(Long bookingId, RequestingUser requester) {
         Payment payment = paymentRepository.findFirstByBookingIdOrderByIdDesc(bookingId)
                 .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
@@ -230,9 +265,9 @@ public class PaymentServiceImpl implements PaymentService {
                 .existsByVoucherIdAndCardFingerprint(redemption.getVoucherId(), fingerprint);
 
         if (cardAlreadyUsedForThisVoucher) {
-            // Free the redemption slot back up - the abuser's own failed attempt shouldn't
-            // permanently consume their one-per-user allowance.
-            voucherRedemptionRepository.delete(redemption);
+            // Give the redemption back - the failed attempt shouldn't consume the user's
+            // one-per-user allowance (they may try with their own card).
+            voucherService.release(redemption);
             payment.setStatus(PaymentStatus.FAILED);
             paymentRepository.save(payment);
             bookingClient.updatePaymentStatus(bookingId, "FAILED");
@@ -243,11 +278,17 @@ public class PaymentServiceImpl implements PaymentService {
         redemption.setStatus(RedemptionStatus.REDEEMED);
         voucherRedemptionRepository.save(redemption);
 
+        if (!bookingClient.updatePaymentStatus(bookingId, "SUCCEEDED")) {
+            // The hold ran out meanwhile (or the door code could not be created).
+            voucherService.release(redemption);
+            payment.setStatus(PaymentStatus.CANCELLED);
+            paymentRepository.save(payment);
+            throw new IllegalArgumentException("Die Reservierung ist abgelaufen. Bitte buche erneut.");
+        }
+
         payment.setStatus(PaymentStatus.FREE);
         assignInvoiceNumberIfNeeded(payment);
         paymentRepository.save(payment);
-
-        bookingClient.updatePaymentStatus(bookingId, "SUCCEEDED");
     }
 
     @Override
@@ -256,37 +297,44 @@ public class PaymentServiceImpl implements PaymentService {
         Event event = stripeService.constructWebhookEvent(payload, sigHeader);
 
         switch (event.getType()) {
-            case "payment_intent.succeeded" -> handlePaymentIntentOutcome(payload, PaymentStatus.SUCCEEDED, "SUCCEEDED");
-            case "payment_intent.payment_failed" -> handlePaymentIntentOutcome(payload, PaymentStatus.FAILED, "FAILED");
+            case "payment_intent.succeeded" -> handlePaymentSucceeded(extractPaymentIntentId(payload));
+            // A declined card ends nothing: the customer may try another card while the booking
+            // holds its time; an unpaid booking expires in booking-service.
+            case "payment_intent.payment_failed" -> log.info("Zahlung abgelehnt (PaymentIntent {})", extractPaymentIntentId(payload));
             default -> log.debug("Ignoring unhandled Stripe event type: {}", event.getType());
         }
     }
 
-    private void handlePaymentIntentOutcome(String payload, PaymentStatus newStatus, String bookingCallbackStatus) {
-        String paymentIntentId = extractPaymentIntentId(payload);
-
-        Payment payment = paymentRepository.findByStripePaymentIntentId(paymentIntentId)
+    /**
+     * Confirms the booking; if it no longer waits for this payment (hold expired, cancelled, door
+     * code impossible), the payment is refunded in full and the voucher given back.
+     */
+    private void handlePaymentSucceeded(String paymentIntentId) {
+        Payment payment = paymentRepository.findForUpdateByStripePaymentIntentId(paymentIntentId)
                 .orElseThrow(() -> new PaymentNotFoundException("Zahlung für PaymentIntent " + paymentIntentId + " nicht gefunden"));
 
-        if (payment.getStatus() == PaymentStatus.SUCCEEDED || payment.getStatus() == PaymentStatus.FAILED) {
-            // Already finalized (Stripe may redeliver the same event) - avoid double-processing.
+        // FAILED: set by the decline handling of earlier versions; the payment may still succeed.
+        if (payment.getStatus() != PaymentStatus.REQUIRES_PAYMENT && payment.getStatus() != PaymentStatus.FAILED) {
+            return; // Already processed (Stripe redelivers events).
+        }
+
+        String date = payment.getBookingDate() != null ? EMAIL_DATE_FMT.format(payment.getBookingDate()) : "";
+        if (bookingClient.updatePaymentStatus(payment.getBookingId(), "SUCCEEDED")) {
+            payment.setStatus(PaymentStatus.SUCCEEDED);
+            assignInvoiceNumberIfNeeded(payment);
+            paymentRepository.save(payment);
+            notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()));
             return;
         }
 
-        payment.setStatus(newStatus);
-        if (newStatus == PaymentStatus.SUCCEEDED) {
-            assignInvoiceNumberIfNeeded(payment);
-        }
+        Refund refund = stripeService.createRefund(paymentIntentId, payment.getFinalAmountCents(), "refund-unconfirmed-" + payment.getId());
+        payment.setStripeRefundId(refund.getId());
+        payment.setRefundedAmountCents(payment.getFinalAmountCents());
+        payment.setStatus(PaymentStatus.REFUNDED);
         paymentRepository.save(payment);
-
-        String date = payment.getBookingDate() != null ? EMAIL_DATE_FMT.format(payment.getBookingDate()) : "";
-        if (newStatus == PaymentStatus.SUCCEEDED) {
-            notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()));
-        } else {
-            notificationClient.sendPaymentFailed(payment.getUserId(), payment.getStudioName(), date);
-        }
-
-        bookingClient.updatePaymentStatus(payment.getBookingId(), bookingCallbackStatus);
+        releaseVoucher(payment);
+        log.warn("Zahlung für Buchung {} kam an, als die Buchung nicht mehr darauf wartete - voll erstattet", payment.getBookingId());
+        notificationClient.sendRefundProcessed(payment.getUserId(), payment.getStudioName(), formatAmount(payment.getFinalAmountCents()));
     }
 
     /** Assigns a stable, sequential invoice number the first time a payment becomes

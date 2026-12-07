@@ -21,6 +21,9 @@ class BookingPolicy {
     required this.incidentMaxImages,
     required this.reminderMinutesBeforeStart,
     required this.reminderMinutesBeforeEnd,
+    required this.bookingLeadMinutes,
+    required this.paymentHoldMinutes,
+    required this.breakMinutes,
   });
 
   factory BookingPolicy.fromJson(Map<String, dynamic> json) => BookingPolicy(
@@ -35,6 +38,9 @@ class BookingPolicy {
     incidentMaxImages: json['incidentMaxImages'] as int,
     reminderMinutesBeforeStart: json['reminderMinutesBeforeStart'] as int,
     reminderMinutesBeforeEnd: [for (final minutes in json['reminderMinutesBeforeEnd'] as List) minutes as int],
+    bookingLeadMinutes: json['bookingLeadMinutes'] as int,
+    paymentHoldMinutes: json['paymentHoldMinutes'] as int,
+    breakMinutes: json['breakMinutes'] as int,
   );
 
   /// Start and end times are multiples of this (minutes after midnight).
@@ -65,6 +71,18 @@ class BookingPolicy {
   /// Notification before the start (0 = none) and before the end.
   final int reminderMinutesBeforeStart;
   final List<int> reminderMinutesBeforeEnd;
+
+  /// A booking (and its payment) must be made at least this long before the start.
+  final int bookingLeadMinutes;
+
+  /// An unpaid booking holds its time this long, then it expires.
+  final int paymentHoldMinutes;
+
+  /// Free time before and after every booking of a cube (cleaning, handover).
+  final int breakMinutes;
+
+  /// The earliest start a booking made at [now] may have.
+  DateTime earliestStart(DateTime now) => now.add(Duration(minutes: bookingLeadMinutes));
 
   DateTime checkInOpensAt(DateTime start) => start.subtract(Duration(minutes: checkInOpensMinutesBefore));
   DateTime checkOutClosesAt(DateTime end) => end.add(Duration(minutes: checkOutGraceMinutes));

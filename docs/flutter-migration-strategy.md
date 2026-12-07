@@ -253,6 +253,30 @@ The wishes, as written down:
 - "Auschecken" in the booking details while checked in, until `checkOutGraceMinutes` (60) after the end, with the same condition report (phase `CHECK_OUT`). It sets `checked_out_at` and the status `DONE`.
 - Forgotten check-outs: the scheduler still marks bookings `DONE` at the end. The booking details (customer and admin) show the check-in and check-out times, and the incident details show whether the previous customer checked out.
 
+### 11.4 Booking and payment rules (2026-12-07)
+
+After an end-to-end review of the flows. Every number is a `bcube.booking.rules.*` value from `GET /api/bookings/rules`.
+
+- **Cut-off:** a booking must start at least `bookingLeadMinutes` (60) from now. The backend refuses earlier starts; the app and web pickers don't offer them.
+- **Break:** `breakMinutes` (15) stay free before and after every booking of a cube. 10:00–12:00 blocks 09:45–12:15, so the next booking can start at 12:15. The pickers and the customer calendar show the blocked times with the breaks, plus a note. The admin calendar shows the real booking times.
+- **Payment hold:** an unpaid booking (`PENDING`) holds its time for `paymentHoldMinutes` (15).
+  - When the hold runs out, `UnpaidBookingExpiryService` (every minute) sets the booking to `FAILED`.
+  - payment-service's `POST /internal/payments/{bookingId}/cancel` then cancels the Stripe intent and gives the voucher back (a welcome voucher is granted again, an entered code counts as unused). The payment becomes `CANCELLED`.
+  - Leaving the payment step does the same: no cancellation mail, and it doesn't count against the IP limit.
+- **Declined card:** `payment_intent.payment_failed` changes nothing, so the customer can try another card within the hold.
+- **Late payment:** a payment that succeeds when the booking no longer waits for it (expired, cancelled, or no door code possible) is refunded in full.
+  - `PATCH /internal/bookings/{id}/payment-status` answers `{confirmed}`; with `false`, payment-service refunds and sends the refund mail.
+  - With the cut-off and the hold, the payment is normally complete at least 45 minutes before the start.
+- **Double booking:** new bookings of one cube are serialised with a Postgres advisory lock (`pg_advisory_xact_lock(studioId)`) until the commit.
+- **Storno by an admin** of someone else's booking: 100 % refund, not counted against the admin's IP. Cancelled or failed bookings can't be cancelled again.
+- **Deleting a cube** cancels its open bookings: unpaid ones stop their payment; paid ones lose the code, are refunded in full and the customer gets a mail. Past bookings and their incidents stay as history ("Cube gelöscht").
+- **Accounts:** `/api/users/me` and `/api/users/{id}` identify the caller by the token's `userId`, not its email, so an email change no longer breaks the session. An email address already in use gives 409. Google accounts get the welcome voucher when they complete their profile (first phone number).
+- **Fixed on the side:**
+  - payment-service Flyway V2 adds `REQUIRES_CARD_VERIFICATION` and `CANCELLED` to the payment status check. Without it, every welcome-voucher card check failed on a fresh database.
+  - A refused card check no longer rolls back its own outcome.
+  - A failed confirmation mail no longer undoes a confirmed booking.
+- **Known limit:** a removed admin role or a deleted account keeps working until the token expires (`jwt.expiration`, 1 h).
+
 ### Still open
 
 - Privacy text: mention that report photos are stored to handle the report. Consider deleting the photos of resolved incidents after e.g. 90 days with a scheduled job.

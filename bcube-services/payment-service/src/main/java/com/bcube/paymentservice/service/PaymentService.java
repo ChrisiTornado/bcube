@@ -18,6 +18,9 @@ public interface PaymentService {
      */
     PaymentResponse refund(Long bookingId, RefundRequest request);
     void confirmCardVerification(Long bookingId, RequestingUser requester);
+
+    /** Stops the payment of a booking that will not happen and gives its voucher back (booking-service). */
+    void cancel(Long bookingId);
     void handleWebhookEvent(String payload, String sigHeader);
     byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken);
 }

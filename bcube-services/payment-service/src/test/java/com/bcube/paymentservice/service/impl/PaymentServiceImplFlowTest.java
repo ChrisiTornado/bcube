@@ -1,0 +1,169 @@
+package com.bcube.paymentservice.service.impl;
+
+import com.bcube.paymentservice.client.BookingClient;
+import com.bcube.paymentservice.client.NotificationClient;
+import com.bcube.paymentservice.client.UserClient;
+import com.bcube.paymentservice.persistance.entity.Payment;
+import com.bcube.paymentservice.persistance.entity.PaymentStatus;
+import com.bcube.paymentservice.persistance.entity.RedemptionStatus;
+import com.bcube.paymentservice.persistance.entity.VoucherRedemption;
+import com.bcube.paymentservice.persistance.repository.PaymentRepository;
+import com.bcube.paymentservice.persistance.repository.VoucherRedemptionRepository;
+import com.bcube.paymentservice.service.invoice.InvoicePdfService;
+import com.bcube.paymentservice.service.stripe.StripeService;
+import com.bcube.paymentservice.service.voucher.VoucherService;
+import com.bcube.security.RequestingUser;
+import com.stripe.model.Event;
+import com.stripe.model.Refund;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/** The payment flows around a booking: declined cards, late payments, cancelled holds, card checks. */
+class PaymentServiceImplFlowTest {
+
+    private final PaymentRepository paymentRepository = mock(PaymentRepository.class);
+    private final StripeService stripeService = mock(StripeService.class);
+    private final BookingClient bookingClient = mock(BookingClient.class);
+    private final NotificationClient notificationClient = mock(NotificationClient.class);
+    private final VoucherService voucherService = mock(VoucherService.class);
+    private final VoucherRedemptionRepository redemptionRepository = mock(VoucherRedemptionRepository.class);
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
+
+    private final PaymentServiceImpl service = new PaymentServiceImpl(
+            paymentRepository, stripeService, bookingClient, notificationClient,
+            mock(UserClient.class), mock(InvoicePdfService.class), voucherService,
+            redemptionRepository, objectMapper
+    );
+
+    private static final String PAYLOAD = "{\"data\":{\"object\":{\"id\":\"pi_1\"}}}";
+    private static final RequestingUser OWNER = new RequestingUser(2L, false);
+
+    private Payment payment(PaymentStatus status) {
+        Payment payment = Payment.builder()
+                .id(10L).bookingId(1L).userId(2L).voucherId(5L)
+                .status(status).finalAmountCents(4000)
+                .stripePaymentIntentId("pi_1").stripeSetupIntentId("seti_1")
+                .build();
+        when(paymentRepository.findForUpdateByStripePaymentIntentId("pi_1")).thenReturn(Optional.of(payment));
+        when(paymentRepository.findFirstForUpdateByBookingIdOrderByIdDesc(1L)).thenReturn(Optional.of(payment));
+        when(paymentRepository.findFirstByBookingIdOrderByIdDesc(1L)).thenReturn(Optional.of(payment));
+        when(paymentRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        Refund refund = new Refund();
+        refund.setId("re_1");
+        when(stripeService.createRefund(anyString(), anyLong(), anyString())).thenReturn(refund);
+        return payment;
+    }
+
+    private VoucherRedemption redemption() {
+        VoucherRedemption redemption = VoucherRedemption.builder().id(7L).voucherId(5L).userId(2L)
+                .status(RedemptionStatus.REDEEMED).build();
+        when(redemptionRepository.findFirstByPaymentIdOrderByIdDesc(10L)).thenReturn(Optional.of(redemption));
+        return redemption;
+    }
+
+    private void webhook(String type) {
+        Event event = new Event();
+        event.setType(type);
+        when(stripeService.constructWebhookEvent(PAYLOAD, "sig")).thenReturn(event);
+        service.handleWebhookEvent(PAYLOAD, "sig");
+    }
+
+    @Test
+    void aDeclinedCardChangesNothingSoAnotherCardCanStillPay() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+
+        webhook("payment_intent.payment_failed");
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REQUIRES_PAYMENT);
+        verifyNoInteractions(bookingClient);
+
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        webhook("payment_intent.succeeded");
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(payment.getInvoiceNumber()).isNotNull();
+        verify(stripeService, never()).createRefund(anyString(), anyLong(), anyString());
+    }
+
+    @Test
+    void aPaymentTheBookingNoLongerWaitsForIsRefundedInFull() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        VoucherRedemption redemption = redemption();
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(false);
+
+        webhook("payment_intent.succeeded");
+
+        verify(stripeService).createRefund("pi_1", 4000, "refund-unconfirmed-10");
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(payment.getRefundedAmountCents()).isEqualTo(4000);
+        verify(voucherService).release(redemption);
+        verify(notificationClient, never()).sendPaymentSucceeded(any(), any(), any(), any());
+    }
+
+    @Test
+    void aRedeliveredSuccessIsNotProcessedTwice() {
+        payment(PaymentStatus.SUCCEEDED);
+
+        webhook("payment_intent.succeeded");
+
+        verifyNoInteractions(bookingClient);
+    }
+
+    @Test
+    void cancellingAnUnpaidBookingStopsThePaymentAndGivesTheVoucherBack() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        VoucherRedemption redemption = redemption();
+        when(stripeService.cancelPaymentIntent("pi_1")).thenReturn(true);
+
+        service.cancel(1L);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELLED);
+        verify(voucherService).release(redemption);
+    }
+
+    @Test
+    void aPaymentAlreadyGoingThroughIsLeftToTheWebhook() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(stripeService.cancelPaymentIntent("pi_1")).thenReturn(false);
+
+        service.cancel(1L);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REQUIRES_PAYMENT);
+        verifyNoInteractions(voucherService);
+    }
+
+    @Test
+    void aCardUsedBeforeForTheVoucherFailsTheBookingAndGivesTheVoucherBack() {
+        Payment payment = payment(PaymentStatus.REQUIRES_CARD_VERIFICATION);
+        VoucherRedemption redemption = redemption();
+        when(stripeService.getSetupIntentCardFingerprint("seti_1")).thenReturn("fp");
+        when(redemptionRepository.existsByVoucherIdAndCardFingerprint(5L, "fp")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.confirmCardVerification(1L, OWNER))
+                .hasMessage("Diese Karte wurde für diesen Gutschein bereits verwendet");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FAILED);
+        verify(voucherService).release(redemption);
+        verify(bookingClient).updatePaymentStatus(1L, "FAILED");
+    }
+
+    @Test
+    void aCardCheckAfterTheHoldRanOutDoesNotUseTheVoucher() {
+        Payment payment = payment(PaymentStatus.REQUIRES_CARD_VERIFICATION);
+        VoucherRedemption redemption = redemption();
+        when(stripeService.getSetupIntentCardFingerprint("seti_1")).thenReturn("fp");
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.confirmCardVerification(1L, OWNER))
+                .hasMessage("Die Reservierung ist abgelaufen. Bitte buche erneut.");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELLED);
+        verify(voucherService).release(redemption);
+    }
+}

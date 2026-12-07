@@ -80,4 +80,23 @@ public class PaymentClient {
             throw new RuntimeException("Fehler bei der Rückerstattung: " + e.getMessage(), e);
         }
     }
+
+    /**
+     * Stops the payment of a booking that will not happen (hold expired, left the payment step,
+     * rolled back) and gives its voucher back. No payment for the booking: nothing to do.
+     */
+    public void cancelPayment(Long bookingId) {
+        try {
+            restClientBuilder.build()
+                    .post()
+                    .uri(paymentServiceInternalUrl + "/" + bookingId + "/cancel")
+                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound ignored) {
+            // No payment for this booking.
+        } catch (RestClientResponseException e) {
+            throw new RuntimeException("Fehler beim Abbrechen der Zahlung: " + e.getMessage(), e);
+        }
+    }
 }

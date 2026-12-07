@@ -278,6 +278,16 @@ public class BookingServiceImpl implements BookingService {
                 .orElseThrow(() -> new BookingNotFoundException("Buchung mit ID " + bookingId + " nicht gefunden"));
         requester.requireSelfOrAdmin(booking.getUserId());
 
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new IllegalArgumentException("Diese Buchung ist bereits storniert");
+        }
+        if (booking.getStatus() == BookingStatus.FAILED) {
+            throw new IllegalArgumentException("Diese Buchung ist nicht zustande gekommen");
+        }
+        if (booking.getStatus() == BookingStatus.DONE) {
+            throw new BookingDoneException("Buchung mit ID " + bookingId + " wurde bereits durchgeführt");
+        }
+
         if (isFinished(booking, Instant.now())) {
             booking.setStatus(BookingStatus.DONE);
             bookingRepository.save(booking);
@@ -301,23 +311,33 @@ public class BookingServiceImpl implements BookingService {
 
         booking.setStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
-        String abuseWarning = ipAbuseGuardService.recordCancellationAndEvaluate(ipAddress);
-        accessCodeClient.deleteAccessCode(bookingId);
-
-        if (previousStatus == BookingStatus.CONFIRMED) {
-            refundIfPaid(booking);
-        }
 
         UserDto user = userClient.getUserById(booking.getUserId(), token);
         StudioDto studio = studioClient.getStudioById(booking.getStudioId());
+        String abuseWarning = null;
 
-        String refundNote = previousStatus == BookingStatus.CONFIRMED
-                ? "Eine bereits erfolgte Zahlung wird automatisch rückerstattet."
-                : null;
-        notificationClient.sendBookingCancelled(
-                user.getEmail(), user.getFirstName(), studio.getName(),
-                formatEmailDate(booking), formatEmailTime(booking), refundNote
-        );
+        if (previousStatus == BookingStatus.PENDING) {
+            // Leaving the payment step: not a real cancellation (no mail, not counted as abuse).
+            // payment-service stops the payment and gives a voucher back.
+            cancelPaymentQuietly(bookingId);
+        } else {
+            // An admin cancelling someone's booking (e.g. the cube is broken): full refund, and it
+            // does not count against the admin's IP address.
+            boolean byAdmin = requester.admin() && !requester.userId().equals(booking.getUserId());
+            if (!byAdmin) {
+                abuseWarning = ipAbuseGuardService.recordCancellationAndEvaluate(ipAddress);
+            }
+            accessCodeClient.deleteAccessCode(bookingId);
+            refundIfPaid(booking, byAdmin ? 100 : bookingRules.refundPercent(booking.getStartTime(), Instant.now()));
+
+            String refundNote = byAdmin
+                    ? "Die Buchung wurde von bcube storniert. Eine bereits erfolgte Zahlung wird vollständig rückerstattet."
+                    : "Eine bereits erfolgte Zahlung wird automatisch rückerstattet.";
+            notificationClient.sendBookingCancelled(
+                    user.getEmail(), user.getFirstName(), studio.getName(),
+                    formatEmailDate(booking), formatEmailTime(booking), refundNote
+            );
+        }
 
         return new BookingResponse(
                 booking.getId(),
@@ -335,15 +355,12 @@ public class BookingServiceImpl implements BookingService {
     }
 
     /**
-     * Refund per {@link BookingRules#refundPercent} (by default 100% from 24h before the start,
-     * otherwise 50%). A no-op server-side
-     * for FREE (voucher-covered) payments. Refund failures are logged but never block the
-     * storno itself - the booking is cancelled and access revoked either way, same tradeoff
-     * already accepted for accessCodeClient.deleteAccessCode failures.
+     * Refunds this percentage of the payment (a no-op server-side for FREE, voucher-covered
+     * payments). Refund failures are logged but never block the storno itself - the booking is
+     * cancelled and access revoked either way, same tradeoff already accepted for
+     * accessCodeClient.deleteAccessCode failures.
      */
-    private void refundIfPaid(Booking booking) {
-        int refundPercentage = bookingRules.refundPercent(booking.getStartTime(), Instant.now());
-
+    private void refundIfPaid(Booking booking, int refundPercentage) {
         try {
             paymentClient.refund(booking.getId(), refundPercentage);
         } catch (Exception e) {
@@ -351,38 +368,59 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
+    /** Stops an unpaid booking's payment and gives its voucher back; failures are only logged. */
+    private void cancelPaymentQuietly(Long bookingId) {
+        try {
+            paymentClient.cancelPayment(bookingId);
+        } catch (Exception e) {
+            log.error("Zahlung für Buchung {} konnte nicht abgebrochen werden: {}", bookingId, e.getMessage(), e);
+        }
+    }
+
     /**
-     * Runs the same cleanup stornoBooking does (Nuki revoke + refund where money was actually
-     * captured) for every non-terminal booking on a studio, then hard-deletes all its bookings -
-     * used when an admin deletes the studio itself. Unlike stornoBooking, this does NOT refuse
-     * to touch already-started/finished bookings (isFinished/hasStarted guard rails exist only
-     * to stop a *user* from cancelling a booking that's already happening - an admin deleting the
-     * studio has to clean up regardless of timing), and DONE bookings are left un-refunded on
-     * purpose (the session already happened; only their booking row gets removed). A single
-     * booking's cleanup failing doesn't block the rest - the studio is being deleted either way,
-     * so best-effort cleanup plus a hard delete beats leaving some bookings behind entirely.
+     * Before an admin deletes a cube: every open booking of it is cancelled - unpaid ones stop
+     * their payment, paid ones lose their door code, are refunded in full and their customer gets
+     * a mail. Unlike stornoBooking there is no timing guard (the cube goes away either way). Past
+     * bookings, with their incidents, stay as history (shown as "Cube gelöscht"). One booking's
+     * cleanup failing doesn't block the rest.
      */
     @Override
     @Transactional
     public void deleteAllBookingsForStudio(Long studioId, String token) {
-        List<Booking> bookings = bookingRepository.findAllByStudioId(studioId);
+        StudioDto studio = getStudioOrNull(studioId);
 
-        for (Booking booking : bookings) {
-            if (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.PENDING) {
-                try {
-                    accessCodeClient.deleteAccessCode(booking.getId());
-                } catch (Exception e) {
-                    log.error("Zutrittscode-Löschung für Buchung {} (Cube-Löschung) fehlgeschlagen: {}",
-                            booking.getId(), e.getMessage(), e);
-                }
+        for (Booking booking : bookingRepository.findAllByStudioId(studioId)) {
+            BookingStatus previousStatus = booking.getStatus();
+            if (previousStatus != BookingStatus.CONFIRMED && previousStatus != BookingStatus.PENDING) {
+                continue;
+            }
+            booking.setStatus(BookingStatus.CANCELLED);
+            bookingRepository.save(booking);
 
-                if (booking.getStatus() == BookingStatus.CONFIRMED) {
-                    refundIfPaid(booking);
+            if (previousStatus == BookingStatus.PENDING) {
+                cancelPaymentQuietly(booking.getId());
+                continue;
+            }
+            try {
+                accessCodeClient.deleteAccessCode(booking.getId());
+            } catch (Exception e) {
+                log.error("Zutrittscode-Löschung für Buchung {} (Cube-Löschung) fehlgeschlagen: {}",
+                        booking.getId(), e.getMessage(), e);
+            }
+            refundIfPaid(booking, 100);
+            try {
+                UserDto user = userClient.getUserByIdAsService(booking.getUserId());
+                if (user != null) {
+                    notificationClient.sendBookingCancelled(
+                            user.getEmail(), user.getFirstName(), studio != null ? studio.getName() : "bcube",
+                            formatEmailDate(booking), formatEmailTime(booking),
+                            "Der Cube steht nicht mehr zur Verfügung. Eine bereits erfolgte Zahlung wird vollständig rückerstattet."
+                    );
                 }
+            } catch (Exception e) {
+                log.error("Storno-Mail für Buchung {} (Cube-Löschung) fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
             }
         }
-
-        bookingRepository.deleteAll(bookings);
     }
 
     @Override
@@ -402,6 +440,8 @@ public class BookingServiceImpl implements BookingService {
             throw new IllegalArgumentException("Dieser Cube ist derzeit nicht buchbar");
         }
 
+        // One booking of this cube at a time, until the commit (see lockStudioForBooking).
+        bookingRepository.lockStudioForBooking(bookStudioRequest.getStudioID());
         Booking booking = createBookingEntity(bookStudioRequest, studio);
         ipAbuseGuardService.recordBooking(ipAddress);
 
@@ -425,6 +465,17 @@ public class BookingServiceImpl implements BookingService {
         // as an unpayable PENDING row. No silent fallback to granting access either way.
         PaymentIntentDto paymentIntent = paymentClient.createPaymentIntent(paymentRequest, token);
 
+        try {
+            return respondToNewBooking(booking, studio, paymentIntent, token);
+        } catch (RuntimeException e) {
+            // The booking rolls back, but payment-service already holds a payment (and maybe a
+            // redeemed voucher) for it: stop that, so the voucher is not used up.
+            cancelPaymentQuietly(booking.getId());
+            throw e;
+        }
+    }
+
+    private BookingDetailsResponse respondToNewBooking(Booking booking, StudioDto studio, PaymentIntentDto paymentIntent, String token) {
         UserDto user = userClient.getUserById(booking.getUserId(), token);
 
         if ("FREE".equals(paymentIntent.getStatus())) {
@@ -487,36 +538,62 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(BookingStatus.CONFIRMED);
         bookingRepository.save(booking);
 
-        // As a service: on the webhook path there is no user token.
-        UserDto user = userClient.getUserByIdAsService(booking.getUserId());
-        StudioDto studio = studioClient.getStudioById(booking.getStudioId());
-        notificationClient.sendBookingConfirmed(
-                user.getEmail(), user.getFirstName(), studio.getName(),
-                formatEmailDate(booking), formatEmailTime(booking)
-        );
+        // The booking stands even if the mail fails (the door code already exists in Nuki).
+        try {
+            // As a service: on the webhook path there is no user token.
+            UserDto user = userClient.getUserByIdAsService(booking.getUserId());
+            StudioDto studio = studioClient.getStudioById(booking.getStudioId());
+            notificationClient.sendBookingConfirmed(
+                    user.getEmail(), user.getFirstName(), studio.getName(),
+                    formatEmailDate(booking), formatEmailTime(booking)
+            );
+        } catch (Exception e) {
+            log.error("Bestätigungs-Mail für Buchung {} fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
+        }
 
         return accessCodeResponse.getAccessCode();
     }
 
+    /**
+     * Returns whether the booking is (now) confirmed. A payment that succeeds for a booking that
+     * is no longer waiting for it (its hold expired, it was cancelled) or whose door code cannot be
+     * created any more is not confirmed: payment-service then refunds it in full. Idempotent for
+     * redelivered webhooks.
+     */
     @Override
     @Transactional
-    public void updatePaymentStatus(Long bookingId, String status) {
-        Booking booking = bookingRepository.findById(bookingId)
+    public boolean updatePaymentStatus(Long bookingId, String status) {
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException("Buchung mit ID " + bookingId + " nicht gefunden"));
 
         if (booking.getStatus() != BookingStatus.PENDING) {
-            // Already finalized - Stripe may redeliver the same webhook event, or the
-            // BookingStatusMaintenanceService already flipped this to FAILED. No-op either way.
-            log.debug("Ignoring payment-status callback for booking {} already in status {}", bookingId, booking.getStatus());
-            return;
+            log.debug("Payment-status callback for booking {} already in status {}", bookingId, booking.getStatus());
+            return booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE;
         }
 
         if ("SUCCEEDED".equals(status)) {
-            grantAccessAndConfirm(booking);
-        } else {
-            booking.setStatus(BookingStatus.FAILED);
-            bookingRepository.save(booking);
+            try {
+                grantAccessAndConfirm(booking);
+                return true;
+            } catch (RuntimeException e) {
+                log.error("Buchung {} bezahlt, aber kein Zutrittscode: {}", bookingId, e.getMessage(), e);
+            }
         }
+        booking.setStatus(BookingStatus.FAILED);
+        bookingRepository.save(booking);
+        return false;
+    }
+
+    @Override
+    @Transactional
+    public boolean expireUnpaidBooking(Long bookingId) {
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId).orElse(null);
+        if (booking == null || booking.getStatus() != BookingStatus.PENDING) {
+            return false;
+        }
+        booking.setStatus(BookingStatus.FAILED);
+        bookingRepository.save(booking);
+        return true;
     }
 
     /**
@@ -559,24 +636,22 @@ public class BookingServiceImpl implements BookingService {
                     "Buchungen sind höchstens " + bookingRules.bookingHorizonMonths() + " Monate im Voraus möglich");
         }
 
-        if (now.isAfter(endTime)) {
-            throw new IllegalArgumentException("End time is after the current time");
+        if (startTime.isBefore(bookingRules.earliestStart(now))) {
+            throw new IllegalArgumentException(
+                    "Buchungen sind bis spätestens " + bookingRules.bookingLeadMinutes() + " Minuten vor Beginn möglich");
         }
 
-        List<Booking> dayBookings = bookingRepository.findAllByStudioIdAndDate(
-                bookStudioRequest.getStudioID(),
-                date
-        );
-
-        boolean overlapsWithActiveBooking = dayBookings.stream()
-                .filter(existing -> BLOCKING_STATUSES.contains(existing.getStatus()))
-                .anyMatch(existing ->
-                        startTime.isBefore(existing.getEndTime()) &&
-                        endTime.isAfter(existing.getStartTime())
-                );
+        // Between two bookings of a cube there is a break (cleaning, handover).
+        Duration gap = Duration.ofMinutes(bookingRules.breakMinutes());
+        boolean overlapsWithActiveBooking = !bookingRepository.findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(
+                bookStudioRequest.getStudioID(), BLOCKING_STATUSES, endTime.plus(gap), startTime.minus(gap)
+        ).isEmpty();
 
         if (overlapsWithActiveBooking) {
-            throw new IllegalArgumentException("Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung");
+            throw new IllegalArgumentException(bookingRules.breakMinutes() > 0
+                    ? "Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung oder der Pause von "
+                            + bookingRules.breakMinutes() + " Minuten davor oder danach"
+                    : "Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung");
         }
 
         Booking booking = Booking.builder()

@@ -390,7 +390,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bookingProblemEndNotAfterStart => 'Die Endzeit muss nach der Startzeit liegen.';
 
   @override
-  String get bookingProblemStartInPast => 'Diese Startzeit liegt bereits in der Vergangenheit.';
+  String bookingProblemStartTooSoon(int minutes) {
+    return 'Buchungen sind bis spätestens $minutes Minuten vor Beginn möglich.';
+  }
+
+  @override
+  String bookingBreakHint(int minutes) {
+    return 'Inklusive $minutes Minuten Pause vor und nach jeder Buchung.';
+  }
 
   @override
   String get bookingProblemOverlap => 'Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.';
@@ -480,8 +487,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkoutVoucherInvalid => 'Der Gutschein konnte nicht angewendet werden.';
 
   @override
-  String get checkoutCancellationNote =>
-      'Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.';
+  String checkoutCancellationNote(int hours, int percent) {
+    return 'Kostenlos stornierbar bis $hours Stunden vor Beginn, danach werden $percent % erstattet.';
+  }
+
+  @override
+  String checkoutHoldNote(int minutes) {
+    return 'Der Termin bleibt $minutes Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.';
+  }
 
   @override
   String get checkoutCardCheckTitle => 'Kartenprüfung offen';
@@ -561,6 +574,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paymentStatusPartiallyRefunded => 'Teilweise erstattet';
+
+  @override
+  String get paymentStatusCancelled => 'Abgebrochen';
 
   @override
   String get paymentStatusUnknown => 'Unbekannt';

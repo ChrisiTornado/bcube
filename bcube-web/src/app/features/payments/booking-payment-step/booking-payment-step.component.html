@@ -86,6 +86,9 @@
   }
 
   @if (state === 'card') {
+    @if (holdMinutes) {
+      <p class="step-note">Der Termin bleibt {{ holdMinutes }} Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.</p>
+    }
     @if (isSetupVerification) {
       <p class="step-note">Dein Gutschein deckt die Buchung vollständig ab - zur Missbrauchsprävention prüfen wir trotzdem eine Karte, ohne sie zu belasten.</p>
       <app-stripe-card

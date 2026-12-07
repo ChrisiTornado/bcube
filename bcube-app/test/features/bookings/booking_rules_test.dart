@@ -49,6 +49,9 @@ void main() {
       incidentMaxImages: 3,
       reminderMinutesBeforeStart: 60,
       reminderMinutesBeforeEnd: [30, 15, 5],
+      bookingLeadMinutes: 60,
+      paymentHoldMinutes: 15,
+      breakMinutes: 15,
     );
     expect(strict.refundPercent(booking(BookingStatus.confirmed).start, hoursBefore(30)), 25);
     expect(strict.lastSlot, 23 * 60 + 30);
@@ -67,6 +70,9 @@ void main() {
       'incidentMaxImages': 3,
       'reminderMinutesBeforeStart': 60,
       'reminderMinutesBeforeEnd': [30, 15, 5],
+      'bookingLeadMinutes': 60,
+      'paymentHoldMinutes': 15,
+      'breakMinutes': 15,
     });
     expect((policy.defaultStart, policy.defaultEnd, policy.lastSlot), (720, 900, 23 * 60 + 45));
     expect(policy.reminderMinutesBeforeEnd, [30, 15, 5]);

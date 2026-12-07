@@ -194,7 +194,8 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
     final now = ref.watch(clockProvider)();
     final today = CalendarDate.ofInstant(now);
     final problem = availability.problemWith(draft.day, draft.start, draft.end, now: now);
-    final booked = availability.bookingsOn(draft.day);
+    final blocked = availability.blockedOn(draft.day);
+    final breakMinutes = availability.policy.breakMinutes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,18 +214,25 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
         const SizedBox(height: BcubeSpacing.sm),
         Text(ViennaTime.formatLongWeekdayDate(draft.day.noon), style: BcubeTextStyles.body),
         const SizedBox(height: BcubeSpacing.xs),
-        if (booked.isEmpty)
+        if (blocked.isEmpty)
           Text(l10n.bookingDayFree, style: BcubeTextStyles.caption)
-        else
+        else ...[
+          // Bookings with their breaks: exactly the times that cannot be booked.
           Wrap(
             spacing: 6,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text('${l10n.bookingBookedTimes}:', style: BcubeTextStyles.caption),
-              for (final slot in booked) _TakenChip(label: slot.timeLabel),
+              for (final range in blocked)
+                _TakenChip(label: '${formatMinutes(range.start)} – ${formatMinutes(range.end)}'),
             ],
           ),
+          if (breakMinutes > 0) ...[
+            const SizedBox(height: 4),
+            Text(l10n.bookingBreakHint(breakMinutes), style: BcubeTextStyles.caption),
+          ],
+        ],
         const SizedBox(height: BcubeSpacing.md),
         Row(
           children: [
@@ -268,7 +276,13 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
         ),
         const SizedBox(height: BcubeSpacing.sm),
         if (problem != null)
-          Semantics(liveRegion: true, child: Text(_problemText(l10n, problem), style: BcubeTextStyles.error))
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _problemText(l10n, problem, availability.policy.bookingLeadMinutes),
+              style: BcubeTextStyles.error,
+            ),
+          )
         else
           Text(
             [
@@ -296,12 +310,12 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
   }
 }
 
-String _problemText(AppLocalizations l10n, BookingRangeProblem problem) => switch (problem) {
+String _problemText(AppLocalizations l10n, BookingRangeProblem problem, int lead) => switch (problem) {
   BookingRangeProblem.dayInPast => l10n.bookingProblemDayInPast,
   BookingRangeProblem.beyondHorizon => l10n.bookingProblemBeyondHorizon,
   BookingRangeProblem.fullyBooked => l10n.bookingProblemFullyBooked,
   BookingRangeProblem.endNotAfterStart => l10n.bookingProblemEndNotAfterStart,
-  BookingRangeProblem.startInPast => l10n.bookingProblemStartInPast,
+  BookingRangeProblem.startTooSoon => l10n.bookingProblemStartTooSoon(lead),
   BookingRangeProblem.overlap => l10n.bookingProblemOverlap,
 };
 

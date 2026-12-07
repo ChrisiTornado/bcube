@@ -25,6 +25,9 @@ import java.util.List;
  * @param reminderMinutesBeforeStart    app notification before the start (0 = none)
  * @param reminderMinutesBeforeEnd      app notifications before the end
  * @param emailReminderHoursBeforeStart the reminder mail goes out within this many hours before the start
+ * @param bookingLeadMinutes            a booking (and its payment) must be made at least this long before the start
+ * @param paymentHoldMinutes            an unpaid booking holds its time this long, then it expires
+ * @param breakMinutes                  free time between two bookings of the same cube (cleaning, handover)
  */
 @ConfigurationProperties("bcube.booking.rules")
 public record BookingRules(
@@ -39,16 +42,29 @@ public record BookingRules(
         @DefaultValue("3") int incidentMaxImages,
         @DefaultValue("60") int reminderMinutesBeforeStart,
         @DefaultValue({"30", "15", "5"}) List<Integer> reminderMinutesBeforeEnd,
-        @DefaultValue("24") int emailReminderHoursBeforeStart
+        @DefaultValue("24") int emailReminderHoursBeforeStart,
+        @DefaultValue("60") int bookingLeadMinutes,
+        @DefaultValue("15") int paymentHoldMinutes,
+        @DefaultValue("15") int breakMinutes
 ) {
     public static final BookingRules DEFAULTS =
-            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24);
+            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15);
 
     public BookingRules {
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
             throw new IllegalArgumentException("bcube.booking.rules.slot-minutes must divide 60");
         }
         reminderMinutesBeforeEnd = reminderMinutesBeforeEnd == null ? List.of() : List.copyOf(reminderMinutesBeforeEnd);
+    }
+
+    /** The earliest start a booking made at {@code now} may have. */
+    public Instant earliestStart(Instant now) {
+        return now.plus(Duration.ofMinutes(bookingLeadMinutes));
+    }
+
+    /** An unpaid booking created at {@code createdAt} expires at this time. */
+    public Instant paymentExpiresAt(Instant createdAt) {
+        return createdAt.plus(Duration.ofMinutes(paymentHoldMinutes));
     }
 
     /** Until when a booking ending at {@code end} can be checked out. */

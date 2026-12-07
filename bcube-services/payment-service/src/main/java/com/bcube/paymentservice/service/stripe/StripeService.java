@@ -86,6 +86,38 @@ public class StripeService {
         }
     }
 
+    /**
+     * Cancels a PaymentIntent that has not been paid. Returns false when it can no longer be
+     * cancelled because it succeeded or is processing - the webhook then decides.
+     */
+    public boolean cancelPaymentIntent(String paymentIntentId) {
+        try {
+            PaymentIntent intent = PaymentIntent.retrieve(paymentIntentId);
+            switch (intent.getStatus()) {
+                case "succeeded", "processing" -> { return false; }
+                case "canceled" -> { return true; }
+                default -> {
+                    intent.cancel();
+                    return true;
+                }
+            }
+        } catch (StripeException e) {
+            throw new StripeOperationException("Zahlung konnte nicht abgebrochen werden: " + e.getMessage(), e);
+        }
+    }
+
+    /** Cancels a card check (SetupIntent) that has not been completed; errors are ignored. */
+    public void cancelSetupIntent(String setupIntentId) {
+        try {
+            SetupIntent intent = SetupIntent.retrieve(setupIntentId);
+            if (!"succeeded".equals(intent.getStatus()) && !"canceled".equals(intent.getStatus())) {
+                intent.cancel();
+            }
+        } catch (StripeException ignored) {
+            // Nothing is charged by a card check, so a leftover one costs nothing.
+        }
+    }
+
     public Event constructWebhookEvent(String payload, String sigHeader) {
         try {
             return Webhook.constructEvent(payload, sigHeader, webhookSecret);

@@ -151,8 +151,9 @@ export class StudioDetailsComponent implements OnInit {
         this.bookings = bookings.filter(b => this.blockingStatuses.has(b.status));
         this.markCalendarDates();
 
+        // Shown with the breaks before and after: exactly the time that cannot be booked.
         const events = this.bookings.map(b => ({
-          title: `${formatBookingTime(b.startTime)} – ${formatBookingTime(b.endTime)}`,
+          title: this.blockedLabel(b),
           date: toIsoDate(new Date(b.date)),
           color: '#ffa722',
           contrastColor: '#111111',
@@ -233,10 +234,10 @@ export class StudioDetailsComponent implements OnInit {
       const totalMinutes = 24 * 60;
       let bookedMinutes = 0;
 
+      // startTime/endTime are instants; the breaks count as taken too.
       for (const b of bookingsOnDate) {
-        const [startH, startM] = b.startTime.split(':').map(Number);
-        const [endH, endM] = b.endTime.split(':').map(Number);
-        bookedMinutes += (endH * 60 + endM) - (startH * 60 + startM);
+        const blocked = this.rulesService.blockedRange(new Date(b.startTime), new Date(b.endTime));
+        bookedMinutes += (blocked.end.getTime() - blocked.start.getTime()) / 60_000;
       }
 
       const ratio = bookedMinutes / totalMinutes;
@@ -247,7 +248,7 @@ export class StudioDetailsComponent implements OnInit {
 
       for (const b of bookingsOnDate) {
         this.calendarEvents.push({
-          title: `${b.startTime} – ${b.endTime}`,
+          title: this.blockedLabel(b),
           date: isoDate,
           color: '#ffa722',
           textColor: '#111111',
@@ -264,6 +265,17 @@ export class StudioDetailsComponent implements OnInit {
         });
       }
     });
+  }
+
+  /** `HH:mm – HH:mm` of a booking with its breaks. */
+  private blockedLabel(slot: BookedSlot): string {
+    const blocked = this.rulesService.blockedRange(new Date(slot.startTime), new Date(slot.endTime));
+    return `${formatTimeOfDay(blocked.start)} – ${formatTimeOfDay(blocked.end)}`;
+  }
+
+  /** Minutes kept free before and after every booking, for the calendar hint. */
+  get breakMinutes(): number {
+    return this.rulesService.booking?.breakMinutes ?? 0;
   }
 
   // === Booking actions ===

@@ -8,5 +8,7 @@ public enum PaymentStatus {
     FAILED,
     FREE,
     REFUNDED,
-    PARTIALLY_REFUNDED
+    PARTIALLY_REFUNDED,
+    /** The booking expired unpaid or was left in the payment step; nothing was charged. */
+    CANCELLED
 }

@@ -24,8 +24,9 @@ export class BookingTimePickerComponent implements OnChanges {
   endTime: Date | null = null;
   hasTimeConflict = false;
 
-  /** Slot grid and preselected range come from booking-service (GET /api/bookings/rules). */
-  readonly rules = inject(RulesService).booking;
+  /** Slot grid, preselected range, cut-off and break come from booking-service (GET /api/bookings/rules). */
+  private readonly rulesService = inject(RulesService);
+  readonly rules = this.rulesService.booking;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date'] || changes['bookings']) {
@@ -41,7 +42,7 @@ export class BookingTimePickerComponent implements OnChanges {
       this.endTime !== null &&
       this.rules !== null &&
       this.startTime < this.endTime &&
-      !this.isBookingInPast() &&
+      !this.isTooSoon() &&
       !this.hasTimeConflict
     );
   }
@@ -84,24 +85,18 @@ export class BookingTimePickerComponent implements OnChanges {
         return sameDate;
       })
       .some(b => {
-        const existingStart = new Date(b.startTime);
-        const existingEnd = new Date(b.endTime);
-        const overlap =
-          selectedStart < existingEnd &&
-          selectedEnd > existingStart;
-        return overlap;
+        // The booking with its breaks before and after.
+        const blocked = this.rulesService.blockedRange(new Date(b.startTime), new Date(b.endTime));
+        return selectedStart < blocked.end && selectedEnd > blocked.start;
       });
   }
 
-  isBookingInPast(): boolean {
+  /** The start lies before the cut-off (bookingLeadMinutes from now). */
+  isTooSoon(): boolean {
     if (!this.date || !this.startTime) return true;
-
-    const bookingStart = this.combineDateAndTime(
-      this.date,
-      this.startTime
-    );
-
-    return bookingStart.getTime() <= Date.now();
+    const earliest = this.rulesService.earliestStart();
+    if (!earliest) return true;
+    return this.combineDateAndTime(this.date, this.startTime).getTime() < earliest.getTime();
   }
 
   private combineDateAndTime(date: Date, time: Date): Date {

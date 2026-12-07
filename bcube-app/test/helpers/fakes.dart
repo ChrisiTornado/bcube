@@ -142,6 +142,9 @@ const testBookingPolicy = BookingPolicy(
   incidentMaxImages: 3,
   reminderMinutesBeforeStart: 60,
   reminderMinutesBeforeEnd: [30, 15, 5],
+  bookingLeadMinutes: 60,
+  paymentHoldMinutes: 15,
+  breakMinutes: 15,
 );
 const testStudioPolicy = StudioPolicy(imageCount: 5);
 

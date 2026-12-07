@@ -15,6 +15,7 @@ extension PaymentStatusText on PaymentStatus {
     PaymentStatus.free => l10n.paymentStatusFree,
     PaymentStatus.refunded => l10n.paymentStatusRefunded,
     PaymentStatus.partiallyRefunded => l10n.paymentStatusPartiallyRefunded,
+    PaymentStatus.cancelled => l10n.paymentStatusCancelled,
     PaymentStatus.unknown => l10n.paymentStatusUnknown,
   };
 
@@ -24,6 +25,9 @@ extension PaymentStatusText on PaymentStatus {
     PaymentStatus.pending ||
     PaymentStatus.requiresPayment ||
     PaymentStatus.requiresCardVerification => BcubeColors.warning,
-    PaymentStatus.refunded || PaymentStatus.partiallyRefunded || PaymentStatus.unknown => BcubeColors.textSecondary,
+    PaymentStatus.refunded ||
+    PaymentStatus.partiallyRefunded ||
+    PaymentStatus.cancelled ||
+    PaymentStatus.unknown => BcubeColors.textSecondary,
   };
 }

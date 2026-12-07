@@ -9,6 +9,7 @@ import '../../../core/bookings/booking_repository.dart';
 import '../../../core/models/payment.dart';
 import '../../../core/models/studio.dart';
 import '../../../core/payments/payment_sheet.dart';
+import '../../../core/rules/rules.dart';
 import '../../../core/time/vienna_time.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/format/formatters.dart';
@@ -86,6 +87,7 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
     final baseCents = priceCents(studio.hourlyRateCents ?? 0, draft.minutes);
     final voucher = checkout.voucher;
     final totalCents = voucher?.finalAmountCents ?? baseCents;
+    final policy = ref.watch(bookingPolicyProvider).value;
 
     return PopScope(
       // An unpaid booking is discarded on the way out (frees the time, as on the web); while
@@ -115,9 +117,13 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
                   onPressed: checkout.validatingVoucher ? null : () => _checkout.book(studio: studio, draft: draft),
                 ),
                 FormErrorText(checkout.error, message: _problemText(l10n, checkout.error)),
-                if (baseCents > 0) ...[
+                if (baseCents > 0 && policy != null) ...[
                   const SizedBox(height: BcubeSpacing.sm),
-                  Text(l10n.checkoutCancellationNote, style: BcubeTextStyles.caption, textAlign: TextAlign.center),
+                  Text(
+                    l10n.checkoutCancellationNote(policy.fullRefundHoursBefore, policy.lateRefundPercent),
+                    style: BcubeTextStyles.caption,
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ],
               CheckoutStep.paying || CheckoutStep.confirming || CheckoutStep.done => [
@@ -306,16 +312,17 @@ class _Progress extends StatelessWidget {
 }
 
 /// The booking exists but is not paid (sheet closed, card declined): pay again or discard.
-class _AwaitingPayment extends StatelessWidget {
+class _AwaitingPayment extends ConsumerWidget {
   const _AwaitingPayment({required this.state, required this.controller});
 
   final CheckoutState state;
   final CheckoutController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final cardCheck = state.isCardCheck;
+    final holdMinutes = ref.watch(bookingPolicyProvider).value?.paymentHoldMinutes;
     return BcubeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -328,6 +335,10 @@ class _AwaitingPayment extends StatelessWidget {
                 : l10n.checkoutPaymentMessage(formatEuro(state.booking?.amountDueCents ?? 0)),
             style: BcubeTextStyles.bodySecondary,
           ),
+          if (holdMinutes != null) ...[
+            const SizedBox(height: BcubeSpacing.xs),
+            Text(l10n.checkoutHoldNote(holdMinutes), style: BcubeTextStyles.caption),
+          ],
           const SizedBox(height: BcubeSpacing.md),
           BcubePrimaryButton(
             label: cardCheck ? l10n.checkoutCheckCard : l10n.checkoutPay,

@@ -114,4 +114,70 @@ class BookingServiceImplStornoTest {
                 .hasMessage("Nach dem Einchecken kann die Buchung nicht mehr storniert werden");
         verify(paymentClient, never()).refund(anyLong(), anyInt());
     }
+
+    private Booking pendingBooking() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        booking.setStatus(BookingStatus.PENDING);
+        return booking;
+    }
+
+    @Test
+    void leavingThePaymentStepStopsThePaymentWithoutMailOrAbuseCount() {
+        pendingBooking();
+
+        bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
+
+        verify(paymentClient).cancelPayment(1L);
+        verify(ipAbuseGuardService, never()).recordCancellationAndEvaluate(anyString());
+        verifyNoInteractions(notificationClient);
+    }
+
+    @Test
+    void anAdminCancellingSomeonesBookingRefundsInFullAndIsNotCounted() {
+        confirmedBooking(Instant.now().plusSeconds(2 * 3600));
+
+        bookingService.stornoBooking(1L, "127.0.0.1", "token", new RequestingUser(99L, true));
+
+        verify(paymentClient).refund(1L, 100);
+        verify(ipAbuseGuardService, never()).recordCancellationAndEvaluate(anyString());
+    }
+
+    @Test
+    void aCancelledBookingCannotBeCancelledAgain() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bookingService.stornoBooking(1L, "127.0.0.1", "t", OWNER))
+                .hasMessage("Diese Buchung ist bereits storniert");
+        verifyNoInteractions(notificationClient);
+    }
+
+    @Test
+    void aPaymentForABookingThatNoLongerWaitsIsNotConfirmed() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        booking.setStatus(BookingStatus.FAILED);
+        when(bookingRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(booking));
+
+        org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isFalse();
+        verifyNoInteractions(accessCodeClient);
+    }
+
+    @Test
+    void aPaymentWhoseDoorCodeCannotBeCreatedFailsTheBooking() {
+        Booking booking = pendingBooking();
+        when(bookingRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(booking));
+        when(accessCodeClient.generateAccessCode(any())).thenThrow(new RuntimeException("Booking done"));
+
+        org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isFalse();
+        org.assertj.core.api.Assertions.assertThat(booking.getStatus()).isEqualTo(BookingStatus.FAILED);
+    }
+
+    @Test
+    void aRedeliveredSuccessForAConfirmedBookingStaysConfirmed() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        when(bookingRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(booking));
+
+        org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isTrue();
+        verifyNoInteractions(accessCodeClient);
+    }
 }

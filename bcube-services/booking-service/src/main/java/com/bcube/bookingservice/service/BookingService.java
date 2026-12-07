@@ -22,7 +22,11 @@ public interface BookingService {
     /** Anonymous occupancy (date + time range only) of a studio - public, used by the guest-visible calendar. */
     List<BookedSlotResponse> getBookedSlotsByStudioId(long studioId);
 
-    void updatePaymentStatus(Long bookingId, String status);
+    /** Applies a payment outcome; returns whether the booking is confirmed (see the implementation). */
+    boolean updatePaymentStatus(Long bookingId, String status);
+
+    /** Sets an unpaid booking to FAILED; false when it is no longer unpaid. */
+    boolean expireUnpaidBooking(Long bookingId);
 
     /**
      * Called when an admin deletes a studio - cleans up every booking for it (Nuki access
