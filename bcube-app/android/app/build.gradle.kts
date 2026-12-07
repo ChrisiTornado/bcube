@@ -16,7 +16,8 @@ val hasUploadKey = !uploadKey.isEmpty
 
 android {
     namespace = "at.bcube.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 compile against Android 37 (targetSdk stays Flutter's).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
