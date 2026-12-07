@@ -63,7 +63,11 @@ class BookingDetailScreen extends ConsumerWidget {
               _Overview(booking: booking),
               if (BookingRules.showsAccessCode(booking)) ...[
                 const SizedBox(height: BcubeSpacing.md),
-                _AccessCode(code: booking.accessCode!, validFrom: booking.accessCodeValidFrom, validUntil: booking.accessCodeValidUntil),
+                _AccessCode(
+                  code: booking.accessCode!,
+                  validFrom: booking.accessCodeValidFrom,
+                  validUntil: booking.accessCodeValidUntil,
+                ),
               ],
               if (!ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false)))
                 _VisitSection(booking: booking),
@@ -534,4 +538,5 @@ class _RefundSectionState extends ConsumerState<_RefundSection> {
 }
 
 /// "12.11.2026, 14:00" (Vienna time).
-String _validityMoment(DateTime instant) => '${ViennaTime.formatBookingDate(instant)}, ${ViennaTime.formatTime(instant)}';
+String _validityMoment(DateTime instant) =>
+    '${ViennaTime.formatBookingDate(instant)}, ${ViennaTime.formatTime(instant)}';

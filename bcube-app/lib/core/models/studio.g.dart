@@ -20,7 +20,9 @@ _Studio _$StudioFromJson(Map<String, dynamic> json) => _Studio(
   isActive: json['isActive'] as bool? ?? true,
   hourlyRateCents: (json['hourlyRateCents'] as num?)?.toInt(),
   thumbnailUrl: json['thumbnailUrl'] as String?,
-  imageUrls: (json['imageUrls'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+  imageUrls:
+      (json['imageUrls'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$StudioToJson(_Studio instance) => <String, dynamic>{

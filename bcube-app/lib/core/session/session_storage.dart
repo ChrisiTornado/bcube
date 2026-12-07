@@ -22,7 +22,11 @@ class SessionStorage {
     if (token == null || rawUser == null) return null;
     try {
       final user = User.fromJson(jsonDecode(rawUser) as Map<String, dynamic>);
-      return Session(token: token, user: user, refreshToken: await _storage.read(key: _refreshKey));
+      return Session(
+        token: token,
+        user: user,
+        refreshToken: await _storage.read(key: _refreshKey),
+      );
     } catch (_) {
       return null;
     }

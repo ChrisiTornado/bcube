@@ -15,7 +15,11 @@ class _TokenCheckingAdapter implements HttpClientAdapter {
   final List<String?> sentTokens = [];
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<List<int>>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
     final header = options.headers['Authorization'] as String?;
     sentTokens.add(header);
     final ok = header == 'Bearer $validToken';
@@ -113,7 +117,10 @@ void main() {
   test('a 401 for a request without the session token (login) is left alone', () async {
     final api = client(refresh: () async => fail('no renewal expected'));
 
-    await expectLater(api.post('/api/auth/login', authenticated: false, decode: ignoreData), throwsA(isA<ApiException>()));
+    await expectLater(
+      api.post('/api/auth/login', authenticated: false, decode: ignoreData),
+      throwsA(isA<ApiException>()),
+    );
     expect(refreshCalls, 0);
     expect(rejected, 0);
   });

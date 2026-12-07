@@ -36,7 +36,10 @@ class AuthInterceptor extends Interceptor {
     final options = err.requestOptions;
     final sentHeader = options.headers['Authorization'];
     final token = readToken();
-    if (err.response?.statusCode != 401 || token == null || sentHeader is! String || options.extra[_retriedKey] == true) {
+    if (err.response?.statusCode != 401 ||
+        token == null ||
+        sentHeader is! String ||
+        options.extra[_retriedKey] == true) {
       return handler.next(err);
     }
 

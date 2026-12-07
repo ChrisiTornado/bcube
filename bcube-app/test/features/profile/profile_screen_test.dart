@@ -127,7 +127,8 @@ void main() {
     when(() => auth.changePassword(email: 'max@bcube.at', resetToken: 'reset-token', password: 'neu-und-lang'))
         .thenAnswer((_) async => 'Neues Passwort gespeichert');
     when(() => auth.login(email: 'max@bcube.at', password: 'neu-und-lang')).thenAnswer(
-      (_) async => (session: const Session(token: 't2', refreshToken: 'r2', user: testUser), message: 'Login erfolgreich'),
+      (_) async =>
+          (session: const Session(token: 't2', refreshToken: 'r2', user: testUser), message: 'Login erfolgreich'),
     );
 
     await tester.scrollUntilVisible(find.text('Passwort ändern'), 200, scrollable: find.byType(Scrollable).last);

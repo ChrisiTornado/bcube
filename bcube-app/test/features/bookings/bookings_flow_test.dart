@@ -294,11 +294,7 @@ void main() {
       );
       await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
 
-      await tester.scrollUntilVisible(
-        find.bySemanticsLabel('Einchecken'),
-        200,
-        scrollable: _pageScroll,
-      );
+      await tester.scrollUntilVisible(find.bySemanticsLabel('Einchecken'), 200, scrollable: _pageScroll);
       await tapButton(tester, 'Einchecken');
       expect(find.text('Ist im Cube alles in Ordnung?'), findsOneWidget);
 
@@ -341,11 +337,7 @@ void main() {
       await openBookings(tester, bookings: bookings, at: CalendarDate(2026, 12, 10).atMinutes(14 * 60));
       await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
 
-      await tester.scrollUntilVisible(
-        find.bySemanticsLabel('Auschecken'),
-        200,
-        scrollable: _pageScroll,
-      );
+      await tester.scrollUntilVisible(find.bySemanticsLabel('Auschecken'), 200, scrollable: _pageScroll);
       await tapButton(tester, 'Auschecken');
       await tester.tap(find.bySemanticsLabel(RegExp('^Alles in Ordnung')));
       await tester.pumpAndSettle();
