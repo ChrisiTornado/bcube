@@ -20,6 +20,7 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/bookings/rules").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                 .requestMatchers("/api/bookings/incidents", "/api/bookings/incidents/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/bookings/studio/*").hasRole("ADMIN");
+                .requestMatchers(HttpMethod.DELETE, "/api/bookings/studio/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/bookings/studio/*/smartlock").hasRole("ADMIN");
     }
 }

@@ -134,4 +134,21 @@ public class BookingController {
         bookingService.deleteAllBookingsForStudio(studioId, extractToken(authorizationHeader));
         return ResponseEntity.ok(new ApiResponse<>("Buchungen erfolgreich gelöscht", null));
     }
+
+    /**
+     * Called by studio-service (admin JWT) when a cube gets another smartlock: its upcoming
+     * bookings move to the new lock with new codes, the old ones are revoked.
+     */
+    @PatchMapping("/studio/{studioId}/smartlock")
+    public ResponseEntity<ApiResponse<Void>> moveBookingsToSmartlock(
+            @PathVariable Long studioId,
+            @RequestBody java.util.Map<String, Long> body
+    ) {
+        Long smartlockId = body.get("smartlockId");
+        if (smartlockId == null) {
+            throw new IllegalArgumentException("Smartlock-ID ist erforderlich");
+        }
+        bookingService.moveStudioToSmartlock(studioId, smartlockId);
+        return ResponseEntity.ok(new ApiResponse<>("Buchungen auf das neue Schloss übertragen", null));
+    }
 }

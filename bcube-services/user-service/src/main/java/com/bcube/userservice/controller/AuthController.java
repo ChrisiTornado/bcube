@@ -1,5 +1,7 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.service.dto.request.RefreshTokenRequest;
+
 import com.bcube.userservice.service.AuthService;
 import com.bcube.userservice.service.dto.request.*;
 import com.bcube.userservice.service.dto.response.*;
@@ -38,6 +40,19 @@ public class AuthController {
     public ResponseEntity<ApiResponse<VerifyCodeResponse>> verifyCode(@Valid @RequestBody VerifyCodeRequest verifyCodeRequest) {
         VerifyCodeResponse response = authService.verifyCode(verifyCodeRequest);
         return ResponseEntity.ok(new ApiResponse<>("Code bestätigt", response));
+    }
+
+    /** Public: the refresh token is the credential. */
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<JwtResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Sitzung verlängert", authService.refresh(request.getRefreshToken())));
+    }
+
+    /** Ends this session (its refresh token); the short-lived access token simply runs out. */
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request.getRefreshToken());
+        return ResponseEntity.ok(new ApiResponse<>("Abgemeldet", null));
     }
 
     @PostMapping("/change-password")

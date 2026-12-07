@@ -28,4 +28,13 @@ export interface PaymentResponse {
     bookingDate: string | null;
     createdAt: string;
     invoiceNumber: string | null;
+    /** One per refund of an invoiced payment (Gutschrift / Rechnungskorrektur), oldest first. */
+    creditNotes?: CreditNote[];
+}
+
+export interface CreditNote {
+    id: number;
+    number: string;
+    amountCents: number;
+    issuedAt: string;
 }

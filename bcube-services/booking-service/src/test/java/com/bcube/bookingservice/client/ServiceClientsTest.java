@@ -179,14 +179,15 @@ class ServiceClientsTest {
 
     @Test
     void aBadRequestFromPaymentCarriesItsMessageToTheCaller() {
-        stubs.put("/api/payments/intents", new Stub(400, "{\"message\":\"Gutschein wurde bereits eingelöst\",\"data\":null}"));
+        stubs.put("/internal/payments/intents", new Stub(400, "{\"message\":\"Gutschein wurde bereits eingelöst\",\"data\":null}"));
         PaymentClient client = new PaymentClient(builder, JsonMapper.builder().build());
-        ReflectionTestUtils.setField(client, "paymentServiceBaseUrl", base + "/api/payments");
+        ReflectionTestUtils.setField(client, "paymentServiceInternalUrl", base + "/internal/payments");
+        ReflectionTestUtils.setField(client, "internalServiceKey", "key");
 
-        assertThatThrownBy(() -> client.createPaymentIntent(new CreatePaymentIntentRequest(1L, 2L, 3L, 1500, java.math.BigDecimal.ONE, null, null, java.time.LocalDate.of(2026, 11, 8), null), "jwt"))
+        assertThatThrownBy(() -> client.createPaymentIntent(new CreatePaymentIntentRequest(1L, 2L, 3L, 1500, java.math.BigDecimal.ONE, null, null, java.time.LocalDate.of(2026, 11, 8), null)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Gutschein wurde bereits eingelöst");
-        assertThat(lastHeaders.get().getFirst("Authorization")).isEqualTo("Bearer jwt");
+        assertThat(lastHeaders.get().getFirst("X-Internal-Key")).isEqualTo("key");
     }
 
     @Test

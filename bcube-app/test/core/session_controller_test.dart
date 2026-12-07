@@ -1,9 +1,12 @@
+import 'package:app/core/network/api_exception.dart';
+import 'package:app/core/network/api_providers.dart';
 import 'package:app/core/session/session.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/fake_http.dart';
 import '../helpers/fakes.dart';
 
 void main() {
@@ -80,5 +83,46 @@ void main() {
     await controller.logout();
     expect(storage.session, isNull);
     expect(container.read(sessionControllerProvider).value, isNull);
+  });
+
+  group('expired access token at start', () {
+    const withRefresh = Session(token: 'stored-token', refreshToken: 'r1', user: testUser);
+
+    Future<(ProviderContainer, FakeHttpAdapter)> start(FakeResponse refreshAnswer, MockUserRepository users) async {
+      final http = FakeHttpAdapter({'POST /api/auth/refresh': refreshAnswer});
+      final storage = InMemorySessionStorage(withRefresh);
+      final container = ProviderContainer(
+        overrides: [
+          ...await testOverrides(storage: storage, users: users),
+          apiClientProvider.overrideWithValue(fakeApiClient(http)),
+        ],
+      );
+      addTearDown(container.dispose);
+      return (container, http);
+    }
+
+    test('is renewed with the refresh token and the new tokens are stored', () async {
+      final users = MockUserRepository();
+      when(() => users.getUser(1, token: 'stored-token')).thenThrow(const ApiException(ApiErrorKind.unauthorized));
+      when(() => users.getUser(1, token: 'a2')).thenAnswer((_) async => testUser);
+      final (container, http) = await start(
+        okResponse({'token': 'a2', 'refreshToken': 'r2', 'id': 1, 'email': testUser.email, 'role': 'USER'}),
+        users,
+      );
+
+      final session = await container.read(sessionControllerProvider.future);
+
+      expect(session?.token, 'a2');
+      expect(session?.refreshToken, 'r2');
+      expect(http.lastBody, {'refreshToken': 'r1'});
+    });
+
+    test('a refused refresh token signs out', () async {
+      final users = MockUserRepository();
+      when(() => users.getUser(1, token: 'stored-token')).thenThrow(const ApiException(ApiErrorKind.unauthorized));
+      final (container, _) = await start(errorResponse(401, 'Sitzung abgelaufen'), users);
+
+      expect(await container.read(sessionControllerProvider.future), isNull);
+    });
   });
 }

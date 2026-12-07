@@ -13,6 +13,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
+/// The details page's own scroll (the selectable code has a small one inside, found after it).
+final _pageScroll = find.byType(Scrollable).first;
+
 const _studio = Studio(id: 1, smartlockId: 5, name: 'bcube Hauptbahnhof', street: 'Am Hbf 1', plz: 1100, city: 'Wien');
 
 Booking _booking(int id, CalendarDate date, BookingStatus status, {Studio? studio = _studio, String? code}) => Booking(
@@ -23,6 +26,8 @@ Booking _booking(int id, CalendarDate date, BookingStatus status, {Studio? studi
   end: date.atMinutes(15 * 60),
   status: status,
   accessCode: code,
+  accessCodeValidFrom: code == null ? null : date.atMinutes(12 * 60),
+  accessCodeValidUntil: code == null ? null : date.atMinutes(15 * 60),
 );
 
 final _upcoming = _booking(77, CalendarDate(2026, 12, 10), BookingStatus.confirmed, code: '482913');
@@ -114,7 +119,8 @@ void main() {
 
     expect(find.text('Buchung #77'), findsOneWidget);
     expect(find.text('482913'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Am Hbf 1, 1100 Wien'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Gültig von 10.12.2026, 12:00 bis 10.12.2026, 15:00'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Am Hbf 1, 1100 Wien'), 200, scrollable: _pageScroll);
     expect(find.text('Am Hbf 1, 1100 Wien'), findsOneWidget);
     expect(find.text(formatEuro(4500)), findsOneWidget);
     expect(find.text('Bezahlt'), findsOneWidget);
@@ -124,7 +130,7 @@ void main() {
     expect(clipboard, ['482913']);
     expect(find.text('Zutrittscode kopiert'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Rechnung'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Rechnung'), 200, scrollable: _pageScroll);
     await tapButton(tester, 'Rechnung');
     expect(sharer.shared.single.fileName, contains('BC-2026-0001'));
   });
@@ -152,7 +158,7 @@ void main() {
     );
     await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
 
-    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: _pageScroll);
     await tapButton(tester, 'Buchung stornieren');
     expect(find.text('Buchung stornieren?'), findsOneWidget);
     expect(find.textContaining('100 % der Zahlung werden automatisch erstattet.'), findsOneWidget);
@@ -179,7 +185,7 @@ void main() {
       at: CalendarDate(2026, 12, 8).atMinutes(14 * 60), // 22 h before
     );
     await openDetail(tester, 'Mittwoch, 09. Dezember 2026');
-    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: _pageScroll);
     await tapButton(tester, 'Buchung stornieren');
     expect(find.textContaining('50 % der Zahlung werden automatisch erstattet.'), findsOneWidget);
 
@@ -196,7 +202,7 @@ void main() {
     );
     await openBookings(tester, bookings: bookings);
     await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
-    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: _pageScroll);
     await tapButton(tester, 'Buchung stornieren');
     expect(find.textContaining('erstattet.'), findsNothing);
 
@@ -255,7 +261,7 @@ void main() {
     /// The report screen's button (below the fold of its list; the screen title has the same text).
     Future<void> submitOn(WidgetTester tester, String label) async {
       final button = find.descendant(of: find.byType(ListView), matching: find.text(label));
-      await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).last);
+      await tester.scrollUntilVisible(button, 200, scrollable: _pageScroll);
       await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -291,7 +297,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.bySemanticsLabel('Einchecken'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: _pageScroll,
       );
       await tapButton(tester, 'Einchecken');
       expect(find.text('Ist im Cube alles in Ordnung?'), findsOneWidget);
@@ -338,7 +344,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.bySemanticsLabel('Auschecken'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: _pageScroll,
       );
       await tapButton(tester, 'Auschecken');
       await tester.tap(find.bySemanticsLabel(RegExp('^Alles in Ordnung')));

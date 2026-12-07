@@ -1,5 +1,13 @@
 package com.bcube.paymentservice.service.impl;
 
+import java.util.List;
+
+import com.bcube.paymentservice.service.dto.response.CreditNoteResponse;
+
+import com.bcube.paymentservice.persistance.repository.PaymentRefundRepository;
+
+import com.bcube.paymentservice.persistance.entity.PaymentRefund;
+
 import com.bcube.paymentservice.client.BookingClient;
 import com.bcube.paymentservice.client.NotificationClient;
 import com.bcube.paymentservice.client.UserClient;
@@ -54,6 +62,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final VoucherService voucherService;
     private final VoucherRedemptionRepository voucherRedemptionRepository;
     private final ObjectMapper objectMapper;
+    private final PaymentRefundRepository refundRepository;
 
     private static final DateTimeFormatter EMAIL_DATE_FMT = DateTimeFormatter.ofPattern("dd. MMMM yyyy", Locale.GERMAN);
 
@@ -64,6 +73,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional
     public PaymentResponse createPaymentIntent(CreatePaymentIntentRequest request) {
+        // One payment per booking: a second one could carry another price.
+        if (paymentRepository.findFirstByBookingIdOrderByIdDesc(request.getBookingId()).isPresent()) {
+            throw new IllegalArgumentException("Für diese Buchung gibt es bereits eine Zahlung");
+        }
         int baseAmountCents = BigDecimal.valueOf(request.getHourlyRateCents())
                 .multiply(request.getDurationHours())
                 .setScale(0, RoundingMode.HALF_UP)
@@ -205,6 +218,7 @@ public class PaymentServiceImpl implements PaymentService {
                 : PaymentStatus.PARTIALLY_REFUNDED);
 
         Payment saved = paymentRepository.save(payment);
+        issueCreditNoteIfInvoiced(saved, refundAmountCents, refund.getId());
         notificationClient.sendRefundProcessed(saved.getUserId(), saved.getStudioName(), formatAmount(refundAmountCents));
         return toResponse(saved, null);
     }
@@ -350,6 +364,39 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setInvoiceNumber(String.format("RE-%d-%06d", year, payment.getId()));
     }
 
+    /**
+     * A refund of an invoiced payment corrects the invoice: a credit note with its own sequential
+     * number (GS-year-id). Payments refunded before an invoice was issued need none.
+     */
+    private void issueCreditNoteIfInvoiced(Payment payment, int amountCents, String stripeRefundId) {
+        if (payment.getInvoiceNumber() == null || amountCents <= 0) {
+            return;
+        }
+        Instant issuedAt = Instant.now();
+        PaymentRefund refund = refundRepository.save(PaymentRefund.builder()
+                .paymentId(payment.getId())
+                .amountCents(amountCents)
+                .stripeRefundId(stripeRefundId)
+                .issuedAt(issuedAt)
+                .build());
+        int year = issuedAt.atZone(ZoneId.of("Europe/Vienna")).getYear();
+        refund.setCreditNoteNumber(String.format("GS-%d-%06d", year, refund.getId()));
+        refundRepository.save(refund);
+    }
+
+    @Override
+    public byte[] generateCreditNotePdf(Long paymentId, Long creditNoteId, RequestingUser requester, String bearerToken) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
+        requester.requireSelfOrAdmin(payment.getUserId());
+        PaymentRefund refund = refundRepository.findById(creditNoteId)
+                .filter(r -> r.getPaymentId().equals(paymentId) && r.getCreditNoteNumber() != null)
+                .orElseThrow(() -> new PaymentNotFoundException("Gutschrift nicht gefunden"));
+
+        UserDto buyer = userClient.getUserById(payment.getUserId(), bearerToken);
+        return invoicePdfService.generateCreditNote(payment, refund, buyer);
+    }
+
     @Override
     public byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken) {
         Payment payment = paymentRepository.findById(id)
@@ -380,6 +427,10 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private PaymentResponse toResponse(Payment payment, String clientSecret) {
+        List<CreditNoteResponse> creditNotes = payment.getId() == null ? List.of() : refundRepository.findAllByPaymentIdOrderByIdAsc(payment.getId()).stream()
+                .filter(r -> r.getCreditNoteNumber() != null)
+                .map(r -> new CreditNoteResponse(r.getId(), r.getCreditNoteNumber(), r.getAmountCents(), r.getIssuedAt()))
+                .toList();
         return new PaymentResponse(
                 payment.getId(),
                 payment.getBookingId(),
@@ -397,7 +448,8 @@ public class PaymentServiceImpl implements PaymentService {
                 payment.getStudioName(),
                 payment.getBookingDate(),
                 payment.getCreatedAt(),
-                payment.getInvoiceNumber()
+                payment.getInvoiceNumber(),
+                creditNotes
         );
     }
 }

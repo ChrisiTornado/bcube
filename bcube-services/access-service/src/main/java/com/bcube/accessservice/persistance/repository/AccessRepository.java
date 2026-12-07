@@ -1,5 +1,9 @@
 package com.bcube.accessservice.persistance.repository;
 
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.time.Instant;
+
 import com.bcube.accessservice.persistance.entity.AccessPermission;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -11,4 +15,13 @@ import java.util.Optional;
 public interface AccessRepository extends JpaRepository<AccessPermission, Long> {
     Optional<AccessPermission> findFirstByBookingIdOrderByIdDesc(Long bookingId);
     List<AccessPermission> findAllByBookingIdOrderByIdDesc(Long bookingId);
+
+    /** The code currently valid for a booking (not revoked). */
+    Optional<AccessPermission> findFirstByBookingIdAndRevokeRequestedAtIsNullOrderByIdDesc(Long bookingId);
+
+    List<AccessPermission> findAllByBookingIdAndRevokeRequestedAtIsNull(Long bookingId);
+
+    /** Codes still in a lock that should not be: revoked, or past their validity. */
+    @Query("select p from AccessPermission p where p.nukiRemovedAt is null and (p.revokeRequestedAt is not null or p.validUntil < :now)")
+    List<AccessPermission> findAllToRemoveFromNuki(@Param("now") Instant now);
 }

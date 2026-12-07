@@ -40,6 +40,7 @@ class Payment {
     this.refundedAmountCents,
     this.createdAt,
     this.invoiceNumber,
+    this.creditNotes = const [],
   });
 
   factory Payment.fromJson(Map<String, dynamic> json) => Payment(
@@ -56,6 +57,9 @@ class Payment {
     invoiceNumber: json['invoiceNumber'] is String && (json['invoiceNumber'] as String).isNotEmpty
         ? json['invoiceNumber'] as String
         : null,
+    creditNotes: [
+      for (final note in (json['creditNotes'] as List<Object?>?) ?? const []) CreditNote.fromJson(asJsonMap(note)),
+    ],
   );
 
   final int id;
@@ -73,6 +77,9 @@ class Payment {
   final String? invoiceNumber;
 
   bool get hasInvoice => invoiceNumber != null;
+
+  /// One per refund of an invoiced payment (Gutschrift), oldest first.
+  final List<CreditNote> creditNotes;
 
   /// What an admin can still refund: paid and not yet fully refunded (payment-service rules).
   int get refundableCents => status == PaymentStatus.succeeded || status == PaymentStatus.partiallyRefunded
@@ -171,4 +178,19 @@ class VoucherPreview {
   final int discountAmountCents;
   final int baseAmountCents;
   final int finalAmountCents;
+}
+
+/// A credit note (Gutschrift) that corrects the invoice by a refund.
+class CreditNote {
+  const CreditNote({required this.id, required this.number, required this.amountCents});
+
+  factory CreditNote.fromJson(Map<String, dynamic> json) => CreditNote(
+    id: (json['id'] as num).toInt(),
+    number: json['number'] as String? ?? '',
+    amountCents: (json['amountCents'] as num?)?.toInt() ?? 0,
+  );
+
+  final int id;
+  final String number;
+  final int amountCents;
 }

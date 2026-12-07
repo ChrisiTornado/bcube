@@ -137,4 +137,72 @@ describe('InterceptorService', () => {
 
     expect(caughtStatus).toBe(401);
   });
+
+  describe('with a refresh token', () => {
+    const refreshUrl = `${environment.authUrl}/refresh`;
+    const flushRefresh = async (answer: { token: string; refreshToken: string } | null) => {
+      // The renewal runs behind a Web Lock (a promise): wait until it reaches the HTTP call.
+      let pending = httpMock.match(refreshUrl);
+      for (let i = 0; i < 100 && pending.length === 0; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        pending = httpMock.match(refreshUrl);
+      }
+      expect(pending.length).toBe(1);
+      const req = pending[0];
+      expect(req.request.body).toEqual({ refreshToken: 'r1' });
+      if (answer) {
+        req.flush({ message: 'ok', data: { ...answer, id: 1, email: 'a@b.at', role: 'USER' } });
+      } else {
+        req.flush({ message: 'Sitzung abgelaufen' }, { status: 401, statusText: 'Unauthorized' });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+
+    beforeEach(() => {
+      localStorage.setItem('auth_user', JSON.stringify({ id: 1, role: 'USER' }));
+      localStorage.setItem('auth_refresh', 'r1');
+    });
+
+    it('renews an expired token before sending', async () => {
+      localStorage.setItem('auth_token', fakeJwt(-10));
+      const fresh = fakeJwt(900);
+
+      http.get(ownApiUrl).subscribe();
+      await flushRefresh({ token: fresh, refreshToken: 'r2' });
+
+      const req = httpMock.expectOne(ownApiUrl);
+      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${fresh}`);
+      req.flush({});
+      expect(localStorage.getItem('auth_token')).toBe(fresh);
+      expect(localStorage.getItem('auth_refresh')).toBe('r2');
+    });
+
+    it('renews once on a 401 and repeats the request', async () => {
+      localStorage.setItem('auth_token', validToken);
+      const fresh = fakeJwt(900);
+      let body: unknown;
+
+      http.get(ownApiUrl).subscribe((res) => (body = res));
+      httpMock.expectOne(ownApiUrl).flush({}, { status: 401, statusText: 'Unauthorized' });
+      await flushRefresh({ token: fresh, refreshToken: 'r2' });
+
+      const retry = httpMock.expectOne(ownApiUrl);
+      expect(retry.request.headers.get('Authorization')).toBe(`Bearer ${fresh}`);
+      retry.flush({ ok: true });
+      expect(body).toEqual({ ok: true });
+    });
+
+    it('logs out when the backend refuses the renewal', async () => {
+      localStorage.setItem('auth_token', fakeJwt(-10));
+      const navigateSpy = spyOn(router, 'navigate');
+
+      http.get(ownApiUrl).subscribe({ error: () => {} });
+      await flushRefresh(null);
+
+      httpMock.expectOne(ownApiUrl).flush({});
+      expect(localStorage.getItem('auth_token')).toBeNull();
+      expect(localStorage.getItem('auth_refresh')).toBeNull();
+      expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    });
+  });
 });

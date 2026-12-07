@@ -54,6 +54,10 @@ export class PaymentService {
       .pipe(map(res => res.data));
   }
 
+  downloadCreditNote(paymentId: number, creditNoteId: number): Observable<Blob> {
+    return this.http.get(`${environment.paymentApiUrl}/${paymentId}/credit-notes/${creditNoteId}`, { responseType: 'blob' });
+  }
+
   downloadInvoice(paymentId: number): Observable<Blob> {
     return this.http.get(`${environment.paymentApiUrl}/${paymentId}/invoice`, { responseType: 'blob' });
   }

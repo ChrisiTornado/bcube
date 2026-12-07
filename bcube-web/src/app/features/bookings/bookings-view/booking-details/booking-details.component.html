@@ -104,6 +104,9 @@
             <div class="access-code-block">
               <span class="access-code-label"><i class="pi pi-lock-open"></i> Zutrittscode</span>
               <span class="access-code-value">{{ booking.accessCode }}</span>
+              @if (booking.accessCodeValidFrom && booking.accessCodeValidUntil) {
+                <span class="access-code-validity">Gültig von {{ booking.accessCodeValidFrom | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} bis {{ booking.accessCodeValidUntil | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }}</span>
+              }
             </div>
           }
 

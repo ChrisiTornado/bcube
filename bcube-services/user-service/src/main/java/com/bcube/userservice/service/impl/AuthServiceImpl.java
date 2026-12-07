@@ -1,5 +1,11 @@
 package com.bcube.userservice.service.impl;
 
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.http.HttpStatus;
+
+import com.bcube.userservice.util.Emails;
+
 import com.bcube.userservice.client.PaymentClient;
 import com.bcube.userservice.exception.*;
 import com.bcube.userservice.security.RateLimiter;
@@ -47,6 +53,7 @@ public class AuthServiceImpl implements AuthService {
     private final MailService mailSender;
     private final PaymentClient paymentClient;
     private final RateLimiter rateLimiter;
+    private final RefreshTokenService refreshTokenService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     private static final int MAX_LOGIN_ATTEMPTS = 10;
@@ -55,12 +62,12 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public JwtResponse register(RegisterRequest registerRequest) {
-        if (userRepository.existsByEmail(registerRequest.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCase(registerRequest.getEmail())) {
             throw new EmailAlreadyTakenException("E-Mail-Adresse ist bereits registriert.");
         }
 
         User user = User.builder()
-                .email(registerRequest.getEmail())
+                .email(Emails.normalize(registerRequest.getEmail()))
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .firstName(registerRequest.getFirstName())
                 .lastName(registerRequest.getLastName())
@@ -91,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
         // same success response, only actually sending a code when an account exists. Otherwise
         // this endpoint would let anyone probe which emails have a bcube account.
         rateLimiter.check("reset-password", resetPasswordRequest.getEmail(), MAX_RESET_REQUESTS);
-        userRepository.findByEmail(resetPasswordRequest.getEmail()).ifPresent(user -> {
+        userRepository.findByEmailIgnoreCase(resetPasswordRequest.getEmail()).ifPresent(user -> {
             String code = CodeGenerator.generateCode();
             user.setResetCode(passwordEncoder.encode(code));
             user.setResetCodeExpiresAt(Instant.now().plus(15, ChronoUnit.MINUTES));
@@ -107,7 +114,7 @@ public class AuthServiceImpl implements AuthService {
         rateLimiter.check("verify-code", verifyCodeRequest.getEmail(), MAX_RESET_STEPS);
         // An unknown email gets the exact same answer as a wrong code, so this endpoint cannot be
         // used to find out which emails have an account.
-        User user = userRepository.findByEmail(verifyCodeRequest.getEmail())
+        User user = userRepository.findByEmailIgnoreCase(verifyCodeRequest.getEmail())
                 .orElseThrow(() -> new InvalidResetTokenException("Der eingegebene Code ist ungültig."));
 
         if (user.getResetCode() == null || user.getResetCodeExpiresAt() == null) {
@@ -156,7 +163,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public ChangePasswordResponse changePassword(ChangePasswordRequest changePasswordRequest) {
         rateLimiter.check("change-password", changePasswordRequest.getEmail(), MAX_RESET_STEPS);
-        User user = userRepository.findByEmail(changePasswordRequest.getEmail())
+        User user = userRepository.findByEmailIgnoreCase(changePasswordRequest.getEmail())
                 .orElseThrow(() -> new InvalidResetTokenException("Der Reset-Link ist ungültig. Bitte fordere einen neuen Code an."));
 
         if (user.getResetVerifiedAt() == null || user.getResetTokenHash() == null
@@ -177,9 +184,25 @@ public class AuthServiceImpl implements AuthService {
         user.setResetVerifiedAt(null);
         user.setResetTokenHash(null);
         userRepository.save(user);
+        // A new password ends every session (someone else may have had the old one).
+        refreshTokenService.revokeAll(user.getId());
 
         mailSender.sendPasswordChangedConfirmation(user.getEmail(), user.getFirstName());
         return new ChangePasswordResponse(true);
+    }
+
+    @Override
+    public JwtResponse refresh(String refreshToken) {
+        RefreshTokenService.Rotation rotation = refreshTokenService.rotate(refreshToken);
+        User user = userRepository.findById(rotation.userId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sitzung abgelaufen. Bitte melde dich erneut an."));
+        UserDetailsImpl userDetails = UserDetailsImpl.build(user);
+        return toResponse(userDetails, rotation.refreshToken());
+    }
+
+    @Override
+    public void logout(String refreshToken) {
+        refreshTokenService.revoke(refreshToken);
     }
 
     private static String sha256(String value) {
@@ -192,7 +215,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new UserNotFoundException("Kein Benutzer mit der E-Mail-Adresse gefunden: " + email));
         return UserDetailsImpl.build(user);
     }
@@ -219,11 +242,15 @@ public class AuthServiceImpl implements AuthService {
             userDetails = (UserDetailsImpl) principal;
         } else {
             // Backup-Fall: userDetails manuell aus DB holen
-            User user = userRepository.findByEmail(email)
+            User user = userRepository.findByEmailIgnoreCase(email)
                     .orElseThrow(() -> new UserNotFoundException("Kein Benutzer mit der E-Mail-Adresse gefunden: " + email));
             userDetails = UserDetailsImpl.build(user);
         }
 
+        return toResponse(userDetails, refreshTokenService.issue(userDetails.getId()));
+    }
+
+    private JwtResponse toResponse(UserDetailsImpl userDetails, String refreshToken) {
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
@@ -238,6 +265,7 @@ public class AuthServiceImpl implements AuthService {
                 userDetails.getFirstName(),
                 userDetails.getLastName(),
                 userDetails.getPhone(),
-                userDetails.getAuthProvider());
+                userDetails.getAuthProvider(),
+                refreshToken);
     }
 }

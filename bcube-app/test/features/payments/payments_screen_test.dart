@@ -85,6 +85,29 @@ void main() {
     expect(String.fromCharCodes(sharer.shared.single.pdf), '%PDF-10');
   });
 
+  testWidgets('credit note of a refund: downloaded and shared', (tester) async {
+    final refundedInvoiced = Payment(
+      id: 12,
+      bookingId: 79,
+      status: PaymentStatus.partiallyRefunded,
+      finalAmountCents: 4500,
+      refundedAmountCents: 2250,
+      studioName: 'bcube Hauptbahnhof',
+      bookingDate: CalendarDate(2026, 12, 5),
+      invoiceNumber: 'RE-2026-000012',
+      creditNotes: const [CreditNote(id: 3, number: 'GS-2026-000003', amountCents: 2250)],
+    );
+    final payments = FakePaymentRepository(payments: [refundedInvoiced]);
+    final sharer = FakeInvoiceSharer();
+    await openPayments(tester, payments: payments, sharer: sharer);
+    await tester.tap(find.text('Zahlungen'));
+    await tester.pumpAndSettle();
+
+    await tapButton(tester, 'Gutschrift ${formatEuro(2250)}');
+    expect(payments.creditNotes, [(12, 3)]);
+    expect(sharer.shared.single.fileName, 'GS-2026-000003.pdf');
+  });
+
   testWidgets('invoice not available: the backend reason is shown', (tester) async {
     final payments = FakePaymentRepository(
       payments: [_paid],

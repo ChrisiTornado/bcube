@@ -12,4 +12,7 @@ public interface AuthService {
     ResetPasswordResponse resetPassword(ResetPasswordRequest resetPasswordRequest);
     VerifyCodeResponse verifyCode(VerifyCodeRequest verifyCodeRequest);
     ChangePasswordResponse changePassword(ChangePasswordRequest changePasswordRequest);
+    /** A new access token (with the user's current data and role) and a new refresh token. */
+    JwtResponse refresh(String refreshToken);
+    void logout(String refreshToken);
 }

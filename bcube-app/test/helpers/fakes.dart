@@ -441,6 +441,14 @@ class FakePaymentRepository implements PaymentRepository {
     if (error != null) throw error;
     return Uint8List.fromList('%PDF-$paymentId'.codeUnits);
   }
+
+  final List<(int, int)> creditNotes = [];
+
+  @override
+  Future<Uint8List> downloadCreditNote(int paymentId, int creditNoteId) async {
+    creditNotes.add((paymentId, creditNoteId));
+    return Uint8List.fromList('%PDF-GS-$creditNoteId'.codeUnits);
+  }
 }
 
 /// Stripe's sheet, scripted: each present() takes the next of [results] (the last repeats). A

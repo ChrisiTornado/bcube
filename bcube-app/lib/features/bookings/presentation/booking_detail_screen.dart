@@ -63,7 +63,7 @@ class BookingDetailScreen extends ConsumerWidget {
               _Overview(booking: booking),
               if (BookingRules.showsAccessCode(booking)) ...[
                 const SizedBox(height: BcubeSpacing.md),
-                _AccessCode(code: booking.accessCode!),
+                _AccessCode(code: booking.accessCode!, validFrom: booking.accessCodeValidFrom, validUntil: booking.accessCodeValidUntil),
               ],
               if (!ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false)))
                 _VisitSection(booking: booking),
@@ -128,9 +128,11 @@ class _Overview extends ConsumerWidget {
 }
 
 class _AccessCode extends ConsumerWidget {
-  const _AccessCode({required this.code});
+  const _AccessCode({required this.code, this.validFrom, this.validUntil});
 
   final String code;
+  final DateTime? validFrom;
+  final DateTime? validUntil;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -164,6 +166,14 @@ class _AccessCode extends ConsumerWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
+          if (validFrom case final from?)
+            if (validUntil case final until?) ...[
+              const SizedBox(height: BcubeSpacing.xs),
+              Text(
+                l10n.bookingAccessCodeValidity(_validityMoment(from), _validityMoment(until)),
+                style: BcubeTextStyles.body,
+              ),
+            ],
           const SizedBox(height: BcubeSpacing.xs),
           Text(l10n.bookingAccessCodeHint, style: BcubeTextStyles.caption),
         ],
@@ -522,3 +532,6 @@ class _RefundSectionState extends ConsumerState<_RefundSection> {
     return BcubeSecondaryButton(label: l10n.adminRefund, icon: Icons.undo_rounded, loading: _busy, onPressed: _refund);
   }
 }
+
+/// "12.11.2026, 14:00" (Vienna time).
+String _validityMoment(DateTime instant) => '${ViennaTime.formatBookingDate(instant)}, ${ViennaTime.formatTime(instant)}';

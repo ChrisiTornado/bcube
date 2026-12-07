@@ -28,6 +28,9 @@ public interface BookingService {
     /** Sets an unpaid booking to FAILED; false when it is no longer unpaid. */
     boolean expireUnpaidBooking(Long bookingId);
 
+    /** The cube got another smartlock: upcoming bookings move to it, confirmed ones with new codes. */
+    void moveStudioToSmartlock(Long studioId, Long smartlockId);
+
     /**
      * Called when an admin deletes a studio - cleans up every booking for it (Nuki access
      * revocation + refund where money was actually captured, same as a normal storno) before

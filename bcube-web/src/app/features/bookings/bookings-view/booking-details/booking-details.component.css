@@ -247,6 +247,12 @@
   color: var(--bcube-text-soft, rgba(255, 255, 255, 0.72));
 }
 
+.access-code-validity {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  color: var(--bcube-text-soft, rgba(255, 255, 255, 0.72));
+}
+
 .access-code-value {
   font-family: "SF Mono", "Menlo", "Consolas", monospace;
   font-size: 1.3rem;

@@ -20,4 +20,6 @@ public class JwtResponse {
     private String lastName;
     private String phone;
     private AuthProvider authProvider;
+    /** Renews the short-lived token (POST /api/auth/refresh); used once, then replaced. */
+    private String refreshToken;
 }

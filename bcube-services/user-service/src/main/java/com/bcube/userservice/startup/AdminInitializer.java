@@ -1,5 +1,7 @@
 package com.bcube.userservice.startup;
 
+import com.bcube.userservice.util.Emails;
+
 import com.bcube.userservice.persistance.entity.Role;
 import com.bcube.userservice.persistance.entity.User;
 import com.bcube.userservice.persistance.repository.UserRepository;
@@ -37,9 +39,9 @@ public class AdminInitializer implements CommandLineRunner {
             return;
         }
 
-        if (!userRepository.existsByEmail(defaultEmail)) {
+        if (!userRepository.existsByEmailIgnoreCase(defaultEmail)) {
             User admin = new User();
-            admin.setEmail(defaultEmail);
+            admin.setEmail(Emails.normalize(defaultEmail));
             admin.setPassword(passwordEncoder.encode(defaultPassword));
             admin.setFirstName("Admin");
             admin.setLastName("User");

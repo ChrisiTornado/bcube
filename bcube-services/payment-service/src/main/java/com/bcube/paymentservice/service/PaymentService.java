@@ -22,5 +22,6 @@ public interface PaymentService {
     /** Stops the payment of a booking that will not happen and gives its voucher back (booking-service). */
     void cancel(Long bookingId);
     void handleWebhookEvent(String payload, String sigHeader);
+    byte[] generateCreditNotePdf(Long paymentId, Long creditNoteId, RequestingUser requester, String bearerToken);
     byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken);
 }

@@ -31,4 +31,19 @@ public class BookingClient {
             throw new RuntimeException("Fehler beim Löschen der Buchungen für Studio " + studioId + ": " + e.getMessage(), e);
         }
     }
+
+    /** The cube got another smartlock: booking-service moves its upcoming bookings and codes. */
+    public void moveBookingsToSmartlock(Long studioId, Long smartlockId, String token) {
+        try {
+            restClientBuilder.build()
+                    .patch()
+                    .uri(bookingServiceBaseUrl + "/studio/" + studioId + "/smartlock")
+                    .headers(headers -> headers.setBearerAuth(token))
+                    .body(java.util.Map.of("smartlockId", smartlockId))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            throw new RuntimeException("Fehler beim Übertragen der Buchungen auf das neue Schloss: " + e.getMessage(), e);
+        }
+    }
 }

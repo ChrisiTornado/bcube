@@ -36,7 +36,11 @@ class GoogleSignIn {
     }
 
     return switch (parseOAuthCallback(callback)) {
-      OAuthSuccess(:final token, :final user) => auth.completeSession(token, user),
+      OAuthSuccess(:final token, :final user, :final refreshToken) => auth.completeSession(
+        token,
+        user,
+        refreshToken: refreshToken,
+      ),
       OAuthFailure(:final code) => throw GoogleSignInException(code),
     };
   }
@@ -59,9 +63,10 @@ sealed class OAuthCallback {
 }
 
 class OAuthSuccess extends OAuthCallback {
-  const OAuthSuccess({required this.token, required this.user});
+  const OAuthSuccess({required this.token, required this.user, this.refreshToken});
 
   final String token;
+  final String? refreshToken;
   final User user;
 }
 
@@ -98,6 +103,7 @@ OAuthCallback parseOAuthCallback(Uri callback) {
 
   return OAuthSuccess(
     token: token,
+    refreshToken: optional('refreshToken'),
     user: User(
       id: id,
       email: email,

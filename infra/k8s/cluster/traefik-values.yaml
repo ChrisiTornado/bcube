@@ -6,11 +6,22 @@ service:
     load-balancer.hetzner.cloud/location: fsn1 # same location as the server
     load-balancer.hetzner.cloud/type: lb11 # the smallest LB is plenty
     load-balancer.hetzner.cloud/use-private-ip: "true" # LB -> server over the private network
+    # The LB passes the visitor's IP via PROXY protocol. Without it Traefik (and the services behind
+    # it) would see every visitor as the LB - booking-service's per-IP cancellation limit would then
+    # ban all customers at once.
+    load-balancer.hetzner.cloud/uses-proxyprotocol: "true"
 ports:
+  # Accept PROXY protocol only from the private network (hetzner-k3s.yaml: 10.0.0.0/16), i.e. the
+  # LB. Traefik then sets X-Forwarded-For to the real visitor and drops one sent by the visitor.
   web:
+    proxyProtocol:
+      trustedIPs: ["10.0.0.0/16"]
     http:
       redirections:
         # http:// -> https:// for everything...
         entryPoint: { to: websecure, scheme: https, permanent: true }
     # ...except Let's Encrypt's domain check, which has to work over plain HTTP.
     allowACMEByPass: true
+  websecure:
+    proxyProtocol:
+      trustedIPs: ["10.0.0.0/16"]

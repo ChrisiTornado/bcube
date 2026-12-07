@@ -542,6 +542,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paymentsInvoice => 'Rechnung';
 
   @override
+  String paymentsCreditNote(String amount) {
+    return 'Gutschrift $amount';
+  }
+
+  @override
   String paymentsDiscount(String amount) {
     return 'Gutschein −$amount';
   }
@@ -644,6 +649,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookingAccessCodeHint => 'Gib diesen Code während deiner Buchung am Schloss des Cubes ein.';
+
+  @override
+  String bookingAccessCodeValidity(String from, String until) {
+    return 'Gültig von $from bis $until';
+  }
 
   @override
   String get bookingAccessCodeCopy => 'Code kopieren';

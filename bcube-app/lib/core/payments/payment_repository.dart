@@ -90,6 +90,10 @@ class PaymentRepository {
 
   /// The invoice PDF of a payment (only when [Payment.hasInvoice]).
   Future<Uint8List> downloadInvoice(int paymentId) => _api.getBytes('/api/payments/$paymentId/invoice');
+
+  /// The PDF of a credit note (refund) of a payment.
+  Future<Uint8List> downloadCreditNote(int paymentId, int creditNoteId) =>
+      _api.getBytes('/api/payments/$paymentId/credit-notes/$creditNoteId');
 }
 
 final paymentRepositoryProvider = Provider<PaymentRepository>((ref) => PaymentRepository(ref.watch(apiClientProvider)));

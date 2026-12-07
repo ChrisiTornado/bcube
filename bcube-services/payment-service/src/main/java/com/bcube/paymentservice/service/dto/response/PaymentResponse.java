@@ -30,4 +30,6 @@ public class PaymentResponse {
     private LocalDate bookingDate;
     private Instant createdAt;
     private String invoiceNumber;
+    /** One per refund of an invoiced payment (oldest first). */
+    private java.util.List<CreditNoteResponse> creditNotes = java.util.List.of();
 }

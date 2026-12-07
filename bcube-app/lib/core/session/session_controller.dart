@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/api_base_url.dart';
 import '../models/user.dart';
+import '../network/api_envelope.dart';
 import '../network/api_exception.dart';
+import '../network/api_providers.dart';
 import '../users/user_repository.dart';
 import 'session.dart';
 import 'session_storage.dart';
@@ -14,6 +16,8 @@ class SessionController extends AsyncNotifier<Session?> {
 
   SessionStorage get _storage => ref.read(sessionStorageProvider);
 
+  Future<String?>? _refreshing;
+
   @override
   Future<Session?> build() async {
     final prefs = ref.read(sharedPreferencesProvider);
@@ -23,22 +27,29 @@ class SessionController extends AsyncNotifier<Session?> {
       return null;
     }
 
-    final stored = await _storage.read();
+    var stored = await _storage.read();
     if (stored == null) return null;
 
-    try {
-      final fresh = await ref.read(userRepositoryProvider).getUser(stored.user.id, token: stored.token);
-      final session = stored.copyWith(user: fresh);
-      await _storage.write(session);
-      return session;
-    } on ApiException catch (error) {
-      if (error.isUnauthorized) {
-        await _storage.clear();
-        return null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final fresh = await ref.read(userRepositoryProvider).getUser(stored!.user.id, token: stored.token);
+        final session = stored.copyWith(user: fresh);
+        await _storage.write(session);
+        return session;
+      } on ApiException catch (error) {
+        if (!error.isUnauthorized) return stored; // Offline or server down: keep the cached user.
+        // The access token ran out while the app was closed: renew it once.
+        final renewed = attempt == 0 ? await _renew(stored!) : null;
+        if (renewed == null) {
+          await _storage.clear();
+          return null;
+        }
+        stored = renewed;
+      } on _RenewFailed {
+        return stored; // Could not reach the server: try again on the next request.
       }
-      // Offline or server down: keep the cached user, as the iOS app did.
-      return stored;
     }
+    return stored;
   }
 
   Future<void> start(Session session) async {
@@ -52,10 +63,62 @@ class SessionController extends AsyncNotifier<Session?> {
     await start(current.copyWith(user: user));
   }
 
+  /// A new access token for the current session, or null when the backend ended the session.
+  /// Parallel callers share one renewal. Throws when the server cannot be reached.
+  Future<String?> refreshToken() {
+    final current = state.value;
+    if (current == null) return Future.value(null);
+    return _refreshing ??= () async {
+      try {
+        final renewed = await _renew(current);
+        if (renewed == null) return null;
+        state = AsyncData(renewed);
+        return renewed.token;
+      } finally {
+        _refreshing = null;
+      }
+    }();
+  }
+
+  /// Exchanges the session's refresh token; null if refused (401), [_RenewFailed] if unreachable.
+  Future<Session?> _renew(Session session) async {
+    final refresh = session.refreshToken;
+    if (refresh == null) return null;
+    try {
+      final envelope = await ref
+          .read(apiClientProvider)
+          .post('/api/auth/refresh', authenticated: false, body: {'refreshToken': refresh}, decode: asJsonMap);
+      final token = envelope.data['token'];
+      final next = envelope.data['refreshToken'];
+      if (token is! String || next is! String) return null;
+      final renewed = session.copyWith(token: token, refreshToken: next, user: User.fromJson(envelope.data));
+      await _storage.write(renewed);
+      return renewed;
+    } on ApiException catch (error) {
+      if (error.isUnauthorized) return null;
+      throw const _RenewFailed();
+    }
+  }
+
   Future<void> logout() async {
+    final refresh = state.value?.refreshToken;
     await _storage.clear();
     state = const AsyncData(null);
+    // Ends the session on the server too; best effort (the local session is gone either way).
+    if (refresh != null) {
+      try {
+        await ref
+            .read(apiClientProvider)
+            .post('/api/auth/logout', authenticated: false, body: {'refreshToken': refresh}, decode: ignoreData);
+      } on ApiException {
+        // Offline: the refresh token simply runs out.
+      }
+    }
   }
+}
+
+class _RenewFailed implements Exception {
+  const _RenewFailed();
 }
 
 final sessionControllerProvider = AsyncNotifierProvider<SessionController, Session?>(SessionController.new);

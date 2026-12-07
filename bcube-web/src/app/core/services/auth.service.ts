@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { User } from '@models/user.model';
 import { LoginRequest } from '@models/requests/user/login-request';
 import { RegisterRequest } from '@models/requests/user/register-request';
 import { environment } from '@environments/environment';
 import { ApiResponse } from '@models/responses/api-response';
 import { JwtResponse } from '@models/responses/user/jwt-response';
-import { Observable } from 'rxjs';
+import { Observable, finalize, firstValueFrom, from, of, shareReplay } from 'rxjs';
 import { Router } from '@angular/router';
 import { ResetPasswordRequest } from '@models/requests/user/reset-password-request';
 import { ResetPasswordResponse } from '@models/responses/user/reset-password-response';
@@ -19,6 +19,8 @@ import { isJwtExpired } from '@shared/util/jwt.util';
 export class AuthService {
   private readonly tokenKey = 'auth_token';
   private readonly userKey = 'auth_user';
+  private readonly refreshKey = 'auth_refresh';
+  private refreshing$: Observable<string | null> | null = null;
 
   constructor(private http: HttpClient, private router: Router) { }
 
@@ -30,16 +32,87 @@ export class AuthService {
     return this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/register', payload);
   }
 
-  storeAuth(token: string, user: User): void {
+  storeAuth(token: string, user: User, refreshToken?: string): void {
     localStorage.setItem(this.tokenKey, token);
     localStorage.setItem(this.userKey, JSON.stringify(user));
+    if (refreshToken) {
+      localStorage.setItem(this.refreshKey, refreshToken);
+    } else {
+      localStorage.removeItem(this.refreshKey);
+    }
   }
 
   logout(): void {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
+    const refreshToken = localStorage.getItem(this.refreshKey);
+    this.clearSession();
+    // Ends the session on the server too; best effort (the local one is gone either way).
+    if (refreshToken) {
+      this.http.post(environment.authUrl + '/logout', { refreshToken }).subscribe({ error: () => {} });
+    }
     // The landing page is public now, so signing out just drops back to browsing as a guest.
     this.router.navigate(['/studios']);
+  }
+
+  clearSession(): void {
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.refreshKey);
+  }
+
+  hasRefreshToken(): boolean {
+    return !!localStorage.getItem(this.refreshKey);
+  }
+
+  /**
+   * A new access token (they last 15 minutes) via the refresh token, or null when there is none or
+   * the backend ended the session (then the stored session is cleared). Errors when unreachable.
+   * One renewal at a time, across tabs too: the refresh token is single-use, and the backend ends
+   * every session when one is used twice.
+   */
+  refreshSession(staleToken: string | null): Observable<string | null> {
+    if (!this.hasRefreshToken()) {
+      return of(null);
+    }
+    if (!this.refreshing$) {
+      this.refreshing$ = from(this.withRefreshLock(() => this.renew(staleToken))).pipe(
+        finalize(() => (this.refreshing$ = null)),
+        shareReplay(1)
+      );
+    }
+    return this.refreshing$;
+  }
+
+  private withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+    const locks = (navigator as Navigator & { locks?: LockManager }).locks;
+    return locks?.request ? locks.request('bcube-auth-refresh', task) : task();
+  }
+
+  private async renew(staleToken: string | null): Promise<string | null> {
+    // Another tab may have renewed while this one waited for the lock.
+    const current = this.getToken();
+    if (current && current !== staleToken && !isJwtExpired(current)) {
+      return current;
+    }
+    const refreshToken = localStorage.getItem(this.refreshKey);
+    if (!refreshToken) {
+      return null;
+    }
+    try {
+      const res = await firstValueFrom(this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/refresh', { refreshToken }));
+      const jwt = res.data;
+      localStorage.setItem(this.tokenKey, jwt.token);
+      if (jwt.refreshToken) {
+        localStorage.setItem(this.refreshKey, jwt.refreshToken);
+      }
+      this.persistUserUpdate({ email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN' });
+      return jwt.token;
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        this.clearSession();
+        return null;
+      }
+      throw err;
+    }
   }
 
   resetPassword(payload: ResetPasswordRequest) {
@@ -54,9 +127,10 @@ export class AuthService {
       return this.http.post<ApiResponse<ChangePasswordResponse>>(environment.authUrl + '/change-password', payload);
   }
 
+  /** Signed in: a valid access token, or a refresh token that renews it on the next request. */
   isAuthenticated(): boolean {
     const token = localStorage.getItem(this.tokenKey);
-    return !!token && !isJwtExpired(token);
+    return !!token && (!isJwtExpired(token) || this.hasRefreshToken());
   }
 
   getUser(): User | null {

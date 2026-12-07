@@ -1,5 +1,7 @@
 package com.bcube.paymentservice.service.invoice;
 
+import com.bcube.paymentservice.persistance.entity.PaymentRefund;
+
 import com.bcube.paymentservice.client.UserDto;
 import com.bcube.paymentservice.persistance.entity.Payment;
 import com.lowagie.text.Chunk;
@@ -77,6 +79,78 @@ public class InvoicePdfService {
             document.close();
         } catch (DocumentException e) {
             throw new RuntimeException("Rechnung konnte nicht erstellt werden", e);
+        }
+
+        return out.toByteArray();
+    }
+
+    /**
+     * Credit note for a refund: corrects the invoice by the refunded (gross) amount, with net and
+     * VAT shown negative and a reference to the original invoice number.
+     */
+    public byte[] generateCreditNote(Payment payment, PaymentRefund refund, UserDto buyer) {
+        Document document = new Document(PageSize.A4, 50, 50, 50, 50);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        try {
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            document.add(sellerBlock());
+            document.add(Chunk.NEWLINE);
+            document.add(recipientBlock(buyer));
+            document.add(Chunk.NEWLINE);
+            document.add(Chunk.NEWLINE);
+
+            Paragraph title = new Paragraph("GUTSCHRIFT (RECHNUNGSKORREKTUR)", titleFont);
+            title.setSpacingAfter(12);
+            document.add(title);
+
+            PdfPTable meta = new PdfPTable(2);
+            meta.setWidthPercentage(60);
+            meta.setHorizontalAlignment(Element.ALIGN_LEFT);
+            addMetaRow(meta, "Gutschriftnummer", refund.getCreditNoteNumber());
+            addMetaRow(meta, "Datum", DATE_FMT.format(refund.getIssuedAt().atZone(ZoneId.of("Europe/Vienna"))));
+            addMetaRow(meta, "Zur Rechnung", payment.getInvoiceNumber());
+            if (payment.getBookingDate() != null) {
+                addMetaRow(meta, "Leistungsdatum", DATE_FMT.format(payment.getBookingDate()));
+            }
+            addMetaRow(meta, "Kundennummer", String.valueOf(buyer.getId()));
+            document.add(meta);
+            document.add(Chunk.NEWLINE);
+
+            BigDecimal gross = Amounts.centsToEuros(refund.getAmountCents());
+            BigDecimal net = Amounts.toNet(gross);
+            BigDecimal vat = gross.subtract(net);
+
+            PdfPTable items = new PdfPTable(new float[]{5.2f, 1.6f});
+            items.setWidthPercentage(100);
+            items.addCell(headerCell("Beschreibung"));
+            items.addCell(headerCell("Betrag netto"));
+            items.addCell(cell("Erstattung nach Stornierung – Cube-Buchung "
+                    + (payment.getStudioName() != null ? payment.getStudioName() : "Cube"), normalFont));
+            items.addCell(cell("-" + formatEuro(net), normalFont));
+            document.add(items);
+            document.add(Chunk.NEWLINE);
+
+            PdfPTable summary = new PdfPTable(2);
+            summary.setWidthPercentage(45);
+            summary.setHorizontalAlignment(Element.ALIGN_RIGHT);
+            addSummaryRow(summary, "Nettobetrag", "-" + formatEuro(net), normalFont);
+            addSummaryRow(summary, "20% USt", "-" + formatEuro(vat), normalFont);
+            addSummaryRow(summary, "Gutschriftbetrag", "-" + formatEuro(gross), boldFont);
+            document.add(summary);
+            document.add(Chunk.NEWLINE);
+            document.add(Chunk.NEWLINE);
+
+            Paragraph footer = new Paragraph();
+            footer.add(new Chunk("Der Betrag wird auf die bei der Zahlung verwendete Karte erstattet.\n", smallFont));
+            footer.add(new Chunk("Diese Gutschrift wurde elektronisch erstellt und ist auch ohne Unterschrift gültig.\n", smallFont));
+            footer.add(new Chunk(InvoiceConstants.SELLER_NAME + " · " + InvoiceConstants.SELLER_EMAIL + " · " + InvoiceConstants.SELLER_PHONE, smallFont));
+            document.add(footer);
+            document.close();
+        } catch (DocumentException e) {
+            throw new RuntimeException("Gutschrift konnte nicht erstellt werden", e);
         }
 
         return out.toByteArray();

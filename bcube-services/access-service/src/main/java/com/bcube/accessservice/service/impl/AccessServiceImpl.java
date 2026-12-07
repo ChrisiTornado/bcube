@@ -26,6 +26,7 @@ public class AccessServiceImpl implements AccessService {
     private final NukiService nukiService;
     private final AccessRepository accessRepository;
     private final CryptoUtil cryptoUtil;
+    private final NukiCleanupService nukiCleanupService;
 
     @Override
     @Transactional
@@ -51,44 +52,50 @@ public class AccessServiceImpl implements AccessService {
             throw new EncryptionException("PIN encryption failed");
         }
 
-        List<AccessPermission> existingPermissions = accessRepository
-                .findAllByBookingIdOrderByIdDesc(accessRequest.getBookingId());
+        // A new code for a booking (a retry, or a cube that moved to another lock) replaces the old
+        // one: that is revoked in its lock first.
+        revokeAll(accessRequest.getBookingId());
 
-        AccessPermission accessPermission = existingPermissions.stream()
-                .findFirst()
-                .orElseGet(AccessPermission::new);
-
+        AccessPermission accessPermission = new AccessPermission();
         accessPermission.setBookingId(accessRequest.getBookingId());
         accessPermission.setSmartLockId(accessRequest.smartlockId);
         accessPermission.setAccessCode(encryptedPin);
         accessPermission.setValidFrom(validFrom);
         accessPermission.setValidUntil(validUntil);
 
-        if (existingPermissions.size() > 1) {
-            accessRepository.deleteAll(existingPermissions.stream().skip(1).toList());
-        }
-
-        nukiService.addSmartKeyCode(accessRequest.getBookingId(), pinCode, accessRequest.smartlockId, validFrom, validUntil);
-        accessRepository.save(accessPermission);
-        return new AccessCodeResponse(
-                pinCode
-        );
+        // Saved first: the code's name in Nuki carries the row id. If Nuki fails, all of it rolls back.
+        accessPermission = accessRepository.save(accessPermission);
+        nukiService.addSmartKeyCode(accessRequest.getBookingId(), accessPermission.getId(), pinCode, accessRequest.smartlockId, validFrom, validUntil);
+        return new AccessCodeResponse(pinCode, validFrom, validUntil);
     }
 
+    /**
+     * Revokes the booking's code: it is no longer shown, and removed from the lock right away if
+     * Nuki answers - otherwise {@link NukiCleanupService} retries. Never fails because of Nuki, so
+     * a storno is never blocked by it.
+     */
     @Override
     @Transactional
     public StornoResponse deletePermission(Long bookingId) {
-        List<AccessPermission> existingPermissions = accessRepository.findAllByBookingIdOrderByIdDesc(bookingId);
-        if (existingPermissions.isEmpty()) {
+        if (accessRepository.findAllByBookingIdOrderByIdDesc(bookingId).isEmpty()) {
             throw new AccessCodeDoesNotExistException("Access code does not exist");
         }
-        accessRepository.deleteAll(existingPermissions);
+        revokeAll(bookingId);
         return new StornoResponse(true);
+    }
+
+    private void revokeAll(Long bookingId) {
+        Instant now = Instant.now();
+        for (AccessPermission permission : accessRepository.findAllByBookingIdAndRevokeRequestedAtIsNull(bookingId)) {
+            permission.setRevokeRequestedAt(now);
+            nukiCleanupService.removeFromLock(permission);
+            accessRepository.save(permission);
+        }
     }
 
     @Override
     public AccessCodeResponse getAccessCode(Long bookingId) {
-        AccessPermission permission = accessRepository.findFirstByBookingIdOrderByIdDesc(bookingId)
+        AccessPermission permission = accessRepository.findFirstByBookingIdAndRevokeRequestedAtIsNullOrderByIdDesc(bookingId)
                 .orElseThrow(() -> new AccessCodeDoesNotExistException("Access code does not exist"));
 
         String decryptedPin;
@@ -97,7 +104,7 @@ public class AccessServiceImpl implements AccessService {
         } catch (Exception e) {
             throw new EncryptionException("Zutrittscode konnte nicht gelesen werden");
         }
-        return new AccessCodeResponse(Integer.parseInt(decryptedPin));
+        return new AccessCodeResponse(Integer.parseInt(decryptedPin), permission.getValidFrom(), permission.getValidUntil());
     }
 
     private int generateAccessCode() {

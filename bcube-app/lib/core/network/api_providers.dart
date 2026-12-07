@@ -21,6 +21,8 @@ final dioProvider = Provider<Dio>((ref) {
       // Read lazily: the session itself uses this client while it restores.
       readToken: () => ref.read(sessionControllerProvider).value?.token,
       onSessionRejected: () => ref.read(sessionControllerProvider.notifier).logout(),
+      refreshToken: () => ref.read(sessionControllerProvider.notifier).refreshToken(),
+      retry: dio.fetch,
     ),
   );
   ref.onDispose(dio.close);

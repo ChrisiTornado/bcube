@@ -42,8 +42,12 @@ public class AdminStudioController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<StudioResponse>> updateStudio(@PathVariable long id, @Valid @RequestBody UpdateStudioRequest updateStudioRequest) {
-        StudioResponse response = adminStudioService.updateStudio(id, updateStudioRequest);
+    public ResponseEntity<ApiResponse<StudioResponse>> updateStudio(
+            @PathVariable long id,
+            @Valid @RequestBody UpdateStudioRequest updateStudioRequest,
+            @RequestHeader("Authorization") String authorizationHeader
+    ) {
+        StudioResponse response = adminStudioService.updateStudio(id, updateStudioRequest, authorizationHeader.replace("Bearer ", ""));
         return ResponseEntity.ok(new ApiResponse<>("Studio erfolgreich aktuallisiert", response));
     }
 }

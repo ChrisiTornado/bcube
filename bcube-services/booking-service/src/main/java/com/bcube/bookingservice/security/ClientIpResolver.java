@@ -4,19 +4,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * Reads X-Forwarded-For first, falling back to the raw socket address.
- *
- * NOTE: behind a reverse proxy/load balancer (e.g. an AWS ALB), X-Forwarded-For can be spoofed by
- * the client unless the proxy is configured to strip any client-supplied value and set its own -
- * that trusted-proxy wiring is a deployment concern to revisit once this actually runs on AWS,
- * not something this class alone can guarantee.
+ * The visitor's IP for the per-IP abuse guard: the LAST X-Forwarded-For entry, which our own
+ * nearest proxy appended (production: Traefik, fed the real IP by the Hetzner LB via PROXY
+ * protocol, replaces the header; local: the frontend's nginx appends to it). Earlier entries come
+ * from the visitor and can be anything. Without the header: the socket address.
  */
 @Component
 public class ClientIpResolver {
     public String resolve(HttpServletRequest request) {
         String forwardedFor = request.getHeader("X-Forwarded-For");
         if (forwardedFor != null && !forwardedFor.isBlank()) {
-            return forwardedFor.split(",")[0].trim();
+            String[] hops = forwardedFor.split(",");
+            String last = hops[hops.length - 1].trim();
+            if (!last.isEmpty()) {
+                return last;
+            }
         }
         return request.getRemoteAddr();
     }

@@ -1,5 +1,7 @@
 package com.bcube.paymentservice.service.impl;
 
+import com.bcube.paymentservice.persistance.repository.PaymentRefundRepository;
+
 import com.bcube.paymentservice.client.BookingClient;
 import com.bcube.paymentservice.client.NotificationClient;
 import com.bcube.paymentservice.client.UserClient;
@@ -37,10 +39,12 @@ class PaymentServiceImplFlowTest {
     private final VoucherRedemptionRepository redemptionRepository = mock(VoucherRedemptionRepository.class);
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
+    private final PaymentRefundRepository refundRepository = mock(PaymentRefundRepository.class);
+
     private final PaymentServiceImpl service = new PaymentServiceImpl(
             paymentRepository, stripeService, bookingClient, notificationClient,
             mock(UserClient.class), mock(InvoicePdfService.class), voucherService,
-            redemptionRepository, objectMapper
+            redemptionRepository, objectMapper, refundRepository
     );
 
     private static final String PAYLOAD = "{\"data\":{\"object\":{\"id\":\"pi_1\"}}}";

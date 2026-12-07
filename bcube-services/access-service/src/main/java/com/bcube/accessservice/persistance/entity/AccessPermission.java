@@ -35,4 +35,12 @@ public class AccessPermission {
 
     @Column(name = "valid_until", nullable = false)
     private Instant validUntil;
+
+    /** The booking was cancelled (or its code replaced): the code is no longer shown. */
+    @Column(name = "revoke_requested_at")
+    private Instant revokeRequestedAt;
+
+    /** The code is gone from the Nuki lock (revoked, or past its validity). */
+    @Column(name = "nuki_removed_at")
+    private Instant nukiRemovedAt;
 }

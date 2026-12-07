@@ -105,7 +105,7 @@ public class AdminStudioImpl implements AdminStudioService {
     }
 
     @Override
-    public StudioResponse updateStudio(long id, UpdateStudioRequest request) {
+    public StudioResponse updateStudio(long id, UpdateStudioRequest request, String token) {
         // 1. Bestehendes Studio aus DB holen
         Studio studio = studioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Studio nicht gefunden mit ID: " + id));
@@ -130,7 +130,11 @@ public class AdminStudioImpl implements AdminStudioService {
         Double latitude = position != null ? position[0] : studio.getLatitude();
         Double longitude = position != null ? position[1] : studio.getLongitude();
 
-        // 4. Felder aktualisieren
+        // 4. Felder aktualisieren. Another lock: the upcoming bookings move first (new codes on the
+        // new lock, old ones revoked); if that fails, the cube keeps its old lock.
+        if (!Objects.equals(studio.getSmartlockId(), request.getSmartlockId())) {
+            bookingClient.moveBookingsToSmartlock(studio.getId(), request.getSmartlockId(), token);
+        }
         studio.setSmartlockId(request.getSmartlockId());
         studio.setName(request.getName());
         studio.setDescription(request.getDescription());

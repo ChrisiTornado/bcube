@@ -1081,6 +1081,12 @@ abstract class AppLocalizations {
   /// **'Rechnung'**
   String get paymentsInvoice;
 
+  /// No description provided for @paymentsCreditNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutschrift {amount}'**
+  String paymentsCreditNote(String amount);
+
   /// No description provided for @paymentsDiscount.
   ///
   /// In de, this message translates to:
@@ -1272,6 +1278,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gib diesen Code während deiner Buchung am Schloss des Cubes ein.'**
   String get bookingAccessCodeHint;
+
+  /// No description provided for @bookingAccessCodeValidity.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig von {from} bis {until}'**
+  String bookingAccessCodeValidity(String from, String until);
 
   /// No description provided for @bookingAccessCodeCopy.
   ///

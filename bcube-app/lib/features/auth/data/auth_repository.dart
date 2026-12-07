@@ -77,18 +77,23 @@ class AuthRepository {
     final jwt = envelope.data;
     final token = jwt['token'];
     if (token is! String || token.isEmpty) throw const ApiException(ApiErrorKind.decoding);
-    return (session: await completeSession(token, User.fromJson(jwt)), message: envelope.message);
+    final refresh = jwt['refreshToken'];
+    return (
+      session: await completeSession(token, User.fromJson(jwt), refreshToken: refresh is String ? refresh : null),
+      message: envelope.message,
+    );
   }
 
   /// The sign-in answer already carries the user; the full profile is loaded on top when possible.
-  Future<Session> completeSession(String token, User fromSignIn) async {
+  Future<Session> completeSession(String token, User fromSignIn, {String? refreshToken}) async {
     try {
       return Session(
         token: token,
+        refreshToken: refreshToken,
         user: await _users.getUser(fromSignIn.id, token: token),
       );
     } on ApiException {
-      return Session(token: token, user: fromSignIn);
+      return Session(token: token, refreshToken: refreshToken, user: fromSignIn);
     }
   }
 }

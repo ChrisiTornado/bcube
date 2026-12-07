@@ -33,4 +33,8 @@ public class BookingDetailsResponse {
     private Instant checkedInAt;
     private Instant checkedOutAt;
     private Instant checkInOpensAt;
+
+    /** When the lock accepts the access code (only with the code). */
+    private Instant accessCodeValidFrom;
+    private Instant accessCodeValidUntil;
 }

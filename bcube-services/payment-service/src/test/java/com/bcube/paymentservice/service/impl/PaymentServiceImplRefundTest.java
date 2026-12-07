@@ -1,5 +1,7 @@
 package com.bcube.paymentservice.service.impl;
 
+import com.bcube.paymentservice.persistance.repository.PaymentRefundRepository;
+
 import com.bcube.paymentservice.client.BookingClient;
 import com.bcube.paymentservice.client.NotificationClient;
 import com.bcube.paymentservice.client.UserClient;
@@ -27,10 +29,12 @@ class PaymentServiceImplRefundTest {
     private final PaymentRepository paymentRepository = mock(PaymentRepository.class);
     private final StripeService stripeService = mock(StripeService.class);
 
+    private final PaymentRefundRepository refundRepository = mock(PaymentRefundRepository.class);
+
     private final PaymentServiceImpl service = new PaymentServiceImpl(
             paymentRepository, stripeService, mock(BookingClient.class), mock(NotificationClient.class),
             mock(UserClient.class), mock(InvoicePdfService.class), mock(VoucherService.class),
-            mock(VoucherRedemptionRepository.class), mock(ObjectMapper.class)
+            mock(VoucherRedemptionRepository.class), mock(ObjectMapper.class), refundRepository
     );
 
     private Payment payment(PaymentStatus status, int finalCents, int refundedCents) {
@@ -101,5 +105,37 @@ class PaymentServiceImplRefundTest {
 
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FREE);
         verify(stripeService, never()).createRefund(anyString(), anyLong(), anyString());
+    }
+
+    @Test
+    void aRefundOfAnInvoicedPaymentGetsACreditNote() {
+        Payment payment = payment(PaymentStatus.SUCCEEDED, 4000, 0);
+        payment.setInvoiceNumber("RE-2026-000010");
+        when(refundRepository.save(any())).thenAnswer(call -> {
+            com.bcube.paymentservice.persistance.entity.PaymentRefund r = call.getArgument(0);
+            if (r.getId() == null) {
+                r.setId(3L);
+            }
+            return r;
+        });
+
+        service.refund(1L, percent(50));
+
+        var saved = org.mockito.ArgumentCaptor.forClass(com.bcube.paymentservice.persistance.entity.PaymentRefund.class);
+        verify(refundRepository, times(2)).save(saved.capture());
+        var creditNote = saved.getValue();
+        assertThat(creditNote.getAmountCents()).isEqualTo(2000);
+        assertThat(creditNote.getPaymentId()).isEqualTo(10L);
+        assertThat(creditNote.getStripeRefundId()).isEqualTo("re_1");
+        assertThat(creditNote.getCreditNoteNumber()).matches("GS-\\d{4}-000003");
+    }
+
+    @Test
+    void noCreditNoteWithoutAnInvoice() {
+        payment(PaymentStatus.SUCCEEDED, 4000, 0);
+
+        service.refund(1L, percent(100));
+
+        verify(refundRepository, never()).save(any());
     }
 }

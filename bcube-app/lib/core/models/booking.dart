@@ -77,6 +77,8 @@ class Booking with BookingTimeRange {
     this.checkedInAt,
     this.checkedOutAt,
     this.checkInOpensAt,
+    this.accessCodeValidFrom,
+    this.accessCodeValidUntil,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -94,6 +96,8 @@ class Booking with BookingTimeRange {
     checkedInAt: json['checkedInAt'] == null ? null : parseInstant(json['checkedInAt']),
     checkedOutAt: json['checkedOutAt'] == null ? null : parseInstant(json['checkedOutAt']),
     checkInOpensAt: json['checkInOpensAt'] == null ? null : parseInstant(json['checkInOpensAt']),
+    accessCodeValidFrom: json['accessCodeValidFrom'] == null ? null : parseInstant(json['accessCodeValidFrom']),
+    accessCodeValidUntil: json['accessCodeValidUntil'] == null ? null : parseInstant(json['accessCodeValidUntil']),
   );
 
   final int id;
@@ -131,6 +135,10 @@ class Booking with BookingTimeRange {
   /// From when the check-in is possible (details only; lists compute it from the policy).
   final DateTime? checkInOpensAt;
 
+  /// When the lock accepts [accessCode] (from the backend; e.g. later than [start] after a lock change).
+  final DateTime? accessCodeValidFrom;
+  final DateTime? accessCodeValidUntil;
+
   bool get needsPayment => clientSecret != null;
   bool get isCheckedIn => checkedInAt != null;
   bool get isCheckedOut => checkedOutAt != null;
@@ -153,6 +161,8 @@ class Booking with BookingTimeRange {
         checkedInAt: checkedInAt ?? this.checkedInAt,
         checkedOutAt: checkedOutAt ?? this.checkedOutAt,
         checkInOpensAt: checkInOpensAt,
+        accessCodeValidFrom: accessCodeValidFrom,
+        accessCodeValidUntil: accessCodeValidUntil,
       );
 }
 

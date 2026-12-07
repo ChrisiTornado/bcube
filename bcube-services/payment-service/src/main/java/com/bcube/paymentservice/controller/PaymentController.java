@@ -37,13 +37,6 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final VoucherService voucherService;
 
-    @PostMapping("/intents")
-    public ResponseEntity<ApiResponse<PaymentResponse>> createIntent(@Valid @RequestBody CreatePaymentIntentRequest request, @AuthenticationPrincipal Jwt jwt) {
-        RequestingUser.from(jwt).requireSelfOrAdmin(request.getUserId());
-        PaymentResponse response = paymentService.createPaymentIntent(request);
-        return ResponseEntity.ok(new ApiResponse<>("Zahlung erfolgreich erstellt", response));
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PaymentResponse>> getById(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         PaymentResponse response = paymentService.getById(id, RequestingUser.from(jwt));
@@ -63,6 +56,16 @@ public class PaymentController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename("Rechnung-" + id + ".pdf").build().toString())
+                .body(pdf);
+    }
+
+    @GetMapping("/{id}/credit-notes/{creditNoteId}")
+    public ResponseEntity<byte[]> downloadCreditNote(@PathVariable Long id, @PathVariable Long creditNoteId, @AuthenticationPrincipal Jwt jwt) {
+        byte[] pdf = paymentService.generateCreditNotePdf(id, creditNoteId, RequestingUser.from(jwt), jwt.getTokenValue());
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("Gutschrift-" + creditNoteId + ".pdf").build().toString())
                 .body(pdf);
     }
 

@@ -1,5 +1,7 @@
 package com.bcube.accessservice.service.nuki;
 
+import org.springframework.core.ParameterizedTypeReference;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +28,45 @@ public class NukiService {
     @Value("${nuki.mock-enabled:false}")
     private boolean mockEnabled;
 
-    public void addSmartKeyCode(Long bookingId, int pinCode, Long smartlockId, Instant validfrom, Instant validuntil) {
+    /**
+     * Removes one keypad code from the lock: Nuki gives no id when a code is added, so it is found
+     * by its name (unique per code, see {@link #codeName}). No such code (already removed) counts
+     * as done.
+     */
+    public void removeSmartKeyCode(Long bookingId, Long permissionId, Long smartlockId) {
+        if (mockEnabled) {
+            log.info("nuki.mock-enabled=true - skipping Nuki removal for booking {} (smartlock {})", bookingId, smartlockId);
+            return;
+        }
+        List<Map<String, Object>> auths = nukiRestClient.get()
+                .uri("smartlock/{smartlockId}/auth", smartlockId)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        if (auths == null) {
+            return;
+        }
+        String name = codeName(bookingId, permissionId);
+        String legacyName = "Booking " + bookingId; // codes added before names were unique per code
+        for (Map<String, Object> auth : auths) {
+            Object authName = auth.get("name");
+            if ((name.equals(authName) || legacyName.equals(authName)) && auth.get("id") != null) {
+                nukiRestClient.delete()
+                        .uri("smartlock/{smartlockId}/auth/{id}", smartlockId, auth.get("id"))
+                        .retrieve()
+                        .toBodilessEntity();
+            }
+        }
+    }
+
+    /**
+     * One name per code, not per booking: a booking can get a new code on the same lock while the
+     * removal of its old one is still pending, and that removal must not hit the new one.
+     */
+    static String codeName(Long bookingId, Long permissionId) {
+        return "Booking " + bookingId + "/" + permissionId;
+    }
+
+    public void addSmartKeyCode(Long bookingId, Long permissionId, int pinCode, Long smartlockId, Instant validfrom, Instant validuntil) {
         if (mockEnabled) {
             log.info("nuki.mock-enabled=true - skipping real Nuki call for booking {} (smartlock {})", bookingId, smartlockId);
             return;
@@ -35,7 +75,7 @@ public class NukiService {
         nukiRestClient.put()
                 .uri("smartlock/auth")
                 .body(Map.of(
-                        "name", "Booking " + bookingId,
+                        "name", codeName(bookingId, permissionId),
                         "type", 13,
                         "code", pinCode,
                         "smartlockIds", List.of(String.valueOf(smartlockId)),

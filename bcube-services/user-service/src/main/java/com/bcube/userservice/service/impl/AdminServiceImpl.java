@@ -1,5 +1,7 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.userservice.util.Emails;
+
 import com.bcube.userservice.exception.EmailAlreadyTakenException;
 
 import com.bcube.userservice.client.BookingClient;
@@ -65,11 +67,12 @@ public class AdminServiceImpl implements AdminService {
 
         user.setFirstName(adminUpdateUserRequest.getFirstName());
         user.setLastName(adminUpdateUserRequest.getLastName());
-        if (!user.getEmail().equalsIgnoreCase(adminUpdateUserRequest.getEmail())
-                && userRepository.existsByEmailIgnoreCaseAndIdNot(adminUpdateUserRequest.getEmail(), user.getId())) {
+        String email = Emails.normalize(adminUpdateUserRequest.getEmail());
+        if (!user.getEmail().equalsIgnoreCase(email)
+                && userRepository.existsByEmailIgnoreCaseAndIdNot(email, user.getId())) {
             throw new EmailAlreadyTakenException("Diese E-Mail-Adresse wird bereits verwendet");
         }
-        user.setEmail(adminUpdateUserRequest.getEmail());
+        user.setEmail(email);
         user.setPhone(adminUpdateUserRequest.getPhone());
         user.setRole(adminUpdateUserRequest.isAdmin() ? Role.ADMIN : Role.USER);
 

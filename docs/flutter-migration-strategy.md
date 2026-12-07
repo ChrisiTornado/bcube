@@ -275,7 +275,35 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
   - payment-service Flyway V2 adds `REQUIRES_CARD_VERIFICATION` and `CANCELLED` to the payment status check. Without it, every welcome-voucher card check failed on a fresh database.
   - A refused card check no longer rolls back its own outcome.
   - A failed confirmation mail no longer undoes a confirmed booking.
-- **Known limit:** a removed admin role or a deleted account keeps working until the token expires (`jwt.expiration`, 1 h).
+- **Known limit:** a removed admin role or a deleted account keeps working until the access token expires (`jwt.expiration`, now 15 min, see §11.5).
+
+### 11.5 Security and billing fixes (2026-12-07, second review)
+
+- **Payment intents are internal:** `POST /internal/payments/intents` (X-Internal-Key), called only by booking-service with the price from the cube. The old public `POST /api/payments/intents` let a customer send their own price. There is at most one payment per booking.
+- **Card check:** a welcome-voucher booking is only confirmed when Stripe reports the SetupIntent as `succeeded` (e.g. not when 3-D Secure failed).
+- **Door codes are revoked in Nuki:**
+  - A storno, a deleted cube or a new code for the booking marks the old code as revoked (`revoke_requested_at`), and access-service deletes it from the lock straight away.
+  - If Nuki doesn't answer, `NukiCleanupService` retries every 5 minutes (`nuki.cleanup.delay-ms`). It also removes codes whose validity has ended, so the keypad doesn't fill up.
+  - Each code has its own name in Nuki (`Booking {bookingId}/{codeId}`), so removing an old code never hits its replacement. Codes created before this change still carry `Booking {bookingId}` and are removed under that name.
+- **Another smartlock for a cube:** changing a cube's `smartlockId` first moves its open bookings to the new lock (`PATCH /api/bookings/studio/{id}/smartlock`, admin). Paid bookings get a new code on the new lock, valid from the booking start (a running booking: from now); the old code is revoked. If the move fails, the cube keeps its old lock.
+- **Code validity:** booking details carry `accessCodeValidFrom` / `accessCodeValidUntil` from access-service. App and web show "Gültig von … bis …" under the code.
+- **Visitor IP behind the Hetzner LB:**
+  - The LB passes the visitor's IP via PROXY protocol (`load-balancer.hetzner.cloud/uses-proxyprotocol`). Traefik accepts it only from the private network 10.0.0.0/16 (`infra/k8s/cluster/traefik-values.yaml`).
+  - booking-service takes the last `X-Forwarded-For` entry, the one our own proxy added. Earlier entries are set by the visitor and could be anything.
+  - **After a re-install of Traefik, check that bookings still log real visitor IPs.**
+- **Linking Google to an email account:** the first Google login to an existing email account replaces its password with a random one and ends all its sessions. Registration doesn't verify the address, so whoever set that password may not be the owner. The owner can set a password again via "Passwort vergessen".
+- **Email addresses** are stored trimmed and in lower case (user-service Flyway V3), and every lookup ignores case. Two existing accounts that differ only in case are left as they are.
+- **Sessions:**
+  - Access tokens last 15 minutes (`jwt.expiration`). Login, registration and Google sign-in also return a refresh token (`jwt.refresh-expiration-days`, 30 days); only its SHA-256 is stored, in `refresh_tokens`.
+  - `POST /api/auth/refresh` exchanges it for a new access token and a new refresh token, and the old one stops working. Using an already-used refresh token ends every session of that user, because it means the token was copied.
+  - `POST /api/auth/logout` ends the session. A new password and a Google takeover end all sessions.
+  - **App:** the refresh token is kept in the Keychain/Keystore. On a 401 the app renews once and repeats the request, and parallel requests share one renewal. If renewal is refused the user is signed out; if the server is unreachable the user stays signed in. At start an expired token is renewed the same way.
+  - **Web:** the refresh token is kept in localStorage (`auth_refresh`). An expired token is renewed before a request is sent, and a 401 renews once. A Web Lock makes several tabs renew one after another, since a reused refresh token would end every session.
+- **Credit notes (Gutschriften):**
+  - Every refund of an invoiced payment gets a credit note numbered `GS-{year}-{id}` (payment-service Flyway V3, `payment_refunds`). It refers to the invoice number and shows the refunded amount with net and VAT as negative values.
+  - `PaymentResponse.creditNotes` lists them, and the PDF is at `GET /api/payments/{id}/credit-notes/{creditNoteId}`. App and web offer "Gutschrift € …" next to the invoice.
+  - A payment refunded before its invoice was issued (a late payment) needs no credit note.
+- **Deactivated cube:** its existing bookings stay valid on purpose. Deactivating only stops new bookings; deleting the cube cancels and refunds.
 
 ### Still open
 

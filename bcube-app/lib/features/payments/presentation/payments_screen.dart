@@ -112,7 +112,14 @@ class PaymentCard extends StatelessWidget {
               if (refunded > 0) BcubeTag(label: l10n.paymentsRefunded(formatEuro(refunded)), icon: Icons.undo_rounded),
             ],
           ),
-          if (payment.hasInvoice) ...[const SizedBox(height: BcubeSpacing.md), InvoiceButton(payment: payment)],
+          if (payment.hasInvoice) ...[
+            const SizedBox(height: BcubeSpacing.md),
+            InvoiceButton(payment: payment),
+            for (final note in payment.creditNotes) ...[
+              const SizedBox(height: BcubeSpacing.xs),
+              InvoiceButton(payment: payment, creditNote: note),
+            ],
+          ],
         ],
       ),
     );

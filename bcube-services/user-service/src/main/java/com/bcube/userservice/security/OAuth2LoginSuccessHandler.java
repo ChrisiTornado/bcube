@@ -1,5 +1,9 @@
 package com.bcube.userservice.security;
 
+import com.bcube.userservice.service.impl.RefreshTokenService;
+
+import com.bcube.userservice.util.Emails;
+
 import com.bcube.userservice.persistance.entity.AuthProvider;
 import com.bcube.userservice.persistance.entity.Role;
 import com.bcube.userservice.persistance.entity.User;
@@ -40,13 +44,14 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider jwtTokenProvider;
     private final MailService mailService;
     private final OAuth2ClientRedirects redirects;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
         String sub = oAuth2User.getName();
-        String email = oAuth2User.getAttribute("email");
+        String email = Emails.normalize(oAuth2User.getAttribute("email"));
         Boolean emailVerified = oAuth2User.getAttribute("email_verified");
         String givenName = oAuth2User.getAttribute("given_name");
         String familyName = oAuth2User.getAttribute("family_name");
@@ -56,7 +61,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             return;
         }
 
-        User user = userRepository.findByEmail(email).orElse(null);
+        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
 
         if (user == null) {
             user = User.builder()
@@ -72,9 +77,16 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             userRepository.save(user);
             mailService.sendWelcomeEmail(user.getEmail(), user.getFirstName() != null ? user.getFirstName() : "");
         } else if (user.getAuthProvider() == null || user.getAuthProvider() == AuthProvider.LOCAL) {
+            // An email account meets its Google owner for the first time. Registration does not
+            // prove the address, so whoever set the password may not be the owner: the password
+            // and every open session end here (the owner can set a new password via reset).
             user.setAuthProvider(AuthProvider.GOOGLE);
             user.setProviderId(sub);
+            user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+            user.setResetTokenHash(null);
+            user.setResetVerifiedAt(null);
             userRepository.save(user);
+            refreshTokenService.revokeAll(user.getId());
         }
 
         UserDetailsImpl userDetails = UserDetailsImpl.build(user);
@@ -84,9 +96,10 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         boolean profileComplete = isNotBlank(user.getPhone()) && isNotBlank(user.getFirstName()) && isNotBlank(user.getLastName());
 
         String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
-                .fragment("token={token}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}")
+                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}")
                 .buildAndExpand(
                         jwt,
+                        refreshTokenService.issue(user.getId()),
                         user.getId(),
                         user.getEmail(),
                         user.getRole().name(),

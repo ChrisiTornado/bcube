@@ -255,6 +255,12 @@
   "paymentsEmptyTitle": "Noch keine Zahlungen",
   "paymentsEmptyMessage": "Sobald du einen Cube buchst, findest du die Zahlung und die Rechnung hier.",
   "paymentsInvoice": "Rechnung",
+  "paymentsCreditNote": "Gutschrift {amount}",
+  "@paymentsCreditNote": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
   "paymentsDiscount": "Gutschein −{amount}",
   "@paymentsDiscount": {
     "placeholders": {
@@ -318,6 +324,13 @@
   "bookingDetailPaid": "Betrag",
   "bookingAccessCode": "Zutrittscode",
   "bookingAccessCodeHint": "Gib diesen Code während deiner Buchung am Schloss des Cubes ein.",
+  "bookingAccessCodeValidity": "Gültig von {from} bis {until}",
+  "@bookingAccessCodeValidity": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "until": { "type": "String" }
+    }
+  },
   "bookingAccessCodeCopy": "Code kopieren",
   "bookingAccessCodeCopied": "Zutrittscode kopiert",
   "bookingCancel": "Buchung stornieren",

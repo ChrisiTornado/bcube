@@ -20,4 +20,7 @@ export interface BookingDetailsResponse {
     checkedOutAt: string | null;
     /** From when the customer can check in (booking-service's rules). */
     checkInOpensAt: string | null;
+    /** When the lock accepts the access code (only sent with the code). */
+    accessCodeValidFrom?: string | null;
+    accessCodeValidUntil?: string | null;
 }

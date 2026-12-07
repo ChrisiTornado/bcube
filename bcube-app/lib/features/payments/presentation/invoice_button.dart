@@ -6,15 +6,17 @@ import '../../../core/models/payment.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/payments/payment_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/format/formatters.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../application/invoice_sharer.dart';
 
-/// Downloads the invoice of [payment] and hands it to the share sheet (save, mail, print).
-/// Only for payments with [Payment.hasInvoice].
+/// Downloads the invoice of [payment] (or one of its [creditNote]s) and hands it to the share
+/// sheet (save, mail, print). Only for payments with [Payment.hasInvoice].
 class InvoiceButton extends ConsumerStatefulWidget {
-  const InvoiceButton({super.key, required this.payment});
+  const InvoiceButton({super.key, required this.payment, this.creditNote});
 
   final Payment payment;
+  final CreditNote? creditNote;
 
   @override
   ConsumerState<InvoiceButton> createState() => _InvoiceButtonState();
@@ -31,10 +33,15 @@ class _InvoiceButtonState extends ConsumerState<InvoiceButton> {
     final payment = widget.payment;
     setState(() => _downloading = true);
     try {
-      final pdf = await ref.read(paymentRepositoryProvider).downloadInvoice(payment.id);
-      await ref
-          .read(invoiceSharerProvider)
-          .share(pdf, fileName: invoiceFileName(payment.id, payment.invoiceNumber), origin: origin);
+      final repository = ref.read(paymentRepositoryProvider);
+      final note = widget.creditNote;
+      final pdf = note == null
+          ? await repository.downloadInvoice(payment.id)
+          : await repository.downloadCreditNote(payment.id, note.id);
+      final fileName = note == null
+          ? invoiceFileName(payment.id, payment.invoiceNumber)
+          : '${note.number.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf';
+      await ref.read(invoiceSharerProvider).share(pdf, fileName: fileName, origin: origin);
     } on Exception catch (error) {
       showAppMessage(ref, error.describe(l10n));
     } finally {
@@ -44,7 +51,10 @@ class _InvoiceButtonState extends ConsumerState<InvoiceButton> {
 
   @override
   Widget build(BuildContext context) => BcubeSecondaryButton(
-    label: AppLocalizations.of(context).paymentsInvoice,
+    label: switch (widget.creditNote) {
+      final note? => AppLocalizations.of(context).paymentsCreditNote(formatEuro(note.amountCents)),
+      null => AppLocalizations.of(context).paymentsInvoice,
+    },
     icon: Icons.ios_share_rounded,
     loading: _downloading,
     onPressed: _share,

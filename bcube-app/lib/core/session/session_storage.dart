@@ -14,6 +14,7 @@ class SessionStorage {
 
   static const _tokenKey = 'bcube.auth.token';
   static const _userKey = 'bcube.auth.user';
+  static const _refreshKey = 'bcube.auth.refresh';
 
   Future<Session?> read() async {
     final token = await _storage.read(key: _tokenKey);
@@ -21,7 +22,7 @@ class SessionStorage {
     if (token == null || rawUser == null) return null;
     try {
       final user = User.fromJson(jsonDecode(rawUser) as Map<String, dynamic>);
-      return Session(token: token, user: user);
+      return Session(token: token, user: user, refreshToken: await _storage.read(key: _refreshKey));
     } catch (_) {
       return null;
     }
@@ -30,11 +31,17 @@ class SessionStorage {
   Future<void> write(Session session) async {
     await _storage.write(key: _tokenKey, value: session.token);
     await _storage.write(key: _userKey, value: jsonEncode(session.user.toJson()));
+    if (session.refreshToken case final refresh?) {
+      await _storage.write(key: _refreshKey, value: refresh);
+    } else {
+      await _storage.delete(key: _refreshKey);
+    }
   }
 
   Future<void> clear() async {
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _userKey);
+    await _storage.delete(key: _refreshKey);
   }
 }
 

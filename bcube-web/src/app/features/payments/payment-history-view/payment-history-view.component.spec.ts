@@ -26,7 +26,8 @@ describe('PaymentHistoryViewComponent', () => {
       id: 1, bookingId: 1, userId: 1, studioId: 1, hourlyRateCentsSnapshot: 1500, durationHours: 1,
       baseAmountCents: 1500, discountAmountCents: 0, finalAmountCents: 1500, currency: 'eur',
       status: 'SUCCEEDED', clientSecret: null, refundedAmountCents: 0, studioName: 'Test Cube',
-      bookingDate: '2026-09-01', createdAt: '2026-08-01T10:00:00Z', invoiceNumber: 'RE-2026-000001'
+      bookingDate: '2026-09-01', createdAt: '2026-08-01T10:00:00Z', invoiceNumber: 'RE-2026-000001',
+      creditNotes: [{ id: 3, number: 'GS-2026-000003', amountCents: 750, issuedAt: '2026-08-20T10:00:00Z' }]
     }],
     totalPages: 1,
     totalElements: 1,
@@ -39,7 +40,7 @@ describe('PaymentHistoryViewComponent', () => {
     authService = jasmine.createSpyObj('AuthService', ['getUser']);
     authService.getUser.and.returnValue({ id: 1, firstName: 'Test', lastName: 'User', email: 't@e.com', phone: '', role: 'USER' });
 
-    paymentService = jasmine.createSpyObj('PaymentService', ['getHistory']);
+    paymentService = jasmine.createSpyObj('PaymentService', ['getHistory', 'downloadCreditNote']);
     paymentService.getHistory.and.returnValue(of(page));
 
     TestBed.configureTestingModule({
@@ -87,5 +88,19 @@ describe('PaymentHistoryViewComponent', () => {
 
     expect(component.payments).toEqual([]);
     expect(component.loading).toBeFalse();
+  });
+
+  it('offers the credit note of a refund for download', () => {
+    setup();
+    paymentService.downloadCreditNote.and.returnValue(of(new Blob(['%PDF'])));
+    fixture.detectChanges();
+
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find((b) => b.textContent?.includes('Gutschrift'));
+    expect(button?.textContent).toContain('7,50');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+    button!.click();
+
+    expect(paymentService.downloadCreditNote).toHaveBeenCalledWith(1, 3);
   });
 });

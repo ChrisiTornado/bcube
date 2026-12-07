@@ -245,13 +245,17 @@ public class BookingServiceImpl implements BookingService {
         // CONFIRMED/DONE bookings actually had Nuki access granted. Customers see it only after
         // their check-in (the condition report comes first); admins always.
         String accessCode = null;
+        Instant codeValidFrom = null;
+        Instant codeValidUntil = null;
         boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
         if (codeVisible && (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE)) {
+            // None: revoked, or the booking is long over - nothing to show, not an error.
             AccessCodeResponse accessCodeResponse = accessCodeClient.getAccessCode(bookingId);
-            if (accessCodeResponse == null) {
-                throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
+            if (accessCodeResponse != null) {
+                accessCode = accessCodeResponse.getAccessCode();
+                codeValidFrom = accessCodeResponse.getValidFrom();
+                codeValidUntil = accessCodeResponse.getValidUntil();
             }
-            accessCode = accessCodeResponse.getAccessCode();
         }
 
         return new BookingDetailsResponse(
@@ -268,7 +272,9 @@ public class BookingServiceImpl implements BookingService {
                 null,
                 booking.getCheckedInAt(),
                 booking.getCheckedOutAt(),
-                bookingRules.checkInOpensAt(booking.getStartTime())
+                bookingRules.checkInOpensAt(booking.getStartTime()),
+                codeValidFrom,
+                codeValidUntil
         );
     }
 
@@ -424,6 +430,32 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional
+    public void moveStudioToSmartlock(Long studioId, Long smartlockId) {
+        Instant now = Instant.now();
+        for (Booking booking : bookingRepository.findAllByStudioId(studioId)) {
+            boolean open = booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.CONFIRMED;
+            if (!open || !booking.getEndTime().isAfter(now) || smartlockId.equals(booking.getSmartlockId())) {
+                continue;
+            }
+            booking.setSmartlockId(smartlockId);
+            bookingRepository.save(booking);
+            if (booking.getStatus() != BookingStatus.CONFIRMED) {
+                continue; // an unpaid booking gets its code on the new lock when it is paid
+            }
+            // A new code on the new lock (access-service revokes the old one); a booking already
+            // running gets it from now on.
+            Instant validFrom = booking.getStartTime().isAfter(now.plusSeconds(60)) ? booking.getStartTime() : now.plusSeconds(60);
+            try {
+                accessCodeClient.generateAccessCode(new AccessRequest(
+                        booking.getId(), smartlockId, ISO_UTC_FMT.format(validFrom), ISO_UTC_FMT.format(booking.getEndTime())));
+            } catch (Exception e) {
+                log.error("Neuer Zutrittscode für Buchung {} (Schlosswechsel) fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
+            }
+        }
+    }
+
+    @Override
     public boolean hasOpenBookings(Long userId, RequestingUser requester) {
         requester.requireSelfOrAdmin(userId);
         return bookingRepository.existsByUserIdAndStatusIn(userId, OPEN_STATUSES);
@@ -463,7 +495,7 @@ public class BookingServiceImpl implements BookingService {
         // If payment-service itself is unreachable, this throws and the @Transactional method
         // rolls back the whole booking - the slot becomes free again rather than staying stuck
         // as an unpayable PENDING row. No silent fallback to granting access either way.
-        PaymentIntentDto paymentIntent = paymentClient.createPaymentIntent(paymentRequest, token);
+        PaymentIntentDto paymentIntent = paymentClient.createPaymentIntent(paymentRequest);
 
         try {
             return respondToNewBooking(booking, studio, paymentIntent, token);
@@ -495,7 +527,9 @@ public class BookingServiceImpl implements BookingService {
                     0,
                     null,
                     null,
-                    bookingRules.checkInOpensAt(booking.getStartTime())
+                    bookingRules.checkInOpensAt(booking.getStartTime()),
+                    null,
+                    null
             );
         }
 
@@ -513,7 +547,9 @@ public class BookingServiceImpl implements BookingService {
                 paymentIntent.getFinalAmountCents(),
                 null,
                 null,
-                bookingRules.checkInOpensAt(booking.getStartTime())
+                bookingRules.checkInOpensAt(booking.getStartTime()),
+                null,
+                null
         );
     }
 

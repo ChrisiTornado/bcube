@@ -1,5 +1,7 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.userservice.util.Emails;
+
 import com.bcube.userservice.exception.EmailAlreadyTakenException;
 
 import com.bcube.userservice.client.PaymentClient;
@@ -62,11 +64,12 @@ public class UserServiceImpl implements UserService {
         } else {
             user.setFirstName(request.getFirstName());
             user.setLastName(request.getLastName());
-            if (!user.getEmail().equalsIgnoreCase(request.getEmail())
-                    && userRepository.existsByEmailIgnoreCaseAndIdNot(request.getEmail(), user.getId())) {
+            String email = Emails.normalize(request.getEmail());
+            if (!user.getEmail().equalsIgnoreCase(email)
+                    && userRepository.existsByEmailIgnoreCaseAndIdNot(email, user.getId())) {
                 throw new EmailAlreadyTakenException("Diese E-Mail-Adresse wird bereits verwendet");
             }
-            user.setEmail(request.getEmail());
+            user.setEmail(email);
         }
         user.setPhone(request.getPhone());
         userRepository.save(user);

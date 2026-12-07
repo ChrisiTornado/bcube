@@ -1,5 +1,7 @@
 package com.bcube.paymentservice.controller;
 
+import com.bcube.paymentservice.service.dto.request.CreatePaymentIntentRequest;
+
 import com.bcube.paymentservice.service.PaymentService;
 import com.bcube.paymentservice.service.dto.request.RefundRequest;
 import com.bcube.paymentservice.service.dto.response.PaymentResponse;
@@ -18,6 +20,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/internal/payments")
 public class InternalPaymentController {
     private final PaymentService paymentService;
+
+    /**
+     * booking-service, for a new booking. Internal only: the request carries the price (from the
+     * cube), so a client must never be able to send it itself.
+     */
+    @PostMapping("/intents")
+    public ResponseEntity<ApiResponse<PaymentResponse>> createIntent(@Valid @RequestBody CreatePaymentIntentRequest request) {
+        PaymentResponse response = paymentService.createPaymentIntent(request);
+        return ResponseEntity.ok(new ApiResponse<>("Zahlung erfolgreich erstellt", response));
+    }
 
     /** booking-service's storno: it applies the refund rules and sends the percentage. */
     @PostMapping("/{bookingId}/refund")

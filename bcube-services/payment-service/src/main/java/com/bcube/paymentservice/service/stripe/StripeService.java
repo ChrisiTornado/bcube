@@ -79,6 +79,10 @@ public class StripeService {
     public String getSetupIntentCardFingerprint(String setupIntentId) {
         try {
             SetupIntent setupIntent = SetupIntent.retrieve(setupIntentId);
+            // Only a completed check counts (not e.g. a card whose 3-D Secure failed).
+            if (!"succeeded".equals(setupIntent.getStatus()) || setupIntent.getPaymentMethod() == null) {
+                throw new IllegalArgumentException("Die Kartenprüfung ist nicht abgeschlossen");
+            }
             PaymentMethod paymentMethod = PaymentMethod.retrieve(setupIntent.getPaymentMethod());
             return paymentMethod.getCard().getFingerprint();
         } catch (StripeException e) {

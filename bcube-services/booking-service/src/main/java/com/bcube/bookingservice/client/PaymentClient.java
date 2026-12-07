@@ -29,12 +29,13 @@ public class PaymentClient {
     private final RestClient.Builder restClientBuilder;
     private final ObjectMapper objectMapper;
 
-    public PaymentIntentDto createPaymentIntent(CreatePaymentIntentRequest request, String token) {
+    /** Internal (X-Internal-Key): the price comes from here, so clients cannot call it. */
+    public PaymentIntentDto createPaymentIntent(CreatePaymentIntentRequest request) {
         try {
             ApiResponse<PaymentIntentDto> response = restClientBuilder.build()
                     .post()
-                    .uri(paymentServiceBaseUrl + "/intents")
-                    .headers(headers -> headers.setBearerAuth(token))
+                    .uri(paymentServiceInternalUrl + "/intents")
+                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
                     .body(request)
                     .retrieve()
                     .body(new ParameterizedTypeReference<ApiResponse<PaymentIntentDto>>() {});

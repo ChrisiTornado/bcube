@@ -23,7 +23,7 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
     authProvider: jwt.authProvider
   };
 
-  auth.storeAuth(jwt.token, user);
+  auth.storeAuth(jwt.token, user, jwt.refreshToken);
   sessionStorage.setItem('loginSuccessMessage', res.message);
   router.navigateByUrl(getPostLoginUrl(auth, user));
 }

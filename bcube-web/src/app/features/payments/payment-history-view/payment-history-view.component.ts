@@ -9,7 +9,7 @@ import { finalize } from 'rxjs';
 
 import { AuthService } from '@core/services/auth.service';
 import { PaymentService } from '@features/payments/payment.service';
-import { PaymentResponse } from '@models/responses/payment/payment-response';
+import { CreditNote, PaymentResponse } from '@models/responses/payment/payment-response';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
 import { getPaymentStatusLabel } from '@shared/util/payment-status.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
@@ -32,6 +32,7 @@ export class PaymentHistoryViewComponent implements OnInit {
   page = 0;
   totalPages = 0;
   downloadingInvoiceId: number | null = null;
+  downloadingCreditNoteId: number | null = null;
 
   /** Set when an admin looks at a customer's payments (users/:userId/payments); else the own. */
   customerId: number | null = null;
@@ -96,6 +97,33 @@ export class PaymentHistoryViewComponent implements OnInit {
 
   formatAmount(cents: number): string {
     return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+  }
+
+  /** The credit note of a refund (corrects the invoice). */
+  downloadCreditNote(payment: PaymentResponse, note: CreditNote): void {
+    if (this.downloadingCreditNoteId) return;
+
+    this.downloadingCreditNoteId = note.id;
+    this.paymentService.downloadCreditNote(payment.id, note.id)
+      .pipe(finalize(() => this.downloadingCreditNoteId = null))
+      .subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${note.number}.pdf`;
+          link.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.messageService.add({
+            key: 'main',
+            severity: 'error',
+            summary: 'Fehler',
+            detail: extractErrorMessage(err, 'Gutschrift konnte nicht heruntergeladen werden.')
+          });
+        }
+      });
   }
 
   downloadInvoice(payment: PaymentResponse): void {

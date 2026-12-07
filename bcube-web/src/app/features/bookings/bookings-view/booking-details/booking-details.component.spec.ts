@@ -76,10 +76,11 @@ describe('BookingDetailsComponent', () => {
     component.sendReport({ condition: 'OK' });
     const request = http.expectOne(`${environment.bookingApiUrl}/7/check-in`);
     expect(request.request.body).toEqual({ condition: 'OK' });
-    request.flush({ message: 'Eingecheckt. Viel Spaß im Cube!', data: booking({ checkedInAt: minutesFromNow(0), accessCode: '482913' }) });
+    request.flush({ message: 'Eingecheckt. Viel Spaß im Cube!', data: booking({ checkedInAt: minutesFromNow(0), accessCode: '482913', accessCodeValidFrom: '2026-12-10T11:00:00Z', accessCodeValidUntil: '2026-12-10T14:00:00Z' }) });
     fixture.detectChanges();
 
     expect(text()).toContain('482913');
+    expect(text()).toMatch(/Gültig von 10\.12\.2026, \d\d:00 bis 10\.12\.2026, \d\d:00/);
     expect(component.visit).toBe('inSession');
     expect(component.canStorno).toBeFalse();
     expect(component.reportVisible).toBeFalse();
