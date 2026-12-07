@@ -27,7 +27,11 @@ export class InterceptorService implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // /api/auth/** is public (login/register/refresh) and must never carry a bearer token.
     const isAuthEndpoint = req.url.startsWith(environment.authUrl);
-    if (isAuthEndpoint || !req.url.startsWith(API_BASE_URL)) {
+    if (isAuthEndpoint) {
+      // The refresh token travels as HttpOnly cookie (set and read only with this header).
+      return next.handle(req.clone({ setHeaders: { 'X-Refresh-Token-Transport': 'cookie' }, withCredentials: true }));
+    }
+    if (!req.url.startsWith(API_BASE_URL)) {
       return next.handle(req);
     }
 

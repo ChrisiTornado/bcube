@@ -1,6 +1,5 @@
 package com.bcube.userservice.service.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,6 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RefreshTokenRequest {
-    @NotBlank(message = "Refresh-Token ist erforderlich")
+    /** The app sends it here; the web sends none (its token is in the HttpOnly cookie). */
     private String refreshToken;
 }

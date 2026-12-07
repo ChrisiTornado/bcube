@@ -1,6 +1,7 @@
 package com.bcube.accessservice.service.nuki;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.client.HttpClientErrorException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,10 +39,15 @@ public class NukiService {
             log.info("nuki.mock-enabled=true - skipping Nuki removal for booking {} (smartlock {})", bookingId, smartlockId);
             return;
         }
-        List<Map<String, Object>> auths = nukiRestClient.get()
-                .uri("smartlock/{smartlockId}/auth", smartlockId)
-                .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        List<Map<String, Object>> auths;
+        try {
+            auths = nukiRestClient.get()
+                    .uri("smartlock/{smartlockId}/auth", smartlockId)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        } catch (HttpClientErrorException.NotFound e) {
+            return; // the lock is gone (or not in this account): no code left to remove
+        }
         if (auths == null) {
             return;
         }
@@ -50,10 +56,14 @@ public class NukiService {
         for (Map<String, Object> auth : auths) {
             Object authName = auth.get("name");
             if ((name.equals(authName) || legacyName.equals(authName)) && auth.get("id") != null) {
-                nukiRestClient.delete()
-                        .uri("smartlock/{smartlockId}/auth/{id}", smartlockId, auth.get("id"))
-                        .retrieve()
-                        .toBodilessEntity();
+                try {
+                    nukiRestClient.delete()
+                            .uri("smartlock/{smartlockId}/auth/{id}", smartlockId, auth.get("id"))
+                            .retrieve()
+                            .toBodilessEntity();
+                } catch (HttpClientErrorException.NotFound e) {
+                    // removed in the meantime
+                }
             }
         }
     }

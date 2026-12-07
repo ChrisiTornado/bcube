@@ -43,8 +43,8 @@ describe('ChangePasswordComponent', () => {
     http.expectOne(`${environment.authUrl}/change-password`).flush({ message: 'Neues Passwort gespeichert', data: { success: true } });
     const login = http.expectOne(`${environment.authUrl}/login`);
     expect(login.request.body).toEqual({ email: 'max@bcube.at', password: 'neu-und-lang' });
-    login.flush({ message: 'ok', data: { token: 't2', refreshToken: 'r2', type: 'Bearer', id: 1, email: 'max@bcube.at', role: 'USER' } });
+    login.flush({ message: 'ok', data: { token: 't2', type: 'Bearer', id: 1, email: 'max@bcube.at', role: 'USER' } });
 
-    expect(store).toHaveBeenCalledWith('t2', jasmine.objectContaining({ id: 1 }), 'r2');
+    expect(store).toHaveBeenCalledWith('t2', jasmine.objectContaining({ id: 1 }));
   });
 });

@@ -104,4 +104,29 @@ class AccessRevokeTest {
         verify(nuki, never()).removeSmartKeyCode(any(), any(), any());
         assertThat(old.getRevokeRequestedAt()).isNull();
     }
+
+    @Test
+    void afterSevenDaysOfFailuresTheCleanupGivesUpOnce() {
+        AccessPermission code = existing(1L, 5L);
+        code.setRevokeRequestedAt(Instant.now().minus(8, ChronoUnit.DAYS));
+        when(repository.findAllToRemoveFromNuki(any())).thenReturn(List.of(code));
+        doThrow(new RuntimeException("Nuki down")).when(nuki).removeSmartKeyCode(7L, 1L, 5L);
+
+        cleanup.removeStaleCodes();
+
+        assertThat(code.getNukiRemovalGivenUpAt()).isNotNull();
+        assertThat(code.getNukiRemovedAt()).isNull();
+    }
+
+    @Test
+    void aRecentFailureIsRetriedLater() {
+        AccessPermission code = existing(1L, 5L);
+        code.setRevokeRequestedAt(Instant.now().minus(1, ChronoUnit.HOURS));
+        when(repository.findAllToRemoveFromNuki(any())).thenReturn(List.of(code));
+        doThrow(new RuntimeException("Nuki down")).when(nuki).removeSmartKeyCode(7L, 1L, 5L);
+
+        cleanup.removeStaleCodes();
+
+        assertThat(code.getNukiRemovalGivenUpAt()).isNull();
+    }
 }

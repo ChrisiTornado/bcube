@@ -10,6 +10,6 @@ export interface JwtResponse {
   /** Only meaningful for social-login (Google may not return every required field). */
   profileComplete?: boolean;
   authProvider?: 'LOCAL' | 'GOOGLE';
-  /** Renews the short-lived token (POST /api/auth/refresh); used once, then replaced. */
+  /** Only for the app: the web gets it as HttpOnly cookie instead (see AuthService). */
   refreshToken?: string;
 }

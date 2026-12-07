@@ -149,9 +149,10 @@ describe('InterceptorService', () => {
       }
       expect(pending.length).toBe(1);
       const req = pending[0];
-      expect(req.request.body).toEqual({ refreshToken: 'r1' });
+      expect(req.request.body).toEqual({});
+      expect(req.request.headers.get('X-Refresh-Token-Transport')).toBe('cookie');
       if (answer) {
-        req.flush({ message: 'ok', data: { ...answer, id: 1, email: 'a@b.at', role: 'USER' } });
+        req.flush({ message: 'ok', data: { token: answer.token, id: 1, email: 'a@b.at', role: 'USER' } });
       } else {
         req.flush({ message: 'Sitzung abgelaufen' }, { status: 401, statusText: 'Unauthorized' });
       }
@@ -160,7 +161,7 @@ describe('InterceptorService', () => {
 
     beforeEach(() => {
       localStorage.setItem('auth_user', JSON.stringify({ id: 1, role: 'USER' }));
-      localStorage.setItem('auth_refresh', 'r1');
+      localStorage.setItem('auth_refresh', 'cookie');
     });
 
     it('renews an expired token before sending', async () => {
@@ -174,7 +175,7 @@ describe('InterceptorService', () => {
       expect(req.request.headers.get('Authorization')).toBe(`Bearer ${fresh}`);
       req.flush({});
       expect(localStorage.getItem('auth_token')).toBe(fresh);
-      expect(localStorage.getItem('auth_refresh')).toBe('r2');
+      expect(localStorage.getItem('auth_refresh')).toBe('cookie');
     });
 
     it('renews once on a 401 and repeats the request', async () => {
@@ -203,6 +204,23 @@ describe('InterceptorService', () => {
       expect(localStorage.getItem('auth_token')).toBeNull();
       expect(localStorage.getItem('auth_refresh')).toBeNull();
       expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    });
+
+    it('moves a token stored by an older version into the cookie', async () => {
+      localStorage.setItem('auth_refresh', 'r-old');
+      localStorage.setItem('auth_token', fakeJwt(-10));
+
+      http.get(ownApiUrl).subscribe();
+      let pending = httpMock.match(refreshUrl);
+      for (let i = 0; i < 100 && pending.length === 0; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        pending = httpMock.match(refreshUrl);
+      }
+      expect(pending[0].request.body).toEqual({ refreshToken: 'r-old' });
+      pending[0].flush({ message: 'ok', data: { token: fakeJwt(900), id: 1, email: 'a@b.at', role: 'USER' } });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      httpMock.expectOne(ownApiUrl).flush({});
+      expect(localStorage.getItem('auth_refresh')).toBe('cookie');
     });
   });
 });

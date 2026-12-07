@@ -43,4 +43,8 @@ public class AccessPermission {
     /** The code is gone from the Nuki lock (revoked, or past its validity). */
     @Column(name = "nuki_removed_at")
     private Instant nukiRemovedAt;
+
+    /** Removal was retried for 7 days without success; no longer tried (see NukiCleanupService). */
+    @Column(name = "nuki_removal_given_up_at")
+    private Instant nukiRemovalGivenUpAt;
 }

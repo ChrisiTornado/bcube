@@ -45,6 +45,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final MailService mailService;
     private final OAuth2ClientRedirects redirects;
     private final RefreshTokenService refreshTokenService;
+    private final RefreshTokenCookie refreshTokenCookie;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -95,11 +96,18 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         boolean profileComplete = isNotBlank(user.getPhone()) && isNotBlank(user.getFirstName()) && isNotBlank(user.getLastName());
 
+        // The app gets the refresh token in the fragment; the web as HttpOnly cookie only.
+        String refreshToken = refreshTokenService.issue(user.getId());
+        if (!redirects.startedByApp(request)) {
+            refreshTokenCookie.set(request, response, refreshToken);
+            refreshToken = "";
+        }
+
         String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
                 .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}")
                 .buildAndExpand(
                         jwt,
-                        refreshTokenService.issue(user.getId()),
+                        refreshToken,
                         user.getId(),
                         user.getEmail(),
                         user.getRole().name(),

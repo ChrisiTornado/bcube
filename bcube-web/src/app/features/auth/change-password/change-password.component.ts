@@ -127,7 +127,7 @@ export class ChangePasswordComponent implements OnInit {
         const user = this.authService.resolveStoredUser();
         this.authService.storeAuth(jwt.token, user ?? {
           id: jwt.id, email: jwt.email, role: jwt.role, firstName: jwt.firstName, lastName: jwt.lastName, phone: jwt.phone, authProvider: jwt.authProvider
-        }, jwt.refreshToken);
+        });
         setTimeout(() => this.router.navigateByUrl(returnUrl || '/profile'), 1200);
       },
       // The current token still works for a while; afterwards the usual sign-in.

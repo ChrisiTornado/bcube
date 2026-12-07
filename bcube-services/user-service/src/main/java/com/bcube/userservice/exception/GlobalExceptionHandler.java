@@ -58,6 +58,16 @@ public class GlobalExceptionHandler {
                 });
     }
 
+    /** Two requests for the same email at the same moment: the database index decides (V4). */
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
+        String detail = String.valueOf(ex.getMostSpecificCause().getMessage());
+        if (detail.contains("users_email_lower_key") || detail.contains("uk6dotkott2kjsp8vw4d0m25fb7")) {
+            return new ResponseEntity<>(new ApiResponse<>("Diese E-Mail-Adresse wird bereits verwendet", null), HttpStatus.CONFLICT);
+        }
+        return new ResponseEntity<>(new ApiResponse<>("Die Daten konnten nicht gespeichert werden", null), HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(EmailAlreadyTakenException.class)
     public ResponseEntity<ApiResponse<Void>> handleEmailAlreadyTaken(EmailAlreadyTakenException ex) {
         return new ResponseEntity<>(new ApiResponse<>(ex.getMessage(), null), HttpStatus.CONFLICT);

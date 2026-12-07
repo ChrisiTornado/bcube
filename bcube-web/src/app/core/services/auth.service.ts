@@ -19,6 +19,11 @@ import { isJwtExpired } from '@shared/util/jwt.util';
 export class AuthService {
   private readonly tokenKey = 'auth_token';
   private readonly userKey = 'auth_user';
+  /**
+   * Marks that a refresh token exists. The token itself is an HttpOnly cookie that scripts cannot
+   * read ('cookie'); an older version stored the token itself here, which is sent once to move it
+   * into the cookie.
+   */
   private readonly refreshKey = 'auth_refresh';
   private refreshing$: Observable<string | null> | null = null;
 
@@ -32,22 +37,20 @@ export class AuthService {
     return this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/register', payload);
   }
 
-  storeAuth(token: string, user: User, refreshToken?: string): void {
+  /** After a sign-in: the backend has set the refresh token cookie. */
+  storeAuth(token: string, user: User): void {
     localStorage.setItem(this.tokenKey, token);
     localStorage.setItem(this.userKey, JSON.stringify(user));
-    if (refreshToken) {
-      localStorage.setItem(this.refreshKey, refreshToken);
-    } else {
-      localStorage.removeItem(this.refreshKey);
-    }
+    localStorage.setItem(this.refreshKey, 'cookie');
   }
 
   logout(): void {
-    const refreshToken = localStorage.getItem(this.refreshKey);
+    const hadSession = this.hasRefreshToken();
+    const body = this.legacyRefreshBody();
     this.clearSession();
-    // Ends the session on the server too; best effort (the local one is gone either way).
-    if (refreshToken) {
-      this.http.post(environment.authUrl + '/logout', { refreshToken }).subscribe({ error: () => {} });
+    // Ends the session on the server and removes the cookie; best effort (the local one is gone either way).
+    if (hadSession) {
+      this.http.post(environment.authUrl + '/logout', body).subscribe({ error: () => {} });
     }
     // The landing page is public now, so signing out just drops back to browsing as a guest.
     this.router.navigate(['/studios']);
@@ -93,17 +96,14 @@ export class AuthService {
     if (current && current !== staleToken && !isJwtExpired(current)) {
       return current;
     }
-    const refreshToken = localStorage.getItem(this.refreshKey);
-    if (!refreshToken) {
+    if (!this.hasRefreshToken()) {
       return null;
     }
     try {
-      const res = await firstValueFrom(this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/refresh', { refreshToken }));
+      const res = await firstValueFrom(this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/refresh', this.legacyRefreshBody()));
       const jwt = res.data;
       localStorage.setItem(this.tokenKey, jwt.token);
-      if (jwt.refreshToken) {
-        localStorage.setItem(this.refreshKey, jwt.refreshToken);
-      }
+      localStorage.setItem(this.refreshKey, 'cookie');
       this.persistUserUpdate({ email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN' });
       return jwt.token;
     } catch (err) {
@@ -128,6 +128,12 @@ export class AuthService {
   }
 
   /** Signed in: a valid access token, or a refresh token that renews it on the next request. */
+  /** The token itself only for a session stored by an older version (moved into the cookie then). */
+  private legacyRefreshBody(): { refreshToken?: string } {
+    const stored = localStorage.getItem(this.refreshKey);
+    return stored && stored !== 'cookie' ? { refreshToken: stored } : {};
+  }
+
   isAuthenticated(): boolean {
     const token = localStorage.getItem(this.tokenKey);
     return !!token && (!isJwtExpired(token) || this.hasRefreshToken());

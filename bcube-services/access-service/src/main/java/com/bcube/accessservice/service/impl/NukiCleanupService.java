@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 
 /**
@@ -34,11 +35,24 @@ public class NukiCleanupService {
         }
     }
 
+    /** How long a failing removal is retried. */
+    static final Duration GIVE_UP_AFTER = Duration.ofDays(7);
+
     @Scheduled(fixedDelayString = "${nuki.cleanup.delay-ms:300000}")
     public void removeStaleCodes() {
-        for (AccessPermission permission : accessRepository.findAllToRemoveFromNuki(Instant.now())) {
+        Instant now = Instant.now();
+        for (AccessPermission permission : accessRepository.findAllToRemoveFromNuki(now)) {
             if (removeFromLock(permission)) {
                 accessRepository.save(permission);
+                continue;
+            }
+            // Due since: the revoke, or the end of its validity.
+            Instant due = permission.getRevokeRequestedAt() != null ? permission.getRevokeRequestedAt() : permission.getValidUntil();
+            if (due != null && due.plus(GIVE_UP_AFTER).isBefore(now)) {
+                permission.setNukiRemovalGivenUpAt(now);
+                accessRepository.save(permission);
+                log.error("Zutrittscode für Buchung {} (Smartlock {}) seit {} nicht aus Nuki entfernbar - bitte in der Nuki-App prüfen; kein weiterer Versuch",
+                        permission.getBookingId(), permission.getSmartLockId(), due);
             }
         }
     }

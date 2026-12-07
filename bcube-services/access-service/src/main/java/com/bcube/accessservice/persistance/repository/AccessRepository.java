@@ -22,6 +22,6 @@ public interface AccessRepository extends JpaRepository<AccessPermission, Long> 
     List<AccessPermission> findAllByBookingIdAndRevokeRequestedAtIsNull(Long bookingId);
 
     /** Codes still in a lock that should not be: revoked, or past their validity. */
-    @Query("select p from AccessPermission p where p.nukiRemovedAt is null and (p.revokeRequestedAt is not null or p.validUntil < :now)")
+    @Query("select p from AccessPermission p where p.nukiRemovedAt is null and p.nukiRemovalGivenUpAt is null and (p.revokeRequestedAt is not null or p.validUntil < :now)")
     List<AccessPermission> findAllToRemoveFromNuki(@Param("now") Instant now);
 }

@@ -80,7 +80,10 @@ describe('AuthService', () => {
 
       expect(localStorage.getItem('auth_token')).toBeNull();
       expect(localStorage.getItem('auth_user')).toBeNull();
+      expect(localStorage.getItem('auth_refresh')).toBeNull();
       expect(navigateSpy).toHaveBeenCalledWith(['/studios']);
+      // ...and ends the session on the server (which removes the HttpOnly cookie).
+      httpMock.expectOne(`${environment.authUrl}/logout`).flush({ message: 'Abgemeldet', data: null });
     });
   });
 
@@ -95,8 +98,15 @@ describe('AuthService', () => {
       expect(service.isAuthenticated()).toBeTrue();
     });
 
-    it('returns false once the stored token has expired', () => {
+    it('an expired token still counts while the session can be renewed (refresh cookie)', () => {
       service.storeAuth(fakeJwt(-10), testUser);
+
+      expect(service.isAuthenticated()).toBeTrue();
+    });
+
+    it('returns false once the token has expired and the session cannot be renewed', () => {
+      service.storeAuth(fakeJwt(-10), testUser);
+      localStorage.removeItem('auth_refresh');
 
       expect(service.isAuthenticated()).toBeFalse();
     });

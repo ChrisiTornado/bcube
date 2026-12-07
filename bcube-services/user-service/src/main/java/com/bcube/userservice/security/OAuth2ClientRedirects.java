@@ -40,6 +40,12 @@ public class OAuth2ClientRedirects {
         }
     }
 
+    /** Whether the app started the flow (without ending it). */
+    public boolean startedByApp(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        return session != null && APP_CLIENT.equals(session.getAttribute(SESSION_ATTRIBUTE));
+    }
+
     /** Base URL for a successful sign-in; the caller appends the result as fragment. Ends the flow. */
     public String successUrl(HttpServletRequest request) {
         return consumeIsApp(request) ? appRedirectUri : frontendUrl + "/auth/oauth-callback";

@@ -1,5 +1,11 @@
 package com.bcube.userservice.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import com.bcube.userservice.security.RefreshTokenCookie;
+
 import com.bcube.userservice.service.dto.request.RefreshTokenRequest;
 
 import com.bcube.userservice.service.AuthService;
@@ -17,16 +23,19 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
+    private final RefreshTokenCookie refreshTokenCookie;
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<JwtResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
-        JwtResponse response = authService.login(loginRequest);
+    public ResponseEntity<ApiResponse<JwtResponse>> login(@Valid @RequestBody LoginRequest loginRequest,
+                                                          HttpServletRequest request, HttpServletResponse servletResponse) {
+        JwtResponse response = deliverRefreshToken(authService.login(loginRequest), request, servletResponse);
         return ResponseEntity.ok(new ApiResponse<>("Login erfolgreich, willkommen zurück " + response.getFirstName() + "!", response));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<JwtResponse>> register(@Valid @RequestBody RegisterRequest registerRequest) {
-        JwtResponse response = authService.register(registerRequest);
+    public ResponseEntity<ApiResponse<JwtResponse>> register(@Valid @RequestBody RegisterRequest registerRequest,
+                                                             HttpServletRequest request, HttpServletResponse servletResponse) {
+        JwtResponse response = deliverRefreshToken(authService.register(registerRequest), request, servletResponse);
         return ResponseEntity.ok(new ApiResponse<>("Registrierung erfolgreich, willkommen " + response.getFirstName() + "!", response));
     }
 
@@ -44,15 +53,36 @@ public class AuthController {
 
     /** Public: the refresh token is the credential. */
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<JwtResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
-        return ResponseEntity.ok(new ApiResponse<>("Sitzung verlängert", authService.refresh(request.getRefreshToken())));
+    public ResponseEntity<ApiResponse<JwtResponse>> refresh(@RequestBody(required = false) RefreshTokenRequest body,
+                                                            HttpServletRequest request, HttpServletResponse response) {
+        JwtResponse renewed = authService.refresh(refreshTokenOf(body, request));
+        return ResponseEntity.ok(new ApiResponse<>("Sitzung verlängert", deliverRefreshToken(renewed, request, response)));
     }
 
     /** Ends this session (its refresh token); the short-lived access token simply runs out. */
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody RefreshTokenRequest request) {
-        authService.logout(request.getRefreshToken());
+    public ResponseEntity<ApiResponse<Void>> logout(@RequestBody(required = false) RefreshTokenRequest body,
+                                                    HttpServletRequest request, HttpServletResponse response) {
+        authService.logout(refreshTokenOf(body, request));
+        if (refreshTokenCookie.requested(request)) {
+            refreshTokenCookie.clear(request, response);
+        }
         return ResponseEntity.ok(new ApiResponse<>("Abgemeldet", null));
+    }
+
+    /** From the body (app) or the HttpOnly cookie (web). */
+    private String refreshTokenOf(RefreshTokenRequest body, HttpServletRequest request) {
+        String fromBody = body != null ? body.getRefreshToken() : null;
+        return fromBody != null && !fromBody.isBlank() ? fromBody : refreshTokenCookie.read(request);
+    }
+
+    /** The web gets its refresh token as HttpOnly cookie only, never in the body. */
+    private JwtResponse deliverRefreshToken(JwtResponse response, HttpServletRequest request, HttpServletResponse servletResponse) {
+        if (refreshTokenCookie.requested(request) && response.getRefreshToken() != null) {
+            refreshTokenCookie.set(request, servletResponse, response.getRefreshToken());
+            response.setRefreshToken(null);
+        }
+        return response;
     }
 
     @PostMapping("/change-password")
