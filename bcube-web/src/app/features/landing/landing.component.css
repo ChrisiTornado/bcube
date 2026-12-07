@@ -1,0 +1,219 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4.5vw, 3.2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--bcube-text-soft);
+}
+
+/* ===== Hero + video ===== */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+}
+
+.hero-logo {
+  width: min(70%, 20rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bcube-line);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.cta-primary {
+  background: var(--bcube-orange);
+  border-color: var(--bcube-orange);
+  color: var(--bcube-on-orange);
+}
+
+.cta-primary:hover {
+  background: var(--bcube-orange-strong);
+}
+
+.cta-secondary {
+  background: transparent;
+  color: var(--bcube-text);
+}
+
+.cta-secondary:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.commercial,
+.render {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+
+/* ===== Problem / solution cards ===== */
+.lead {
+  margin-bottom: var(--space-6);
+  font-size: 1.1rem;
+}
+
+.eyebrow {
+  color: var(--bcube-orange);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bcube-line-soft);
+  background: var(--bcube-panel-soft);
+}
+
+.card i {
+  font-size: 1.8rem;
+  color: var(--bcube-orange);
+}
+
+.stat strong {
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1;
+  color: var(--bcube-orange);
+}
+
+.render {
+  margin-top: var(--space-5);
+}
+
+/* ===== Partners: light tiles, because several logos are black ===== */
+.partners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partners a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 6.5rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--bcube-on-orange);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.partners a:hover {
+  background: #ececec;
+}
+
+/* Fill the tile's content box and let object-fit keep the proportions - works for wide and tall logos. */
+.partners img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* ===== Contact + footer ===== */
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bcube-line);
+  background: rgba(var(--bcube-orange-rgb), 0.06);
+}
+
+footer {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--bcube-line-soft);
+  font-size: 0.85rem;
+}
+
+footer nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+footer a {
+  color: var(--bcube-text-soft);
+}
+
+footer a:hover {
+  color: var(--bcube-orange);
+}
+
+@media (max-width: 800px) {
+  .partners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

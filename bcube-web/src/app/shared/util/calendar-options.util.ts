@@ -11,6 +11,7 @@ export function buildBaseCalendarOptions(plugins: any[], events: any[]): any {
     initialView: 'dayGridMonth',
     events,
     locale: 'de',
+    firstDay: 1,
     dayMaxEvents: 2,
     fixedWeekCount: false,
     showNonCurrentDates: true,

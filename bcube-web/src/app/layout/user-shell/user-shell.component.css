@@ -16,23 +16,7 @@
   border: 1px solid rgba(var(--bcube-orange-rgb), 0.18);
   background: rgba(14, 14, 14, 0.76);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
-}
-
-.dashboard-logo {
-  height: 46px;
-  width: 46px;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 2px solid rgba(var(--bcube-orange-rgb), 0.78);
-  box-shadow: 0 0 0 4px rgba(var(--bcube-orange-rgb), 0.16);
-}
-
-.brand-text {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--bcube-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-decoration: none;
 }
 
 .profile-avatar-button {
@@ -50,7 +34,7 @@
   color: #fff6e8;
   text-decoration: none;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-  transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
+  transition: background-color var(--duration-base) var(--ease-standard);
 }
 
 .profile-avatar-button span {
@@ -59,13 +43,17 @@
   letter-spacing: 0.05em;
 }
 
-/* Hover contract for every interactive element in the header (avatar, guest actions, menu items):
-   tinted background + stronger orange line + 1px lift. Values come from --state-* tokens. */
+.header-logo {
+  display: block;
+  height: 38px;
+  width: auto;
+  margin: 4px 0;
+}
+
+/* Same quiet hover as the navigation: only the surface lightens - no lift, glow or new border. */
+.header-brand:hover,
 .profile-avatar-button:hover {
-  transform: var(--lift-hover);
-  border-color: var(--state-hover-line);
-  background: var(--state-hover-bg);
-  box-shadow: 0 22px 42px rgba(var(--bcube-orange-rgb), 0.12);
+  background: #262626;
 }
 
 /* ===== Guest login / register (replaces the avatar while signed out) ===== */
@@ -86,22 +74,17 @@
   font-size: 0.95rem;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
-}
-
-.guest-auth-button:hover {
-  transform: var(--lift-hover);
+  transition: background-color var(--duration-base) var(--ease-standard);
 }
 
 .guest-auth-button-primary {
   background: var(--bcube-orange);
   color: var(--bcube-on-orange);
   border: 1px solid var(--bcube-orange);
-  box-shadow: 0 18px 40px rgba(var(--bcube-orange-rgb), 0.18);
 }
 
 .guest-auth-button-primary:hover {
-  box-shadow: 0 22px 42px rgba(var(--bcube-orange-rgb), 0.28);
+  background: var(--bcube-orange-strong);
 }
 
 .guest-auth-button-secondary {
@@ -111,8 +94,7 @@
 }
 
 .guest-auth-button-secondary:hover {
-  border-color: var(--state-hover-line);
-  background: var(--state-hover-bg);
+  background: #262626;
 }
 
 /* ===== Page layout ===== */
@@ -123,50 +105,25 @@
   padding: 0 var(--page-gutter) var(--page-gutter);
 }
 
-/* ===== PrimeNG MegaMenu deep overrides (top nav pill) ===== */
-:host ::ng-deep .user-top-menu {
-  justify-self: center;
-  width: 100%;
-  max-width: 34rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.16);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)),
-    rgba(14, 14, 14, 0.92);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(10px);
-  padding: 0.35rem 0.55rem;
-}
-
-:host ::ng-deep .user-top-menu .p-megamenu-root-list {
-  /* The root list otherwise shrinks to its own content width (PrimeNG's default), leaving
-     justify-content with no extra space to redistribute - it needs to actually fill the pill
-     first before "center" can move the items away from the left edge. */
-  width: 100%;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
 /* ===== Responsive ===== */
-@media (max-width: 1120px) {
+/* Phones: one header row (logo + sign in); the navigation is a fixed bottom tab bar. */
+@media (max-width: 800px) {
   .user-header {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.75rem 0.6rem;
   }
 
-  :host ::ng-deep .user-top-menu {
-    max-width: none;
-    width: 100%;
-  }
-
-  :host ::ng-deep .user-top-menu .p-megamenu-root-list {
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+  .guest-auth-actions {
+    justify-self: end;
   }
 
   .profile-avatar-button,
-  .guest-auth-actions {
-    justify-self: end;
+  .guest-auth-button-secondary {
+    display: none;
+  }
+
+  .user-layout {
+    padding-bottom: calc(var(--tab-bar-height) + 0.75rem);
   }
 }

@@ -5,7 +5,7 @@ Stripe payments, webhooks, vouchers, invoices (PDF) and payment history.
 | | |
 | --- | --- |
 | Port | `8085` |
-| Database | PostgreSQL `bcube_payment_service` (local dev: `localhost:5437`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_payment_service` (local dev: `localhost:5432`, one Postgres container `bcube-db` from `bcube-services/docker-compose.yml`) |
 | Calls | booking-service (payment-status callback), user-service (user lookups, notifications), Stripe. |
 | Called by | the frontend (routed by the Ingress / dev proxy: `/api/payments`, `/api/admin/payments`); Stripe calls `POST /api/payments/webhook`. |
 

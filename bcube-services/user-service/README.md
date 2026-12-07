@@ -5,7 +5,7 @@ Registration, login (local and Google OAuth2), JWT issuing, password reset, user
 | | |
 | --- | --- |
 | Port | `8081` |
-| Database | PostgreSQL `bcube_user_service` (local dev: `localhost:5433`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_user_service` (local dev: `localhost:5432`, one Postgres container `bcube-db` from `bcube-services/docker-compose.yml`) |
 | Calls | payment-service (welcome voucher on registration), booking-service (open bookings before a user is deleted). |
 | Called by | the frontend (routed by the Ingress / dev proxy: `/api/auth`, `/api/users`, `/api/admin/users`, `/oauth2`, `/login`); booking- and payment-service call `/internal/notifications` and `/internal/users/{id}` with the internal key. |
 

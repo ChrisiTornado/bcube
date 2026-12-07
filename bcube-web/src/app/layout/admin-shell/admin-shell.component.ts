@@ -1,12 +1,11 @@
 import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { MegaMenuItem } from 'primeng/api';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@core/services/auth.service';
-import { MegaMenuModule } from 'primeng/megamenu';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.component';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { filter } from 'rxjs/operators';
@@ -14,23 +13,21 @@ import { IncidentService } from '@features/incidents/incident.service';
 
 @Component({
     selector: 'app-admin-shell',
-    imports: [RouterModule, ToastModule, MegaMenuModule, ConfirmDialogModule],
+    imports: [RouterModule, ToastModule, MainNavComponent, ConfirmDialogModule],
     templateUrl: './admin-shell.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './admin-shell.component.css'
 })
 export class AdminShellComponent implements OnInit {
-  items: MegaMenuItem[] = [];
-  /** Open + in-progress incidents, shown next to "Meldungen"; refreshed on every navigation. */
-  unresolvedIncidents = 0;
+  items: NavItem[] = this.buildItems(0);
 
   constructor(
     private router: Router,
     private messageService: MessageService,
     private authService: AuthService,
     private confirmationService: ConfirmationService,
-    private destroyRef: DestroyRef,
-    private incidentService: IncidentService
+    private incidentService: IncidentService,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
@@ -48,104 +45,45 @@ export class AdminShellComponent implements OnInit {
       sessionStorage.removeItem('loginSuccessMessage');
     }
 
-    this.buildMenu();
+    // Open + in-progress incidents next to "Meldungen", refreshed on every navigation.
     this.loadIncidentCount();
-
-    // Rebuild on every navigation so the active-menu highlight (isRouteActive) tracks the current route.
     this.router.events
-      .pipe(
-        filter(event => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        this.buildMenu();
-        this.loadIncidentCount();
-      });
+      .pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadIncidentCount());
+  }
+
+  confirmLogout(): void {
+    this.confirmationService.confirm({
+      message: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
+      header: 'Abmeldung bestätigen',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Ja',
+      rejectLabel: 'Abbrechen',
+      accept: () => this.authService.logout()
+    });
   }
 
   private loadIncidentCount(): void {
     this.incidentService.unresolvedCount()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: count => {
-          if (count === this.unresolvedIncidents) return;
-          this.unresolvedIncidents = count;
-          this.buildMenu();
-        },
-        error: () => {}
-      });
+      .subscribe({ next: count => (this.items = this.buildItems(count)), error: () => {} });
   }
 
-  private isRouteActive(prefixes: string[]): boolean {
-    const currentUrl = this.router.url;
-    return prefixes.some(prefix => new RegExp(`/${prefix}(/|$)`).test(currentUrl));
-  }
-
-  private buildMenu(): void {
-    this.items = [
+  private buildItems(unresolvedIncidents: number): NavItem[] {
+    return [
+      { label: 'Cubes', icon: 'pi pi-building', path: '/admin-dashboard/studios', match: ['studios', 'studio-details'] },
+      { label: 'Users', icon: 'pi pi-users', path: '/admin-dashboard/users', match: ['users'] },
+      { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/admin-dashboard/bookings', match: ['bookings', 'booking-details'] },
+      { label: 'Kalender', icon: 'pi pi-calendar', path: '/admin-dashboard/calendar', match: ['calendar'] },
+      { label: 'Gutscheine', icon: 'pi pi-ticket', path: '/admin-dashboard/vouchers', match: ['vouchers'] },
       {
-        label: 'Cubes',
-        icon: 'pi pi-fw pi-building',
-        routerLink: 'studios',
-        styleClass: this.isRouteActive(['studios', 'studio-details']) ? 'p-menuitem-link-active' : ''
+        label: unresolvedIncidents > 0 ? `Meldungen (${unresolvedIncidents})` : 'Meldungen',
+        icon: 'pi pi-exclamation-triangle',
+        path: '/admin-dashboard/incidents',
+        match: ['incidents']
       },
-      {
-        label: 'Users',
-        icon: 'pi pi-fw pi-users',
-        routerLink: 'users',
-        styleClass: this.isRouteActive(['users']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Buchungen',
-        icon: 'pi pi-fw pi-folder-open',
-        routerLink: 'bookings',
-        styleClass: this.isRouteActive(['bookings', 'booking-details', 'booking-confirmation']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Kalender',
-        icon: 'pi pi-fw pi-calendar',
-        routerLink: 'calendar',
-        styleClass: this.isRouteActive(['calendar']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Gutscheine',
-        icon: 'pi pi-fw pi-ticket',
-        routerLink: 'vouchers',
-        styleClass: this.isRouteActive(['vouchers']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: this.unresolvedIncidents > 0 ? `Meldungen (${this.unresolvedIncidents})` : 'Meldungen',
-        icon: 'pi pi-fw pi-exclamation-triangle',
-        routerLink: 'incidents',
-        styleClass: this.isRouteActive(['incidents']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Profil',
-        icon: 'pi pi-fw pi-user',
-        routerLink: 'profile',
-        styleClass: this.isRouteActive(['profile', 'payment-history']) ? 'p-menuitem-link-active' : ''
-      },
-      {
-        label: 'Schlösser',
-        icon: 'pi pi-fw pi-lock'
-      },
-      {
-        label: 'Logout',
-        icon: 'pi pi-fw pi-sign-out',
-        styleClass: 'logout-item',
-        command: () => {
-          this.confirmationService.confirm({
-            message: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
-            header: 'Abmeldung bestätigen',
-            icon: 'pi pi-exclamation-triangle',
-            acceptLabel: 'Ja',
-            rejectLabel: 'Abbrechen',
-            accept: () => {
-              this.authService.logout();
-            }
-          });
-        }
-      }
+      { label: 'Profil', icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile', 'payment-history'] },
+      { label: 'Schlösser', icon: 'pi pi-lock' }
     ];
   }
 }

@@ -9,6 +9,9 @@
           <button type="button" class="gallery-thumb"
             (click)="showOverlay(image)">
             <img [src]="image" [alt]="studio.name + ' Bild ' + (index + 2)">
+            @if ($last) {
+              <span class="gallery-all">Alle {{ galleryImages.length }} Fotos</span>
+            }
           </button>
         }
       </div>
@@ -18,6 +21,18 @@
 @if (overlayVisible) {
   <div class="overlay" (click)="hideOverlay()">
     <img [src]="overlayImage" alt="Großes Bild" class="overlay-img" (click)="$event.stopPropagation()">
-    <button class="close-btn" (click)="hideOverlay()">✖</button>
+    @if (galleryImages.length > 1) {
+      <button type="button" class="overlay-btn prev-btn" aria-label="Vorheriges Bild"
+        (click)="showAdjacentImage(-1); $event.stopPropagation()">
+        <i class="pi pi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="overlay-btn next-btn" aria-label="Nächstes Bild"
+        (click)="showAdjacentImage(1); $event.stopPropagation()">
+        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+      </button>
+    }
+    <button type="button" class="overlay-btn close-btn" aria-label="Schließen" (click)="hideOverlay()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
   </div>
 }

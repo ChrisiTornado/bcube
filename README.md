@@ -110,7 +110,7 @@ Run only the databases and start the Spring services from your IDE, so code chan
 
 ```bash
 cd bcube-services
-docker compose up -d      # user-db :5433, studio-db :5434, booking-db :5435, access-db :5436, payment-db :5437
+docker compose up -d      # one Postgres (bcube-db) on :5432 with a database per service
 ```
 
 Each service loads `bcube-services/.env` automatically (`spring.config.import`) plus its own `bcube-services/<service>/.env`, so no IDE configuration is needed. The root `docker-compose.yml` includes this same file, so the databases are defined in one place.

@@ -1,14 +1,11 @@
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { MegaMenuItem } from 'primeng/api';
 import { AuthService } from '@core/services/auth.service';
-import { MegaMenuModule } from 'primeng/megamenu';
-import { RouterModule, Router, NavigationEnd } from '@angular/router';
+import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.component';
+import { RouterModule, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { filter } from 'rxjs/operators';
 import { StudioService } from '@features/studios/studio.service';
 
 @Component({
@@ -17,14 +14,14 @@ import { StudioService } from '@features/studios/studio.service';
     ToastModule,
     ConfirmDialogModule,
     RouterModule,
-    MegaMenuModule
+    MainNavComponent
 ],
     templateUrl: './user-shell.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './user-shell.component.css'
 })
 export class UserShellComponent implements OnInit {
-  items: MegaMenuItem[] = [];
+  items: NavItem[] = [];
   // "Mein Cube" only makes sense while there's exactly one studio to refer to - with several
   // studios "my cube" would be ambiguous, so the tab just doesn't appear.
   private showMyCubeTab = false;
@@ -34,8 +31,7 @@ export class UserShellComponent implements OnInit {
     private router: Router,
     private messageService: MessageService,
     private authService: AuthService,
-    private studioService: StudioService,
-    private destroyRef: DestroyRef
+    private studioService: StudioService
   ) {}
 
   ngOnInit(): void {
@@ -59,45 +55,20 @@ export class UserShellComponent implements OnInit {
       this.buildMenu();
     });
 
-    // initialer Menüaufbau
     this.buildMenu();
-
-    // Menü bei Navigation aktualisieren
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(() => {
-      this.buildMenu();
-    });
-  }
-
-  private isRouteActive(prefixes: string[]): boolean {
-    const currentUrl = this.router.url;
-    return prefixes.some(prefix => new RegExp(`/${prefix}(/|$)`).test(currentUrl));
   }
 
   private buildMenu(): void {
     this.items = [
-      {
-        label: 'Cubes',
-        icon: 'pi pi-fw pi-building',
-        routerLink: 'studios',
-        styleClass: this.isRouteActive(['studios']) ? 'p-menuitem-link-active' : ''
-      },
+      { label: 'Cubes', icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
       ...(this.showMyCubeTab
-        ? [{
-            label: 'Mein Cube',
-            icon: 'pi pi-fw pi-star',
-            routerLink: 'my-cube',
-            styleClass: this.isRouteActive(['my-cube']) ? 'p-menuitem-link-active' : ''
-          }]
+        ? [{ label: 'Mein Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
         : []),
-      {
-        label: 'Buchungen',
-        icon: 'pi pi-fw pi-folder-open',
-        routerLink: 'calendar',
-        styleClass: this.isRouteActive(['bookings', 'calendar', 'booking-details', 'booking-confirmation']) ? 'p-menuitem-link-active' : ''
-      }
+      { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
+      // On phones the header avatar is replaced by this tab.
+      ...(this.isLoggedIn
+        ? [{ label: 'Profil', icon: 'pi pi-user', path: '/profile', match: ['profile', 'payment-history'], mobileOnly: true }]
+        : [])
     ];
   }
 

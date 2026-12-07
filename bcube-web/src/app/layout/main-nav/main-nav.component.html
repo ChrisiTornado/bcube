@@ -1,0 +1,17 @@
+<nav aria-label="Hauptnavigation">
+  @for (item of items(); track item.label) {
+    @if (item.path) {
+      <a class="nav-entry" [routerLink]="item.path" [class.active]="isActive(item)"
+        [class.mobile-only]="item.mobileOnly" [attr.aria-current]="isActive(item) ? 'page' : null">
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    } @else {
+      <button type="button" class="nav-entry" disabled title="Kommt bald">
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </button>
+    }
+  }
+  <ng-content></ng-content>
+</nav>

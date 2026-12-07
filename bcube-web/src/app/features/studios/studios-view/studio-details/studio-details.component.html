@@ -24,9 +24,9 @@
         <p class="studio-subtitle">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}, {{ studio.country }}</p>
       </div>
     </header>
-    <app-studio-gallery [studio]="studio"></app-studio-gallery>
     <div class="studio-layout">
       <div class="content-column">
+        <app-studio-gallery [studio]="studio"></app-studio-gallery>
         <section class="clean-card">
           <h2>Cubeübersicht</h2>
           <p class="address-line">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}, {{ studio.country }}</p>
@@ -38,7 +38,7 @@
           <div class="studio-description-content" [innerHTML]="studio.description | markdown">
           </div>
         </section>
-        <section class="clean-card calendar-card">
+        <section #calendarCard class="clean-card calendar-card">
           <div class="section-head">
             <div>
               <h2>Kalender</h2>
@@ -106,5 +106,10 @@
         </section>
       </aside>
     </div>
+    @if (!isAdmin) {
+      <div class="mobile-book-bar">
+        <button pButton type="button" (click)="calendarCard.scrollIntoView({ behavior: 'smooth' })">Jetzt buchen</button>
+      </div>
+    }
   </div>
 }

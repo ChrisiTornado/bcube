@@ -66,6 +66,18 @@ describe('StudioGalleryComponent', () => {
   });
 
   describe('overlay', () => {
+    it('showAdjacentImage wraps around at both ends of the gallery', () => {
+      component.studio = { id: 1, imageGalleryBase64: ['a', 'b', 'c'] } as Studio;
+      const [first, , last] = component.galleryImages;
+      component.showOverlay(first);
+
+      component.showAdjacentImage(-1);
+      expect(component.overlayImage).toBe(last);
+
+      component.showAdjacentImage(1);
+      expect(component.overlayImage).toBe(first);
+    });
+
     it('showOverlay sets the image and makes the overlay visible', () => {
       component.showOverlay('data:image/png;base64,xyz');
 

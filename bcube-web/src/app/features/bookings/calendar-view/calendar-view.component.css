@@ -63,20 +63,23 @@
 .calendar-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(300px, 0.7fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 1.5rem;
   flex: 1 1 auto;
-  min-height: 0;
+  /* Below this the day cells get unreadable - the page scrolls instead. */
+  min-height: 28rem;
 }
 
 .calendar-shell {
   padding: 1rem;
   border-radius: 28px;
   overflow: hidden;
-  flex: 1 1 auto;
   min-height: 0;
 }
 
 .calendar-frame {
+  display: block;
+  height: 100%;
   margin-top: 0 !important;
 }
 
@@ -341,10 +344,13 @@
 @media (max-width: 1120px) {
   .calendar-layout {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    flex: 0 0 auto;
   }
 
-  .calendar-shell,
-  .day-bookings-panel {
-    min-height: auto;
+  /* Stacked layout has no panel height to fill, so the calendar gets its own. */
+  .calendar-shell {
+    height: min(70dvh, 36rem);
+    min-height: 24rem;
   }
 }

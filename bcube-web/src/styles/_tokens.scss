@@ -36,6 +36,7 @@
   --page-gutter: 1.75rem; // outer margin around the app shell
   --control-height-md: 3rem;
   --control-height-lg: 3.4rem;
+  --tab-bar-height: calc(4rem + env(safe-area-inset-bottom));
 
   // ---- 2. Semantic: interaction states (shared by buttons, menus, links) ----
   --state-hover-bg: rgba(var(--bcube-orange-rgb), 0.16);
@@ -65,9 +66,6 @@
   --p-text-color: var(--bcube-text);
   --p-text-muted-color: var(--bcube-text-soft);
   --p-content-color: var(--bcube-text);
-  --p-megamenu-color: var(--bcube-text);
-  --p-megamenu-item-color: var(--bcube-text);
-  --p-megamenu-item-icon-color: var(--bcube-text-soft);
   --p-progressspinner-color-one: var(--bcube-text);
   --p-progressspinner-color-two: var(--bcube-text);
   --p-progressspinner-color-three: var(--bcube-text);

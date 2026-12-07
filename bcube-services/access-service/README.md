@@ -5,7 +5,7 @@ Creates and revokes smart-lock access codes for bookings through the Nuki API.
 | | |
 | --- | --- |
 | Port | `8084` |
-| Database | PostgreSQL `bcube_access_service` (local dev: `localhost:5436`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_access_service` (local dev: `localhost:5432`, one Postgres container `bcube-db` from `bcube-services/docker-compose.yml`) |
 | Calls | Nuki Web API (`NUKI_API_TOKEN`). |
 | Called by | booking-service only (server-to-server). Never routed from outside (no Ingress route). |
 

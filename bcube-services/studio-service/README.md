@@ -5,7 +5,7 @@ Studio data (address, price, geocoding) and the studio image gallery.
 | | |
 | --- | --- |
 | Port | `8082` |
-| Database | PostgreSQL `bcube_studio_service` (local dev: `localhost:5434`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_studio_service` (local dev: `localhost:5432`, one Postgres container `bcube-db` from `bcube-services/docker-compose.yml`) |
 | Calls | booking-service (removes a studio's bookings before deleting it), Nominatim (geocoding on create/update). |
 | Called by | the frontend (`/api/studios`, `/api/admin/studios`, routed by the Ingress / dev proxy); booking-service reads `/api/studios/{id}/summary`. |
 

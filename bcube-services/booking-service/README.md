@@ -5,7 +5,7 @@ Bookings, cancellations, calendar/slot data, reminders and abuse protection per 
 | | |
 | --- | --- |
 | Port | `8083` |
-| Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5435`, started by `bcube-services/docker-compose.yml`) |
+| Database | PostgreSQL `bcube_booking_service` (local dev: `localhost:5432`, one Postgres container `bcube-db` from `bcube-services/docker-compose.yml`) |
 | Calls | studio-service (`/summary`), user-service (user lookups, `/internal/notifications`), payment-service (charges, refunds), access-service (`/internal/access`, door codes). |
 | Called by | the frontend (routed by the Ingress / dev proxy: `/api/bookings`); payment-service calls `PATCH /internal/bookings/{id}/payment-status` with the internal key. |
 
