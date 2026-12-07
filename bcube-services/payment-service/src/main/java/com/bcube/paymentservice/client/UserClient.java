@@ -1,5 +1,9 @@
 package com.bcube.paymentservice.client;
 
+import org.springframework.web.client.RestClientException;
+
+import lombok.extern.slf4j.Slf4j;
+
 import com.bcube.paymentservice.exception.UserNotFoundException;
 import com.bcube.paymentservice.service.dto.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -10,35 +14,34 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Fetches the buyer's name/email for invoice rendering. Unlike BookingClient/NotificationClient
- * (internal-key auth, used from the Stripe webhook path with no user in scope), invoice download
- * is always a user-initiated, JWT-authenticated request, so this forwards the caller's own bearer
- * token - same pattern as booking-service's UserClient.
+ * The buyer's name/email for invoices, via user-service's internal endpoint (X-Internal-Key): it is
+ * read when an invoice is issued (from the Stripe webhook, no user in scope) and saved with it.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserClient {
-    @Value("${user-service.base-url}")
-    private String userServiceBaseUrl;
+    @Value("${user-service.internal-url}")
+    private String userServiceInternalUrl;
+
+    @Value("${bcube.security.internal-service-key}")
+    private String internalServiceKey;
 
     private final RestClient.Builder restClientBuilder;
 
-    public UserDto getUserById(Long userId, String token) {
+    /** The user, or null when unknown (e.g. account deleted) or user-service is unreachable. */
+    public UserDto findUser(Long userId) {
         try {
             ApiResponse<UserDto> response = restClientBuilder.build()
                     .get()
-                    .uri(userServiceBaseUrl + "/" + userId)
-                    .headers(headers -> headers.setBearerAuth(token))
+                    .uri(userServiceInternalUrl + "/" + userId)
+                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
                     .retrieve()
                     .body(new ParameterizedTypeReference<ApiResponse<UserDto>>() {});
-
-            if (response == null || response.getData() == null) {
-                throw new UserNotFoundException("User nicht gefunden");
-            }
-
-            return response.getData();
-        } catch (RestClientResponseException e) {
-            throw new RuntimeException("Fehler beim Abrufen des Users: " + e.getMessage(), e);
+            return response != null ? response.getData() : null;
+        } catch (RestClientException e) {
+            log.warn("Käuferdaten für User {} nicht abrufbar: {}", userId, e.getMessage());
+            return null;
         }
     }
 }

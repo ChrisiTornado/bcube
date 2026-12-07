@@ -6,7 +6,7 @@ import { RegisterRequest } from '@models/requests/user/register-request';
 import { environment } from '@environments/environment';
 import { ApiResponse } from '@models/responses/api-response';
 import { JwtResponse } from '@models/responses/user/jwt-response';
-import { Observable, finalize, firstValueFrom, from, of, shareReplay } from 'rxjs';
+import { Observable, finalize, firstValueFrom, from, of, shareReplay, timeout } from 'rxjs';
 import { Router } from '@angular/router';
 import { ResetPasswordRequest } from '@models/requests/user/reset-password-request';
 import { ResetPasswordResponse } from '@models/responses/user/reset-password-response';
@@ -100,7 +100,10 @@ export class AuthService {
       return null;
     }
     try {
-      const res = await firstValueFrom(this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/refresh', this.legacyRefreshBody()));
+      // Bounded: the renewal holds a lock that every tab waits for.
+      const res = await firstValueFrom(
+        this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/refresh', this.legacyRefreshBody()).pipe(timeout(15000))
+      );
       const jwt = res.data;
       localStorage.setItem(this.tokenKey, jwt.token);
       localStorage.setItem(this.refreshKey, 'cookie');

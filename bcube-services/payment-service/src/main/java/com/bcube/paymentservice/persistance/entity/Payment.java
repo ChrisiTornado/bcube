@@ -84,6 +84,16 @@ public class Payment {
     @Column(name = "invoice_issued_at")
     private Instant invoiceIssuedAt;
 
+    /** The buyer as on the invoice, saved when it is issued (see PaymentServiceImpl#buyerOf). */
+    @Column(name = "buyer_first_name")
+    private String buyerFirstName;
+
+    @Column(name = "buyer_last_name")
+    private String buyerLastName;
+
+    @Column(name = "buyer_email")
+    private String buyerEmail;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

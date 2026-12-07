@@ -362,6 +362,7 @@ public class PaymentServiceImpl implements PaymentService {
         int year = issuedAt.atZone(ZoneId.of("Europe/Vienna")).getYear();
         payment.setInvoiceIssuedAt(issuedAt);
         payment.setInvoiceNumber(String.format("RE-%d-%06d", year, payment.getId()));
+        snapshotBuyer(payment); // the invoice keeps the buyer as of today
     }
 
     /**
@@ -393,8 +394,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .filter(r -> r.getPaymentId().equals(paymentId) && r.getCreditNoteNumber() != null)
                 .orElseThrow(() -> new PaymentNotFoundException("Gutschrift nicht gefunden"));
 
-        UserDto buyer = userClient.getUserById(payment.getUserId(), bearerToken);
-        return invoicePdfService.generateCreditNote(payment, refund, buyer);
+        return invoicePdfService.generateCreditNote(payment, refund, buyerOf(payment));
     }
 
     @Override
@@ -407,8 +407,35 @@ public class PaymentServiceImpl implements PaymentService {
             throw new IllegalStateException("Für diese Zahlung liegt noch keine Rechnung vor");
         }
 
-        UserDto buyer = userClient.getUserById(payment.getUserId(), bearerToken);
-        return invoicePdfService.generate(payment, buyer);
+        return invoicePdfService.generate(payment, buyerOf(payment));
+    }
+
+    /**
+     * The buyer as saved with the invoice. Invoices issued before the snapshot existed (or while
+     * user-service was unreachable) get it now, once; without any data the PDF shows the customer
+     * number only.
+     */
+    private UserDto buyerOf(Payment payment) {
+        if (!hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
+            paymentRepository.save(payment);
+        }
+        return new UserDto(payment.getUserId(), payment.getBuyerEmail(), null, payment.getBuyerFirstName(), payment.getBuyerLastName());
+    }
+
+    private static boolean hasBuyerSnapshot(Payment payment) {
+        return payment.getBuyerEmail() != null || payment.getBuyerFirstName() != null || payment.getBuyerLastName() != null;
+    }
+
+    /** Saves the buyer's current name/email on the payment; false if they could not be read. */
+    private boolean snapshotBuyer(Payment payment) {
+        UserDto user = userClient.findUser(payment.getUserId());
+        if (user == null) {
+            return false;
+        }
+        payment.setBuyerFirstName(user.getFirstName());
+        payment.setBuyerLastName(user.getLastName());
+        payment.setBuyerEmail(user.getEmail());
+        return true;
     }
 
     /**

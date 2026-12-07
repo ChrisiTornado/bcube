@@ -41,9 +41,12 @@ class PaymentServiceImplFlowTest {
 
     private final PaymentRefundRepository refundRepository = mock(PaymentRefundRepository.class);
 
+    private final UserClient userClient = mock(UserClient.class);
+    private final InvoicePdfService invoicePdfService = mock(InvoicePdfService.class);
+
     private final PaymentServiceImpl service = new PaymentServiceImpl(
             paymentRepository, stripeService, bookingClient, notificationClient,
-            mock(UserClient.class), mock(InvoicePdfService.class), voucherService,
+            userClient, invoicePdfService, voucherService,
             redemptionRepository, objectMapper, refundRepository
     );
 
@@ -169,5 +172,36 @@ class PaymentServiceImplFlowTest {
 
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELLED);
         verify(voucherService).release(redemption);
+    }
+
+    @Test
+    void theInvoiceKeepsTheBuyerAsOfItsIssueEvenAfterTheAccountIsGone() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(paymentRepository.findById(10L)).thenReturn(Optional.of(payment));
+        when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster"));
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        webhook("payment_intent.succeeded");
+
+        when(userClient.findUser(2L)).thenReturn(null); // account deleted since
+        service.generateInvoicePdf(10L, OWNER, "jwt");
+
+        var buyer = org.mockito.ArgumentCaptor.forClass(com.bcube.paymentservice.client.UserDto.class);
+        verify(invoicePdfService).generate(eq(payment), buyer.capture());
+        assertThat(buyer.getValue().getFirstName()).isEqualTo("Max");
+        assertThat(buyer.getValue().getEmail()).isEqualTo("max@bcube.at");
+    }
+
+    @Test
+    void anOlderInvoiceWithoutBuyerGetsItOnceOnTheFirstDownload() {
+        Payment payment = payment(PaymentStatus.SUCCEEDED);
+        payment.setInvoiceNumber("RE-2026-000010");
+        when(paymentRepository.findById(10L)).thenReturn(Optional.of(payment));
+        when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster"));
+
+        service.generateInvoicePdf(10L, OWNER, "jwt");
+        service.generateInvoicePdf(10L, OWNER, "jwt");
+
+        assertThat(payment.getBuyerLastName()).isEqualTo("Muster");
+        verify(userClient, times(1)).findUser(2L);
     }
 }

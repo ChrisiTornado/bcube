@@ -160,6 +160,9 @@ describe('InterceptorService', () => {
     };
 
     beforeEach(() => {
+      // Without Web Locks: the lock is shared by every test in this browser, and one left waiting
+      // would block the next. (Tabs taking turns is the browser's job.)
+      spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
       localStorage.setItem('auth_user', JSON.stringify({ id: 1, role: 'USER' }));
       localStorage.setItem('auth_refresh', 'cookie');
     });

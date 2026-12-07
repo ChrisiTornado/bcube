@@ -5,16 +5,16 @@
 // API paths are relative/same-origin (e.g. '/api/auth'): proxy.conf.json (ng serve), nginx.conf
 // (docker) and the Kubernetes Ingress route each path straight to the service that owns it.
 export const environment = {
-  adminApiUrl: '',            // e.g. '/api/admin/users'
-  userApiUrl: '',             // e.g. '/api/users'
-  authUrl: '',                // e.g. '/api/auth'
-  oauthGoogleUrl: '',         // e.g. '/oauth2/authorization/google'
-  bookingApiUrl: '',          // e.g. '/api/bookings'
-  studioApiUrl: '',           // e.g. '/api/studios'
-  adminStudioApiUrl: '',      // e.g. '/api/admin/studios'
-  accessApiUrl: '',           // e.g. '/api/access'
-  paymentApiUrl: '',          // e.g. '/api/payments'
-  adminPaymentApiUrl: '',     // e.g. '/api/admin/payments'
+  adminApiUrl: '/api/admin/users',            // same everywhere (proxy / ingress)
+  userApiUrl: '/api/users',             // same everywhere (proxy / ingress)
+  authUrl: '/api/auth',                // same everywhere (proxy / ingress)
+  oauthGoogleUrl: '/oauth2/authorization/google',         // same everywhere (proxy / ingress)
+  bookingApiUrl: '/api/bookings',          // same everywhere (proxy / ingress)
+  studioApiUrl: '/api/studios',           // same everywhere (proxy / ingress)
+  adminStudioApiUrl: '/api/admin/studios',      // same everywhere (proxy / ingress)
+  accessApiUrl: '/api/access',           // same everywhere (proxy / ingress)
+  paymentApiUrl: '/api/payments',          // same everywhere (proxy / ingress)
+  adminPaymentApiUrl: '/api/admin/payments',     // same everywhere (proxy / ingress)
   stripePublishableKey: '',   // Stripe publishable key (pk_test_... / pk_live_...)
   mapboxToken: ''                   // Mapbox public access token (pk.ey...)
 };

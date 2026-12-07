@@ -1,0 +1,45 @@
+# Backend (all services, incl. Testcontainers tests against PostgreSQL) and web tests.
+# Runs on pull requests, and before every image build (Images calls it: no image without green
+# tests). The app has its own workflow (app.yml).
+name: Tests
+
+on:
+  pull_request:
+    paths: [bcube-services/**, bcube-web/**, .github/workflows/tests.yml]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bcube-services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - run: ./mvnw -B test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bcube-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: bcube-web/package-lock.json
+      - run: npm ci
+      # environment.ts is git-ignored: the example (no real keys) is enough for the tests.
+      - run: cp src/environments/environment.example.ts src/environments/environment.ts
+      - run: npx ng test --watch=false --browsers=ChromeHeadless

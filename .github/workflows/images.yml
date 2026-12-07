@@ -1,7 +1,8 @@
 # Builds the 6 container images and pushes them to GitHub Container Registry (ghcr.io), tagged
 # sha-<short commit> (what infra/k8s/deploy.sh deploys) and latest.
 #
-# Runs on every push to main, or by hand (Actions tab -> Images -> Run workflow).
+# Runs on every push to main, or by hand (Actions tab -> Images -> Run workflow). The backend
+# and web tests (tests.yml) run first; no image is pushed unless they pass.
 # The frontend needs two public keys as repository *variables* (Settings -> Secrets and
 # variables -> Actions -> Variables): MAPBOX_TOKEN and STRIPE_PUBLISHABLE_KEY.
 name: Images
@@ -9,7 +10,7 @@ name: Images
 on:
   push:
     branches: [main]
-    paths: [bcube-services/**, bcube-web/**, .github/workflows/images.yml]
+    paths: [bcube-services/**, bcube-web/**, .github/workflows/images.yml, .github/workflows/tests.yml]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,11 @@ permissions:
   packages: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

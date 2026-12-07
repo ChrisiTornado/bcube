@@ -305,7 +305,18 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
   - Every refund of an invoiced payment gets a credit note numbered `GS-{year}-{id}` (payment-service Flyway V3, `payment_refunds`). It refers to the invoice number and shows the refunded amount with net and VAT as negative values.
   - `PaymentResponse.creditNotes` lists them, and the PDF is at `GET /api/payments/{id}/credit-notes/{creditNoteId}`. App and web offer "Gutschrift € …" next to the invoice.
   - A payment refunded before its invoice was issued (a late payment) needs no credit note.
+- **Invoices don't change:** when an invoice number is assigned, the buyer's name and email are saved on the payment (payment-service Flyway V4, read via user-service's internal endpoint). Invoices and credit notes always use that copy, so a later name or email change doesn't alter them, and they can still be produced after the account was deleted (invoices are kept for 7 years). Invoices issued before this get the copy on their first download.
+- **CI:** `tests.yml` runs all backend tests (incl. Testcontainers) and the web tests on pull requests, and before every image build: `images.yml` only pushes images when they pass.
 - **Deactivated cube:** its existing bookings stay valid on purpose. Deactivating only stops new bookings; deleting the cube cancels and refunds.
+
+### Before launch
+
+- Set `NUKI_MOCK_ENABLED: "false"` in `infra/k8s/overlays/prod/config.yaml` (the base config has `true`). Until then no code reaches a lock, but customers see one.
+- Check that the production database has no two emails differing only in case (otherwise user-service's Flyway V4 stops the start).
+- After installing Traefik: check that bookings log real visitor IPs (PROXY protocol).
+- Restore a backup once into a test cluster (CloudNativePG recovery), so the procedure is known before it is needed.
+- Switch Stripe to live keys (secret, webhook secret, and the `STRIPE_PUBLISHABLE_KEY` repository variable).
+- Any new external script or API for the web must be added to the Content-Security-Policy in `bcube-web/nginx.conf`.
 
 ### Still open
 

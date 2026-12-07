@@ -149,7 +149,7 @@ services:
       SHOW_SQL: ${SHOW_SQL:-false}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
-      USER_SERVICE_BASE_URL: http://user-service:8081/api/users
+      USER_SERVICE_INTERNAL_URL: http://user-service:8081/internal/users
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/internal/bookings
       NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications
       JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
