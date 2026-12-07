@@ -1,0 +1,44 @@
+<div class="view-header">
+  <h1 class="m-0">Meldungen</h1>
+  <div class="incident-filters" role="group" aria-label="Status">
+    @for (filter of filters; track filter.label) {
+      <button pButton type="button" [class.p-button-outlined]="status !== filter.value" (click)="select(filter.value)"
+        [attr.aria-pressed]="status === filter.value">{{ filter.label }}</button>
+    }
+  </div>
+</div>
+
+@if (loading) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (loadError) {
+  <div class="empty-shell text-center my-6">
+    <p>Die Meldungen konnten nicht geladen werden.</p>
+    <button pButton type="button" (click)="loadPage(page)"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+  </div>
+} @else if (incidents.length === 0) {
+  <div class="empty-shell text-center my-6">
+    <h3 class="mb-3">Keine Meldungen.</h3>
+  </div>
+} @else {
+  <div class="incident-list">
+    @for (incident of incidents; track incident.id) {
+      <a class="incident-card" [routerLink]="['/admin-dashboard/incidents', incident.id]">
+        <div class="incident-card-head">
+          <strong>{{ incident.studioName }}</strong>
+          <span class="incident-status" [class]="'incident-status incident-status-' + incident.status.toLowerCase()">
+            {{ labels[incident.status] }}
+          </span>
+        </div>
+        <small class="incident-meta">
+          {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr ·
+          {{ incident.phase === 'CHECK_OUT' ? 'Beim Auschecken' : 'Beim Einchecken' }}
+        </small>
+        <p class="incident-description">{{ incident.description }}</p>
+        <small class="incident-meta">
+          {{ incident.customerName }} · {{ incident.imageCount === 1 ? '1 Foto' : incident.imageCount + ' Fotos' }}
+        </small>
+      </a>
+    }
+  </div>
+  <app-pager [page]="page" [totalPages]="totalPages" (pageChange)="loadPage($event)" />
+}

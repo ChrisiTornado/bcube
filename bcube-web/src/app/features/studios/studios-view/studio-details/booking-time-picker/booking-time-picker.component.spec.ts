@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideTestRules } from '@core/services/rules.service.testing';
+import { provideTestRules, TEST_BOOKING_RULES } from '@core/services/rules.service.testing';
 import { Booking } from '@models/booking.model';
 import { BookingStatus } from '@models/booking-status.model';
 import { BookingTimePickerComponent } from './booking-time-picker.component';
@@ -243,7 +243,7 @@ describe('BookingTimePickerComponent', () => {
     it('rounds to the configured slot grid and preselects the configured range', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideTestRules({ slotMinutes: 30, defaultStart: '10:00', defaultEnd: '11:30', bookingHorizonMonths: 6, fullRefundHoursBefore: 48, lateRefundPercent: 25 })]
+        providers: [provideTestRules({ ...TEST_BOOKING_RULES, slotMinutes: 30, defaultStart: '10:00', defaultEnd: '11:30', bookingHorizonMonths: 6, fullRefundHoursBefore: 48, lateRefundPercent: 25 })]
       });
       const picker = TestBed.runInInjectionContext(() => new BookingTimePickerComponent());
 

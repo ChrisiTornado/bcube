@@ -1,3 +1,4 @@
+import { ConditionReport } from '@models/requests/booking/condition-report';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '@environments/environment';
@@ -204,6 +205,16 @@ export class BookingService extends CollectionStore<Booking> {
   create(payload: CreateBookingRequest): Observable<ApiResponse<BookingDetailsResponse>> {
     return this.http.post<ApiResponse<BookingDetailsResponse>>(
       environment.bookingApiUrl, payload);
+  }
+
+  /** Check-in with a condition report; the response carries the access code. */
+  checkIn(id: number, report: ConditionReport): Observable<ApiResponse<BookingDetailsResponse>> {
+    return this.http.post<ApiResponse<BookingDetailsResponse>>(`${environment.bookingApiUrl}/${id}/check-in`, report);
+  }
+
+  /** Check-out with a condition report; the booking is DONE afterwards. */
+  checkOut(id: number, report: ConditionReport): Observable<ApiResponse<BookingDetailsResponse>> {
+    return this.http.post<ApiResponse<BookingDetailsResponse>>(`${environment.bookingApiUrl}/${id}/check-out`, report);
   }
 
   storno(id: number): Observable<ApiResponse<number>> {

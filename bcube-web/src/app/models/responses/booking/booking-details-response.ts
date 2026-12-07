@@ -15,4 +15,9 @@ export interface BookingDetailsResponse {
     accessCode: string | null;
     clientSecret: string | null;
     amountDueCents: number | null;
+    /** Set once the customer checked in (the access code is only sent to customers afterwards). */
+    checkedInAt: string | null;
+    checkedOutAt: string | null;
+    /** From when the customer can check in (booking-service's rules). */
+    checkInOpensAt: string | null;
 }

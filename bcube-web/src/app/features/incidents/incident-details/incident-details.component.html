@@ -1,0 +1,85 @@
+<div class="top-actions"><app-back-button (back)="goBack()" /></div>
+
+@if (loading) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (loadError) {
+  <div class="empty-shell text-center my-6">
+    <p>Die Meldung konnte nicht geladen werden.</p>
+    <button pButton type="button" (click)="load()"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+  </div>
+} @else if (incident) {
+  <header class="incident-header">
+    <span class="incident-eyebrow">Meldung #{{ incident.id }}</span>
+    <h1>{{ incident.studioName }}</h1>
+    <span [class]="'incident-status incident-status-' + incident.status.toLowerCase()">{{ labels[incident.status] }}</span>
+    <small class="incident-meta">
+      {{ incident.phase === 'CHECK_OUT' ? 'Beim Auschecken' : 'Beim Einchecken' }} gemeldet am
+      {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr
+    </small>
+  </header>
+
+  <div class="incident-grid">
+    <section class="detail-card">
+      <h2>Problem</h2>
+      <p class="incident-description">{{ incident.description }}</p>
+      @if (incident.images?.length) {
+        <div class="incident-photos">
+          @for (image of incident.images; track $index) {
+            <button type="button" class="incident-photo" (click)="overlayImage = image" [attr.aria-label]="'Foto ' + ($index + 1) + ' vergrößern'">
+              <img [src]="image" [alt]="'Foto ' + ($index + 1)">
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="detail-card">
+      <h2>Gemeldet von</h2>
+      <p class="incident-line">{{ incident.customerName }}</p>
+      @if (incident.customerEmail) { <p class="incident-line">{{ incident.customerEmail }}</p> }
+      @if (incident.customerPhone) { <p class="incident-line">{{ incident.customerPhone }}</p> }
+      @if (incident.bookingStart) {
+        <p class="incident-line">
+          Buchung #{{ incident.bookingId }}, {{ incident.bookingStart | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} –
+          {{ incident.bookingEnd | date: 'HH:mm' }} Uhr
+        </p>
+      }
+      <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', incident.bookingId]">Buchung öffnen</a>
+
+      <h2 class="incident-subhead">Vorherige Buchung im Cube</h2>
+      @if (incident.previousBooking; as previous) {
+        <p class="incident-line">{{ previous.customerName }}@if (previous.customerEmail) { · {{ previous.customerEmail }} }</p>
+        <p class="incident-line">
+          Buchung #{{ previous.bookingId }}, {{ previous.start | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} –
+          {{ previous.end | date: 'HH:mm' }} Uhr
+        </p>
+        <p class="incident-meta">
+          {{ previous.checkedOutAt ? 'Ausgecheckt um ' + (previous.checkedOutAt | date: 'HH:mm') + ' Uhr' : 'Nicht ausgecheckt' }}
+        </p>
+        <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', previous.bookingId]">Buchung öffnen</a>
+      } @else {
+        <p class="incident-meta">Keine vorherige Buchung.</p>
+      }
+    </section>
+
+    <section class="detail-card">
+      <h2>Bearbeitung</h2>
+      <div class="incident-status-choice" role="radiogroup" aria-label="Status">
+        @for (option of statuses; track option) {
+          <button pButton type="button" role="radio" [attr.aria-checked]="status === option"
+            [class.p-button-outlined]="status !== option" (click)="status = option" [disabled]="saving">{{ labels[option] }}</button>
+        }
+      </div>
+      <label class="incident-label" for="incident-note">Notiz (intern)</label>
+      <textarea id="incident-note" class="incident-textarea" rows="4" maxlength="2000" [(ngModel)]="note"></textarea>
+      <button pButton type="button" (click)="save()" [loading]="saving" [disabled]="saving">Speichern</button>
+    </section>
+  </div>
+
+  @if (overlayImage) {
+    <div class="overlay" (click)="overlayImage = null">
+      <img [src]="overlayImage" alt="Foto groß" class="overlay-img" (click)="$event.stopPropagation()">
+      <button class="close-btn" (click)="overlayImage = null" aria-label="Schließen">✖</button>
+    </div>
+  }
+}

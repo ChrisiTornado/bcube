@@ -1,0 +1,16 @@
+:host { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.incident-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.incident-list { display: grid; gap: 0.75rem; }
+.incident-card {
+  display: block; padding: 1rem 1.25rem; border-radius: 12px; background: #fff; color: inherit;
+  text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.incident-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.incident-card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.incident-meta { color: #6b7280; }
+.incident-description { margin: 0.5rem 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.incident-status { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.incident-status-open { background: #fee2e2; color: #991b1b; }
+.incident-status-in_progress { background: #ffedd5; color: #9a3412; }
+.incident-status-resolved { background: #dcfce7; color: #166534; }

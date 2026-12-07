@@ -82,6 +82,18 @@
               <dt>Land</dt>
               <dd>{{ booking.studio?.country ?? '–' }}</dd>
             </div>
+            @if (booking.checkedInAt) {
+              <div class="detail-row">
+                <dt>Eingecheckt</dt>
+                <dd>{{ booking.checkedInAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr</dd>
+              </div>
+            }
+            @if (booking.checkedOutAt) {
+              <div class="detail-row">
+                <dt>Ausgecheckt</dt>
+                <dd>{{ booking.checkedOutAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr</dd>
+              </div>
+            }
             <div class="detail-row detail-row-price">
               <dt>Preis</dt>
               <dd class="detail-price">{{ formatPrice() }}</dd>
@@ -93,6 +105,29 @@
               <span class="access-code-label"><i class="pi pi-lock-open"></i> Zutrittscode</span>
               <span class="access-code-value">{{ booking.accessCode }}</span>
             </div>
+          }
+
+          @switch (visit) {
+            @case ('upcoming') {
+              <div class="visit-block">
+                <strong><i class="pi pi-clock"></i> Einchecken ab {{ checkInOpens | date: 'HH:mm' }} Uhr</strong>
+                <p>Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.</p>
+              </div>
+            }
+            @case ('checkIn') {
+              <div class="visit-block">
+                <strong><i class="pi pi-sign-in"></i> Einchecken</strong>
+                <p>Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.</p>
+                <button pButton type="button" (click)="openReport(false)"><i class="pi pi-sign-in"></i> Einchecken</button>
+              </div>
+            }
+            @case ('inSession') {
+              <div class="visit-block">
+                <strong><i class="pi pi-sign-out"></i> Auschecken</strong>
+                <p>Eingecheckt um {{ booking.checkedInAt | date: 'HH:mm' }} Uhr. Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.</p>
+                <button pButton type="button" class="p-button-outlined" (click)="openReport(true)"><i class="pi pi-sign-out"></i> Auschecken</button>
+              </div>
+            }
           }
         </section>
 
@@ -121,12 +156,12 @@
         }
       </div>
 
-      @if (booking.status !== bookingStatus.CANCELLED || canRefund) {
+      @if (canStorno || canRefund) {
         <div class="storno-actions">
           @if (canRefund) {
             <app-refund-payment [payment]="payment!" (refunded)="payment = $event" />
           }
-          @if (booking.status !== bookingStatus.CANCELLED) {
+          @if (canStorno) {
           <button pButton type="button" [loading]="loading" [disabled]="loading" (click)="triggerStorno()" severity="danger">Stornieren</button>
           }
         </div>
@@ -134,3 +169,6 @@
     </div>
   }
 }
+
+<app-condition-report-dialog [(visible)]="reportVisible" [checkOut]="reportCheckOut" [maxImages]="maxReportImages"
+  [saving]="reportSaving" (submitted)="sendReport($event)" />

@@ -92,6 +92,15 @@ export const routes: Routes = [
             {
                 path: 'vouchers',
                 loadComponent: () => import('@features/vouchers/vouchers-view/vouchers-view.component').then(m => m.VouchersViewComponent)
+            },
+            {
+                // Problems reported at check-in/out; the admin mail links to the details.
+                path: 'incidents',
+                loadComponent: () => import('@features/incidents/incidents-view/incidents-view.component').then(m => m.IncidentsViewComponent)
+            },
+            {
+                path: 'incidents/:id',
+                loadComponent: () => import('@features/incidents/incident-details/incident-details.component').then(m => m.IncidentDetailsComponent)
             }
         ]
     },

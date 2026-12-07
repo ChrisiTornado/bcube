@@ -8,7 +8,12 @@ export const TEST_BOOKING_RULES: BookingRules = {
   defaultEnd: '15:00',
   bookingHorizonMonths: 12,
   fullRefundHoursBefore: 24,
-  lateRefundPercent: 50
+  lateRefundPercent: 50,
+  checkInOpensMinutesBefore: 15,
+  checkOutGraceMinutes: 60,
+  incidentMaxImages: 3,
+  reminderMinutesBeforeStart: 60,
+  reminderMinutesBeforeEnd: [30, 15, 5]
 };
 
 export const TEST_STUDIO_RULES: StudioRules = { imageCount: 5 };

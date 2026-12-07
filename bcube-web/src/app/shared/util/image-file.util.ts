@@ -44,3 +44,25 @@ export function pickedImagesToByteArrays(images: PickedImage[]): Promise<number[
     images.map(image => (image.file ? readFileAsByteArray(image.file) : Promise.resolve(dataUrlToByteArray(image.preview))))
   );
 }
+
+/**
+ * A photo as a JPEG data URL, scaled to at most [maxSize] px on its long side (like the app's
+ * picker), so a phone photo uploads in a few hundred kB. Falls back to the file as it is when the
+ * browser cannot decode it.
+ */
+export async function scaleImageToJpeg(file: File, maxSize = 1600, quality = 0.85): Promise<string> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('no 2d context');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL('image/jpeg', quality);
+  } catch {
+    return readFileAsDataUrl(file);
+  }
+}

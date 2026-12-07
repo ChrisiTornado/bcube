@@ -20,6 +20,10 @@ import { finalize } from 'rxjs';
 import { RefundPaymentComponent, refundableCents } from '@features/payments/refund-payment/refund-payment.component';
 
 import { BackButtonComponent } from '@shared/ui/back-button/back-button.component';
+import { RulesService } from '@core/services/rules.service';
+import { ConditionReport } from '@models/requests/booking/condition-report';
+import { ConditionReportDialogComponent } from '@features/bookings/condition-report/condition-report-dialog.component';
+import { VisitStage, checkInOpensAt, visitStage } from '@shared/util/booking-visit.util';
 @Component({
     selector: 'app-booking-details',
     imports: [BackButtonComponent, 
@@ -27,7 +31,8 @@ import { BackButtonComponent } from '@shared/ui/back-button/back-button.componen
         FormsModule,
         ButtonModule,
         LoadingSpinnerComponent,
-        RefundPaymentComponent
+        RefundPaymentComponent,
+        ConditionReportDialogComponent
     ],
     templateUrl: './booking-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -48,6 +53,60 @@ export class BookingDetailsComponent implements OnInit {
 
   payment: PaymentResponse | null = null;
   downloadingInvoice = false;
+
+  /** Check-in / check-out report dialog (customers). */
+  reportVisible = false;
+  reportCheckOut = false;
+  reportSaving = false;
+
+  /** The customer's check-in step (same rules as the app); 'none' for admins or without rules. */
+  get visit(): VisitStage {
+    const rules = this.rulesService.booking;
+    if (!this.isUser || !this.booking || !rules) return 'none';
+    return visitStage(this.booking, rules, new Date());
+  }
+
+  get checkInOpens(): Date | null {
+    const rules = this.rulesService.booking;
+    return this.booking && rules ? checkInOpensAt(this.booking, rules) : null;
+  }
+
+  get maxReportImages(): number {
+    return this.rulesService.booking?.incidentMaxImages ?? 0;
+  }
+
+  /** No storno once checked in (the customer has the code; the backend refuses too). */
+  get canStorno(): boolean {
+    return !!this.booking && this.booking.status !== BookingStatus.CANCELLED && !this.booking.checkedInAt;
+  }
+
+  openReport(checkOut: boolean): void {
+    this.reportCheckOut = checkOut;
+    this.reportVisible = true;
+  }
+
+  sendReport(report: ConditionReport): void {
+    if (!this.booking || this.reportSaving) return;
+    const call = this.reportCheckOut
+      ? this.bookingService.checkOut(this.booking.id, report)
+      : this.bookingService.checkIn(this.booking.id, report);
+    this.reportSaving = true;
+    call.pipe(finalize(() => (this.reportSaving = false))).subscribe({
+      next: res => {
+        this.booking = res.data;
+        this.reportVisible = false;
+        this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: res.message });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.messageService.add({
+          key: 'main',
+          severity: 'error',
+          summary: 'Fehler',
+          detail: extractErrorMessage(err, this.reportCheckOut ? 'Auschecken fehlgeschlagen.' : 'Einchecken fehlgeschlagen.')
+        });
+      }
+    });
+  }
 
   /** Admins can refund part of a paid booking without cancelling it (as in the app). */
   get canRefund(): boolean {
@@ -75,7 +134,8 @@ export class BookingDetailsComponent implements OnInit {
     private authService: AuthService,
     private bookingService: BookingService,
     private paymentService: PaymentService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private rulesService: RulesService
   ) { }
 
   ngOnInit(): void {

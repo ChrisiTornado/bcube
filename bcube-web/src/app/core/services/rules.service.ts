@@ -16,6 +16,15 @@ export interface BookingRules {
   /** A storno at least this many hours before the start is refunded in full, a later one with lateRefundPercent. */
   fullRefundHoursBefore: number;
   lateRefundPercent: number;
+  /** Check-in opens this many minutes before the start (and closes at the end). */
+  checkInOpensMinutesBefore: number;
+  /** Check-out is possible until this many minutes after the end. */
+  checkOutGraceMinutes: number;
+  /** At most this many photos per problem report. */
+  incidentMaxImages: number;
+  /** App reminders (the web shows them as a hint only). */
+  reminderMinutesBeforeStart: number;
+  reminderMinutesBeforeEnd: number[];
 }
 
 /** studio-service's studio rules (GET /api/studios/rules, `bcube.studio.rules.*`). */

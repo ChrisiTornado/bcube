@@ -1,0 +1,53 @@
+<p-dialog [header]="title" [visible]="visible" (visibleChange)="visibleChange.emit($event)" (onHide)="reset()"
+  [modal]="true" [style]="{ width: '34rem' }" [breakpoints]="{ '640px': '95vw' }" [draggable]="false">
+  <p class="report-question">Ist im Cube alles in Ordnung?</p>
+
+  <div class="report-choices" role="radiogroup" aria-label="Zustand des Cubes">
+    <button type="button" role="radio" class="report-choice" [class.selected]="problem === false"
+      [attr.aria-checked]="problem === false" (click)="choose(false)">
+      <i class="pi pi-check-circle"></i>
+      <span><strong>Alles in Ordnung</strong><small>Sauber, nichts kaputt, alles da.</small></span>
+    </button>
+    <button type="button" role="radio" class="report-choice" [class.selected]="problem === true"
+      [attr.aria-checked]="problem === true" (click)="choose(true)">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span><strong>Problem melden</strong><small>Etwas ist kaputt, schmutzig oder fehlt.</small></span>
+    </button>
+  </div>
+  @if (showChoiceError) {
+    <small class="report-error">Bitte wähle aus, ob alles in Ordnung ist.</small>
+  }
+
+  @if (problem) {
+    <label class="report-label" for="report-description">Was ist los?</label>
+    <textarea id="report-description" class="report-textarea" rows="4" maxlength="2000" [(ngModel)]="description"
+      placeholder="z. B. Die Lampe über dem Spiegel geht nicht."></textarea>
+    @if (showDescriptionError) {
+      <small class="report-error">Bitte beschreibe das Problem.</small>
+    }
+
+    <span class="report-label">Fotos ({{ photos.length }} von {{ maxImages }})</span>
+    <small class="report-hint">Fotos helfen uns, das Problem schnell zu beheben.</small>
+    <div class="report-photos">
+      @for (photo of photos; track $index) {
+        <div class="report-photo">
+          <img [src]="photo" [alt]="'Foto ' + ($index + 1)">
+          <button type="button" class="report-photo-remove" [attr.aria-label]="'Foto ' + ($index + 1) + ' entfernen'"
+            (click)="removePhoto($index)"><i class="pi pi-times"></i></button>
+        </div>
+      }
+      @if (photos.length < maxImages) {
+        <label class="report-photo-add" [class.busy]="addingPhotos">
+          <i class="pi" [class.pi-camera]="!addingPhotos" [class.pi-spin]="addingPhotos" [class.pi-spinner]="addingPhotos"></i>
+          <span class="sr-only">Foto hinzufügen</span>
+          <input type="file" accept="image/*" multiple (change)="addPhotos($event)" [disabled]="addingPhotos">
+        </label>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <button pButton type="button" class="p-button-text" (click)="close()" [disabled]="saving">Abbrechen</button>
+    <button pButton type="button" (click)="submit()" [loading]="saving" [disabled]="saving || addingPhotos">{{ title }}</button>
+  </ng-template>
+</p-dialog>

@@ -10,6 +10,7 @@ import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { filter } from 'rxjs/operators';
+import { IncidentService } from '@features/incidents/incident.service';
 
 @Component({
     selector: 'app-admin-shell',
@@ -20,13 +21,16 @@ import { filter } from 'rxjs/operators';
 })
 export class AdminShellComponent implements OnInit {
   items: MegaMenuItem[] = [];
+  /** Open + in-progress incidents, shown next to "Meldungen"; refreshed on every navigation. */
+  unresolvedIncidents = 0;
 
   constructor(
     private router: Router,
     private messageService: MessageService,
     private authService: AuthService,
     private confirmationService: ConfirmationService,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private incidentService: IncidentService
   ) {}
 
   ngOnInit(): void {
@@ -45,6 +49,7 @@ export class AdminShellComponent implements OnInit {
     }
 
     this.buildMenu();
+    this.loadIncidentCount();
 
     // Rebuild on every navigation so the active-menu highlight (isRouteActive) tracks the current route.
     this.router.events
@@ -54,6 +59,20 @@ export class AdminShellComponent implements OnInit {
       )
       .subscribe(() => {
         this.buildMenu();
+        this.loadIncidentCount();
+      });
+  }
+
+  private loadIncidentCount(): void {
+    this.incidentService.unresolvedCount()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: count => {
+          if (count === this.unresolvedIncidents) return;
+          this.unresolvedIncidents = count;
+          this.buildMenu();
+        },
+        error: () => {}
       });
   }
 
@@ -93,6 +112,12 @@ export class AdminShellComponent implements OnInit {
         icon: 'pi pi-fw pi-ticket',
         routerLink: 'vouchers',
         styleClass: this.isRouteActive(['vouchers']) ? 'p-menuitem-link-active' : ''
+      },
+      {
+        label: this.unresolvedIncidents > 0 ? `Meldungen (${this.unresolvedIncidents})` : 'Meldungen',
+        icon: 'pi pi-fw pi-exclamation-triangle',
+        routerLink: 'incidents',
+        styleClass: this.isRouteActive(['incidents']) ? 'p-menuitem-link-active' : ''
       },
       {
         label: 'Profil',

@@ -1,0 +1,24 @@
+.top-actions { margin-bottom: 1rem; }
+.incident-header { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; margin-bottom: 1.5rem; }
+.incident-header h1 { margin: 0; }
+.incident-eyebrow { color: #6b7280; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.incident-meta { color: #6b7280; }
+.incident-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.detail-card { padding: 1.25rem; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.detail-card h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.incident-subhead { margin-top: 1.5rem !important; }
+.incident-description { white-space: pre-wrap; }
+.incident-line { margin: 0 0 0.35rem; }
+.incident-photos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.incident-photo { padding: 0; border: none; background: none; cursor: zoom-in; }
+.incident-photo img { width: 8rem; height: 8rem; object-fit: cover; border-radius: 10px; }
+.incident-status { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.incident-status-open { background: #fee2e2; color: #991b1b; }
+.incident-status-in_progress { background: #ffedd5; color: #9a3412; }
+.incident-status-resolved { background: #dcfce7; color: #166534; }
+.incident-status-choice { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.incident-label { display: block; margin: 1rem 0 0.4rem; font-weight: 600; }
+.incident-textarea { width: 100%; margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; resize: vertical; }
+.overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.85); }
+.overlay-img { max-width: 92vw; max-height: 90vh; border-radius: 8px; }
+.close-btn { position: absolute; top: 1rem; right: 1rem; border: none; background: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
