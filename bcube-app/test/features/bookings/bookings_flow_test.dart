@@ -52,6 +52,7 @@ void main() {
     FakePaymentRepository? payments,
     FakeInvoiceSharer? sharer,
     DateTime? at,
+    FakePhotoPicker? photos,
   }) async {
     final users = MockUserRepository();
     when(() => users.getUser(1, token: 't')).thenAnswer((_) async => testUser);
@@ -65,6 +66,7 @@ void main() {
         payments: payments,
         invoiceSharer: sharer,
         now: at ?? now,
+        photos: photos,
       ),
     );
     await tester.tap(find.text('Buchungen').last);
@@ -112,6 +114,7 @@ void main() {
 
     expect(find.text('Buchung #77'), findsOneWidget);
     expect(find.text('482913'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Am Hbf 1, 1100 Wien'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('Am Hbf 1, 1100 Wien'), findsOneWidget);
     expect(find.text(formatEuro(4500)), findsOneWidget);
     expect(find.text('Bezahlt'), findsOneWidget);
@@ -246,5 +249,106 @@ void main() {
   testWidgets('a single cube: no filter shown', (tester) async {
     await openBookings(tester, bookings: FakeBookingRepository(existing: [_upcoming]));
     expect(find.byType(ChoiceChip), findsNothing);
+  });
+
+  group('check-in and check-out', () {
+    /// The report screen's button (below the fold of its list; the screen title has the same text).
+    Future<void> submitOn(WidgetTester tester, String label) async {
+      final button = find.descendant(of: find.byType(ListView), matching: find.text(label));
+      await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).last);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    // 10.12., 12:00–15:00; the check-in opens at 11:45.
+    late final noCode = _booking(77, CalendarDate(2026, 12, 10), BookingStatus.confirmed);
+
+    testWidgets('before the window: when it opens, no code yet', (tester) async {
+      await openBookings(
+        tester,
+        bookings: FakeBookingRepository(existing: [noCode]),
+        at: CalendarDate(2026, 12, 10).atMinutes(11 * 60),
+      );
+      await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
+
+      expect(find.text('Einchecken ab 11:45 Uhr'), findsOneWidget);
+      expect(find.textContaining('Der Zutrittscode erscheint'), findsOneWidget);
+      expect(find.bySemanticsLabel('Einchecken'), findsNothing);
+    });
+
+    testWidgets('reporting a problem checks in and shows the code; no storno afterwards', (tester) async {
+      final bookings = FakeBookingRepository(existing: [noCode]);
+      final picker = FakePhotoPicker();
+      await openBookings(
+        tester,
+        bookings: bookings,
+        at: CalendarDate(2026, 12, 10).atMinutes(11 * 60 + 50),
+        photos: picker,
+      );
+      await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
+
+      await tester.scrollUntilVisible(
+        find.bySemanticsLabel('Einchecken'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tapButton(tester, 'Einchecken');
+      expect(find.text('Ist im Cube alles in Ordnung?'), findsOneWidget);
+
+      // Neither answer chosen: asked to choose, nothing sent.
+      await tapButton(tester, 'Einchecken');
+      expect(find.text('Bitte wähle aus, ob alles in Ordnung ist.'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Problem melden')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Foto hinzufügen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Foto aufnehmen'));
+      await tester.pumpAndSettle();
+      expect(find.text('FOTOS (1 VON 3)'), findsOneWidget);
+
+      await submitOn(tester, 'Einchecken');
+      debugPrint(
+        'SEM: ${find.bySemanticsLabel('Einchecken').evaluate().length} TEXTS: ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join(' | ')}',
+      );
+      expect(find.text('Bitte beschreibe das Problem.'), findsOneWidget);
+      expect(bookings.visits, isEmpty);
+
+      await tester.enterText(find.byType(TextFormField), 'Lampe kaputt');
+      await submitOn(tester, 'Einchecken');
+
+      final visit = bookings.visits.single;
+      expect(
+        (visit.id, visit.checkOut, visit.report.issue, visit.report.description),
+        (77, false, true, 'Lampe kaputt'),
+      );
+      expect(visit.report.images, hasLength(1));
+      expect(find.text('482913'), findsOneWidget, reason: 'back on the details, now with the code');
+      expect(find.bySemanticsLabel('Auschecken'), findsOneWidget);
+      expect(find.bySemanticsLabel('Buchung stornieren'), findsNothing);
+    });
+
+    testWidgets('check-out with everything fine', (tester) async {
+      final checkedIn = noCode.copyWith(checkedInAt: noCode.start, accessCode: '482913');
+      final bookings = FakeBookingRepository(existing: [checkedIn]);
+      await openBookings(tester, bookings: bookings, at: CalendarDate(2026, 12, 10).atMinutes(14 * 60));
+      await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
+
+      await tester.scrollUntilVisible(
+        find.bySemanticsLabel('Auschecken'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tapButton(tester, 'Auschecken');
+      await tester.tap(find.bySemanticsLabel(RegExp('^Alles in Ordnung')));
+      await tester.pumpAndSettle();
+      await tapButton(tester, 'Auschecken');
+
+      expect(bookings.visits.single.checkOut, isTrue);
+      expect(bookings.visits.single.report.issue, isFalse);
+      expect(find.text('Ausgecheckt. Viel Spaß im Cube!'), findsOneWidget);
+      expect(find.bySemanticsLabel('Auschecken'), findsNothing);
+    });
   });
 }

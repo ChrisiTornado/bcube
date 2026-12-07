@@ -2340,6 +2340,180 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bitte wähle aus, ob alles in Ordnung ist.'**
   String get visitChooseCondition;
+
+  /// No description provided for @settingsIncidents.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldungen'**
+  String get settingsIncidents;
+
+  /// No description provided for @settingsIncidentsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Probleme, die Kund:innen beim Ein- und Auschecken melden'**
+  String get settingsIncidentsHint;
+
+  /// No description provided for @settingsIncidentsOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine offenen Meldungen} =1{1 offene Meldung} other{{count} offene Meldungen}}'**
+  String settingsIncidentsOpen(int count);
+
+  /// No description provided for @incidentsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldungen werden geladen …'**
+  String get incidentsLoading;
+
+  /// No description provided for @incidentsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Meldungen.'**
+  String get incidentsEmpty;
+
+  /// No description provided for @incidentsFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get incidentsFilterAll;
+
+  /// No description provided for @incidentStatusOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get incidentStatusOpen;
+
+  /// No description provided for @incidentStatusInProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'In Bearbeitung'**
+  String get incidentStatusInProgress;
+
+  /// No description provided for @incidentStatusResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get incidentStatusResolved;
+
+  /// No description provided for @incidentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldung #{id}'**
+  String incidentTitle(int id);
+
+  /// No description provided for @incidentAtCheckIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Einchecken'**
+  String get incidentAtCheckIn;
+
+  /// No description provided for @incidentAtCheckOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Auschecken'**
+  String get incidentAtCheckOut;
+
+  /// No description provided for @incidentPhotoCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Fotos} =1{1 Foto} other{{count} Fotos}}'**
+  String incidentPhotoCount(int count);
+
+  /// No description provided for @incidentPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto {index}'**
+  String incidentPhoto(int index);
+
+  /// No description provided for @incidentReportedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeldet am'**
+  String get incidentReportedAt;
+
+  /// No description provided for @incidentResolvedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt am'**
+  String get incidentResolvedAt;
+
+  /// No description provided for @incidentCustomer.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeldet von'**
+  String get incidentCustomer;
+
+  /// No description provided for @incidentBooking.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung'**
+  String get incidentBooking;
+
+  /// No description provided for @incidentPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorherige Buchung im Cube'**
+  String get incidentPrevious;
+
+  /// No description provided for @incidentPreviousHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer den Cube zuletzt benutzt hat.'**
+  String get incidentPreviousHint;
+
+  /// No description provided for @incidentPreviousNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine vorherige Buchung.'**
+  String get incidentPreviousNone;
+
+  /// No description provided for @incidentPreviousCheckedOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgecheckt um {time} Uhr'**
+  String incidentPreviousCheckedOut(String time);
+
+  /// No description provided for @incidentPreviousNotCheckedOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht ausgecheckt'**
+  String get incidentPreviousNotCheckedOut;
+
+  /// No description provided for @incidentHandling.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeitung'**
+  String get incidentHandling;
+
+  /// No description provided for @incidentStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Status'**
+  String get incidentStatus;
+
+  /// No description provided for @incidentNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (intern)'**
+  String get incidentNote;
+
+  /// No description provided for @incidentSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get incidentSave;
+
+  /// No description provided for @incidentSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldung gespeichert'**
+  String get incidentSaved;
+
+  /// No description provided for @incidentOpenBooking.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung öffnen'**
+  String get incidentOpenBooking;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

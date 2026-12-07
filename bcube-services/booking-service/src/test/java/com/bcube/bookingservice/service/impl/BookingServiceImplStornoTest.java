@@ -104,4 +104,14 @@ class BookingServiceImplStornoTest {
 
         verify(bookingRepository).save(argThat(b -> b.getStatus() == BookingStatus.CANCELLED));
     }
+
+    @Test
+    void aCheckedInBookingCannotBeCancelled() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(10 * 60));
+        booking.setCheckedInAt(Instant.now());
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bookingService.stornoBooking(1L, "127.0.0.1", "t", OWNER))
+                .hasMessage("Nach dem Einchecken kann die Buchung nicht mehr storniert werden");
+        verify(paymentClient, never()).refund(anyLong(), anyInt());
+    }
 }

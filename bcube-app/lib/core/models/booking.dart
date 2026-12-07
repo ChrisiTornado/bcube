@@ -137,22 +137,23 @@ class Booking with BookingTimeRange {
 
   Booking withStatus(BookingStatus status) => copyWith(status: status);
 
-  Booking copyWith({BookingStatus? status, String? accessCode, DateTime? checkedInAt, DateTime? checkedOutAt}) => Booking(
-    id: id,
-    studio: studio,
-    user: user,
-    date: date,
-    start: start,
-    end: end,
-    status: status ?? this.status,
-    accessCode: accessCode ?? this.accessCode,
-    clientSecret: clientSecret,
-    amountDueCents: amountDueCents,
-    createdAt: createdAt,
-    checkedInAt: checkedInAt ?? this.checkedInAt,
-    checkedOutAt: checkedOutAt ?? this.checkedOutAt,
-    checkInOpensAt: checkInOpensAt,
-  );
+  Booking copyWith({BookingStatus? status, String? accessCode, DateTime? checkedInAt, DateTime? checkedOutAt}) =>
+      Booking(
+        id: id,
+        studio: studio,
+        user: user,
+        date: date,
+        start: start,
+        end: end,
+        status: status ?? this.status,
+        accessCode: accessCode ?? this.accessCode,
+        clientSecret: clientSecret,
+        amountDueCents: amountDueCents,
+        createdAt: createdAt,
+        checkedInAt: checkedInAt ?? this.checkedInAt,
+        checkedOutAt: checkedOutAt ?? this.checkedOutAt,
+        checkInOpensAt: checkInOpensAt,
+      );
 }
 
 CalendarDate parseLocalDate(Object? value) {

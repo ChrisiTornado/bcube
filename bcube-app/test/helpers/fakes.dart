@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:app/core/rules/rules.dart';
 import 'package:app/core/admin/admin_studio_repository.dart';
 import 'package:app/core/admin/admin_user_repository.dart';
+import 'package:app/core/admin/admin_incident_repository.dart';
 import 'package:app/core/admin/admin_voucher_repository.dart';
 import 'package:app/features/admin/studios/application/studio_image_picker.dart';
 import 'package:app/core/bookings/booking_repository.dart';
@@ -13,7 +14,9 @@ import 'package:app/core/payments/payment_sheet.dart';
 import 'package:app/features/map/application/map_providers.dart';
 import 'package:app/features/payments/application/invoice_sharer.dart';
 import 'package:app/features/studios/application/checkout_controller.dart';
+import 'package:app/core/media/photo_picker.dart';
 import 'package:app/core/models/booking.dart';
+import 'package:app/core/models/incident.dart';
 import 'package:app/core/models/studio.dart';
 import 'package:app/core/network/api_envelope.dart';
 import 'package:app/core/studios/studio_repository.dart';
@@ -84,8 +87,10 @@ Future<List<Override>> testOverrides({
   FakePaymentRepository? payments,
   FakePaymentSheet? paymentSheet,
   FakeInvoiceSharer? invoiceSharer,
+  PhotoPicker? photos,
   FakeAdminUserRepository? adminUsers,
   FakeAdminVoucherRepository? adminVouchers,
+  FakeAdminIncidentRepository? adminIncidents,
   FakeAdminStudioRepository? adminStudios,
   FakeStudioImagePicker? imagePicker,
   DateTime? now,
@@ -105,8 +110,10 @@ Future<List<Override>> testOverrides({
     paymentRepositoryProvider.overrideWithValue(payments ?? FakePaymentRepository()),
     paymentSheetProvider.overrideWithValue(paymentSheet ?? FakePaymentSheet()),
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
+    photoPickerProvider.overrideWithValue(photos ?? FakePhotoPicker()),
     adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
     adminVoucherRepositoryProvider.overrideWithValue(adminVouchers ?? FakeAdminVoucherRepository()),
+    adminIncidentRepositoryProvider.overrideWithValue(adminIncidents ?? FakeAdminIncidentRepository()),
     if (adminStudios != null) adminStudioRepositoryProvider.overrideWithValue(adminStudios),
     studioImagePickerProvider.overrideWithValue(imagePicker ?? FakeStudioImagePicker()),
     // No real waiting between confirmation lookups.
@@ -317,7 +324,10 @@ class FakeBookingRepository implements BookingRepository {
         ? booking.copyWith(checkedOutAt: booking.end, status: BookingStatus.done)
         : booking.copyWith(checkedInAt: booking.start, accessCode: accessCodeAfterCheckIn);
     existing[index] = updated;
-    return (booking: updated, message: checkOut ? 'Ausgecheckt. Viel Spaß im Cube!' : 'Eingecheckt. Viel Spaß im Cube!');
+    return (
+      booking: updated,
+      message: checkOut ? 'Ausgecheckt. Viel Spaß im Cube!' : 'Eingecheckt. Viel Spaß im Cube!',
+    );
   }
 
   @override
@@ -665,4 +675,68 @@ class FakeAdminStudioRepository implements AdminStudioRepository {
     downloaded.add(url);
     return testPng;
   }
+}
+
+/// Hands out a 1×1 PNG instead of opening the camera or the library.
+class FakePhotoPicker implements PhotoPicker {
+  final List<PhotoSource> sources = [];
+
+  @override
+  Future<List<Uint8List>> pick(PhotoSource source, {required int limit}) async {
+    sources.add(source);
+    return [png];
+  }
+
+  static final png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  );
+}
+
+class FakeAdminIncidentRepository implements AdminIncidentRepository {
+  FakeAdminIncidentRepository([List<Incident> incidents = const []]) : incidents = [...incidents];
+
+  final List<Incident> incidents;
+  final List<({int id, IncidentStatus status, String? note})> updates = [];
+
+  @override
+  Future<PageResponse<Incident>> getIncidentsPage({required int page, int size = 20, IncidentStatus? status}) async {
+    final matching = [
+      for (final incident in incidents)
+        if (status == null || incident.status == status) incident,
+    ];
+    return PageResponse(content: matching, totalPages: 1, totalElements: matching.length, number: page);
+  }
+
+  @override
+  Future<Incident> getIncident(int id) async => incidents.firstWhere((incident) => incident.id == id);
+
+  @override
+  Future<Incident> updateIncident(int id, {required IncidentStatus status, String? adminNote}) async {
+    updates.add((id: id, status: status, note: adminNote));
+    final index = incidents.indexWhere((incident) => incident.id == id);
+    final old = incidents[index];
+    return incidents[index] = Incident(
+      id: old.id,
+      bookingId: old.bookingId,
+      studioId: old.studioId,
+      studioName: old.studioName,
+      userId: old.userId,
+      customerName: old.customerName,
+      customerEmail: old.customerEmail,
+      atCheckOut: old.atCheckOut,
+      description: old.description,
+      status: status,
+      adminNote: adminNote,
+      createdAt: old.createdAt,
+      bookingStart: old.bookingStart,
+      bookingEnd: old.bookingEnd,
+      imageCount: old.imageCount,
+      photos: old.photos,
+      previousBooking: old.previousBooking,
+    );
+  }
+
+  @override
+  Future<int> getUnresolvedCount() async =>
+      incidents.where((incident) => incident.status != IncidentStatus.resolved).length;
 }

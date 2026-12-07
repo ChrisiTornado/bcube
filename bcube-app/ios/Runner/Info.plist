@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Für die Bilder eines Cubes wählst du Fotos aus deiner Mediathek.</string>
+	<string>Für die Bilder eines Cubes und für Problemmeldungen wählst du Fotos aus deiner Mediathek.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Mit der Kamera fotografierst du ein Problem im Cube, wenn du es beim Ein- oder Auschecken meldest.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>

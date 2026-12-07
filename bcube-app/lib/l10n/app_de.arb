@@ -691,5 +691,69 @@
       }
     }
   },
-  "visitChooseCondition": "Bitte wähle aus, ob alles in Ordnung ist."
+  "visitChooseCondition": "Bitte wähle aus, ob alles in Ordnung ist.",
+  "settingsIncidents": "Meldungen",
+  "settingsIncidentsHint": "Probleme, die Kund:innen beim Ein- und Auschecken melden",
+  "settingsIncidentsOpen": "{count, plural, =0{Keine offenen Meldungen} =1{1 offene Meldung} other{{count} offene Meldungen}}",
+  "@settingsIncidentsOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentsLoading": "Meldungen werden geladen …",
+  "incidentsEmpty": "Keine Meldungen.",
+  "incidentsFilterAll": "Alle",
+  "incidentStatusOpen": "Offen",
+  "incidentStatusInProgress": "In Bearbeitung",
+  "incidentStatusResolved": "Erledigt",
+  "incidentTitle": "Meldung #{id}",
+  "@incidentTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentAtCheckIn": "Beim Einchecken",
+  "incidentAtCheckOut": "Beim Auschecken",
+  "incidentPhotoCount": "{count, plural, =0{Keine Fotos} =1{1 Foto} other{{count} Fotos}}",
+  "@incidentPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentPhoto": "Foto {index}",
+  "@incidentPhoto": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentReportedAt": "Gemeldet am",
+  "incidentResolvedAt": "Erledigt am",
+  "incidentCustomer": "Gemeldet von",
+  "incidentBooking": "Buchung",
+  "incidentPrevious": "Vorherige Buchung im Cube",
+  "incidentPreviousHint": "Wer den Cube zuletzt benutzt hat.",
+  "incidentPreviousNone": "Keine vorherige Buchung.",
+  "incidentPreviousCheckedOut": "Ausgecheckt um {time} Uhr",
+  "@incidentPreviousCheckedOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentPreviousNotCheckedOut": "Nicht ausgecheckt",
+  "incidentHandling": "Bearbeitung",
+  "incidentStatus": "Status",
+  "incidentNote": "Notiz (intern)",
+  "incidentSave": "Speichern",
+  "incidentSaved": "Meldung gespeichert",
+  "incidentOpenBooking": "Buchung öffnen"
 }

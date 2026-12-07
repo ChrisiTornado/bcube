@@ -14,7 +14,10 @@ import '../features/admin/users/presentation/admin_user_payments_screen.dart';
 import '../features/admin/users/presentation/admin_users_screen.dart';
 import '../features/admin/vouchers/presentation/admin_voucher_form_screen.dart';
 import '../features/admin/vouchers/presentation/admin_vouchers_screen.dart';
+import '../features/admin/incidents/presentation/admin_incident_detail_screen.dart';
+import '../features/admin/incidents/presentation/admin_incidents_screen.dart';
 import '../features/bookings/presentation/booking_detail_screen.dart';
+import '../features/bookings/presentation/condition_report_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/map/presentation/map_screen.dart';
@@ -147,7 +150,24 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
     ),
   ],
   // The calendar opens the same details inside its own tab.
-  AppTab.bookings || AppTab.calendar || AppTab.adminBookings || AppTab.adminCalendar => [
+  // Check-in and check-out are pushed on the details (customers only; the backend refuses others).
+  AppTab.bookings || AppTab.calendar => [
+    GoRoute(
+      path: ':bookingId',
+      builder: (_, state) => BookingDetailScreen(bookingId: _bookingId(state)),
+      routes: [
+        GoRoute(
+          path: 'check-in',
+          builder: (_, state) => ConditionReportScreen(bookingId: _bookingId(state)),
+        ),
+        GoRoute(
+          path: 'check-out',
+          builder: (_, state) => ConditionReportScreen(bookingId: _bookingId(state), checkOut: true),
+        ),
+      ],
+    ),
+  ],
+  AppTab.adminBookings || AppTab.adminCalendar => [
     GoRoute(
       path: ':bookingId',
       builder: (_, state) => BookingDetailScreen(bookingId: _bookingId(state)),
@@ -192,6 +212,16 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       path: 'vouchers',
       builder: (_, _) => const AdminVouchersScreen(),
       routes: [GoRoute(path: 'new', builder: (_, _) => const AdminVoucherFormScreen())],
+    ),
+    GoRoute(
+      path: 'incidents',
+      builder: (_, _) => const AdminIncidentsScreen(),
+      routes: [
+        GoRoute(
+          path: ':incidentId',
+          builder: (_, state) => AdminIncidentDetailScreen(incidentId: int.parse(state.pathParameters['incidentId']!)),
+        ),
+      ],
     ),
   ],
   _ => const [],

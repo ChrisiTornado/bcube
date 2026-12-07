@@ -286,6 +286,11 @@ public class BookingServiceImpl implements BookingService {
             );
         }
 
+        // After the check-in the customer has the door code: no storno (and no refund) any more.
+        if (booking.getCheckedInAt() != null) {
+            throw new BookingDoneException("Nach dem Einchecken kann die Buchung nicht mehr storniert werden");
+        }
+
         if (hasStarted(booking, Instant.now())) {
             throw new BookingDoneException(
                     "Buchung mit ID " + bookingId + " hat bereits gestartet"

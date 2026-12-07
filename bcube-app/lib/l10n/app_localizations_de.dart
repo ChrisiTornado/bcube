@@ -1232,4 +1232,115 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get visitChooseCondition => 'Bitte wähle aus, ob alles in Ordnung ist.';
+
+  @override
+  String get settingsIncidents => 'Meldungen';
+
+  @override
+  String get settingsIncidentsHint => 'Probleme, die Kund:innen beim Ein- und Auschecken melden';
+
+  @override
+  String settingsIncidentsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offene Meldungen',
+      one: '1 offene Meldung',
+      zero: 'Keine offenen Meldungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentsLoading => 'Meldungen werden geladen …';
+
+  @override
+  String get incidentsEmpty => 'Keine Meldungen.';
+
+  @override
+  String get incidentsFilterAll => 'Alle';
+
+  @override
+  String get incidentStatusOpen => 'Offen';
+
+  @override
+  String get incidentStatusInProgress => 'In Bearbeitung';
+
+  @override
+  String get incidentStatusResolved => 'Erledigt';
+
+  @override
+  String incidentTitle(int id) {
+    return 'Meldung #$id';
+  }
+
+  @override
+  String get incidentAtCheckIn => 'Beim Einchecken';
+
+  @override
+  String get incidentAtCheckOut => 'Beim Auschecken';
+
+  @override
+  String incidentPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos',
+      one: '1 Foto',
+      zero: 'Keine Fotos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentPhoto(int index) {
+    return 'Foto $index';
+  }
+
+  @override
+  String get incidentReportedAt => 'Gemeldet am';
+
+  @override
+  String get incidentResolvedAt => 'Erledigt am';
+
+  @override
+  String get incidentCustomer => 'Gemeldet von';
+
+  @override
+  String get incidentBooking => 'Buchung';
+
+  @override
+  String get incidentPrevious => 'Vorherige Buchung im Cube';
+
+  @override
+  String get incidentPreviousHint => 'Wer den Cube zuletzt benutzt hat.';
+
+  @override
+  String get incidentPreviousNone => 'Keine vorherige Buchung.';
+
+  @override
+  String incidentPreviousCheckedOut(String time) {
+    return 'Ausgecheckt um $time Uhr';
+  }
+
+  @override
+  String get incidentPreviousNotCheckedOut => 'Nicht ausgecheckt';
+
+  @override
+  String get incidentHandling => 'Bearbeitung';
+
+  @override
+  String get incidentStatus => 'Status';
+
+  @override
+  String get incidentNote => 'Notiz (intern)';
+
+  @override
+  String get incidentSave => 'Speichern';
+
+  @override
+  String get incidentSaved => 'Meldung gespeichert';
+
+  @override
+  String get incidentOpenBooking => 'Buchung öffnen';
 }

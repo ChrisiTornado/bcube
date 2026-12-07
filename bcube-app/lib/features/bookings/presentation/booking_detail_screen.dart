@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_messenger.dart';
@@ -30,6 +33,7 @@ import '../../studios/application/studio_providers.dart';
 import '../../studios/presentation/widgets/studio_image.dart';
 import '../application/booking_providers.dart';
 import '../domain/booking_rules.dart';
+import '../domain/booking_visit.dart';
 import 'booking_status_text.dart';
 
 /// One booking: where and when, the access code, what was paid (invoice) and cancellation
@@ -61,6 +65,8 @@ class BookingDetailScreen extends ConsumerWidget {
                 const SizedBox(height: BcubeSpacing.md),
                 _AccessCode(code: booking.accessCode!),
               ],
+              if (!ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false)))
+                _VisitSection(booking: booking),
               if (ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false))) ...[
                 const SizedBox(height: BcubeSpacing.md),
                 _Customer(user: booking.user),
@@ -224,6 +230,10 @@ class _Details extends StatelessWidget {
               label: l10n.bookingDetailCreatedAt,
               value: '${ViennaTime.formatBookingDate(createdAt)}, ${ViennaTime.formatTime(createdAt)}',
             ),
+          if (booking.checkedInAt case final checkedIn?)
+            DetailRow(label: l10n.visitDetailCheckedIn, value: _dayAndTime(checkedIn)),
+          if (booking.checkedOutAt case final checkedOut?)
+            DetailRow(label: l10n.visitDetailCheckedOut, value: _dayAndTime(checkedOut)),
           if (payment != null) ...[
             DetailRow(label: l10n.bookingDetailPaid, value: formatEuro(payment.finalAmountCents), emphasized: true),
             const SizedBox(height: BcubeSpacing.xs),
@@ -242,6 +252,111 @@ class _Details extends StatelessWidget {
       ),
     );
   }
+}
+
+String _dayAndTime(DateTime instant) => '${ViennaTime.formatBookingDate(instant)}, ${ViennaTime.formatTime(instant)}';
+
+/// Customers: when the check-in opens, the check-in itself (which reveals the code) and the
+/// check-out. Rebuilds every 30 s, so the buttons appear when their time comes.
+class _VisitSection extends ConsumerStatefulWidget {
+  const _VisitSection({required this.booking});
+
+  final Booking booking;
+
+  @override
+  ConsumerState<_VisitSection> createState() => _VisitSectionState();
+}
+
+class _VisitSectionState extends ConsumerState<_VisitSection> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  void _open(String step) => context.go('${GoRouterState.of(context).uri.path}/$step');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final policy = ref.watch(bookingPolicyProvider).value;
+    if (policy == null) return const SizedBox.shrink();
+    final booking = widget.booking;
+    final now = ref.watch(clockProvider)();
+    final card = switch (visitStage(booking, policy, now)) {
+      VisitStage.upcoming => _VisitCard(
+        icon: Icons.lock_clock_rounded,
+        title: l10n.visitCheckInOpensAt(
+          ViennaTime.formatTime(booking.checkInOpensAt ?? policy.checkInOpensAt(booking.start)),
+        ),
+        message: l10n.visitCodeAfterCheckIn,
+      ),
+      VisitStage.checkIn => _VisitCard(
+        icon: Icons.login_rounded,
+        title: l10n.visitCheckInTitle,
+        message: l10n.visitCheckInHint,
+        action: BcubePrimaryButton(
+          label: l10n.visitCheckIn,
+          icon: Icons.login_rounded,
+          onPressed: () => _open('check-in'),
+        ),
+      ),
+      VisitStage.inSession => _VisitCard(
+        icon: Icons.logout_rounded,
+        title: l10n.visitCheckOutTitle,
+        message: '${l10n.visitCheckedInAt(ViennaTime.formatTime(booking.checkedInAt!))}. ${l10n.visitCheckOutHint}',
+        action: BcubeSecondaryButton(
+          label: l10n.visitCheckOut,
+          icon: Icons.logout_rounded,
+          onPressed: () => _open('check-out'),
+        ),
+      ),
+      VisitStage.none || VisitStage.finished => null,
+    };
+    if (card == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: BcubeSpacing.md),
+      child: card,
+    );
+  }
+}
+
+class _VisitCard extends StatelessWidget {
+  const _VisitCard({required this.icon, required this.title, required this.message, this.action});
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => BcubeCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: BcubeColors.accent, size: 20),
+            const SizedBox(width: BcubeSpacing.xs),
+            Expanded(child: Text(title, style: BcubeTextStyles.headline)),
+          ],
+        ),
+        const SizedBox(height: BcubeSpacing.xs),
+        Text(message, style: BcubeTextStyles.bodySecondary),
+        if (action != null) ...[const SizedBox(height: BcubeSpacing.md), action!],
+      ],
+    ),
+  );
 }
 
 class _CancelSection extends ConsumerStatefulWidget {

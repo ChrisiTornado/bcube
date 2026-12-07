@@ -28,6 +28,8 @@ abstract final class AppRoutes {
   static String studioCheckout(int id) => '$studios/$id/book';
 
   static String bookingDetail(int id) => '$bookings/$id';
+  static String bookingCheckIn(int id) => '$bookings/$id/check-in';
+  static String bookingCheckOut(int id) => '$bookings/$id/check-out';
 
   /// The same details, pushed inside the calendar tab.
   static String calendarBookingDetail(int id) => '$calendar/$id';
@@ -57,6 +59,8 @@ abstract final class AppRoutes {
   static String adminUserPayments(int id) => '$adminUsers/$id/payments';
   static const adminVouchers = '$adminSettings/vouchers';
   static const adminVoucherNew = '$adminVouchers/new';
+  static const adminIncidents = '$adminSettings/incidents';
+  static String adminIncidentDetail(int id) => '$adminIncidents/$id';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
 
   /// Reachable without a session: login and everything below it.

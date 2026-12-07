@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../admin/incidents/application/admin_incident_providers.dart';
 import '../../app/theme.dart';
 import '../../core/config/api_base_url.dart';
 import '../../core/models/user.dart';
@@ -56,6 +57,16 @@ class SettingsScreen extends ConsumerWidget {
                     title: l10n.settingsVouchers,
                     subtitle: l10n.settingsVouchersHint,
                     onTap: () => context.go(AppRoutes.adminVouchers),
+                  ),
+                if (user.isAdmin)
+                  _Link(
+                    icon: Icons.report_rounded,
+                    title: l10n.settingsIncidents,
+                    subtitle: switch (ref.watch(adminUnresolvedIncidentsProvider).value) {
+                      final open? when open > 0 => l10n.settingsIncidentsOpen(open),
+                      _ => l10n.settingsIncidentsHint,
+                    },
+                    onTap: () => context.go(AppRoutes.adminIncidents),
                   ),
               ],
             ),
