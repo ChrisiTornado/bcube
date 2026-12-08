@@ -23,6 +23,10 @@ sequenceDiagram
 
 - Der Code gilt **ab dem Check-in (10 min vor Beginn) bis zum Ende** der Buchung.
 - Nach einem Storno wird er gelöscht, nach dem Ende räumt ein Job ihn auf.
+- **Nuki kurz nicht erreichbar?** Die bezahlte Buchung bleibt bestätigt. Der Code wird alle 2 Minuten
+  (und beim Öffnen der Buchung) erneut angelegt; bis dahin steht „Dein Türcode wird gerade erstellt“.
+  Fehlt er nach 15 min (oder kurz vor Beginn), bekommt das Team eine Alarm-Mail
+  ([Betrieb & Alarme](betrieb-und-alarme.md)).
 - Admins sehen alle Codes. Kund:innen sehen ihren erst **nach dem Check-in**, vorher wird der Zustand
   des Cubes kurz bestätigt („Alles in Ordnung?“).
 
@@ -51,8 +55,8 @@ timeline
    Server übernimmt diese Zeit, wenn sie plausibel ist (nicht in der Zukunft, höchstens 24 h alt).
 4. **Sichtbar offline.** Im Tab „Buchungen“ steht: „Dein Zutritt ist auf dem Handy“. Die
    Buchungsdetails funktionieren auch ohne Netz.
-5. **Notfall (geplant).** Ein Admin öffnet aus der Ferne, z. B. über die Nuki-App. Eine Notfallnummer
-   kommt aufs Schild an der Tür. In bcube selbst gibt es dafür noch keinen Knopf.
+5. **Notfall.** Ein Admin öffnet aus der Ferne: Schlösser-Seite → „Tür aus der Ferne öffnen“, mit Grund
+   fürs Protokoll. Eine Notfallnummer gehört aufs Schild an der Tür.
 
 | Regel (vom Server) | Wert |
 |---|---|

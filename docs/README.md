@@ -27,6 +27,8 @@ flowchart LR
 | 🌍 **Sprache** | Deutsch und Englisch. Die Sprache hängt am Konto: einmal gewählt, gilt sie in Web, App und Mails. | [Sprache](concepts/sprache.md) |
 | 💡 **Mein Cube (Licht)** | Jede:r stellt Helligkeit, Farbe oder Szene für den LED-Streifen ein. Der Server speichert das Profil und den Verlauf, später für Empfehlungen. | [Mein Cube](concepts/mein-cube-licht.md) |
 | 🛠️ **Admin** | Admins verwalten Cubes, Nutzer:innen, Gutscheine, Meldungen und Schlösser und sehen ein Protokoll aller Änderungen. | [Admin-Bereich](concepts/admin.md) |
+| 🚨 **Betrieb & Alarme** | Was schiefgehen kann und wer davon erfährt: Alarm-Mails ans Team (Türcode fehlt, Erstattung gescheitert, Batterie), Fernöffnung, Uptime-Monitor. | [Betrieb & Alarme](concepts/betrieb-und-alarme.md) |
+| 📱 **App Store & Google Play** | Was die Stores verlangen (Konto löschen, Apple-Token widerrufen, Datenschutz-Angaben, keine Exact Alarms) und was davon noch offen ist. | [App Stores](concepts/app-stores.md) |
 | 🔐 **Sicherheit** | Kurzlebige signierte Tokens, Rollen, interne Schlüssel zwischen den Diensten, Codes verschlüsselt gespeichert. | [Sicherheit](concepts/sicherheit.md) |
 
 ## Betrieb

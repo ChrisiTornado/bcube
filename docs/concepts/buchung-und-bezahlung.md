@@ -76,7 +76,13 @@ gantt
 
 - **Willkommensgutschein** nach der E-Mail-Bestätigung (mit Telefonnummer, einmal pro Nummer).
 - Admins legen Gutscheine an (Betrag oder Prozent, Gültigkeit, Anzahl).
-- Jede Zahlung bekommt eine **Rechnung (PDF)** mit Nummer, abrufbar bei der Buchung.
+- Jede Zahlung bekommt eine **Rechnung (PDF)** mit Nummer, abrufbar bei der Buchung. Darauf: die
+  Firma aus `INVOICE_*` (Name, Adresse, UID, Firmenbuch; fehlt etwas, warnt der payment-service beim
+  Start), USt. mit `INVOICE_VAT_PERCENT` (20, oder 0 = Kleinunternehmerregelung mit Hinweis) und die
+  echte Zahlungsart („Apple Pay (Visa •••• 4242)“).
+- **Nach dem Löschen eines Kontos** bleiben Rechnungen gültig: Name und Rechnungsadresse werden vorher in
+  die Zahlung kopiert (7 Jahre Aufbewahrung). Admins laden sie weiter herunter; die Kund:in hat das PDF
+  aus der Zeit davor.
 - Rückerstattungen laufen über Stripe zurück auf das Zahlungsmittel.
 
 ## Check-in & Check-out

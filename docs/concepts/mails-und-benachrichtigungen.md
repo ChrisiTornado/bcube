@@ -66,4 +66,4 @@ timeline
 Für die Kund:innen: **noch nicht.** Alles Planbare (Erinnerungen) geht lokal, alles andere kommt per
 Mail. Push lohnt sich später für Dinge, die *unerwartet* passieren: Storno durch einen Admin, eine
 neue Meldung für Admins, ein freier Slot. Dafür braucht es Firebase Cloud Messaging und den Apple Push
-Key (Developer Account).
+Key (Developer Account). Plan und Alarm-Mails fürs Team: [Betrieb & Alarme](betrieb-und-alarme.md).
