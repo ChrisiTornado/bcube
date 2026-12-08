@@ -44,23 +44,6 @@
   </section>
 
   <section>
-    <h2 i18n>Unsere Partner</h2>
-    <ul class="partners">
-      @for (partner of partners; track partner.name) {
-        <li>
-          <a [href]="partner.url" target="_blank" rel="noopener noreferrer">
-            @if (partner.logo) {
-              <img [src]="'assets/images/' + partner.logo" [alt]="partner.name" loading="lazy">
-            } @else {
-              <span>{{ partner.name }}</span>
-            }
-          </a>
-        </li>
-      }
-    </ul>
-  </section>
-
-  <section>
     <h2 i18n>Das Team</h2>
     <p class="lead" i18n>Vier Leute, eine Idee: Musik machen soll für alle möglich sein.</p>
     <ul class="team">
@@ -74,6 +57,23 @@
           }
           <h3>{{ member.name }}</h3>
           <p>{{ member.role }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2 i18n>Unsere Partner</h2>
+    <ul class="partners">
+      @for (partner of partners; track partner.name) {
+        <li>
+          <a [href]="partner.url" target="_blank" rel="noopener noreferrer">
+            @if (partner.logo) {
+              <img [src]="'assets/images/' + partner.logo" [alt]="partner.name" loading="lazy">
+            } @else {
+              <span>{{ partner.name }}</span>
+            }
+          </a>
         </li>
       }
     </ul>
