@@ -62,7 +62,7 @@ export class UserShellComponent implements OnInit {
     this.items = [
       { label: 'Cubes', icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
       ...(this.showMyCubeTab
-        ? [{ label: 'My Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
+        ? [{ label: 'Mein Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
         : []),
       { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
       // On phones the header avatar is replaced by this tab.
