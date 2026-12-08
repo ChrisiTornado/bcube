@@ -1696,4 +1696,99 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get loginWithApple => 'Mit Apple anmelden';
+
+  @override
+  String get appleErrorGeneric => 'Die Anmeldung mit Apple ist fehlgeschlagen.';
+
+  @override
+  String get profileAppleHint =>
+      'Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.';
+
+  @override
+  String get adminUserApple => 'Apple';
+
+  @override
+  String get verifyEmailTitle => 'E-Mail-Adresse bestätigen';
+
+  @override
+  String verifyEmailSubtitle(String email) {
+    return 'Wir haben einen 6-stelligen Code an $email geschickt. Erst nach der Bestätigung kannst du buchen.';
+  }
+
+  @override
+  String get verifyEmailConfirm => 'Bestätigen';
+
+  @override
+  String get verifyEmailLater => 'Später';
+
+  @override
+  String get verifyEmailSpamHint => 'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.';
+
+  @override
+  String get verifyEmailDone => 'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.';
+
+  @override
+  String get verifyEmailSettingsHint => 'Ohne Bestätigung kannst du nicht buchen.';
+
+  @override
+  String get verifyEmailEnterCode => 'Code eingeben';
+
+  @override
+  String get bookingVerifyEmailFirst => 'Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.';
+
+  @override
+  String get myCubeTitle => 'Mein Cube';
+
+  @override
+  String get myCubeSettingsHint => 'Dein Licht im Cube: Helligkeit, Farbe, Szene.';
+
+  @override
+  String get myCubeSaved => 'Dein Lichtprofil ist gespeichert, in der App und im Web.';
+
+  @override
+  String get myCubePreview => 'Vorschau des Lichts';
+
+  @override
+  String get myCubeOff => 'Licht aus';
+
+  @override
+  String myCubeBrightness(int percent) {
+    return 'Helligkeit $percent %';
+  }
+
+  @override
+  String get myCubeNote =>
+      'Noch ist kein Studio angebunden: Dein Profil ist gespeichert und wird später beim Betreten angewendet.';
+
+  @override
+  String get myCubeModeWhite => 'Weiß';
+
+  @override
+  String get myCubeModeColor => 'Farbe';
+
+  @override
+  String get myCubeModeScene => 'Szene';
+
+  @override
+  String myCubeColorTem(int kelvin) {
+    return 'Farbtemperatur $kelvin K';
+  }
+
+  @override
+  String get myCubeSceneSunset => 'Sonnenuntergang';
+
+  @override
+  String get myCubeSceneOcean => 'Ozean';
+
+  @override
+  String get myCubeSceneForest => 'Wald';
+
+  @override
+  String get myCubeSceneCampfire => 'Lagerfeuer';
+
+  @override
+  String get myCubeSave => 'Speichern';
 }

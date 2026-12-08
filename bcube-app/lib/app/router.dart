@@ -27,6 +27,8 @@ import '../features/map/presentation/map_screen.dart';
 import '../features/profile/presentation/change_password_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/notifications_screen.dart';
+import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/light/presentation/my_cube_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studios/presentation/booking_checkout_screen.dart';
 import '../features/studios/presentation/studio_detail_screen.dart';
@@ -78,6 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: AppRoutes.verifyEmail, pageBuilder: (_, state) => _rootPage(state, const VerifyEmailScreen())),
       GoRoute(
         path: AppRoutes.completeProfile,
         pageBuilder: (_, state) => _rootPage(state, const CompleteProfileScreen()),
@@ -178,6 +181,7 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
   ],
   AppTab.settings => [
     GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: 'my-cube', builder: (_, _) => const MyCubeScreen()),
     GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen()),
     GoRoute(path: 'payment-methods', builder: (_, _) => const PaymentMethodsScreen()),
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),

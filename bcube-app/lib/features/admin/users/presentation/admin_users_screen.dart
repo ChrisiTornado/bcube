@@ -94,6 +94,7 @@ class AdminUserCard extends StatelessWidget {
                         ),
                         if (user.isGoogleAccount)
                           BcubeTag(label: l10n.adminUserGoogle, icon: Icons.g_mobiledata_rounded),
+                        if (user.isAppleAccount) BcubeTag(label: l10n.adminUserApple, icon: Icons.apple_rounded),
                       ],
                     ),
                   ],

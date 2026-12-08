@@ -22,7 +22,7 @@ abstract class User with _$User {
     String? lastName,
     String? phone,
 
-    /// `LOCAL` or `GOOGLE`; Google accounts keep the name and email Google provided.
+    /// `LOCAL`, `GOOGLE` or `APPLE`; Google and Apple accounts keep the name and email they provided.
     String? authProvider,
 
     /// False: the current terms (and the age) still have to be accepted; null = not known.
@@ -39,6 +39,10 @@ abstract class User with _$User {
 
     /// The reminder email before a booking.
     @Default(true) bool bookingReminders,
+
+    /// False: an e-mail sign-up that hasn't entered the code from the confirmation mail yet
+    /// (booking is blocked by the server); null = not known.
+    bool? emailVerified,
   }) = _User;
 
   /// Some responses carry `role`, others only `isAdmin` (same fallback as the iOS model).
@@ -48,6 +52,14 @@ abstract class User with _$User {
   bool get isAdmin => role == UserRole.admin;
 
   bool get isGoogleAccount => authProvider == 'GOOGLE';
+
+  bool get isAppleAccount => authProvider == 'APPLE';
+
+  /// Google and Apple provide name and email; they can't be edited here and there is no password.
+  bool get isProviderAccount => isGoogleAccount || isAppleAccount;
+
+  /// The address still has to be confirmed with the mailed code.
+  bool get needsEmailVerification => emailVerified == false;
 
   /// Google sign-in never provides a phone number or an address (and sometimes no name), and
   /// accounts from before the address was asked for have none. Until these are set the app only

@@ -68,6 +68,22 @@ class UserRepository {
     return envelope.data;
   }
 
+  /// The 6-digit code from the confirmation mail. Returns the user, now confirmed.
+  Future<User> confirmEmail(String code) async {
+    final envelope = await _api.post(
+      '/api/users/me/email-verification/confirm',
+      body: {'code': code},
+      decode: (data) => User.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
+  /// Mails a new code (at most a few times). Returns the backend message.
+  Future<String> resendEmailCode() async {
+    final envelope = await _api.post('/api/users/me/email-verification', body: const {}, decode: ignoreData);
+    return envelope.message;
+  }
+
   /// `DELETE /api/users/me`. Refused (with the backend's reason) while bookings are open.
   Future<void> deleteOwnAccount() async {
     await _api.delete('/api/users/me', decode: ignoreData);

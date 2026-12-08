@@ -101,7 +101,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
     FocusScope.of(context).unfocus();
     final l10n = AppLocalizations.of(context);
     final user = widget.user;
-    final emailChanged = !user.isGoogleAccount && _email.text.trim().toLowerCase() != user.email.toLowerCase();
+    final emailChanged = !user.isProviderAccount && _email.text.trim().toLowerCase() != user.email.toLowerCase();
     await runSubmit(() async {
       final updated = await ref
           .read(userRepositoryProvider)
@@ -132,7 +132,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final google = widget.user.isGoogleAccount;
+    final google = widget.user.isProviderAccount;
     final personal = widget.section == ProfileSection.personal;
     return ListView(
       padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
@@ -146,7 +146,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
                 children: [
                   if (personal) ...[
                     if (google) ...[
-                      Text(l10n.profileGoogleHint, style: BcubeTextStyles.caption),
+                      Text(
+                        widget.user.isAppleAccount ? l10n.profileAppleHint : l10n.profileGoogleHint,
+                        style: BcubeTextStyles.caption,
+                      ),
                       const SizedBox(height: BcubeSpacing.md),
                     ],
                     BcubeTextField(

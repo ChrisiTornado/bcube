@@ -16,6 +16,9 @@ abstract final class AppRoutes {
   /// Signed in, but Google left out required profile fields (see User.isProfileComplete).
   static const completeProfile = '/complete-profile';
 
+  /// The code from the confirmation mail (e-mail sign-ups); "Später" leaves it for the settings.
+  static const verifyEmail = '/verify-email';
+
   // User shell - same paths as the web app's user dashboard.
   static const studios = '/studios';
   static const map = '/map';
@@ -65,6 +68,9 @@ abstract final class AppRoutes {
   static const paymentMethods = '$settings/payment-methods';
   static const adminPaymentMethods = '$adminSettings/payment-methods';
   static const notifications = '$settings/notifications';
+
+  /// The light profile of the cube ("Mein Cube"; web: /my-cube).
+  static const myCube = '$settings/my-cube';
   static const adminNotifications = '$adminSettings/notifications';
   static String adminIncidentDetail(int id) => '$adminIncidents/$id';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
@@ -116,6 +122,12 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   }
 
   final home = AppRoutes.homeFor(user.role);
+  if (location == AppRoutes.verifyEmail) return null;
+  // Right after signing in (or completing the profile): the code from the confirmation mail first,
+  // as on the web. Not on every app start; the settings keep offering it.
+  if (user.needsEmailVerification && (isPublic || location == AppRoutes.completeProfile)) {
+    return AppRoutes.verifyEmail;
+  }
   // After signing in always the cubes of the role (as on the web), not the page before the login.
   if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) return home;
   if (user.isAdmin != AppRoutes.isAdminLocation(location)) return home;

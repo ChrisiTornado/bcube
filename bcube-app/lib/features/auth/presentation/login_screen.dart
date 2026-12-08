@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_messenger.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme.dart';
+import '../../../core/network/api_error_text.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/forms/form_widgets.dart';
@@ -12,6 +14,7 @@ import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../data/auth_repository.dart';
+import '../data/apple_sign_in.dart';
 import '../data/google_sign_in.dart';
 import 'widgets/auth_form_layout.dart';
 
@@ -31,6 +34,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
   /// Google errors are not ApiExceptions, so they get their own text.
   String? _googleError;
   bool _googleRunning = false;
+  bool _appleRunning = false;
 
   @override
   void dispose() {
@@ -72,10 +76,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
     }
   }
 
+  Future<void> _loginWithApple() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _appleRunning = true;
+      _googleError = null;
+    });
+    try {
+      final session = await ref.read(appleSignInProvider).signIn();
+      if (session != null) await ref.read(sessionControllerProvider.notifier).start(session);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _googleError = error.describe(l10n));
+    } on Exception {
+      if (mounted) setState(() => _googleError = l10n.appleErrorGeneric);
+    } finally {
+      if (mounted) setState(() => _appleRunning = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final busy = submitting || _googleRunning;
+    final busy = submitting || _googleRunning || _appleRunning;
     return AuthFormLayout(
       title: l10n.loginTitle,
       subtitle: l10n.loginSubtitle,
@@ -132,6 +154,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
                 loading: _googleRunning,
                 onPressed: busy ? null : _loginWithGoogle,
               ),
+              if (AppleSignIn.available) ...[
+                const SizedBox(height: BcubeSpacing.sm),
+                BcubeSecondaryButton(
+                  label: l10n.loginWithApple,
+                  icon: Icons.apple_rounded,
+                  loading: _appleRunning,
+                  onPressed: busy ? null : _loginWithApple,
+                ),
+              ],
               const SizedBox(height: BcubeSpacing.sm),
               // Cubes, details and the map need no account (as on the web).
               TextButton(

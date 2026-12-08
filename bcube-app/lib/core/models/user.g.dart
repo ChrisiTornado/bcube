@@ -21,6 +21,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   country: json['country'] as String?,
   profileComplete: json['profileComplete'] as bool?,
   bookingReminders: json['bookingReminders'] as bool? ?? true,
+  emailVerified: json['emailVerified'] as bool?,
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -38,6 +39,7 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'country': instance.country,
   'profileComplete': instance.profileComplete,
   'bookingReminders': instance.bookingReminders,
+  'emailVerified': instance.emailVerified,
 };
 
 const _$UserRoleEnumMap = {UserRole.user: 'USER', UserRole.admin: 'ADMIN'};

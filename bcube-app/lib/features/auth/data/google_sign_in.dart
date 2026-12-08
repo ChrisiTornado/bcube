@@ -111,6 +111,8 @@ OAuthCallback parseOAuthCallback(Uri callback) {
       firstName: optional('firstName'),
       lastName: optional('lastName'),
       phone: optional('phone'),
+      // Google confirmed the address.
+      emailVerified: true,
     ),
   );
 }

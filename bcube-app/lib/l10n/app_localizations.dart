@@ -3106,6 +3106,180 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @loginWithApple.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Apple anmelden'**
+  String get loginWithApple;
+
+  /// No description provided for @appleErrorGeneric.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Anmeldung mit Apple ist fehlgeschlagen.'**
+  String get appleErrorGeneric;
+
+  /// No description provided for @profileAppleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.'**
+  String get profileAppleHint;
+
+  /// No description provided for @adminUserApple.
+  ///
+  /// In de, this message translates to:
+  /// **'Apple'**
+  String get adminUserApple;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail-Adresse bestätigen'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben einen 6-stelligen Code an {email} geschickt. Erst nach der Bestätigung kannst du buchen.'**
+  String verifyEmailSubtitle(String email);
+
+  /// No description provided for @verifyEmailConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigen'**
+  String get verifyEmailConfirm;
+
+  /// No description provided for @verifyEmailLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get verifyEmailLater;
+
+  /// No description provided for @verifyEmailSpamHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.'**
+  String get verifyEmailSpamHint;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailSettingsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Bestätigung kannst du nicht buchen.'**
+  String get verifyEmailSettingsHint;
+
+  /// No description provided for @verifyEmailEnterCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code eingeben'**
+  String get verifyEmailEnterCode;
+
+  /// No description provided for @bookingVerifyEmailFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.'**
+  String get bookingVerifyEmailFirst;
+
+  /// No description provided for @myCubeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Cube'**
+  String get myCubeTitle;
+
+  /// No description provided for @myCubeSettingsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Licht im Cube: Helligkeit, Farbe, Szene.'**
+  String get myCubeSettingsHint;
+
+  /// No description provided for @myCubeSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Lichtprofil ist gespeichert, in der App und im Web.'**
+  String get myCubeSaved;
+
+  /// No description provided for @myCubePreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau des Lichts'**
+  String get myCubePreview;
+
+  /// No description provided for @myCubeOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Licht aus'**
+  String get myCubeOff;
+
+  /// No description provided for @myCubeBrightness.
+  ///
+  /// In de, this message translates to:
+  /// **'Helligkeit {percent} %'**
+  String myCubeBrightness(int percent);
+
+  /// No description provided for @myCubeNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch ist kein Studio angebunden: Dein Profil ist gespeichert und wird später beim Betreten angewendet.'**
+  String get myCubeNote;
+
+  /// No description provided for @myCubeModeWhite.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiß'**
+  String get myCubeModeWhite;
+
+  /// No description provided for @myCubeModeColor.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe'**
+  String get myCubeModeColor;
+
+  /// No description provided for @myCubeModeScene.
+  ///
+  /// In de, this message translates to:
+  /// **'Szene'**
+  String get myCubeModeScene;
+
+  /// No description provided for @myCubeColorTem.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbtemperatur {kelvin} K'**
+  String myCubeColorTem(int kelvin);
+
+  /// No description provided for @myCubeSceneSunset.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonnenuntergang'**
+  String get myCubeSceneSunset;
+
+  /// No description provided for @myCubeSceneOcean.
+  ///
+  /// In de, this message translates to:
+  /// **'Ozean'**
+  String get myCubeSceneOcean;
+
+  /// No description provided for @myCubeSceneForest.
+  ///
+  /// In de, this message translates to:
+  /// **'Wald'**
+  String get myCubeSceneForest;
+
+  /// No description provided for @myCubeSceneCampfire.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerfeuer'**
+  String get myCubeSceneCampfire;
+
+  /// No description provided for @myCubeSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get myCubeSave;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

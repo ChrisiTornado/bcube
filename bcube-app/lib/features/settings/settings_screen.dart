@@ -41,6 +41,19 @@ class SettingsScreen extends ConsumerWidget {
           if (user != null) ...[
             _AccountCard(user: user),
             const SizedBox(height: BcubeSpacing.md),
+            if (user.needsEmailVerification) ...[
+              _LinkCard(
+                links: [
+                  _Link(
+                    icon: Icons.mark_email_unread_rounded,
+                    title: l10n.verifyEmailTitle,
+                    subtitle: l10n.verifyEmailSettingsHint,
+                    onTap: () => context.go(AppRoutes.verifyEmail),
+                  ),
+                ],
+              ),
+              const SizedBox(height: BcubeSpacing.md),
+            ],
             _LinkCard(
               links: [
                 _Link(
@@ -55,8 +68,15 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: user.hasAddress ? '${user.street}, ${user.plz} ${user.city}' : l10n.settingsAddressMissing,
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminAddress : AppRoutes.address),
                 ),
-                // Google accounts sign in without a password.
-                if (!user.isGoogleAccount)
+                if (!user.isAdmin)
+                  _Link(
+                    icon: Icons.light_mode_rounded,
+                    title: l10n.myCubeTitle,
+                    subtitle: l10n.myCubeSettingsHint,
+                    onTap: () => context.go(AppRoutes.myCube),
+                  ),
+                // Google and Apple accounts sign in without a password.
+                if (!user.isProviderAccount)
                   _Link(
                     icon: Icons.key_rounded,
                     title: l10n.passwordChangeTitle,

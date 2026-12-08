@@ -79,8 +79,12 @@ class ApiClient {
         options: Options(
           method: method,
           // An explicit token wins over the session's (used while restoring the session).
-          // The backend answers (messages, emails) in the app's language.
-          headers: {'Accept-Language': AppIntl.languageCode, if (token != null) 'Authorization': 'Bearer $token'},
+          // The backend answers (messages, emails) in the app's language; X-Client tells it the source.
+          headers: {
+            'Accept-Language': AppIntl.languageCode,
+            'X-Client': 'app',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
           extra: {authenticatedKey: authenticated},
         ),
       );

@@ -1029,5 +1029,55 @@
   "settingsLanguage": "Sprache",
   "languageSystem": "Systemsprache",
   "languageGerman": "Deutsch",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "loginWithApple": "Mit Apple anmelden",
+  "appleErrorGeneric": "Die Anmeldung mit Apple ist fehlgeschlagen.",
+  "profileAppleHint": "Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.",
+  "adminUserApple": "Apple",
+  "verifyEmailTitle": "E-Mail-Adresse bestätigen",
+  "verifyEmailSubtitle": "Wir haben einen 6-stelligen Code an {email} geschickt. Erst nach der Bestätigung kannst du buchen.",
+  "@verifyEmailSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailConfirm": "Bestätigen",
+  "verifyEmailLater": "Später",
+  "verifyEmailSpamHint": "Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.",
+  "verifyEmailDone": "Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.",
+  "verifyEmailSettingsHint": "Ohne Bestätigung kannst du nicht buchen.",
+  "verifyEmailEnterCode": "Code eingeben",
+  "bookingVerifyEmailFirst": "Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.",
+  "myCubeTitle": "Mein Cube",
+  "myCubeSettingsHint": "Dein Licht im Cube: Helligkeit, Farbe, Szene.",
+  "myCubeSaved": "Dein Lichtprofil ist gespeichert, in der App und im Web.",
+  "myCubePreview": "Vorschau des Lichts",
+  "myCubeOff": "Licht aus",
+  "myCubeBrightness": "Helligkeit {percent} %",
+  "@myCubeBrightness": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "myCubeNote": "Noch ist kein Studio angebunden: Dein Profil ist gespeichert und wird später beim Betreten angewendet.",
+  "myCubeModeWhite": "Weiß",
+  "myCubeModeColor": "Farbe",
+  "myCubeModeScene": "Szene",
+  "myCubeColorTem": "Farbtemperatur {kelvin} K",
+  "@myCubeColorTem": {
+    "placeholders": {
+      "kelvin": {
+        "type": "int"
+      }
+    }
+  },
+  "myCubeSceneSunset": "Sonnenuntergang",
+  "myCubeSceneOcean": "Ozean",
+  "myCubeSceneForest": "Wald",
+  "myCubeSceneCampfire": "Lagerfeuer",
+  "myCubeSave": "Speichern"
 }
