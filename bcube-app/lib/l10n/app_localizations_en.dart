@@ -701,7 +701,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapEmptyMessage => 'As soon as a cube has a location, it appears here.';
 
   @override
-  String get settingsLegal => 'Legal';
+  String get settingsLegal => 'Info & legal';
 
   @override
   String get legalImprint => 'Imprint';
@@ -1807,4 +1807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineTodayBanner(String studio, String time) {
     return '$studio, $time: your access is on your phone, even without signal.';
   }
+
+  @override
+  String get settingsAbout => 'About bcube';
 }

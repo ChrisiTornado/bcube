@@ -214,7 +214,7 @@
   "mapErrorTitle": "The cubes couldn't be loaded",
   "mapEmptyTitle": "No cubes on the map yet",
   "mapEmptyMessage": "As soon as a cube has a location, it appears here.",
-  "settingsLegal": "Legal",
+  "settingsLegal": "Info & legal",
   "legalImprint": "Imprint",
   "legalPrivacy": "Privacy",
   "legalTerms": "Terms",
@@ -537,5 +537,6 @@
   "offlinePendingNote": "Not sent yet: we do it automatically once you have signal again.",
   "offlinePassTitle": "No signal? No problem.",
   "offlinePassHint": "Your booking is saved on your phone. Checking in and seeing the door code work offline too.",
-  "offlineTodayBanner": "{studio}, {time}: your access is on your phone, even without signal."
+  "offlineTodayBanner": "{studio}, {time}: your access is on your phone, even without signal.",
+  "settingsAbout": "About bcube"
 }

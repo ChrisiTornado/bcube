@@ -160,6 +160,12 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: BcubeSpacing.sm),
           _LinkCard(
             links: [
+              _Link(
+                icon: Icons.groups_rounded,
+                title: l10n.settingsAbout,
+                external: true,
+                onTap: () => openAboutPage(ref),
+              ),
               for (final (section, icon, title) in [
                 (LegalSection.impressum, Icons.description_rounded, l10n.legalImprint),
                 (LegalSection.datenschutz, Icons.verified_user_rounded, l10n.legalPrivacy),

@@ -389,7 +389,7 @@
   "mapErrorTitle": "Cubes konnten nicht geladen werden",
   "mapEmptyTitle": "Noch keine Cubes auf der Karte",
   "mapEmptyMessage": "Sobald ein Cube einen Standort hat, erscheint er hier.",
-  "settingsLegal": "Rechtliches",
+  "settingsLegal": "Info & Rechtliches",
   "legalImprint": "Impressum",
   "legalPrivacy": "Datenschutz",
   "legalTerms": "AGB",
@@ -1095,5 +1095,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsAbout": "Über bcube"
 }

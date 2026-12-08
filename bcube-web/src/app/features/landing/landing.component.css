@@ -178,6 +178,49 @@ p {
   object-fit: contain;
 }
 
+/* ===== Team ===== */
+.team {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  align-items: center;
+  text-align: center;
+}
+
+.member h3 {
+  margin: 0;
+}
+
+.member p {
+  margin: 0;
+  color: var(--bcube-text-soft);
+  font-size: 0.9rem;
+}
+
+.avatar {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--bcube-orange);
+}
+
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--bcube-orange), #b04bff);
+  color: #fff;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
 /* ===== Contact + footer ===== */
 .contact {
   display: flex;
@@ -198,6 +241,32 @@ footer {
   font-size: 0.85rem;
 }
 
+.socials {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.socials a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--bcube-line);
+  font-size: 1.2rem;
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.socials a:hover {
+  background: rgba(var(--bcube-orange-rgb), 0.12);
+}
+
 footer nav {
   display: flex;
   justify-content: center;
@@ -213,6 +282,10 @@ footer a:hover {
 }
 
 @media (max-width: 800px) {
+  .team {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .partners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

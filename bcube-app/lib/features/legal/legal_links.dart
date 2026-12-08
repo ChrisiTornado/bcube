@@ -12,3 +12,9 @@ Future<void> openLegalPage(WidgetRef ref, LegalSection section) async {
   final base = ref.read(apiBaseUrlProvider);
   await launchUrl(Uri.parse('$base/legal?section=${section.name}'), mode: LaunchMode.inAppBrowserView);
 }
+
+/// The web app's About page (team, partners, social media): one source, like the legal texts.
+Future<void> openAboutPage(WidgetRef ref) async {
+  final base = ref.read(apiBaseUrlProvider);
+  await launchUrl(Uri.parse('$base/about'), mode: LaunchMode.inAppBrowserView);
+}

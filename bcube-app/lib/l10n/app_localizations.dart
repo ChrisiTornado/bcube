@@ -1376,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLegal.
   ///
   /// In de, this message translates to:
-  /// **'Rechtliches'**
+  /// **'Info & Rechtliches'**
   String get settingsLegal;
 
   /// No description provided for @legalImprint.
@@ -3316,6 +3316,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{studio}, {time}: dein Zutritt ist auf dem Handy, auch ohne Netz.'**
   String offlineTodayBanner(String studio, String time);
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In de, this message translates to:
+  /// **'Über bcube'**
+  String get settingsAbout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

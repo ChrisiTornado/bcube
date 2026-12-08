@@ -60,6 +60,25 @@
     </ul>
   </section>
 
+  <section>
+    <h2 i18n>Das Team</h2>
+    <p class="lead" i18n>Vier Leute, eine Idee: Musik machen soll für alle möglich sein.</p>
+    <ul class="team">
+      @for (member of team; track member.name) {
+        <li class="card member">
+          @if (missingPhotos().has(member.name)) {
+            <span class="avatar initials" aria-hidden="true">{{ initials(member.name) }}</span>
+          } @else {
+            <img class="avatar" [src]="'assets/images/team/' + member.photo" [alt]="member.name"
+              loading="lazy" (error)="photoMissing(member)">
+          }
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.role }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
   <section #contact class="contact">
     <h2 i18n>Kontakt aufnehmen</h2>
     <p i18n>Du willst einen Cube an deinem Standort oder Partner werden? Schreib uns.</p>
@@ -69,6 +88,15 @@
   </section>
 
   <footer>
+    <ul class="socials" aria-label="bcube in sozialen Medien" i18n-aria-label>
+      @for (social of socials; track social.label) {
+        <li>
+          <a [href]="social.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="social.label" [title]="social.label">
+            <i [class]="social.icon" aria-hidden="true"></i>
+          </a>
+        </li>
+      }
+    </ul>
     <nav aria-label="Rechtliches" i18n-aria-label>
       <a routerLink="/legal" [queryParams]="{ section: 'impressum' }" [state]="{ returnUrl: '/about' }" i18n>Impressum</a>
       <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" [state]="{ returnUrl: '/about' }" i18n>Datenschutz</a>

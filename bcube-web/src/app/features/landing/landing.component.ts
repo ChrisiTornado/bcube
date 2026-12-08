@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 interface Partner {
@@ -6,6 +6,19 @@ interface Partner {
   url: string;
   /** Without a logo file the name is shown as text instead. */
   logo?: string;
+}
+
+interface TeamMember {
+  name: string;
+  role: string;
+  /** In assets/images/team/. Until the file exists, the initials show instead. */
+  photo: string;
+}
+
+interface SocialLink {
+  label: string;
+  icon: string;
+  url: string;
 }
 
 /** Public info page: the guest start page at "/" and reachable for everyone at "/about". */
@@ -41,6 +54,33 @@ export class LandingComponent {
     { name: 'Eurovision Song Contest', url: 'https://eurovision.tv/', logo: 'Eurovision_Song_Contest_2015-2025_logo.png' },
     { name: 'Nuki', url: 'https://nuki.io/', logo: 'nuki.png' }
   ];
+
+  // The four founders. Two run the company day to day; on the page all four are simply the team.
+  readonly team: TeamMember[] = [
+    { name: 'Fabien', role: $localize`Co-Founder · Geschäftsführung`, photo: 'fabien.jpg' },
+    { name: 'Maximilian', role: $localize`Co-Founder · Geschäftsführung`, photo: 'maximilian.jpg' },
+    { name: 'Christopher', role: $localize`Co-Founder`, photo: 'christopher.jpg' },
+    { name: 'Collins', role: $localize`Co-Founder`, photo: 'collins.jpg' }
+  ];
+
+  // Check the handles before going live: links lead to these profiles.
+  readonly socials: SocialLink[] = [
+    { label: 'Instagram', icon: 'pi pi-instagram', url: 'https://www.instagram.com/bcube.at/' },
+    { label: 'TikTok', icon: 'pi pi-tiktok', url: 'https://www.tiktok.com/@bcube.at' },
+    { label: 'YouTube', icon: 'pi pi-youtube', url: 'https://www.youtube.com/@bcube_at' },
+    { label: 'LinkedIn', icon: 'pi pi-linkedin', url: 'https://www.linkedin.com/company/bcube-at/' }
+  ];
+
+  /** Photos that failed to load (not added yet): their initials show. */
+  readonly missingPhotos = signal<ReadonlySet<string>>(new Set());
+
+  photoMissing(member: TeamMember): void {
+    this.missingPhotos.update(names => new Set(names).add(member.name));
+  }
+
+  initials(name: string): string {
+    return name.slice(0, 1).toUpperCase();
+  }
 
   scrollTo(section: HTMLElement): void {
     section.scrollIntoView({ behavior: 'smooth' });
