@@ -1,5 +1,7 @@
 package com.bcube.accessservice.service.impl;
 
+import com.bcube.accessservice.client.OpsAlertClient;
+
 import com.bcube.accessservice.persistance.entity.AccessPermission;
 import com.bcube.accessservice.persistance.repository.AccessRepository;
 import com.bcube.accessservice.service.nuki.NukiService;
@@ -21,6 +23,10 @@ import java.time.Instant;
 public class NukiCleanupService {
     private final NukiService nukiService;
     private final AccessRepository accessRepository;
+    private final OpsAlertClient opsAlertClient;
+
+    /** A revoked code that still works later on and is stuck this long on the lock: the team is told. */
+    static final Duration ALERT_STUCK_AFTER = Duration.ofMinutes(30);
 
     /** Tries to remove the code from its lock; true on success. The caller saves the row. */
     public boolean removeFromLock(AccessPermission permission) {
@@ -48,11 +54,21 @@ public class NukiCleanupService {
             }
             // Due since: the revoke, or the end of its validity.
             Instant due = permission.getRevokeRequestedAt() != null ? permission.getRevokeRequestedAt() : permission.getValidUntil();
+            // A cancelled booking's code that would still open the door later: a person must delete it.
+            // (An expired code no longer opens anything; that is only housekeeping.)
+            boolean stillOpensLater = permission.getValidUntil() != null && permission.getValidUntil().isAfter(now);
+            if (permission.getRevokeRequestedAt() != null && stillOpensLater
+                    && permission.getRevokeRequestedAt().plus(ALERT_STUCK_AFTER).isBefore(now)) {
+                opsAlertClient.send("ACCESS_REVOKE_FAILED", permission.getBookingId(), "Smartlock " + permission.getSmartLockId(),
+                        null, "Code nicht aus Nuki entfernbar");
+            }
             if (due != null && due.plus(GIVE_UP_AFTER).isBefore(now)) {
                 permission.setNukiRemovalGivenUpAt(now);
                 accessRepository.save(permission);
                 log.error("Zutrittscode für Buchung {} (Smartlock {}) seit {} nicht aus Nuki entfernbar - bitte in der Nuki-App prüfen; kein weiterer Versuch",
                         permission.getBookingId(), permission.getSmartLockId(), due);
+                opsAlertClient.send("ACCESS_REVOKE_FAILED", permission.getBookingId(), "Smartlock " + permission.getSmartLockId(),
+                        null, "Seit " + due + " nicht entfernbar, keine weiteren Versuche");
             }
         }
     }

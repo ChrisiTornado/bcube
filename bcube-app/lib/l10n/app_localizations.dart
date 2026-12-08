@@ -3322,6 +3322,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Über bcube'**
   String get settingsAbout;
+
+  /// No description provided for @accessCodePendingTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Türcode wird gerade erstellt'**
+  String get accessCodePendingTitle;
+
+  /// No description provided for @accessCodePendingBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Türschloss war kurz nicht erreichbar. Wir versuchen es automatisch weiter und unser Team ist informiert. Zieh die Seite in ein paar Minuten nach unten, um sie neu zu laden. Kommst du vor Ort nicht hinein, ruf die Nummer am Schild an der Tür an.'**
+  String get accessCodePendingBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

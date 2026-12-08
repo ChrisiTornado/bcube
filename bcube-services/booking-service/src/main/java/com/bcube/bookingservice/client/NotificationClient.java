@@ -47,6 +47,20 @@ public class NotificationClient {
         post("/incident-reported", body);
     }
 
+    /**
+     * A problem that needs a person (kind: see user-service OpsAlertKind). user-service mails the
+     * team and drops repeats; a failure here is only logged.
+     */
+    public void sendOpsAlert(String kind, Long bookingId, String studioName, String when, String detail) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("kind", kind);
+        body.put("bookingId", bookingId);
+        body.put("studioName", studioName);
+        body.put("when", when);
+        body.put("detail", detail);
+        post("/ops-alert", body);
+    }
+
     private Map<String, String> bookingBody(String email, String firstName, String studioName, String date, String time, String refundNote) {
         Map<String, String> body = new HashMap<>();
         body.put("email", email);

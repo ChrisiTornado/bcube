@@ -17,6 +17,9 @@ public interface BookingService {
 
     BookingDetailsResponse getBookingById(Long bookingId, String token, RequestingUser requester);
 
+    /** One more try for a confirmed booking whose door code is not on the lock yet; alerts the team if it keeps failing. */
+    boolean retryAccessCode(com.bcube.bookingservice.persistance.entity.Booking booking, java.time.Instant now);
+
     BookingResponse stornoBooking(Long bookingId, String ipAddress, String token, RequestingUser requester);
 
     /** Anonymous occupancy (date + time range only) of a studio - public, used by the guest-visible calendar. */

@@ -77,10 +77,19 @@ class MailTemplatesTest {
         incident.setDescription("Das Kabel am Keyboard wackelt.");
         incident.setImageCount(2);
         mail.sendIncidentReportedEmails(List.of(to), incident);
+        for (com.bcube.userservice.alerts.OpsAlertKind kind : com.bcube.userservice.alerts.OpsAlertKind.values()) {
+            com.bcube.userservice.service.dto.request.OpsAlertRequest alert = new com.bcube.userservice.service.dto.request.OpsAlertRequest();
+            alert.setKind(kind);
+            alert.setBookingId(42L);
+            alert.setStudioName("Cube Neubau");
+            alert.setWhen("05.03.2027, 18:00");
+            alert.setDetail("Connection refused");
+            mail.sendOpsAlertEmails(List.of(to), alert);
+        }
 
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(sender, atLeastOnce()).send(sent.capture());
-        assertThat(sent.getAllValues()).hasSize(12);
+        assertThat(sent.getAllValues()).hasSize(12 + com.bcube.userservice.alerts.OpsAlertKind.values().length);
 
         String preview = System.getProperty("bcube.mail.preview");
         int i = 0;

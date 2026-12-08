@@ -371,6 +371,26 @@ void main() {
       expect(container.read(offlineAccessProvider).value!.pending, isEmpty);
     });
 
+    testWidgets('paid, but Nuki was unreachable: the code is announced, not missing silently', (tester) async {
+      final pending = Booking(
+        id: 77,
+        studio: _studio,
+        date: noCode.date,
+        start: noCode.start,
+        end: noCode.end,
+        status: BookingStatus.confirmed,
+        accessCodePending: true,
+      );
+      await openBookings(
+        tester,
+        bookings: FakeBookingRepository(existing: [pending]),
+        at: CalendarDate(2026, 12, 10).atMinutes(9 * 60),
+      );
+      await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
+
+      expect(find.text('Dein Türcode wird gerade erstellt'), findsOneWidget);
+    });
+
     testWidgets('check-out with everything fine', (tester) async {
       final checkedIn = noCode.copyWith(checkedInAt: noCode.start, accessCode: '482913');
       final bookings = FakeBookingRepository(existing: [checkedIn]);

@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
 class IncidentNotificationTest {
     private final MailService mailService = mock(MailService.class);
     private final UserRepository userRepository = mock(UserRepository.class);
-    private final NotificationController controller = new NotificationController(mailService, userRepository);
+    private final NotificationController controller = new NotificationController(mailService, userRepository, mock(com.bcube.userservice.alerts.OpsAlertService.class));
 
     private static IncidentNotificationRequest request() {
         IncidentNotificationRequest request = new IncidentNotificationRequest();

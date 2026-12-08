@@ -81,6 +81,7 @@ class Booking with BookingTimeRange {
     this.accessCodeValidUntil,
     this.accessInstructions,
     this.offlineAccessCode,
+    this.accessCodePending = false,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -102,11 +103,15 @@ class Booking with BookingTimeRange {
     accessCodeValidUntil: json['accessCodeValidUntil'] == null ? null : parseInstant(json['accessCodeValidUntil']),
     accessInstructions: _nonEmpty(json['accessInstructions']),
     offlineAccessCode: _nonEmpty(json['offlineAccessCode']),
+    accessCodePending: json['accessCodePending'] == true,
   );
 
   /// The door code to keep on the phone before the check-in (shortly before the start), so it works
   /// without signal at the door. Shown only after the check-in.
   final String? offlineAccessCode;
+
+  /// Paid, but the door code is not on the lock yet (Nuki unreachable); the server keeps trying.
+  final bool accessCodePending;
 
   final int id;
 
@@ -176,6 +181,7 @@ class Booking with BookingTimeRange {
         accessCodeValidUntil: accessCodeValidUntil,
         accessInstructions: accessInstructions,
         offlineAccessCode: offlineAccessCode,
+        accessCodePending: accessCodePending,
       );
 }
 

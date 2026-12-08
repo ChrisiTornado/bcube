@@ -1,5 +1,8 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.alerts.OpsAlertService;
+import com.bcube.userservice.service.dto.request.OpsAlertRequest;
+
 import com.bcube.userservice.service.dto.request.IncidentNotificationRequest;
 import com.bcube.userservice.persistance.entity.Role;
 import java.util.List;
@@ -31,6 +34,7 @@ import org.springframework.web.bind.annotation.*;
 public class NotificationController {
     private final MailService mailService;
     private final UserRepository userRepository;
+    private final OpsAlertService opsAlertService;
 
     @Value("${bcube.incidents.notify-emails:}")
     private List<String> incidentNotifyEmails;
@@ -104,6 +108,13 @@ public class NotificationController {
     ) {
         User user = resolveUser(request.getUserId());
         mailService.sendRefundProcessedEmail(user.getEmail(), user.getFirstName(), request.getStudioName(), request.getAmount());
+        return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
+    }
+
+    /** A problem that needs a person (no door code, failed refund, ...): mailed to the team, at most every 6 h. */
+    @PostMapping("/ops-alert")
+    public ResponseEntity<ApiResponse<Void>> opsAlert(@Valid @RequestBody OpsAlertRequest request) {
+        opsAlertService.raise(request);
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
     }
 }

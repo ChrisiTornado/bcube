@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: page('de', ${emoji}, 'danger', ${badge}, ${title}, ${text}, ~{::#content})}">
+<body>
+<div id="content">
+<p style="margin:0 0 12px;" th:text="${text}">Die Buchung ist bezahlt, aber der Code kam nicht aufs Schloss.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><th:block th:if="${!#strings.isEmpty(bookingId)}"><tr th:replace="~{email/layout :: row('Buchung', ${bookingId})}"></tr></th:block><th:block th:if="${!#strings.isEmpty(studioName)}"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr></th:block><th:block th:if="${!#strings.isEmpty(when)}"><tr th:replace="~{email/layout :: row('Wann', ${when})}"></tr></th:block></table><p style="margin:0 0 12px;"><strong>Was tun:</strong> <span th:text="${todo}">Nuki prüfen.</span></p><table th:replace="~{email/layout :: button(${appUrl}, 'Admin-Bereich öffnen')}"></table><p th:if="${!#strings.isEmpty(detail)}" style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8b847a;font-family:monospace;"><span>Technisch:</span> <span th:text="${detail}">Connection refused</span></p>
+</div>
+</body>
+</html>

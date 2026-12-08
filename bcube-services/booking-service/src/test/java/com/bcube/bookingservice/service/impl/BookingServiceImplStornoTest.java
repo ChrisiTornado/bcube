@@ -163,13 +163,71 @@ class BookingServiceImplStornoTest {
     }
 
     @Test
-    void aPaymentWhoseDoorCodeCannotBeCreatedFailsTheBooking() {
+    void nukiBrieflyUnreachableKeepsThePaidBookingAndTheCodeFollows() {
         Booking booking = pendingBooking();
         when(bookingRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(booking));
-        when(accessCodeClient.generateAccessCode(any())).thenThrow(new RuntimeException("Booking done"));
+        when(userClient.getUserByIdAsService(anyLong())).thenReturn(mock(UserDto.class));
+        when(accessCodeClient.generateAccessCode(any())).thenThrow(new RuntimeException("Nuki down"));
 
-        org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isFalse();
-        org.assertj.core.api.Assertions.assertThat(booking.getStatus()).isEqualTo(BookingStatus.FAILED);
+        org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isTrue();
+        org.assertj.core.api.Assertions.assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+        org.assertj.core.api.Assertions.assertThat(booking.getAccessPendingSince()).isNotNull();
+        verify(notificationClient).sendBookingConfirmed(any(), any(), any(), any(), any());
+
+        // Nuki back: the next try puts the code on the lock.
+        reset(accessCodeClient);
+        when(accessCodeClient.generateAccessCode(any())).thenReturn(new com.bcube.bookingservice.service.dto.response.AccessCodeResponse());
+        org.assertj.core.api.Assertions.assertThat(bookingService.retryAccessCode(booking, Instant.now())).isTrue();
+        org.assertj.core.api.Assertions.assertThat(booking.getAccessPendingSince()).isNull();
+        verify(notificationClient, never()).sendOpsAlert(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void aCodeStillMissingAfterAWhileAlertsTheTeamOnce() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        when(accessCodeClient.generateAccessCode(any())).thenThrow(new RuntimeException("Nuki down"));
+        Instant paid = Instant.now();
+        booking.setAccessPendingSince(paid);
+
+        bookingService.retryAccessCode(booking, paid.plusSeconds(5 * 60));
+        verify(notificationClient, never()).sendOpsAlert(any(), any(), any(), any(), any());
+
+        bookingService.retryAccessCode(booking, paid.plusSeconds(16 * 60));
+        bookingService.retryAccessCode(booking, paid.plusSeconds(30 * 60));
+        verify(notificationClient, times(1)).sendOpsAlert(eq("ACCESS_CODE_MISSING"), eq(1L), any(), any(), eq("Nuki down"));
+        org.assertj.core.api.Assertions.assertThat(booking.getAccessPendingSince()).isEqualTo(paid);
+    }
+
+    @Test
+    void shortlyBeforeTheStartAMissingCodeAlertsAtOnce() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(3600));
+        when(accessCodeClient.generateAccessCode(any())).thenThrow(new RuntimeException("Nuki down"));
+        booking.setAccessPendingSince(Instant.now());
+
+        bookingService.retryAccessCode(booking, Instant.now());
+
+        verify(notificationClient).sendOpsAlert(eq("ACCESS_CODE_MISSING"), eq(1L), any(), any(), any());
+    }
+
+    @Test
+    void aCancelledOrFinishedBookingStopsWaitingForItsCode() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        booking.setStatus(BookingStatus.CANCELLED);
+        booking.setAccessPendingSince(Instant.now());
+
+        org.assertj.core.api.Assertions.assertThat(bookingService.retryAccessCode(booking, Instant.now())).isFalse();
+        org.assertj.core.api.Assertions.assertThat(booking.getAccessPendingSince()).isNull();
+        verifyNoInteractions(accessCodeClient);
+    }
+
+    @Test
+    void aFailedRefundAlertsTheTeamButTheStornoStands() {
+        confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        doThrow(new RuntimeException("Stripe down")).when(paymentClient).refund(1L, 100);
+
+        bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
+
+        verify(notificationClient).sendOpsAlert(eq("REFUND_FAILED"), eq(1L), any(), any(), contains("Stripe down"));
     }
 
     @Test

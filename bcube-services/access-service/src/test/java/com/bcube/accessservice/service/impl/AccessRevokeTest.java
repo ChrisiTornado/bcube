@@ -21,7 +21,8 @@ class AccessRevokeTest {
     private final NukiService nuki = mock(NukiService.class);
     private final AccessRepository repository = mock(AccessRepository.class);
     private final CryptoUtil crypto = mock(CryptoUtil.class);
-    private final NukiCleanupService cleanup = new NukiCleanupService(nuki, repository);
+    private final com.bcube.accessservice.client.OpsAlertClient alerts = mock(com.bcube.accessservice.client.OpsAlertClient.class);
+    private final NukiCleanupService cleanup = new NukiCleanupService(nuki, repository, alerts);
     private final AccessServiceImpl service = new AccessServiceImpl(nuki, repository, crypto, cleanup);
     private final List<AccessPermission> saved = new ArrayList<>();
 
@@ -128,5 +129,33 @@ class AccessRevokeTest {
         cleanup.removeStaleCodes();
 
         assertThat(code.getNukiRemovalGivenUpAt()).isNull();
+    }
+
+    @Test
+    void aCancelledCodeThatStillWorksLaterAndIsStuckOnTheLockAlertsTheTeam() {
+        AccessPermission code = existing(1L, 5L);
+        code.setRevokeRequestedAt(Instant.now().minus(45, ChronoUnit.MINUTES));
+        code.setValidUntil(Instant.now().plus(1, ChronoUnit.DAYS));
+        when(repository.findAllToRemoveFromNuki(any())).thenReturn(List.of(code));
+        doThrow(new RuntimeException("Nuki down")).when(nuki).removeSmartKeyCode(7L, 1L, 5L);
+
+        cleanup.removeStaleCodes();
+
+        verify(alerts).send(eq("ACCESS_REVOKE_FAILED"), eq(7L), any(), any(), any());
+    }
+
+    @Test
+    void anExpiredCodeOrAFreshRevokeDoesNotAlertYet() {
+        AccessPermission expired = existing(1L, 5L);
+        expired.setValidUntil(Instant.now().minus(1, ChronoUnit.HOURS));
+        AccessPermission fresh = existing(2L, 5L);
+        fresh.setRevokeRequestedAt(Instant.now().minus(5, ChronoUnit.MINUTES));
+        fresh.setValidUntil(Instant.now().plus(1, ChronoUnit.DAYS));
+        when(repository.findAllToRemoveFromNuki(any())).thenReturn(List.of(expired, fresh));
+        doThrow(new RuntimeException("Nuki down")).when(nuki).removeSmartKeyCode(any(), any(), any());
+
+        cleanup.removeStaleCodes();
+
+        verifyNoInteractions(alerts);
     }
 }

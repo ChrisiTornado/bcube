@@ -292,3 +292,8 @@
   border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04);
 }
 .access-instructions-block p { margin: 0.4rem 0 0; white-space: pre-line; }
+
+.access-code-pending p {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}

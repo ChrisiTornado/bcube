@@ -1810,4 +1810,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAbout => 'About bcube';
+
+  @override
+  String get accessCodePendingTitle => 'Your door code is being created';
+
+  @override
+  String get accessCodePendingBody =>
+      'The door lock was briefly unreachable. We keep trying automatically and our team knows about it. Pull down to reload in a few minutes. If you cannot get in on site, call the number on the sign at the door.';
 }

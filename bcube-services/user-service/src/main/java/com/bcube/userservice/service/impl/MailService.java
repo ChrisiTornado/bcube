@@ -1,5 +1,8 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.userservice.alerts.OpsAlertTexts;
+import com.bcube.userservice.service.dto.request.OpsAlertRequest;
+
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -141,6 +144,27 @@ public class MailService {
             variables.put("appUrl", frontendUrl + "/admin-dashboard/incidents/" + incident.getIncidentId());
             String subject = subject(lang, "Neue Meldung: ", "New report: ") + incident.getStudioName();
             sendHtmlEmailSafely(recipient, subject, template(lang, "incident-reported"), variables);
+        }
+    }
+
+    /** A problem that needs a person, to the team; each recipient in their account's language. */
+    public void sendOpsAlertEmails(List<String> recipients, OpsAlertRequest alert) {
+        for (String recipient : recipients) {
+            String lang = languageOf(recipient);
+            OpsAlertTexts texts = OpsAlertTexts.of(alert.getKind(), isEnglish(lang));
+            Map<String, Object> variables = new HashMap<>();
+            variables.put("title", texts.title());
+            variables.put("text", texts.text());
+            variables.put("todo", texts.todo());
+            variables.put("badge", texts.badge());
+            variables.put("emoji", texts.emoji());
+            variables.put("bookingId", alert.getBookingId() == null ? "" : "#" + alert.getBookingId());
+            variables.put("studioName", alert.getStudioName() == null ? "" : alert.getStudioName());
+            variables.put("when", alert.getWhen() == null ? "" : alert.getWhen());
+            variables.put("detail", alert.getDetail() == null ? "" : alert.getDetail());
+            variables.put("appUrl", frontendUrl + "/admin-dashboard");
+            String where = alert.getStudioName() == null ? "" : " – " + alert.getStudioName();
+            sendHtmlEmailSafely(recipient, "⚠️ " + texts.subject() + where, template(lang, "ops-alert"), variables);
         }
     }
 

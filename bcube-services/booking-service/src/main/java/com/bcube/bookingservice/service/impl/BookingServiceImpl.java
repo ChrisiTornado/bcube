@@ -77,6 +77,11 @@ public class BookingServiceImpl implements BookingService {
             BookingStatus.PENDING
     );
 
+    /** Alert the team when a door code is still missing this long after payment ... */
+    static final java.time.Duration ACCESS_ALERT_AFTER = java.time.Duration.ofMinutes(15);
+    /** ... or the booking starts within this time. */
+    static final java.time.Duration ACCESS_ALERT_BEFORE_START = java.time.Duration.ofHours(2);
+
     private static final DateTimeFormatter ISO_UTC_FMT = DateTimeFormatter
             .ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
             .withZone(ZoneOffset.UTC);
@@ -266,6 +271,10 @@ public class BookingServiceImpl implements BookingService {
         Instant codeValidFrom = null;
         Instant codeValidUntil = null;
         boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
+        if (booking.getAccessPendingSince() != null && (codeVisible || booking.getStatus() == BookingStatus.CONFIRMED)) {
+            // Someone is waiting for the code (maybe at the door): try once more right now.
+            retryAccessCode(booking, Instant.now());
+        }
         boolean offlineCopy = !codeVisible && booking.getStatus() == BookingStatus.CONFIRMED
                 && !Instant.now().isBefore(bookingRules.accessCodeOfflineFrom(booking.getStartTime()));
         if ((codeVisible || offlineCopy) && (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE)) {
@@ -302,7 +311,8 @@ public class BookingServiceImpl implements BookingService {
                 // Needed before the check-in (finding the door), so not tied to the code.
                 booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE
                         ? studioClient.getAccessInstructions(booking.getStudioId()) : null,
-                offlineAccessCode
+                offlineAccessCode,
+                booking.getAccessPendingSince() != null
         );
     }
 
@@ -407,6 +417,10 @@ public class BookingServiceImpl implements BookingService {
             paymentClient.refund(booking.getId(), refundPercentage);
         } catch (Exception e) {
             log.error("Rückerstattung für Buchung {} fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
+            // The storno stands; the money must go back by hand.
+            StudioDto studio = getStudioOrNull(booking.getStudioId());
+            notificationClient.sendOpsAlert("REFUND_FAILED", booking.getId(), studio == null ? null : studio.getName(),
+                    formatEmailDate(booking) + ", " + formatEmailTime(booking), refundPercentage + " %: " + e.getMessage());
         }
     }
 
@@ -486,7 +500,9 @@ public class BookingServiceImpl implements BookingService {
                 accessCodeClient.generateAccessCode(new AccessRequest(
                         booking.getId(), smartlockId, ISO_UTC_FMT.format(validFrom), ISO_UTC_FMT.format(booking.getEndTime())));
             } catch (Exception e) {
-                log.error("Neuer Zutrittscode für Buchung {} (Schlosswechsel) fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
+                log.error("Neuer Zutrittscode für Buchung {} (Schlosswechsel) fehlgeschlagen, wird nachgeholt: {}", booking.getId(), e.getMessage(), e);
+                booking.setAccessPendingSince(now);
+                bookingRepository.save(booking);
             }
         }
     }
@@ -574,7 +590,8 @@ public class BookingServiceImpl implements BookingService {
                     null,
                     null,
                     studioClient.getAccessInstructions(booking.getStudioId()),
-                    null
+                    null,
+                    booking.getAccessPendingSince() != null
             );
         }
 
@@ -596,7 +613,8 @@ public class BookingServiceImpl implements BookingService {
                 null,
                 null,
                 null,
-                null
+                null,
+                booking.getAccessPendingSince() != null
         );
     }
 
@@ -619,9 +637,18 @@ public class BookingServiceImpl implements BookingService {
                 ISO_UTC_FMT.format(booking.getEndTime())
         );
 
-        AccessCodeResponse accessCodeResponse = accessCodeClient.generateAccessCode(request);
-        if (accessCodeResponse == null) {
-            throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
+        // Nuki briefly unreachable must not cost the customer the booking they paid for: confirm it
+        // anyway and put the code on the lock later (AccessCodeRetryService; the team is alerted).
+        String code = null;
+        try {
+            AccessCodeResponse accessCodeResponse = accessCodeClient.generateAccessCode(request);
+            if (accessCodeResponse == null) {
+                throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
+            }
+            code = accessCodeResponse.getAccessCode();
+        } catch (RuntimeException e) {
+            log.warn("Buchung {}: Zutrittscode vorerst nicht erstellt, wird nachgeholt: {}", booking.getId(), e.getMessage());
+            booking.setAccessPendingSince(Instant.now());
         }
 
         booking.setStatus(BookingStatus.CONFIRMED);
@@ -640,7 +667,52 @@ public class BookingServiceImpl implements BookingService {
             log.error("Bestätigungs-Mail für Buchung {} fehlgeschlagen: {}", booking.getId(), e.getMessage(), e);
         }
 
-        return accessCodeResponse.getAccessCode();
+        return code;
+    }
+
+    /**
+     * One more try to put a confirmed booking's missing door code on the lock. If it still fails,
+     * the team gets one alert once the code has been missing for a while or the start is near.
+     *
+     * @return whether the code is on the lock now
+     */
+    @Override
+    @Transactional
+    public boolean retryAccessCode(Booking booking, Instant now) {
+        if (booking.getAccessPendingSince() == null) {
+            return true;
+        }
+        if (booking.getStatus() != BookingStatus.CONFIRMED || !now.isBefore(booking.getEndTime())) {
+            booking.setAccessPendingSince(null);
+            bookingRepository.save(booking);
+            return false;
+        }
+        try {
+            AccessCodeResponse response = accessCodeClient.generateAccessCode(new AccessRequest(
+                    booking.getId(), booking.getSmartlockId(),
+                    ISO_UTC_FMT.format(accessValidFrom(booking, now)), ISO_UTC_FMT.format(booking.getEndTime())));
+            if (response == null) {
+                throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
+            }
+            log.info("Buchung {}: Zutrittscode nachgeholt", booking.getId());
+            booking.setAccessPendingSince(null);
+            booking.setAccessAlertSentAt(null);
+            bookingRepository.save(booking);
+            return true;
+        } catch (RuntimeException e) {
+            boolean longMissing = !now.isBefore(booking.getAccessPendingSince().plus(ACCESS_ALERT_AFTER));
+            boolean startNear = !now.isBefore(booking.getStartTime().minus(ACCESS_ALERT_BEFORE_START));
+            if (booking.getAccessAlertSentAt() == null && (longMissing || startNear)) {
+                StudioDto studio = getStudioOrNull(booking.getStudioId());
+                notificationClient.sendOpsAlert("ACCESS_CODE_MISSING", booking.getId(),
+                        studio == null ? null : studio.getName(),
+                        formatEmailDate(booking) + ", " + formatEmailTime(booking), e.getMessage());
+                booking.setAccessAlertSentAt(now);
+                bookingRepository.save(booking);
+            }
+            log.warn("Buchung {}: Zutrittscode weiter nicht erstellt: {}", booking.getId(), e.getMessage());
+            return false;
+        }
     }
 
     /**

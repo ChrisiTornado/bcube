@@ -1817,4 +1817,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAbout => 'Über bcube';
+
+  @override
+  String get accessCodePendingTitle => 'Dein Türcode wird gerade erstellt';
+
+  @override
+  String get accessCodePendingBody =>
+      'Das Türschloss war kurz nicht erreichbar. Wir versuchen es automatisch weiter und unser Team ist informiert. Zieh die Seite in ein paar Minuten nach unten, um sie neu zu laden. Kommst du vor Ort nicht hinein, ruf die Nummer am Schild an der Tür an.';
 }

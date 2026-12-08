@@ -47,4 +47,7 @@ public class BookingDetailsResponse {
      * app shows it only after the check-in, as {@link #accessCode}; null otherwise.
      */
     private String offlineAccessCode;
+
+    /** Paid, but the door code is not on the lock yet (retried in the background; the team is told). */
+    private boolean accessCodePending;
 }

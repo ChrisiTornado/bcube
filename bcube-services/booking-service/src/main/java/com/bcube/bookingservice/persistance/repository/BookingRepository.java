@@ -76,4 +76,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     /** The booking of the same cube that ended last at or before {@code before} (who was there before). */
     Optional<Booking> findFirstByStudioIdAndEndTimeLessThanEqualAndStatusInOrderByEndTimeDesc(
             Long studioId, Instant before, Collection<BookingStatus> statuses);
+
+    /** Confirmed bookings still waiting for their door code (see AccessCodeRetryService). */
+    List<Booking> findAllByAccessPendingSinceIsNotNull();
 }

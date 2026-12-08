@@ -110,6 +110,13 @@
             </div>
           }
 
+          @if (!booking.accessCode && booking.accessCodePending && (booking.checkedInAt || booking.status === 'CONFIRMED')) {
+            <div class="access-code-block access-code-pending" role="status">
+              <span class="access-code-label" i18n><i class="pi pi-spin pi-spinner"></i> Dein Türcode wird gerade erstellt</span>
+              <p i18n>Das Türschloss war kurz nicht erreichbar. Wir versuchen es automatisch weiter und unser Team ist informiert. Lade die Seite in ein paar Minuten neu. Kommst du vor Ort nicht hinein, ruf die Nummer am Schild an der Tür an.</p>
+            </div>
+          }
+
           @if (booking.accessInstructions) {
             <div class="access-instructions-block">
               <span class="access-code-label" i18n><i class="pi pi-map-marker"></i> So kommst du hinein</span>

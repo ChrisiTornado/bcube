@@ -60,6 +60,15 @@ public class Booking {
     @Column(name = "checked_out_at")
     private Instant checkedOutAt;
 
+    // Set when a confirmed booking's door code could not be created (Nuki unreachable); cleared once
+    // it is on the lock. AccessCodeRetryService keeps trying meanwhile.
+    @Column(name = "access_pending_since")
+    private Instant accessPendingSince;
+
+    // When the team was told the code is still missing (once per booking).
+    @Column(name = "access_alert_sent_at")
+    private Instant accessAlertSentAt;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();

@@ -89,6 +89,30 @@ class BookingDetailScreen extends ConsumerWidget {
                   validUntil: booking.accessCodeValidUntil,
                 ),
               ],
+              if (booking.accessCode == null &&
+                  booking.accessCodePending &&
+                  booking.status == BookingStatus.confirmed) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                BcubeCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.hourglass_top_rounded, color: BcubeColors.accent),
+                      const SizedBox(width: BcubeSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.accessCodePendingTitle, style: BcubeTextStyles.headline),
+                            const SizedBox(height: BcubeSpacing.xs),
+                            Text(l10n.accessCodePendingBody, style: BcubeTextStyles.bodySecondary),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (booking.accessInstructions != null) ...[
                 const SizedBox(height: BcubeSpacing.md),
                 BcubeCard(

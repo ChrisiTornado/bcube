@@ -23,6 +23,8 @@ export interface BookingDetailsResponse {
     /** When the lock accepts the access code (only sent with the code). */
     accessCodeValidFrom?: string | null;
     accessCodeValidUntil?: string | null;
+    /** Paid, but the door code is not on the lock yet (Nuki unreachable); retried in the background. */
+    accessCodePending?: boolean;
     /** How to get in (entrance, floor, the lock), for confirmed bookings. */
     accessInstructions?: string | null;
 }
