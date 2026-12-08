@@ -1,40 +1,60 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map, shareReplay } from 'rxjs';
+import { environment } from '@environments/environment';
+import { ApiResponse } from '@models/responses/api-response';
 import { DEFAULT_LIGHT_PROFILE, LightProfile } from './light-profile';
 
+/** user-service's LightRules: the ranges of the studio's strip and the defaults. */
+export interface LightRules {
+  brightnessMin: number;
+  brightnessMax: number;
+  colorTemMin: number;
+  colorTemMax: number;
+  modes: string[];
+  scenes: string[];
+  defaults: LightProfile;
+}
+
+interface LightProfileResponse {
+  profile: LightProfile;
+  /** false: the user never saved one; these are the defaults. */
+  saved: boolean;
+  updatedAt: string | null;
+}
+
 /**
- * PLACEHOLDER - there is no backend for light profiles yet. Profiles live in this browser's
- * localStorage only and are NOT applied in any studio. The Observable signatures are what an HTTP
- * implementation would return, so only this file has to change later.
+ * The signed-in user's light profile, stored by user-service: the same in web and app, and every
+ * change is kept for the recommendations. Guests only try it out (nothing is stored).
  */
 @Injectable({ providedIn: 'root' })
 export class LightProfileService {
-  load(userId: number): Observable<LightProfile> {
-    try {
-      const stored = localStorage.getItem(this.key(userId));
-      // Spread over the defaults so profiles saved before a setting existed stay complete.
-      const profile = { ...DEFAULT_LIGHT_PROFILE, ...(stored ? (JSON.parse(stored) as Partial<LightProfile>) : {}) };
-      // A mode that has since been removed must not leave the page without controls.
-      if (!['white', 'color', 'scene'].includes(profile.mode)) {
-        profile.mode = DEFAULT_LIGHT_PROFILE.mode;
-      }
-      return of(profile);
-    } catch {
-      return of({ ...DEFAULT_LIGHT_PROFILE });
-    }
+  private rules$?: Observable<LightRules>;
+
+  constructor(private readonly http: HttpClient) {}
+
+  rules(): Observable<LightRules> {
+    this.rules$ ??= this.http.get<ApiResponse<LightRules>>(`${environment.userApiUrl}/light-rules`).pipe(
+      map(res => res.data),
+      shareReplay(1)
+    );
+    return this.rules$;
   }
 
-  save(userId: number, profile: LightProfile): Observable<LightProfile> {
-    localStorage.setItem(this.key(userId), JSON.stringify(profile));
-    return of({ ...profile });
+  load(): Observable<LightProfile> {
+    return this.http.get<ApiResponse<LightProfileResponse>>(`${environment.userApiUrl}/me/light-profile`).pipe(
+      map(res => ({ ...DEFAULT_LIGHT_PROFILE, ...res.data.profile }))
+    );
+  }
+
+  save(profile: LightProfile): Observable<LightProfile> {
+    return this.http.put<ApiResponse<LightProfileResponse>>(`${environment.userApiUrl}/me/light-profile`, profile).pipe(
+      map(res => ({ ...DEFAULT_LIGHT_PROFILE, ...res.data.profile }))
+    );
   }
 
   /** MOCK suggestion, only used to preview the banner via /my-cube?suggestion=1. */
   mockSuggestion(): LightProfile {
     return { ...DEFAULT_LIGHT_PROFILE, brightness: 45, colorTem: 3000 };
-  }
-
-  private key(userId: number): string {
-    return `mock_light_profile_v2_${userId}`;
   }
 }

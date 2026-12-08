@@ -244,3 +244,11 @@
   border-color: var(--bcube-orange);
   color: var(--bcube-orange);
 }
+
+.settings-tile-warn {
+  border-color: rgba(var(--bcube-orange-rgb), 0.55);
+}
+
+.settings-tile-warn .settings-tile-icon {
+  color: var(--bcube-orange);
+}

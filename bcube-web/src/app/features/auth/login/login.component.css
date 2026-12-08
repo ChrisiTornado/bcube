@@ -262,3 +262,15 @@
     justify-content: center;
   }
 }
+
+.apple-btn {
+  margin-top: 0.75rem;
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.apple-btn:hover {
+  background: rgba(255, 255, 255, 0.88);
+  color: #000;
+}

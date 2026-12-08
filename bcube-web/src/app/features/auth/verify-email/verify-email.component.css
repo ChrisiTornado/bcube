@@ -1,0 +1,33 @@
+.verify-email {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.verify-email-text,
+.verify-email-hint {
+  margin: 0;
+  color: var(--bcube-muted, rgba(255, 255, 255, 0.72));
+  line-height: 1.55;
+}
+
+.verify-email-hint {
+  font-size: 0.85rem;
+}
+
+.verify-email-error {
+  margin: 0;
+}
+
+.verify-email-confirm {
+  width: 100%;
+}
+
+.verify-email-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

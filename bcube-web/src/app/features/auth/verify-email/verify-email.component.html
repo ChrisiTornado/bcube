@@ -1,0 +1,25 @@
+<app-auth-container [title]="title">
+  <div class="verify-email">
+    <p class="verify-email-text" i18n>
+      Wir haben einen 6-stelligen Code an <strong>{{ email }}</strong> geschickt. Gib ihn hier ein, um deine
+      Adresse zu bestätigen. Erst dann kannst du buchen.
+    </p>
+
+    <p-inputotp class="verify-email-code" [(ngModel)]="code" [length]="6" [integerOnly]="true"
+      (ngModelChange)="error = ''" (keydown.enter)="confirm()" aria-label="Code" i18n-aria-label />
+
+    @if (error) {
+      <p class="p-error verify-email-error" role="alert">{{ error }}</p>
+    }
+
+    <p-button class="verify-email-confirm" label="Bestätigen" i18n-label [disabled]="!complete"
+      [loading]="confirming" (onClick)="confirm()" styleClass="w-full" />
+
+    <div class="verify-email-actions">
+      <p-button label="Code erneut senden" i18n-label [text]="true" [loading]="resending" (onClick)="resend()" />
+      <p-button label="Später" i18n-label [text]="true" severity="secondary" (onClick)="later()" />
+    </div>
+
+    <p class="verify-email-hint" i18n>Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.</p>
+  </div>
+</app-auth-container>

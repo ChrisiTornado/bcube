@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { extractErrorMessage } from '@shared/util/error-message.util';
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -25,7 +27,8 @@ export class MyCubeViewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
 
-  readonly limits = LIGHT_LIMITS;
+  /** The strip's ranges; from the server's rules once loaded. */
+  limits: { brightness: { min: number; max: number; step: number }; colorTem: { min: number; max: number; step: number } } = LIGHT_LIMITS;
   readonly scenes = SCENES;
   readonly modes: { id: LightMode; label: string; icon: string }[] = [
     { id: 'white', label: $localize`Weiß`, icon: 'pi pi-sun' },
@@ -66,7 +69,7 @@ export class MyCubeViewComponent implements OnInit {
       color: () => $localize`Farbe ${this.hex().toUpperCase()}:toUpperCase:`,
       scene: () => $localize`Szene ${SCENES.find(scene => scene.id === profile.scene)!.name}:name:`
     }[profile.mode]();
-    return `${tone} · ${profile.brightness} % Helligkeit`;
+    return $localize`${tone}:tone: · ${profile.brightness}:brightness: % Helligkeit`;
   });
 
   constructor() {
@@ -83,8 +86,23 @@ export class MyCubeViewComponent implements OnInit {
   ngOnInit(): void {
     this.isGuest = !this.auth.isAuthenticated();
 
+    this.profiles.rules().subscribe({
+      next: rules => {
+        this.limits = {
+          brightness: { min: rules.brightnessMin, max: rules.brightnessMax, step: 1 },
+          colorTem: { min: rules.colorTemMin, max: rules.colorTemMax, step: 1 }
+        };
+        if (this.isGuest) {
+          this.apply(rules.defaults, true);
+        }
+      },
+      error: () => {} // the built-in ranges stay
+    });
     if (!this.isGuest) {
-      this.profiles.load(this.auth.getUser()!.id).subscribe(profile => this.apply(profile, true));
+      this.profiles.load().subscribe({
+        next: profile => this.apply(profile, true),
+        error: () => this.messages.add({ key: 'main', severity: 'warn', summary: $localize`Nicht geladen`, detail: $localize`Dein Lichtprofil konnte nicht geladen werden.` })
+      });
     }
 
     if (this.route.snapshot.queryParamMap.has('suggestion')) {
@@ -113,14 +131,20 @@ export class MyCubeViewComponent implements OnInit {
       return;
     }
 
-    this.profiles.save(this.auth.getUser()!.id, this.profile()).subscribe(stored => {
-      this.saved.set(stored);
-      this.messages.add({
-        key: 'main',
-        severity: 'success',
-        summary: $localize`Gespeichert`,
-        detail: $localize`Prototyp: Das Profil liegt nur in diesem Browser.`
-      });
+    this.profiles.save(this.profile()).subscribe({
+      next: stored => {
+        this.saved.set(stored);
+        this.messages.add({
+          key: 'main',
+          severity: 'success',
+          summary: $localize`Gespeichert`,
+          detail: $localize`Dein Lichtprofil ist gespeichert, in der App und im Web.`
+        });
+      },
+      error: (e: HttpErrorResponse) => this.messages.add({
+        key: 'main', severity: 'error', summary: $localize`Fehler`,
+        detail: extractErrorMessage(e, $localize`Das Lichtprofil konnte nicht gespeichert werden.`)
+      })
     });
   }
 

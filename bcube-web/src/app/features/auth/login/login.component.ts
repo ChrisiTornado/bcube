@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { AppleSignInService } from '@core/services/apple-sign-in.service';
 import { AuthService } from '@core/services/auth.service';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,7 +34,10 @@ export class LoginComponent implements OnInit {
   loading!: boolean;
   submitted: boolean = false;
 
-  constructor(private fb: FormBuilder, private messageService: MessageService, private auth: AuthService, private router: Router, private route: ActivatedRoute) { }
+  constructor(private fb: FormBuilder, private messageService: MessageService, private auth: AuthService, private router: Router, private route: ActivatedRoute,
+              readonly apple: AppleSignInService, private readonly cdr: ChangeDetectorRef) { }
+
+  appleLoading = false;
 
   ngOnInit(): void {
     // Set by authGuard / the guest "Anmelden" buttons - remembered so the user lands back on that
@@ -97,6 +101,26 @@ export class LoginComponent implements OnInit {
 
   loginWithGoogle(): void {
     window.location.href = environment.oauthGoogleUrl;
+  }
+
+  async loginWithApple(): Promise<void> {
+    if (this.appleLoading) return;
+    this.appleLoading = true;
+    try {
+      handleAuthSuccess(await this.apple.signIn(), this.auth, this.router);
+    } catch (e) {
+      // Closing Apple's popup is no error worth a message.
+      const closed = (e as { error?: string })?.error === 'popup_closed_by_user';
+      if (!closed) {
+        this.messageService.add({
+          severity: 'error', summary: $localize`Fehler`,
+          detail: e instanceof HttpErrorResponse ? extractErrorMessage(e, $localize`Die Anmeldung mit Apple ist fehlgeschlagen.`) : $localize`Die Anmeldung mit Apple ist fehlgeschlagen.`
+        });
+      }
+    } finally {
+      this.appleLoading = false;
+      this.cdr.markForCheck();
+    }
   }
 
   invalid(name: string): boolean {

@@ -16,5 +16,6 @@ export const environment = {
   paymentApiUrl: '/api/payments',          // same everywhere (proxy / ingress)
   adminPaymentApiUrl: '/api/admin/payments',     // same everywhere (proxy / ingress)
   stripePublishableKey: '',   // Stripe publishable key (pk_test_... / pk_live_...)
-  mapboxToken: ''                   // Mapbox public access token (pk.ey...)
+  mapboxToken: '',                  // Mapbox public access token (pk.ey...)
+  appleServicesId: ''               // Sign in with Apple: the web Services ID (e.g. at.bcube.web); empty = no Apple button
 };

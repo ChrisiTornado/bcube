@@ -7,7 +7,7 @@ export interface User {
   phone?: string;
   isAdmin?: boolean;
   /** Google-provided fields (firstName/lastName/email) are locked in the UI once set - see profile-complete.util. */
-  authProvider?: 'LOCAL' | 'GOOGLE';
+  authProvider?: 'LOCAL' | 'GOOGLE' | 'APPLE';
   /** False: the current terms (and the age) still have to be accepted; undefined = not known yet. */
   termsAccepted?: boolean;
   /** The address (asked at registration, printed on invoices). */
@@ -19,4 +19,6 @@ export interface User {
   profileComplete?: boolean;
   /** The reminder email before a booking. */
   bookingReminders?: boolean;
+  /** False: an e-mail sign-up that hasn't entered its code yet (booking is blocked). Undefined = not known. */
+  emailVerified?: boolean;
 }

@@ -40,6 +40,10 @@ export const routes: Routes = [
                 loadComponent: () => import('@features/auth/oauth-callback/oauth-callback.component').then(m => m.OauthCallbackComponent)
             },
             {
+                path: 'verify-email',
+                loadComponent: () => import('@features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent)
+            },
+            {
                 path: 'complete-profile',
                 loadComponent: () => import('@features/auth/complete-profile-page/complete-profile-page.component').then(m => m.CompleteProfilePageComponent)
             },

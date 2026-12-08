@@ -107,7 +107,17 @@
           @if (!isGuest) {
             <p class="sidebar-note" i18n>Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
           }
-          @if (isUser) {
+          @if (isUser && emailUnverified) {
+            <div class="guest-booking-hint">
+              <i class="pi pi-envelope guest-booking-icon"></i>
+              <p class="guest-booking-title" i18n>Bestätige zuerst deine E-Mail-Adresse</p>
+              <p class="guest-booking-text" i18n>Wir haben dir einen Code geschickt. Sobald du ihn eingegeben hast, kannst du buchen.</p>
+              <div class="guest-booking-actions">
+                <a pButton class="guest-booking-login" routerLink="/auth/verify-email" i18n>Code eingeben</a>
+              </div>
+            </div>
+          }
+          @if (isUser && !emailUnverified) {
             @if (!pendingBookingTimes) {
               <app-booking-time-picker
                 [date]="date"

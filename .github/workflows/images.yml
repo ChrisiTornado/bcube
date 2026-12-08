@@ -42,6 +42,7 @@ jobs:
         env:
           MAPBOX_TOKEN: ${{ vars.MAPBOX_TOKEN }}
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+          APPLE_SERVICES_ID: ${{ vars.APPLE_SERVICES_ID }}
         run: |
           test -n "$MAPBOX_TOKEN" && test -n "$STRIPE_PUBLISHABLE_KEY" || {
             echo "::error::Set the repository variables MAPBOX_TOKEN and STRIPE_PUBLISHABLE_KEY"; exit 1; }
@@ -58,7 +59,8 @@ jobs:
             paymentApiUrl: '/api/payments',
             adminPaymentApiUrl: '/api/admin/payments',
             stripePublishableKey: '$STRIPE_PUBLISHABLE_KEY',
-            mapboxToken: '$MAPBOX_TOKEN'
+            mapboxToken: '$MAPBOX_TOKEN',
+            appleServicesId: '$APPLE_SERVICES_ID'
           };
           TS
 

@@ -60,6 +60,7 @@ export class OauthCallbackComponent implements OnInit {
       phone: params.get('phone') || undefined,
       profileComplete: params.get('profileComplete') === 'true',
       authProvider: params.get('authProvider') === 'GOOGLE' ? 'GOOGLE' : 'LOCAL',
+      emailVerified: true,
       termsAccepted: params.get('termsAccepted') === 'true'
     };
 

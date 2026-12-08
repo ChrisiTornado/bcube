@@ -6,7 +6,11 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       @if (section === 'personal') {
         @if (isGoogleAccount) {
-          <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
+          @if (user?.authProvider === 'APPLE') {
+            <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.</p>
+          } @else {
+            <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
+          }
         }
         <div class="edit-fields">
           <div class="edit-field">

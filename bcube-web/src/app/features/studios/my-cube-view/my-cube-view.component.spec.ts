@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
@@ -7,13 +8,22 @@ import { MyCubeViewComponent } from './my-cube-view.component';
 import { DEFAULT_LIGHT_PROFILE, hexToRgb, kelvinToRgb, previewSequence, rgbToHex, toGoveeCommands } from './light-profile';
 
 describe('MyCubeViewComponent', () => {
+  let http: HttpTestingController | undefined;
+
+  const rules = {
+    brightnessMin: 0, brightnessMax: 100, colorTemMin: 2200, colorTemMax: 6500,
+    modes: ['white', 'color', 'scene'], scenes: ['sunset', 'ocean', 'forest', 'campfire'], defaults: DEFAULT_LIGHT_PROFILE
+  };
+
   function create() {
     TestBed.configureTestingModule({
       imports: [MyCubeViewComponent],
-      providers: [provideHttpClient(withXhr()), provideRouter([]), MessageService]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), MessageService]
     });
+    http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(MyCubeViewComponent);
     fixture.detectChanges();
+    http!.expectOne(req => req.url.endsWith('/light-rules')).flush({ message: '', data: rules });
     return fixture;
   }
 
@@ -23,19 +33,34 @@ describe('MyCubeViewComponent', () => {
     localStorage.setItem('auth_user', JSON.stringify({ id: 7, role: 'USER' }));
   }
 
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    http = undefined;
+  });
+  afterEach(() => http?.verify());
 
-  it('saves the profile for the signed-in user', () => {
+  it('loads and saves the profile on the server for the signed-in user', () => {
     signIn();
     const component = create().componentInstance;
+    http!.expectOne(req => req.method === 'GET' && req.url.endsWith('/me/light-profile'))
+      .flush({ message: '', data: { profile: { ...DEFAULT_LIGHT_PROFILE, brightness: 55 }, saved: true, updatedAt: null } });
+    expect(component.profile().brightness).toBe(55);
     expect(component.dirty()).toBeFalse();
 
     component.update({ brightness: 30, mode: 'color', color: { r: 0, g: 0, b: 255 } });
     expect(component.dirty()).toBeTrue();
     component.save();
 
+    const put = http!.expectOne(req => req.method === 'PUT' && req.url.endsWith('/me/light-profile'));
+    expect(put.request.body).toEqual(component.profile());
+    put.flush({ message: '', data: { profile: put.request.body, saved: true, updatedAt: null } });
     expect(component.dirty()).toBeFalse();
-    expect(JSON.parse(localStorage.getItem('mock_light_profile_v2_7')!)).toEqual(component.profile());
+  });
+
+  it('uses the ranges from the server', () => {
+    const component = create().componentInstance;
+    expect(component.limits.colorTem.min).toBe(2200);
+    expect(component.limits.colorTem.max).toBe(6500);
   });
 
   it('lets guests try the preview without storing anything', () => {
@@ -45,12 +70,14 @@ describe('MyCubeViewComponent', () => {
     component.save();
 
     expect(component.isGuest).toBeTrue();
-    expect(localStorage.length).toBe(0);
+    http!.expectNone(req => req.url.endsWith('/me/light-profile'));
   });
 
   it('takes over an accepted suggestion as an unsaved change', () => {
     signIn();
     const component = create().componentInstance;
+    http!.expectOne(req => req.url.endsWith('/me/light-profile'))
+      .flush({ message: '', data: { profile: DEFAULT_LIGHT_PROFILE, saved: false, updatedAt: null } });
     component.suggestion.set({ ...DEFAULT_LIGHT_PROFILE, brightness: 45 });
 
     component.acceptSuggestion();
@@ -84,13 +111,6 @@ describe('MyCubeViewComponent', () => {
     const names = toGoveeCommands({ ...DEFAULT_LIGHT_PROFILE, mode: 'scene' }).map(command => command.name);
 
     expect(names).toEqual(['turn', 'brightness']);
-  });
-
-  it('falls back to white for a stored profile with a removed mode', () => {
-    signIn();
-    localStorage.setItem('mock_light_profile_v2_7', JSON.stringify({ ...DEFAULT_LIGHT_PROFILE, mode: 'music' }));
-
-    expect(create().componentInstance.profile().mode).toBe('white');
   });
 
   it('turns warm temperatures reddish and cool ones nearly white', () => {

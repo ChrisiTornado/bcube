@@ -22,14 +22,17 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
     phone: jwt.phone,
     authProvider: jwt.authProvider,
     termsAccepted: jwt.termsAccepted,
-    profileComplete: jwt.profileComplete
+    profileComplete: jwt.profileComplete,
+    emailVerified: jwt.emailVerified
   };
 
   auth.storeAuth(jwt.token, user);
   sessionStorage.setItem('loginSuccessMessage', res.message);
   // Terms not (yet) accepted or data missing: the completion step first; the guards keep sending there anyway.
   const incomplete = user.termsAccepted === false || user.profileComplete === false;
-  router.navigateByUrl(incomplete ? '/auth/complete-profile' : getPostLoginUrl(auth, user));
+  // Then the code from the confirmation mail (e-mail sign-ups); "later" there leads on to the cubes.
+  const next = incomplete ? '/auth/complete-profile' : user.emailVerified === false ? '/auth/verify-email' : getPostLoginUrl(auth, user);
+  router.navigateByUrl(next);
 }
 
 /**

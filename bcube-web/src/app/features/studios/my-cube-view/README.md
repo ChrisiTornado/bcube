@@ -1,14 +1,15 @@
-# My Cube: lighting setting (prototype)
+# My Cube: lighting setting
 
 Musicians set the brightness and colour temperature of their cube once; later the profile should be applied when they
-walk in. So far there is **only the frontend**: nothing is sent to a studio.
+walk in. The profile is stored by user-service (`/api/users/me/light-profile`, same in web and app), and every
+change is kept in `light_profile_changes` for the recommendations. Nothing is sent to a studio yet.
 
 ## Layout
 
 | File | Content |
 |---|---|
 | `light-profile.ts` | Model, ranges (`LIGHT_LIMITS`), Govee command mapping, Kelvin-to-RGB approximation |
-| `light-profile.service.ts` | **Placeholder** instead of a backend: stores per user in `localStorage` |
+| `light-profile.service.ts` | HTTP to user-service: rules (ranges), load, save |
 | `my-cube-view.component.*` | Route `/my-cube`: preview, sliders, save, suggestion banner |
 
 To see the suggestion banner: `/my-cube?suggestion=1` (mock values).

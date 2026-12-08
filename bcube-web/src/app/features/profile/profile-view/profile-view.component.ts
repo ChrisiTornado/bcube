@@ -52,7 +52,7 @@ export class ProfileViewComponent implements OnInit {
 
   /** Google accounts sign in without a password. */
   get isGoogleAccount(): boolean {
-    return this.user?.authProvider === 'GOOGLE';
+    return this.user?.authProvider === 'GOOGLE' || this.user?.authProvider === 'APPLE';
   }
 
   constructor(
@@ -154,6 +154,10 @@ export class ProfileViewComponent implements OnInit {
     chooseLanguage(choice);
   }
 
+  verifyEmail(): void {
+    this.router.navigateByUrl('/auth/verify-email');
+  }
+
   /** profile/personal, profile/address, profile/notifications (in the area of the role). */
   open(page: 'personal' | 'address' | 'notifications'): void {
     this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'profile', page)]);
@@ -233,7 +237,8 @@ export class ProfileViewComponent implements OnInit {
             plz: this.user.plz,
             city: this.user.city,
             country: this.user.country,
-            authProvider: this.user.authProvider
+            authProvider: this.user.authProvider,
+            emailVerified: this.user.emailVerified
           });
         },
         error: () => {

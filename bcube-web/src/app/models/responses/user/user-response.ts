@@ -6,7 +6,7 @@ export interface UserResponse {
     phone: string;
     firstName: string;
     lastName: string;
-    authProvider: 'LOCAL' | 'GOOGLE';
+    authProvider: 'LOCAL' | 'GOOGLE' | 'APPLE';
     street?: string | null;
     plz?: string | null;
     city?: string | null;
@@ -14,4 +14,5 @@ export interface UserResponse {
     profileComplete?: boolean;
     termsAccepted?: boolean;
     bookingReminders?: boolean;
+    emailVerified?: boolean;
 }

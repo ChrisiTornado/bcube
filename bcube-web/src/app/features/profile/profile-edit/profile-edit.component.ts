@@ -65,7 +65,7 @@ export class ProfileEditComponent implements OnInit {
 
   /** Google-supplied name and email are not editable; phone and address are. */
   get isGoogleAccount(): boolean {
-    return this.user?.authProvider === 'GOOGLE';
+    return this.user?.authProvider === 'GOOGLE' || this.user?.authProvider === 'APPLE';
   }
 
   ngOnInit(): void {
@@ -117,9 +117,15 @@ export class ProfileEditComponent implements OnInit {
     this.userService.updateUser(payload)
       .pipe(finalize(() => this.saving = false))
       .subscribe({
-        next: () => {
+        next: (res) => {
           const { id, isAdmin, ...patch } = payload;
-          this.authService.persistUserUpdate({ ...patch, profileComplete: true });
+          const emailVerified = res?.data?.emailVerified;
+          this.authService.persistUserUpdate({ ...patch, profileComplete: true, ...(emailVerified !== undefined ? { emailVerified } : {}) });
+          if (emailVerified === false && this.user?.emailVerified !== false) {
+            // A new address: the server mailed a code to it.
+            this.router.navigateByUrl('/auth/verify-email');
+            return;
+          }
           this.messageService.add({
             key: 'main', severity: 'success', summary: $localize`Gespeichert`,
             detail: this.section === 'personal' ? $localize`Deine persönlichen Daten wurden gespeichert.` : $localize`Deine Adresse wurde gespeichert.`

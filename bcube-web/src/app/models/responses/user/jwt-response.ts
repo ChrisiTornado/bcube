@@ -9,9 +9,11 @@ export interface JwtResponse {
   phone?: string;
   /** False: name, phone or address are missing (Google sign-in, or an account from before the address). */
   profileComplete?: boolean;
-  authProvider?: 'LOCAL' | 'GOOGLE';
+  authProvider?: 'LOCAL' | 'GOOGLE' | 'APPLE';
   /** Only for the app: the web gets it as HttpOnly cookie instead (see AuthService). */
   refreshToken?: string;
   /** False: ask for the current terms and the age before anything else. */
   termsAccepted?: boolean;
+  /** False: the address still has to be confirmed with the mailed code. */
+  emailVerified?: boolean;
 }
