@@ -54,6 +54,10 @@
                 <data android:scheme="at.bcube.app" />
             </intent-filter>
         </activity>
+        <!-- Google Pay in Stripe's payment sheet. -->
+        <meta-data
+            android:name="com.google.android.gms.wallet.api.enabled"
+            android:value="true" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

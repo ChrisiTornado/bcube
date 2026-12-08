@@ -28,12 +28,16 @@ class AuthRepository {
     required String firstName,
     required String lastName,
     required String phone,
+    required bool acceptTerms,
+    required bool confirmAdult,
   }) => _signIn('/api/auth/register', {
     'email': email.trim(),
     'password': password,
     'firstName': firstName.trim(),
     'lastName': lastName.trim(),
     'phone': phone.trim(),
+    'acceptTerms': acceptTerms,
+    'confirmAdult': confirmAdult,
   });
 
   /// Step 1 of the reset: the backend mails a 6-digit code. Returns the backend message.

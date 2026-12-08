@@ -19,6 +19,11 @@ import '../../shared/widgets/screens.dart';
 import '../../shared/widgets/states.dart';
 import '../../shared/widgets/user_avatar.dart';
 import '../legal/legal_links.dart';
+import '../payments/application/invoice_sharer.dart';
+import '../../app/app_messenger.dart';
+import '../../core/network/api_error_text.dart';
+import '../../core/users/user_repository.dart';
+import '../../shared/widgets/dialogs.dart';
 
 /// Account summary, profile, payment history, vouchers (admins), legal and logout, for both
 /// shells; guests get sign-in and registration instead.
@@ -53,6 +58,18 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: l10n.settingsPaymentsHint,
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminPayments : AppRoutes.payments),
                 ),
+                _Link(
+                  icon: Icons.credit_card_rounded,
+                  title: l10n.settingsPaymentMethods,
+                  subtitle: l10n.settingsPaymentMethodsHint,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminPaymentMethods : AppRoutes.paymentMethods),
+                ),
+                _Link(
+                  icon: Icons.business_rounded,
+                  title: l10n.settingsBilling,
+                  subtitle: user.billingAddress?.summary ?? l10n.settingsBillingHint,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminBilling : AppRoutes.billing),
+                ),
                 if (user.isAdmin)
                   _Link(
                     icon: Icons.local_offer_rounded,
@@ -70,10 +87,37 @@ class SettingsScreen extends ConsumerWidget {
                     },
                     onTap: () => context.go(AppRoutes.adminIncidents),
                   ),
+                if (user.isAdmin)
+                  _Link(
+                    icon: Icons.lock_rounded,
+                    title: l10n.settingsLocks,
+                    subtitle: l10n.settingsLocksHint,
+                    onTap: () => context.go(AppRoutes.adminLocks),
+                  ),
+                if (user.isAdmin)
+                  _Link(
+                    icon: Icons.history_rounded,
+                    title: l10n.settingsAudit,
+                    subtitle: l10n.settingsAuditHint,
+                    onTap: () => context.go(AppRoutes.adminAudit),
+                  ),
               ],
             ),
             const SizedBox(height: BcubeSpacing.md),
-            if (!user.isAdmin) ...[const _RemindersCard(), const SizedBox(height: BcubeSpacing.md)],
+            if (!user.isAdmin) ...[const _RemindersCard(), const SizedBox(height: BcubeSpacing.sm)],
+            _EmailRemindersCard(user: user),
+            const SizedBox(height: BcubeSpacing.md),
+            _LinkCard(
+              links: [
+                _Link(
+                  icon: Icons.download_rounded,
+                  title: l10n.settingsExport,
+                  subtitle: l10n.settingsExportHint,
+                  onTap: () => _exportData(context, ref),
+                ),
+              ],
+            ),
+            const SizedBox(height: BcubeSpacing.md),
           ] else ...[
             EmptyStateCard(
               title: l10n.guestSettingsTitle,
@@ -109,9 +153,90 @@ class SettingsScreen extends ConsumerWidget {
                 if (context.mounted) context.go(AppRoutes.login);
               },
             ),
+            const SizedBox(height: BcubeSpacing.sm),
+            BcubeSecondaryButton(
+              label: l10n.settingsLogoutEverywhere,
+              icon: Icons.power_settings_new_rounded,
+              foreground: BcubeColors.danger,
+              onPressed: () => _logoutEverywhere(context, ref),
+            ),
           ],
           if (kDebugMode) ...[const SizedBox(height: BcubeSpacing.lg), const _ServerOverrideCard()],
         ],
+      ),
+    );
+  }
+}
+
+/// Everything stored about the user, as a JSON file in the share sheet.
+Future<void> _exportData(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    final bytes = await ref.read(userRepositoryProvider).exportData();
+    await ref.read(invoiceSharerProvider).share(bytes, fileName: 'bcube-daten.json', mimeType: 'application/json');
+  } on Exception catch (error) {
+    showAppMessage(ref, error.describe(l10n));
+  }
+}
+
+Future<void> _logoutEverywhere(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final confirmed = await showConfirmDialog(
+    context,
+    title: l10n.settingsLogoutEverywhere,
+    message: l10n.settingsLogoutEverywhereMessage,
+    confirmLabel: l10n.logout,
+    destructive: true,
+  );
+  if (!confirmed) return;
+  try {
+    await ref.read(sessionControllerProvider.notifier).logoutEverywhere();
+    if (context.mounted) context.go(AppRoutes.login);
+  } on Exception catch (error) {
+    showAppMessage(ref, error.describe(l10n));
+  }
+}
+
+/// The reminder email the day before a booking (user-service preference; confirmations,
+/// invoices and cancellations always come).
+class _EmailRemindersCard extends ConsumerStatefulWidget {
+  const _EmailRemindersCard({required this.user});
+
+  final User user;
+
+  @override
+  ConsumerState<_EmailRemindersCard> createState() => _EmailRemindersCardState();
+}
+
+class _EmailRemindersCardState extends ConsumerState<_EmailRemindersCard> {
+  bool _saving = false;
+
+  Future<void> _set(bool enabled) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    try {
+      final updated = await ref.read(userRepositoryProvider).updatePreferences(bookingReminders: enabled);
+      await ref
+          .read(sessionControllerProvider.notifier)
+          .updateUser(widget.user.copyWith(bookingReminders: updated.bookingReminders));
+    } on Exception catch (error) {
+      showAppMessage(ref, error.describe(l10n));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BcubeCard(
+      padding: EdgeInsets.zero,
+      child: SwitchListTile(
+        secondary: const Icon(Icons.mail_rounded, color: BcubeColors.accent),
+        title: Text(l10n.settingsEmailReminders, style: BcubeTextStyles.body),
+        subtitle: Text(l10n.settingsEmailRemindersHint, style: BcubeTextStyles.caption),
+        value: widget.user.bookingReminders,
+        onChanged: _saving ? null : _set,
       ),
     );
   }

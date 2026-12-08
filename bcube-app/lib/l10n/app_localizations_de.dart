@@ -127,13 +127,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get registerSubtitle => 'Erstelle dein bcube-Konto.';
 
   @override
-  String get registerAcceptTerms => 'Ich akzeptiere die AGB.';
+  String get registerAcceptTerms => 'Ich stimme den AGB und der Datenschutzerklärung zu.';
 
   @override
   String get registerReadTerms => 'AGB lesen';
 
   @override
-  String get registerTermsRequired => 'Bitte stimme den AGB zu.';
+  String get registerTermsRequired => 'Bitte stimme den AGB und der Datenschutzerklärung zu.';
 
   @override
   String get registerButton => 'Konto erstellen';
@@ -1414,4 +1414,266 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsRemindersDenied =>
       'Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen.';
+
+  @override
+  String get registerReadPrivacy => 'Datenschutz lesen';
+
+  @override
+  String get registerConfirmAdult => 'Ich bin mindestens 18 Jahre alt.';
+
+  @override
+  String get registerAdultRequired => 'Bitte bestätige, dass du mindestens 18 Jahre alt bist.';
+
+  @override
+  String get termsUpdateTitle => 'Nutzungsbedingungen';
+
+  @override
+  String get termsUpdateSubtitle =>
+      'Bitte stimme unseren aktuellen AGB und der Datenschutzerklärung zu, um bcube weiter zu nutzen.';
+
+  @override
+  String get termsUpdateAccept => 'Zustimmen';
+
+  @override
+  String studioCapacity(int count) {
+    return 'Bis $count Personen';
+  }
+
+  @override
+  String studioSize(int sqm) {
+    return '$sqm m²';
+  }
+
+  @override
+  String get studioEquipment => 'Ausstattung';
+
+  @override
+  String get studioHouseRules => 'Hausregeln';
+
+  @override
+  String get studioAccessAdmin => 'Zugang';
+
+  @override
+  String get studioAccessAdminHint =>
+      'Nur für Admins sichtbar. Kund:innen sehen den Zugang bei einer bestätigten Buchung.';
+
+  @override
+  String get bookingAccessInstructions => 'So kommst du hinein';
+
+  @override
+  String get adminStudioRoom => 'Raum & Ausstattung';
+
+  @override
+  String get adminStudioCapacity => 'Personen (max.)';
+
+  @override
+  String get adminStudioSize => 'Größe in m²';
+
+  @override
+  String get adminStudioEquipment => 'Ausstattung';
+
+  @override
+  String adminStudioEquipmentHint(int max) {
+    return 'Höchstens $max Einträge, in der angezeigten Reihenfolge.';
+  }
+
+  @override
+  String get adminStudioEquipmentCategory => 'Kategorie';
+
+  @override
+  String get adminStudioEquipmentName => 'Bezeichnung';
+
+  @override
+  String get adminStudioEquipmentUp => 'Nach oben';
+
+  @override
+  String get adminStudioEquipmentRemove => 'Entfernen';
+
+  @override
+  String get adminStudioEquipmentAdd => 'Eintrag hinzufügen';
+
+  @override
+  String get adminStudioHouseRules => 'Hausregeln (optional)';
+
+  @override
+  String get adminStudioAccessInstructions => 'Zugang (optional)';
+
+  @override
+  String get adminStudioAccessInstructionsHint =>
+      'Eingang, Stockwerk, Schlüsselbox: sehen Kund:innen erst bei einer bestätigten Buchung.';
+
+  @override
+  String validationNumberRange(int min, int max) {
+    return 'Bitte eine Zahl von $min bis $max eingeben.';
+  }
+
+  @override
+  String get settingsPaymentMethods => 'Zahlungsmethoden';
+
+  @override
+  String get settingsPaymentMethodsHint => 'Gespeicherte Karten ansehen und entfernen';
+
+  @override
+  String get settingsBilling => 'Rechnungsadresse';
+
+  @override
+  String get settingsBillingHint => 'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen';
+
+  @override
+  String get settingsLocks => 'Schlösser';
+
+  @override
+  String get settingsLocksHint => 'Status, Batterie und Codes der Nuki-Schlösser';
+
+  @override
+  String get settingsAudit => 'Protokoll';
+
+  @override
+  String get settingsAuditHint => 'Was Admins geändert haben';
+
+  @override
+  String get settingsExport => 'Meine Daten herunterladen';
+
+  @override
+  String get settingsExportHint => 'Profil, Buchungen und Zahlungen als Datei (JSON)';
+
+  @override
+  String get settingsLogoutEverywhere => 'Auf allen Geräten abmelden';
+
+  @override
+  String get settingsLogoutEverywhereMessage =>
+      'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.';
+
+  @override
+  String get settingsEmailReminders => 'Erinnerung per E-Mail';
+
+  @override
+  String get settingsEmailRemindersHint =>
+      'Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.';
+
+  @override
+  String get paymentMethodsLoading => 'Karten werden geladen…';
+
+  @override
+  String get paymentMethodsEmpty =>
+      'Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.';
+
+  @override
+  String paymentMethodsValidUntil(String expiry) {
+    return 'Gültig bis $expiry';
+  }
+
+  @override
+  String get paymentMethodsHint => 'Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.';
+
+  @override
+  String get paymentMethodsRemove => 'Entfernen';
+
+  @override
+  String get paymentMethodsRemoveTitle => 'Karte entfernen';
+
+  @override
+  String paymentMethodsRemoveMessage(String card) {
+    return '$card wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.';
+  }
+
+  @override
+  String get billingHint => 'Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.';
+
+  @override
+  String get billingCompany => 'Firma';
+
+  @override
+  String get billingVatId => 'UID-Nummer';
+
+  @override
+  String get billingStreet => 'Straße und Hausnummer';
+
+  @override
+  String get billingRemove => 'Rechnungsadresse entfernen';
+
+  @override
+  String get locksLoading => 'Schlösser werden geladen…';
+
+  @override
+  String get locksMockMode =>
+      'Nuki-Testmodus aktiv: Es werden keine echten Codes gesendet, Status und Batterie sind unbekannt. Vor dem Start abschalten (NUKI_MOCK_ENABLED=false).';
+
+  @override
+  String get locksNukiUnreachable => 'Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.';
+
+  @override
+  String get locksEmpty => 'Keine Schlösser.';
+
+  @override
+  String get locksUnknown => 'Nuki kennt dieses Schloss nicht – Smartlock-ID im Cube prüfen';
+
+  @override
+  String get locksOffline => 'Offline – neue Codes erreichen das Schloss nicht';
+
+  @override
+  String get locksBatteryLow => 'Batterie fast leer';
+
+  @override
+  String locksFailedRemovals(int count) {
+    return '$count Code(s) ließen sich nicht entfernen – in der Nuki-App prüfen';
+  }
+
+  @override
+  String get locksNoCube => 'Keinem Cube zugeordnet';
+
+  @override
+  String get locksOnline => 'Online';
+
+  @override
+  String get locksOfflineShort => 'Offline';
+
+  @override
+  String locksBattery(int percent) {
+    return 'Batterie $percent %';
+  }
+
+  @override
+  String get locksBatteryCritical => 'Batterie kritisch';
+
+  @override
+  String get locksBatteryOk => 'Batterie ok';
+
+  @override
+  String get locksDoorOpen => 'Tür offen';
+
+  @override
+  String get locksDoorClosed => 'Tür zu';
+
+  @override
+  String locksActiveCodes(int count) {
+    return '$count aktive Codes';
+  }
+
+  @override
+  String locksPendingRemovals(int count) {
+    return '$count werden entfernt';
+  }
+
+  @override
+  String locksFallbackName(int id) {
+    return 'Schloss $id';
+  }
+
+  @override
+  String get locksCubeInactive => 'nicht buchbar';
+
+  @override
+  String get auditLoading => 'Protokoll wird geladen…';
+
+  @override
+  String get auditEmpty => 'Noch keine Einträge.';
+
+  @override
+  String auditDeletedActor(int id) {
+    return 'Konto #$id (gelöscht)';
+  }
+
+  @override
+  String get auditSystem => 'System';
 }

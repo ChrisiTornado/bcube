@@ -77,12 +77,19 @@ void main() {
       statuses: [BookingStatus.pending, BookingStatus.pending, BookingStatus.confirmed],
     );
     final sheet = FakePaymentSheet([PaymentSheetResult.completed]);
-    await openCheckout(tester, bookings: bookings, sheet: sheet);
+    // Saved cards: the sheet gets the user's Stripe customer.
+    final payments = FakePaymentRepository()..wallet = (customerId: 'cus_1', sessionClientSecret: 'cuss_1');
+    await openCheckout(tester, bookings: bookings, sheet: sheet, payments: payments);
 
     expect(find.text('Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.'), findsOneWidget);
     await tapButton(tester, 'Zahlungspflichtig buchen');
 
-    expect(sheet.presented.single, (secret: 'pi_secret', setupOnly: false));
+    expect(sheet.presented.single, (
+      secret: 'pi_secret',
+      setupOnly: false,
+      customer: (customerId: 'cus_1', sessionClientSecret: 'cuss_1'),
+    ));
+    expect(payments.walletSessions, [77]);
     expect(bookings.lookedUp, [77, 77, 77]);
     expect(find.text('bcube Hauptbahnhof erfolgreich gebucht'), findsOneWidget);
     expectOnBookingsTab(tester);
@@ -172,6 +179,7 @@ void main() {
     await tapButton(tester, 'Jetzt buchen');
     expect(bookings.voucherCodes.single, 'WELCOME-AB12');
     expect(sheet.presented.single.setupOnly, isTrue);
+    expect(sheet.presented.single.customer, isNull, reason: 'a card check takes a new card');
     expect(find.text('Kartenprüfung offen'), findsOneWidget);
 
     await tapButton(tester, 'Karte prüfen');

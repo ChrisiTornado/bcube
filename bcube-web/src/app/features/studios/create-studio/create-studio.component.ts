@@ -14,7 +14,7 @@ import { DialogModule } from 'primeng/dialog';
 import { AuthService } from '@core/services/auth.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.util';
-import { buildStudioForm, studioPositionFields } from '@features/studios/shared/studio-form.util';
+import { buildStudioForm, studioDetailFields, studioPositionFields } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
 import { RulesService } from '@core/services/rules.service';
@@ -45,7 +45,7 @@ export class CreateStudioComponent implements OnInit{
   get imageCount(): number { return this.rulesService.studio?.imageCount ?? NaN; }
 
    ngOnInit(): void {
-    this.createForm = buildStudioForm(this.fb, this.imageCount);
+    this.createForm = buildStudioForm(this.fb, this.imageCount, undefined, this.rulesService.studio);
     this.isAdmin = this.authService.isAdmin()
   }
 
@@ -96,7 +96,8 @@ export class CreateStudioComponent implements OnInit{
         image: imageBytes[0] ?? [],
         images: imageBytes,
         hourlyRateCents: Math.round(this.hourlyRate.value * 100),
-        ...studioPositionFields(this.createForm, false)
+        ...studioPositionFields(this.createForm, false),
+        ...studioDetailFields(this.createForm)
       };
 
       this.studioService.create(payload)

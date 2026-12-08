@@ -1,5 +1,8 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.security.AuditLog;
+import com.bcube.userservice.client.PaymentClient;
+import com.bcube.userservice.config.LegalTerms;
 import com.bcube.userservice.util.Emails;
 
 import com.bcube.userservice.exception.EmailAlreadyTakenException;
@@ -28,21 +31,16 @@ public class AdminServiceImpl implements AdminService {
     private final UserRepository userRepository;
     private final BookingClient bookingClient;
     private final MailService mailService;
+    private final LegalTerms legalTerms;
+    private final AuditLog auditLog;
+    private final PaymentClient paymentClient;
 
     @Override
     public Page<UserResponse> getAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<User> userList = userRepository.findAll(pageable);
         return userList
-                .map(user -> new UserResponse(
-                        user.getId(),
-                        user.getRole() == Role.ADMIN,
-                        user.getEmail(),
-                        user.getPhone(),
-                        user.getFirstName(),
-                        user.getLastName(),
-                        user.getAuthProvider()
-                ));
+                .map(user -> UserResponse.of(user, legalTerms.termsVersion()));
     }
 
     @Override
@@ -56,8 +54,10 @@ public class AdminServiceImpl implements AdminService {
             );
         }
 
+        paymentClient.deleteCustomer(user.getId());
         userRepository.delete(user);
         mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName());
+        auditLog.record("USER_DELETED", "USER", id, "Konto " + user.getEmail() + " gelöscht");
     }
 
     @Override
@@ -65,6 +65,7 @@ public class AdminServiceImpl implements AdminService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User nicht gefunden"));
 
+        boolean wasAdmin = user.getRole() == Role.ADMIN;
         user.setFirstName(adminUpdateUserRequest.getFirstName());
         user.setLastName(adminUpdateUserRequest.getLastName());
         String email = Emails.normalize(adminUpdateUserRequest.getEmail());
@@ -76,17 +77,14 @@ public class AdminServiceImpl implements AdminService {
         user.setPhone(adminUpdateUserRequest.getPhone());
         user.setRole(adminUpdateUserRequest.isAdmin() ? Role.ADMIN : Role.USER);
 
+        boolean roleChanged = (user.getRole() == Role.ADMIN) != wasAdmin;
         User updated = userRepository.save(user);
+        auditLog.record(roleChanged ? "USER_ROLE_CHANGED" : "USER_UPDATED", "USER", id,
+                roleChanged
+                        ? "Rolle von " + updated.getEmail() + " auf " + (updated.getRole() == Role.ADMIN ? "Admin" : "Kunde") + " gesetzt"
+                        : "Konto " + updated.getEmail() + " bearbeitet");
 
-        return new UserResponse(
-                updated.getId(),
-                updated.getRole() == Role.ADMIN,
-                updated.getEmail(),
-                updated.getPhone(),
-                updated.getFirstName(),
-                updated.getLastName(),
-                updated.getAuthProvider()
-        );
+        return UserResponse.of(updated, legalTerms.termsVersion());
     }
 
     @Override

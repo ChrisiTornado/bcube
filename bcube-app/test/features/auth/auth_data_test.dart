@@ -98,6 +98,8 @@ void main() {
         firstName: ' Max',
         lastName: 'Muster ',
         phone: ' 0660 1 ',
+        acceptTerms: true,
+        confirmAdult: true,
       );
       expect(http.requests.first.data, {
         'email': 'max@bcube.at',
@@ -105,6 +107,8 @@ void main() {
         'firstName': 'Max',
         'lastName': 'Muster',
         'phone': '0660 1',
+        'acceptTerms': true,
+        'confirmAdult': true,
       });
     });
 

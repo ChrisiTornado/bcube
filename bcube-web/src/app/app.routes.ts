@@ -102,6 +102,16 @@ export const routes: Routes = [
             {
                 path: 'incidents/:id',
                 loadComponent: () => import('@features/incidents/incident-details/incident-details.component').then(m => m.IncidentDetailsComponent)
+            },
+            {
+                // Nuki locks: state, battery, codes, and which cube uses each.
+                path: 'locks',
+                loadComponent: () => import('@features/admin/locks-view/locks-view.component').then(m => m.LocksViewComponent)
+            },
+            {
+                // What admins changed, from every service.
+                path: 'audit',
+                loadComponent: () => import('@features/admin/audit-view/audit-view.component').then(m => m.AuditViewComponent)
             }
         ]
     },

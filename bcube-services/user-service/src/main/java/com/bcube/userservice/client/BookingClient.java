@@ -1,5 +1,9 @@
 package com.bcube.userservice.client;
 
+import java.util.Map;
+import java.util.List;
+import org.springframework.web.client.RestClientException;
+import com.bcube.security.InternalKeyFilter;
 import com.bcube.userservice.service.dto.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +35,27 @@ public class BookingClient {
             return response != null && Boolean.TRUE.equals(response.getData());
         } catch (RestClientResponseException e) {
             throw new RuntimeException("Fehler beim Prüfen offener Buchungen: " + e.getMessage(), e);
+        }
+    }
+
+    @Value("${booking-service.internal-url}")
+    private String bookingServiceInternalUrl;
+
+    @Value("${bcube.security.internal-service-key}")
+    private String internalServiceKey;
+
+    /** The user's bookings (with incidents) for the data export. Fails the export when unreachable. */
+    public List<Map<String, Object>> exportFor(Long userId) {
+        try {
+            ApiResponse<List<Map<String, Object>>> response = restClientBuilder.build()
+                    .get()
+                    .uri(bookingServiceInternalUrl + "/users/" + userId + "/export")
+                    .headers(headers -> headers.set(InternalKeyFilter.HEADER, internalServiceKey))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ApiResponse<List<Map<String, Object>>>>() {});
+            return response == null || response.getData() == null ? List.of() : response.getData();
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Buchungen für den Export nicht abrufbar: " + e.getMessage(), e);
         }
     }
 }

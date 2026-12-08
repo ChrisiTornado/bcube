@@ -7,6 +7,7 @@ import '../network/api_client.dart';
 import '../network/api_envelope.dart';
 import '../network/api_exception.dart';
 import '../network/api_providers.dart';
+import 'payment_sheet.dart';
 
 /// `/api/payments` (payment-service). Charging itself happens in Stripe's sheet with the
 /// `clientSecret` of the booking; the backend learns the result from Stripe's webhook.
@@ -51,6 +52,32 @@ class PaymentRepository {
   /// earlier uses of the voucher and confirms the booking.
   Future<void> confirmCardVerification(int bookingId) async {
     await _api.post('/api/payments/$bookingId/confirm-card-verification', decode: ignoreData);
+  }
+
+  /// The user's saved cards for the sheet; null when there are none to offer (card check,
+  /// already paid) or payment-service cannot reach Stripe: the sheet then just takes a new card.
+  Future<WalletCustomer?> walletSession(int bookingId) async {
+    try {
+      final envelope = await _api.post('/api/payments/$bookingId/wallet-session?platform=app', decode: asJsonMap);
+      final id = envelope.data['customerId'];
+      final secret = envelope.data['customerSessionClientSecret'];
+      return id is String && secret is String ? (customerId: id, sessionClientSecret: secret) : null;
+    } on ApiException {
+      return null;
+    }
+  }
+
+  /// The signed-in user's saved cards (stored at Stripe).
+  Future<List<SavedCard>> getSavedCards() async {
+    final envelope = await _api.get(
+      '/api/payments/methods',
+      decode: (data) => [for (final card in (data as List? ?? const [])) SavedCard.fromJson(asJsonMap(card))],
+    );
+    return envelope.data;
+  }
+
+  Future<void> removeSavedCard(String paymentMethodId) async {
+    await _api.delete('/api/payments/methods/${Uri.encodeComponent(paymentMethodId)}', decode: ignoreData);
   }
 
   /// The payment history of [userId], newest first.

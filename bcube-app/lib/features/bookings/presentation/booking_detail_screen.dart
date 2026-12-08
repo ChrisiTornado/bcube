@@ -69,6 +69,19 @@ class BookingDetailScreen extends ConsumerWidget {
                   validUntil: booking.accessCodeValidUntil,
                 ),
               ],
+              if (booking.accessInstructions != null) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                BcubeCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.bookingAccessInstructions, style: BcubeTextStyles.headline),
+                      const SizedBox(height: BcubeSpacing.sm),
+                      Text(booking.accessInstructions!, style: BcubeTextStyles.bodySecondary),
+                    ],
+                  ),
+                ),
+              ],
               if (!ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false)))
                 _VisitSection(booking: booking),
               if (ref.watch(sessionControllerProvider.select((session) => session.value?.user.isAdmin ?? false))) ...[

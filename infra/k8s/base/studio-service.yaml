@@ -29,6 +29,8 @@ spec:
               valueFrom: { secretKeyRef: { name: studio-service-db, key: username } }
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom: { secretKeyRef: { name: studio-service-db, key: password } }
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom: { secretKeyRef: { name: bcube-internal, key: INTERNAL_SERVICE_KEY } }
           # Spring Boot detects Kubernetes and serves these two health groups automatically.
           startupProbe: # JVM start + Flyway: up to 3 min before liveness takes over
             httpGet: { path: /actuator/health/liveness, port: http }

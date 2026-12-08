@@ -46,5 +46,15 @@ dummy secrets from `src/test/resources/application-test.properties`; no local da
 
 ## Notes
 
+Consent: registration needs `acceptTerms` and `confirmAdult`; the version (`bcube.legal.terms-version`,
+env `BCUBE_LEGAL_TERMS_VERSION`) and both times are stored. Raising the version makes `termsAccepted`
+false in the sign-in and `/api/users/{id}` answers until `POST /api/users/me/terms`.
+
+Settings: `PUT /api/users/me/billing` (invoice address: complete or empty), `PUT /api/users/me/preferences`
+(reminder email), `GET /api/users/me/export` (everything about the user, JSON), `POST /api/auth/logout-all`.
+
+Audit log: every service sends admin changes to `POST /internal/audit` (shared lib `AuditLog`);
+admins read them at `GET /api/admin/audit`.
+
 The password reset is three steps: `reset-password` (mails a code), `verify-code` (returns a single-use `resetToken`), `change-password` (needs e-mail + token).
 

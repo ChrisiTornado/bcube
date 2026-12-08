@@ -59,12 +59,13 @@ export class OauthCallbackComponent implements OnInit {
       lastName: params.get('lastName') || undefined,
       phone: params.get('phone') || undefined,
       profileComplete: params.get('profileComplete') === 'true',
-      authProvider: params.get('authProvider') === 'GOOGLE' ? 'GOOGLE' : 'LOCAL'
+      authProvider: params.get('authProvider') === 'GOOGLE' ? 'GOOGLE' : 'LOCAL',
+      termsAccepted: params.get('termsAccepted') === 'true'
     };
 
     const res: ApiResponse<JwtResponse> = { message: 'Anmeldung mit Google erfolgreich', data: jwt };
 
-    if (jwt.profileComplete) {
+    if (jwt.profileComplete && jwt.termsAccepted) {
       handleAuthSuccess(res, this.authService, this.router);
       return;
     }
@@ -79,7 +80,8 @@ export class OauthCallbackComponent implements OnInit {
       firstName: jwt.firstName,
       lastName: jwt.lastName,
       phone: jwt.phone,
-      authProvider: jwt.authProvider
+      authProvider: jwt.authProvider,
+      termsAccepted: jwt.termsAccepted
     });
     sessionStorage.setItem('loginSuccessMessage', res.message);
     this.router.navigate(['/auth/complete-profile']);

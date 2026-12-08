@@ -1,5 +1,6 @@
 package com.bcube.bookingservice.service.impl;
 
+import com.bcube.security.AuditLog;
 import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.client.AccessCodeClient;
 import com.bcube.bookingservice.client.NotificationClient;
@@ -101,6 +102,7 @@ public class BookingServiceImpl implements BookingService {
     private final NotificationClient notificationClient;
     private final IpAbuseGuardService ipAbuseGuardService;
     private final BookingRules bookingRules;
+    private final AuditLog auditLog;
 
     private String formatEmailDate(Booking booking) {
         return EMAIL_DATE_FMT.format(booking.getStartTime());
@@ -274,7 +276,10 @@ public class BookingServiceImpl implements BookingService {
                 booking.getCheckedOutAt(),
                 bookingRules.checkInOpensAt(booking.getStartTime()),
                 codeValidFrom,
-                codeValidUntil
+                codeValidUntil,
+                // Needed before the check-in (finding the door), so not tied to the code.
+                booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE
+                        ? studioClient.getAccessInstructions(booking.getStudioId()) : null
         );
     }
 
@@ -343,6 +348,10 @@ public class BookingServiceImpl implements BookingService {
                     user.getEmail(), user.getFirstName(), studio.getName(),
                     formatEmailDate(booking), formatEmailTime(booking), refundNote
             );
+            if (byAdmin) {
+                auditLog.record("BOOKING_CANCELLED", "BOOKING", booking.getId(),
+                        "Buchung #" + booking.getId() + " von " + user.getEmail() + " storniert (volle Rückerstattung)");
+            }
         }
 
         return new BookingResponse(
@@ -529,7 +538,8 @@ public class BookingServiceImpl implements BookingService {
                     null,
                     bookingRules.checkInOpensAt(booking.getStartTime()),
                     null,
-                    null
+                    null,
+                    studioClient.getAccessInstructions(booking.getStudioId())
             );
         }
 
@@ -548,6 +558,7 @@ public class BookingServiceImpl implements BookingService {
                 null,
                 null,
                 bookingRules.checkInOpensAt(booking.getStartTime()),
+                null,
                 null,
                 null
         );

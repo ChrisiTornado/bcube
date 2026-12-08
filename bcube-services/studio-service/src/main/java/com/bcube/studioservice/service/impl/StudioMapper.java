@@ -3,6 +3,8 @@ package com.bcube.studioservice.service.impl;
 import com.bcube.studioservice.persistance.entity.Studio;
 import com.bcube.studioservice.persistance.entity.StudioImage;
 import com.bcube.studioservice.persistance.repository.StudioImageRepository;
+import com.bcube.studioservice.persistance.repository.StudioEquipmentRepository;
+import com.bcube.studioservice.service.dto.EquipmentItem;
 import com.bcube.studioservice.service.dto.StudioThumb;
 import com.bcube.studioservice.service.dto.response.StudioResponse;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,7 @@ public class StudioMapper {
     private static final String DATA_PREFIX = "data:image/jpeg;base64,";
 
     private final StudioImageRepository imageRepository;
+    private final StudioEquipmentRepository equipmentRepository;
 
     public List<StudioResponse> toList(List<Studio> studios) {
         if (studios.isEmpty()) {
@@ -49,17 +52,22 @@ public class StudioMapper {
                     gallery.isEmpty() ? null : gallery.get(0),
                     gallery,
                     mine.isEmpty() ? null : url(studio.getId(), 0, "thumb", mine.get(0).etag()),
-                    mine.stream().map(t -> url(studio.getId(), t.position(), "full", t.etag())).toList());
+                    mine.stream().map(t -> url(studio.getId(), t.position(), "full", t.etag())).toList(),
+                    null, false);
         }).toList();
     }
 
-    public StudioResponse toDetail(Studio studio, List<StudioImage> images) {
+    /** The detail view with its equipment; [forAdmin] adds the access instructions. */
+    public StudioResponse toDetail(Studio studio, List<StudioImage> images, boolean forAdmin) {
         List<String> gallery = images.stream().map(i -> dataUri(i.getFullData())).toList();
         return build(studio,
                 gallery.isEmpty() ? null : gallery.get(0),
                 gallery,
                 images.isEmpty() ? null : url(studio.getId(), 0, "thumb", images.get(0).getEtag()),
-                images.stream().map(i -> url(studio.getId(), i.getPosition(), "full", i.getEtag())).toList());
+                images.stream().map(i -> url(studio.getId(), i.getPosition(), "full", i.getEtag())).toList(),
+                equipmentRepository.findByStudioIdOrderByPositionAsc(studio.getId()).stream()
+                        .map(e -> new EquipmentItem(e.getCategory(), e.getName())).toList(),
+                forAdmin);
     }
 
     public StudioResponse toSummary(Studio studio) {
@@ -69,11 +77,13 @@ public class StudioMapper {
                 first == null ? null : dataUri(first.data()),
                 List.of(),
                 first == null ? null : url(studio.getId(), 0, "thumb", first.etag()),
-                thumbs.stream().map(t -> url(studio.getId(), t.position(), "full", t.etag())).toList());
+                thumbs.stream().map(t -> url(studio.getId(), t.position(), "full", t.etag())).toList(),
+                null, false);
     }
 
     private StudioResponse build(Studio studio, String imageBase64, List<String> gallery,
-                                 String thumbnailUrl, List<String> imageUrls) {
+                                 String thumbnailUrl, List<String> imageUrls,
+                                 List<EquipmentItem> equipment, boolean forAdmin) {
         return new StudioResponse(
                 studio.getId(),
                 studio.getSmartlockId(),
@@ -91,7 +101,12 @@ public class StudioMapper {
                 studio.getCreatedAt(),
                 studio.getHourlyRateCents(),
                 thumbnailUrl,
-                imageUrls
+                imageUrls,
+                studio.getCapacity(),
+                studio.getSizeSqm(),
+                studio.getHouseRules(),
+                equipment,
+                forAdmin ? studio.getAccessInstructions() : null
         );
     }
 

@@ -5,6 +5,7 @@ import com.bcube.studioservice.persistance.repository.StudioRepository;
 import com.bcube.studioservice.service.StudioService;
 import com.bcube.studioservice.service.dto.response.StudioNameResponse;
 import com.bcube.studioservice.service.dto.response.StudioResponse;
+import com.bcube.studioservice.service.dto.StudioAccessInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
@@ -37,9 +38,14 @@ public class StudioServiceImpl implements StudioService {
     }
 
     @Override
-    public StudioResponse getStudioById(long id) {
+    public StudioResponse getStudioById(long id, boolean forAdmin) {
         Studio studio = findStudio(id);
-        return studioMapper.toDetail(studio, studioImageService.imagesOf(id));
+        return studioMapper.toDetail(studio, studioImageService.imagesOf(id), forAdmin);
+    }
+
+    @Override
+    public StudioAccessInfo getAccessInfo(long id) {
+        return new StudioAccessInfo(findStudio(id).getAccessInstructions());
     }
 
     @Override

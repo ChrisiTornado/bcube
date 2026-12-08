@@ -33,7 +33,7 @@ class BookingServiceImplStornoTest {
     private final IpAbuseGuardService ipAbuseGuardService = mock(IpAbuseGuardService.class);
 
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
-            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, notificationClient, ipAbuseGuardService, BookingRules.DEFAULTS
+            bookingRepository, userClient, studioClient, accessCodeClient, paymentClient, notificationClient, ipAbuseGuardService, BookingRules.DEFAULTS, mock(com.bcube.security.AuditLog.class)
     );
 
     private static final RequestingUser OWNER = new RequestingUser(2L, false);

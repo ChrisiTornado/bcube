@@ -13,3 +13,6 @@
   color: rgba(255, 255, 255, 0.62) !important;
   cursor: default;
 }
+
+.complete-profile-check { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.8rem; cursor: pointer; }
+.complete-profile-check input { margin-top: 0.25rem; }

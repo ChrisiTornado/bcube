@@ -94,6 +94,25 @@ public class Payment {
     @Column(name = "buyer_email")
     private String buyerEmail;
 
+    /** The buyer's billing details as of the invoice (all null for a private customer). */
+    @Column(name = "buyer_company", length = 100)
+    private String buyerCompany;
+
+    @Column(name = "buyer_vat_id", length = 20)
+    private String buyerVatId;
+
+    @Column(name = "buyer_street", length = 100)
+    private String buyerStreet;
+
+    @Column(name = "buyer_plz", length = 10)
+    private String buyerPlz;
+
+    @Column(name = "buyer_city", length = 60)
+    private String buyerCity;
+
+    @Column(name = "buyer_country", length = 60)
+    private String buyerCountry;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

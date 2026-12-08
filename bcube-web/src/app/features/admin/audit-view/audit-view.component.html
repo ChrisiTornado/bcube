@@ -1,0 +1,33 @@
+<div class="view-header">
+  <h1 class="m-0">Protokoll</h1>
+  <button pButton type="button" class="p-button-outlined" (click)="loadPage(0)" [disabled]="loading">
+    <i class="pi pi-refresh"></i> Aktualisieren
+  </button>
+</div>
+
+@if (loading) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (loadError) {
+  <div class="empty-shell text-center my-6">
+    <p>Das Protokoll konnte nicht geladen werden.</p>
+    <button pButton type="button" (click)="loadPage(page)"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+  </div>
+} @else if (entries.length === 0) {
+  <div class="empty-shell text-center my-6"><h3>Noch keine Einträge.</h3></div>
+} @else {
+  <ul class="audit-list">
+    @for (entry of entries; track entry.id) {
+      <li class="audit-entry">
+        <i [class]="icon(entry)"></i>
+        <div>
+          <p class="audit-summary">{{ entry.summary }}</p>
+          <small class="audit-meta">
+            {{ entry.createdAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr ·
+            {{ entry.actorName ?? (entry.actorId ? 'Konto #' + entry.actorId + ' (gelöscht)' : 'System') }}
+          </small>
+        </div>
+      </li>
+    }
+  </ul>
+  <app-pager [page]="page" [totalPages]="totalPages" (pageChange)="loadPage($event)" />
+}

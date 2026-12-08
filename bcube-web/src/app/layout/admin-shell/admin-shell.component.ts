@@ -82,8 +82,9 @@ export class AdminShellComponent implements OnInit {
         path: '/admin-dashboard/incidents',
         match: ['incidents']
       },
-      { label: 'Profil', icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile', 'payment-history'] },
-      { label: 'Schlösser', icon: 'pi pi-lock' }
+      { label: 'Schlösser', icon: 'pi pi-lock', path: '/admin-dashboard/locks', match: ['locks'] },
+      { label: 'Protokoll', icon: 'pi pi-history', path: '/admin-dashboard/audit', match: ['audit'] },
+      { label: 'Profil', icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile', 'payment-history'] }
     ];
   }
 }

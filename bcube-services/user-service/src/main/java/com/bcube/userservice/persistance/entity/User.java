@@ -68,6 +68,40 @@ public class User {
     @Column
     private String providerId;
 
+    /** The terms version (bcube.legal.terms-version) the user accepted, and when. */
+    @Column(name = "terms_version", length = 20)
+    private String termsVersion;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
+    /** When the user confirmed being at least 18. */
+    @Column(name = "adult_confirmed_at")
+    private Instant adultConfirmedAt;
+
+    @Column(name = "billing_company", length = 100)
+    private String billingCompany;
+
+    @Column(name = "billing_vat_id", length = 20)
+    private String billingVatId;
+
+    @Column(name = "billing_street", length = 100)
+    private String billingStreet;
+
+    @Column(name = "billing_plz", length = 10)
+    private String billingPlz;
+
+    @Column(name = "billing_city", length = 60)
+    private String billingCity;
+
+    @Column(name = "billing_country", length = 60)
+    private String billingCountry;
+
+    /** The reminder email before a booking (on by default). */
+    @Column(name = "booking_reminders", nullable = false)
+    @Builder.Default
+    private boolean bookingReminders = true;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();

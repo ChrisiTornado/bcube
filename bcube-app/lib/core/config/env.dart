@@ -13,6 +13,10 @@ abstract final class Env {
 
   static const String stripePublishableKey = String.fromEnvironment('STRIPE_PUBLISHABLE_KEY');
 
+  /// Apple Pay merchant id (`merchant.at.bcube.app`); empty = no Apple Pay. Needs the Apple Pay
+  /// capability with this id in Xcode and the certificate in Stripe (see infra/README.md 4.8).
+  static const String appleMerchantId = String.fromEnvironment('APPLE_MERCHANT_ID');
+
   static const String mapboxToken = String.fromEnvironment('MAPBOX_TOKEN');
 
   static AppEnvironment get environment => _name == 'prod' ? AppEnvironment.prod : AppEnvironment.dev;

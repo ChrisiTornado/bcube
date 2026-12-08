@@ -74,6 +74,7 @@ services:
       AWS_S3_PUBLIC_URL_BASE: ${AWS_S3_PUBLIC_URL_BASE:-}
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/api/bookings
       JWT_JWK_SET_URI: http://user-service:8081/.well-known/jwks.json
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
     ports:
       - "8082:8082"
     depends_on:

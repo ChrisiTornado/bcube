@@ -60,6 +60,14 @@ abstract final class AppRoutes {
   static const adminVouchers = '$adminSettings/vouchers';
   static const adminVoucherNew = '$adminVouchers/new';
   static const adminIncidents = '$adminSettings/incidents';
+  static const adminLocks = '$adminSettings/locks';
+  static const adminAudit = '$adminSettings/audit';
+
+  /// Saved cards and the invoice address, in both shells' settings.
+  static const paymentMethods = '$settings/payment-methods';
+  static const adminPaymentMethods = '$adminSettings/payment-methods';
+  static const billing = '$settings/billing';
+  static const adminBilling = '$adminSettings/billing';
   static String adminIncidentDetail(int id) => '$adminIncidents/$id';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
 

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
+import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { RippleModule } from 'primeng/ripple';
@@ -21,7 +22,7 @@ import { extractErrorMessage } from '@shared/util/error-message.util';
  */
 @Component({
   selector: 'app-complete-profile-dialog',
-  imports: [DialogModule, ReactiveFormsModule, ButtonModule, InputTextModule, RippleModule],
+  imports: [DialogModule, ReactiveFormsModule, ButtonModule, InputTextModule, RippleModule, RouterLink],
   templateUrl: './complete-profile-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './complete-profile-dialog.component.css'
@@ -37,6 +38,12 @@ export class CompleteProfileDialogComponent implements OnInit {
   needsFirstName = false;
   needsLastName = false;
   needsPhone = false;
+  /** The current terms (and the age) are not accepted yet. */
+  needsTerms = false;
+
+  get needsProfile(): boolean {
+    return this.needsFirstName || this.needsLastName || this.needsPhone;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -49,12 +56,15 @@ export class CompleteProfileDialogComponent implements OnInit {
     this.needsFirstName = !this.user.firstName;
     this.needsLastName = !this.user.lastName;
     this.needsPhone = !this.user.phone;
+    this.needsTerms = this.user.termsAccepted === false;
 
     this.form = this.fb.group({
       email: [this.user.email ?? null],
       firstName: [this.user.firstName ?? null, this.needsFirstName ? [Validators.required] : []],
       lastName: [this.user.lastName ?? null, this.needsLastName ? [Validators.required] : []],
-      phone: [this.user.phone ?? null, this.needsPhone ? [Validators.required] : []]
+      phone: [this.user.phone ?? null, this.needsPhone ? [Validators.required] : []],
+      acceptTerms: [false, this.needsTerms ? [Validators.requiredTrue] : []],
+      confirmAdult: [false, this.needsTerms ? [Validators.requiredTrue] : []]
     });
   }
 
@@ -63,6 +73,10 @@ export class CompleteProfileDialogComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.loading = true;
+    if (!this.needsProfile) {
+      this.saveTerms(this.user);
+      return;
+    }
 
     const payload: UpdateUserRequest = {
       id: this.user.id,
@@ -82,7 +96,12 @@ export class CompleteProfileDialogComponent implements OnInit {
             lastName: res.data.lastName,
             phone: res.data.phone
           });
-          this.completed.emit(updated ?? this.user);
+          if (this.needsTerms) {
+            this.loading = true;
+            this.saveTerms(updated ?? this.user);
+          } else {
+            this.completed.emit(updated ?? this.user);
+          }
         },
         error: (e: HttpErrorResponse) => {
           this.messageService.add({
@@ -93,6 +112,30 @@ export class CompleteProfileDialogComponent implements OnInit {
           });
         }
       });
+  }
+
+  /** Records the consent; the account is usable from then on. */
+  private saveTerms(user: User): void {
+    this.userService.acceptTerms()
+      .pipe(finalize(() => this.loading = false))
+      .subscribe({
+        next: () => {
+          const updated = this.authService.persistUserUpdate({ termsAccepted: true });
+          this.completed.emit(updated ?? user);
+        },
+        error: (e: HttpErrorResponse) => this.messageService.add({
+          key: 'main', severity: 'error', summary: 'Fehler',
+          detail: extractErrorMessage(e, 'Die Zustimmung konnte nicht gespeichert werden.')
+        })
+      });
+  }
+
+  get acceptTerms(): AbstractControl {
+    return this.form.get('acceptTerms')!;
+  }
+
+  get confirmAdult(): AbstractControl {
+    return this.form.get('confirmAdult')!;
   }
 
   get firstName(): AbstractControl {

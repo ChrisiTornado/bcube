@@ -18,4 +18,6 @@ public interface VoucherRedemptionRepository extends JpaRepository<VoucherRedemp
     Optional<VoucherRedemption> findFirstByPaymentIdOrderByIdDesc(Long paymentId);
     Optional<VoucherRedemption> findFirstByVoucherIdAndUserIdAndStatus(Long voucherId, Long userId, RedemptionStatus status);
     List<VoucherRedemption> findAllByUserIdAndStatus(Long userId, RedemptionStatus status);
+
+    List<VoucherRedemption> findAllByUserIdOrderByIdAsc(Long userId);
 }

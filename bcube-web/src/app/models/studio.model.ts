@@ -14,4 +14,18 @@ export interface Studio {
     imageBase64: string;
     imageGalleryBase64?: string[];
     hourlyRateCents: number;
+    /** People the cube is made for, its size; null = not stated. */
+    capacity?: number | null;
+    sizeSqm?: number | null;
+    houseRules?: string | null;
+    /** Detail view only (undefined in lists). */
+    equipment?: EquipmentItem[] | null;
+    /** Admins only: customers get it with their confirmed booking. */
+    accessInstructions?: string | null;
+}
+
+/** One piece of equipment; `category` is a key of the studio rules' equipmentCategories. */
+export interface EquipmentItem {
+    category: string;
+    name: string;
 }

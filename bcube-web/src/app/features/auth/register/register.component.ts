@@ -44,7 +44,8 @@ export class RegisterComponent implements OnInit {
       firstName: [null, Validators.required],
       lastName: [null, Validators.required],
       phone: [null, Validators.required],
-      acceptTerms: [false, Validators.requiredTrue]
+      acceptTerms: [false, Validators.requiredTrue],
+      confirmAdult: [false, Validators.requiredTrue]
     })
   }
 
@@ -60,7 +61,9 @@ export class RegisterComponent implements OnInit {
       password: this.password.value,
       firstName: this.firstName.value,
       lastName: this.lastName.value,
-      phone: this.phone.value
+      phone: this.phone.value,
+      acceptTerms: true,
+      confirmAdult: true
     };
 
     this.auth.register(payload)
@@ -101,6 +104,10 @@ export class RegisterComponent implements OnInit {
 
   get phone(): AbstractControl {
     return this.registerForm.get('phone')!;
+  }
+
+  get confirmAdult(): AbstractControl {
+    return this.registerForm.get('confirmAdult')!;
   }
 
   get acceptTerms(): AbstractControl {

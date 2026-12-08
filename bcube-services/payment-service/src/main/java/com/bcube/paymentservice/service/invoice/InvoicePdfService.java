@@ -165,12 +165,28 @@ public class InvoicePdfService {
         return p;
     }
 
+    /** Company (if any), name, billing address (if any), VAT ID (if any), email. */
     private Paragraph recipientBlock(UserDto buyer) {
         Paragraph p = new Paragraph();
+        UserDto.BillingAddress billing = buyer.getBillingAddress();
+        if (billing != null && billing.company() != null) {
+            p.add(new Chunk(billing.company(), normalFont));
+            p.add(Chunk.NEWLINE);
+        }
         String name = ((buyer.getFirstName() != null ? buyer.getFirstName() : "") + " "
                 + (buyer.getLastName() != null ? buyer.getLastName() : "")).trim();
         p.add(new Chunk(name.isEmpty() ? "Kunde #" + buyer.getId() : name, normalFont));
         p.add(Chunk.NEWLINE);
+        if (billing != null && billing.street() != null) {
+            p.add(new Chunk(billing.street(), normalFont));
+            p.add(Chunk.NEWLINE);
+            p.add(new Chunk(billing.plz() + " " + billing.city() + ", " + billing.country(), normalFont));
+            p.add(Chunk.NEWLINE);
+        }
+        if (billing != null && billing.vatId() != null) {
+            p.add(new Chunk("UID-Nummer: " + billing.vatId(), normalFont));
+            p.add(Chunk.NEWLINE);
+        }
         if (buyer.getEmail() != null) {
             p.add(new Chunk(buyer.getEmail(), normalFont));
         }

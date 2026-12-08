@@ -1,5 +1,6 @@
 package com.bcube.userservice.service.dto.request;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -19,4 +20,9 @@ public class RegisterRequest {
     private String lastName;
     @NotBlank(message = "Telefonnummer ist erforderlich")
     private String phone;
+    /** AGB and privacy policy; the version accepted is the current one (LegalTerms). */
+    @AssertTrue(message = "Bitte stimme den AGB und der Datenschutzerklärung zu")
+    private boolean acceptTerms;
+    @AssertTrue(message = "Bitte bestätige, dass du mindestens 18 Jahre alt bist")
+    private boolean confirmAdult;
 }

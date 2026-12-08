@@ -1,9 +1,13 @@
 package com.bcube.studioservice.service.impl;
 
+import com.bcube.security.AuditLog;
 import com.bcube.studioservice.client.BookingClient;
 import com.bcube.studioservice.exception.GeocodingException;
 import com.bcube.studioservice.persistance.entity.Studio;
 import com.bcube.studioservice.persistance.repository.StudioRepository;
+import com.bcube.studioservice.persistance.repository.StudioEquipmentRepository;
+import com.bcube.studioservice.persistance.entity.StudioEquipment;
+import com.bcube.studioservice.service.dto.EquipmentItem;
 import com.bcube.studioservice.service.AdminStudioService;
 import com.bcube.studioservice.service.dto.request.CreateStudioRequest;
 import com.bcube.studioservice.service.dto.request.UpdateStudioRequest;
@@ -40,9 +44,13 @@ public class AdminStudioImpl implements AdminStudioService {
     private final StudioImageService studioImageService;
     private final StudioMapper studioMapper;
     private final StudioRules studioRules;
+    private final StudioEquipmentRepository equipmentRepository;
+    private final AuditLog auditLog;
 
     @Override
+    @Transactional
     public StudioResponse createStudio(CreateStudioRequest createStudioRequest) {
+        requireDetails(createStudioRequest.getCapacity(), createStudioRequest.getSizeSqm(), createStudioRequest.getEquipment());
         // 1. Adresse zusammenbauen
         String fullAddress = String.format("%s, %d %s, %s",
                 createStudioRequest.getStreet(),
@@ -77,14 +85,23 @@ public class AdminStudioImpl implements AdminStudioService {
                 .latitude(latitude)
                 .longitude(longitude)
                 .hourlyRateCents(createStudioRequest.getHourlyRateCents())
+                .capacity(positiveOrNull(createStudioRequest.getCapacity()))
+                .sizeSqm(positiveOrNull(createStudioRequest.getSizeSqm()))
+                .houseRules(textOrNull(createStudioRequest.getHouseRules()))
+                .accessInstructions(textOrNull(createStudioRequest.getAccessInstructions()))
                 .build();
 
         // 4. speichern (Bilder werden skaliert und in studio_images abgelegt)
         Studio saved = studioRepository.save(studio);
         studioImageService.replaceImages(saved.getId(), images);
+        if (createStudioRequest.getEquipment() != null) {
+            replaceEquipment(saved.getId(), createStudioRequest.getEquipment());
+        }
+
+        auditLog.record("STUDIO_CREATED", "STUDIO", saved.getId(), "Cube „" + saved.getName() + "“ angelegt");
 
         // 5. StudioResponse zurückgeben
-        return studioMapper.toDetail(saved, studioImageService.imagesOf(saved.getId()));
+        return studioMapper.toDetail(saved, studioImageService.imagesOf(saved.getId()), true);
     }
 
     @Override
@@ -101,14 +118,20 @@ public class AdminStudioImpl implements AdminStudioService {
         bookingClient.deleteBookingsForStudio(id, token);
 
         studioRepository.delete(deletingStudio.get());
+        auditLog.record("STUDIO_DELETED", "STUDIO", id, "Cube „" + deletingStudio.get().getName() + "“ gelöscht");
         return new DeleteResponse(true);
     }
 
     @Override
+    @Transactional
     public StudioResponse updateStudio(long id, UpdateStudioRequest request, String token) {
+        requireDetails(request.getCapacity(), request.getSizeSqm(), request.getEquipment());
         // 1. Bestehendes Studio aus DB holen
         Studio studio = studioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Studio nicht gefunden mit ID: " + id));
+        boolean wasActive = studio.isActive();
+        Long previousLock = studio.getSmartlockId();
+        Integer previousRate = studio.getHourlyRateCents();
 
         // 2. Adresse zusammensetzen für Geocoding
         String fullAddress = String.format("%s, %d %s, %s",
@@ -149,6 +172,22 @@ public class AdminStudioImpl implements AdminStudioService {
         if (request.getIsActive() != null) {
             studio.setActive(request.getIsActive());
         }
+        // Details: null keeps (a client that doesn't know them yet), blank / 0 / [] clears.
+        if (request.getCapacity() != null) {
+            studio.setCapacity(positiveOrNull(request.getCapacity()));
+        }
+        if (request.getSizeSqm() != null) {
+            studio.setSizeSqm(positiveOrNull(request.getSizeSqm()));
+        }
+        if (request.getHouseRules() != null) {
+            studio.setHouseRules(textOrNull(request.getHouseRules()));
+        }
+        if (request.getAccessInstructions() != null) {
+            studio.setAccessInstructions(textOrNull(request.getAccessInstructions()));
+        }
+        if (request.getEquipment() != null) {
+            replaceEquipment(studio.getId(), request.getEquipment());
+        }
 
         requireImageCount(request.getImages());
         List<byte[]> images = StudioImageMapper.normalizeImages(request.getImages(), request.getImage());
@@ -158,9 +197,10 @@ public class AdminStudioImpl implements AdminStudioService {
 
         // 5. speichern
         Studio updated = studioRepository.save(studio);
+        auditLog.record("STUDIO_UPDATED", "STUDIO", id, "Cube „" + updated.getName() + "“ geändert" + changes(wasActive, previousLock, previousRate, updated));
 
         // 6. Response zurückgeben
-        return studioMapper.toDetail(updated, studioImageService.imagesOf(updated.getId()));
+        return studioMapper.toDetail(updated, studioImageService.imagesOf(updated.getId()), true);
     }
 
     /** The admin's pin: both coordinates, or null when none were sent. Only one is a mistake. */
@@ -217,6 +257,58 @@ public class AdminStudioImpl implements AdminStudioService {
         } catch (Exception e) {
             throw new GeocodingException("Geocoding fehlgeschlagen für Adresse: " + address);
         }
+    }
+
+    /** What an admin will want to find again: switched on/off, another lock, another price. */
+    private static String changes(boolean wasActive, Long previousLock, Integer previousRate, Studio now) {
+        List<String> notes = new java.util.ArrayList<>();
+        if (wasActive != now.isActive()) {
+            notes.add(now.isActive() ? "buchbar" : "nicht buchbar");
+        }
+        if (!Objects.equals(previousLock, now.getSmartlockId())) {
+            notes.add("Schloss " + previousLock + " → " + now.getSmartlockId());
+        }
+        if (!Objects.equals(previousRate, now.getHourlyRateCents())) {
+            notes.add("Stundensatz " + euros(previousRate) + " → " + euros(now.getHourlyRateCents()));
+        }
+        return notes.isEmpty() ? "" : " (" + String.join(", ", notes) + ")";
+    }
+
+    private static String euros(Integer cents) {
+        return cents == null ? "–" : String.format(java.util.Locale.GERMAN, "%.2f €", cents / 100.0);
+    }
+
+    private void replaceEquipment(Long studioId, List<EquipmentItem> equipment) {
+        equipmentRepository.deleteByStudioId(studioId);
+        for (int i = 0; i < equipment.size(); i++) {
+            EquipmentItem item = equipment.get(i);
+            equipmentRepository.save(StudioEquipment.builder()
+                    .studioId(studioId).position(i).category(item.category()).name(item.name().trim()).build());
+        }
+    }
+
+    /** The limits from {@link StudioRules}; the request DTO already checked signs and lengths. */
+    private void requireDetails(Integer capacity, Integer sizeSqm, List<EquipmentItem> equipment) {
+        if (capacity != null && capacity > studioRules.maxCapacity()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Höchstens " + studioRules.maxCapacity() + " Personen");
+        }
+        if (sizeSqm != null && sizeSqm > studioRules.maxSizeSqm()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Höchstens " + studioRules.maxSizeSqm() + " m²");
+        }
+        if (equipment != null && equipment.size() > studioRules.maxEquipment()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Höchstens " + studioRules.maxEquipment() + " Ausstattungseinträge");
+        }
+    }
+
+    private static Integer positiveOrNull(Integer value) {
+        return value == null || value <= 0 ? null : value;
+    }
+
+    private static String textOrNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /** A gallery, when sent, has exactly {@link StudioRules#imageCount()} images. */

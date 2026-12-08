@@ -1,5 +1,7 @@
 package com.bcube.userservice.security;
 
+import com.bcube.userservice.config.LegalTerms;
+import com.bcube.userservice.service.dto.response.UserResponse;
 import com.bcube.userservice.service.impl.RefreshTokenService;
 
 import com.bcube.userservice.util.Emails;
@@ -46,6 +48,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final OAuth2ClientRedirects redirects;
     private final RefreshTokenService refreshTokenService;
     private final RefreshTokenCookie refreshTokenCookie;
+    private final LegalTerms legalTerms;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -104,7 +107,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
-                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}")
+                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}&termsAccepted={termsAccepted}")
                 .buildAndExpand(
                         jwt,
                         refreshToken,
@@ -115,7 +118,9 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                         user.getLastName() != null ? user.getLastName() : "",
                         user.getPhone() != null ? user.getPhone() : "",
                         profileComplete,
-                        user.getAuthProvider().name()
+                        user.getAuthProvider().name(),
+                        // A Google sign-up accepts the terms in the app's completion step.
+                        UserResponse.hasAccepted(user, legalTerms.termsVersion())
                 )
                 .encode()
                 .toUriString();

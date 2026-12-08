@@ -1,5 +1,10 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.service.dto.BillingAddress;
+import com.bcube.userservice.service.dto.request.AcceptTermsRequest;
+import com.bcube.userservice.service.dto.request.PreferencesRequest;
+import org.springframework.http.HttpHeaders;
+import java.util.Map;
 import com.bcube.security.RequestingUser;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -50,5 +55,34 @@ public class UserController {
     ) {
         userService.deleteOwnAccount(RequestingUser.from(jwt).userId(), authorizationHeader.replace("Bearer ", ""));
         return ResponseEntity.ok(new ApiResponse<>("Account erfolgreich gelöscht", null));
+    }
+
+    /** Accept the current terms and confirm the age (Google sign-ups, or after the terms changed). */
+    @PostMapping("/me/terms")
+    public ResponseEntity<ApiResponse<UserResponse>> acceptTerms(@AuthenticationPrincipal Jwt jwt,
+                                                                 @Valid @RequestBody AcceptTermsRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Zustimmung gespeichert", userService.acceptTerms(RequestingUser.from(jwt).userId())));
+    }
+
+    @PutMapping("/me/billing")
+    public ResponseEntity<ApiResponse<UserResponse>> updateBilling(@AuthenticationPrincipal Jwt jwt,
+                                                                   @Valid @RequestBody BillingAddress billing) {
+        return ResponseEntity.ok(new ApiResponse<>("Rechnungsadresse gespeichert", userService.updateBilling(RequestingUser.from(jwt).userId(), billing)));
+    }
+
+    @PutMapping("/me/preferences")
+    public ResponseEntity<ApiResponse<UserResponse>> updatePreferences(@AuthenticationPrincipal Jwt jwt,
+                                                                       @Valid @RequestBody PreferencesRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Einstellungen gespeichert",
+                userService.updatePreferences(RequestingUser.from(jwt).userId(), request.bookingReminders())));
+    }
+
+    /** Everything stored about the caller, as a JSON file (GDPR Art. 15/20). */
+    @GetMapping("/me/export")
+    public ResponseEntity<Map<String, Object>> exportData(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bcube-daten.json\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(userService.exportData(RequestingUser.from(jwt).userId()));
     }
 }

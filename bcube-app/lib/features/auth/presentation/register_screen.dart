@@ -10,9 +10,9 @@ import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/buttons.dart';
-import '../../legal/legal_links.dart';
 import '../data/auth_repository.dart';
 import 'widgets/auth_form_layout.dart';
+import 'widgets/consent_checkboxes.dart';
 
 /// New account with email and password. Signs in directly on success (the backend returns a JWT).
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -30,7 +30,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
   final _lastName = TextEditingController();
   final _phone = TextEditingController();
   bool _acceptTerms = false;
-  bool _showTermsError = false;
+  bool _confirmAdult = false;
+  bool _showConsentErrors = false;
 
   @override
   void dispose() {
@@ -42,8 +43,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
 
   Future<void> _register() async {
     final formValid = _formKey.currentState!.validate();
-    setState(() => _showTermsError = !_acceptTerms);
-    if (!formValid || !_acceptTerms) return;
+    final consented = _acceptTerms && _confirmAdult;
+    setState(() => _showConsentErrors = !consented);
+    if (!formValid || !consented) return;
     FocusScope.of(context).unfocus();
     await runSubmit(() async {
       final result = await ref
@@ -54,6 +56,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
             firstName: _firstName.text,
             lastName: _lastName.text,
             phone: _phone.text,
+            acceptTerms: _acceptTerms,
+            confirmAdult: _confirmAdult,
           );
       await ref.read(sessionControllerProvider.notifier).start(result.session);
       showAppMessage(ref, result.message);
@@ -112,25 +116,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
                 validator: Validators.newPassword(l10n),
               ),
               const SizedBox(height: BcubeSpacing.sm),
-              CheckboxListTile(
-                value: _acceptTerms,
-                onChanged: (value) => setState(() {
-                  _acceptTerms = value ?? false;
-                  if (_acceptTerms) _showTermsError = false;
-                }),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                activeColor: BcubeColors.accent,
-                checkColor: Colors.black,
-                title: Text(l10n.registerAcceptTerms, style: BcubeTextStyles.body),
-                subtitle: _showTermsError ? Text(l10n.registerTermsRequired, style: BcubeTextStyles.error) : null,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => openLegalPage(ref, LegalSection.agb),
-                  child: Text(l10n.registerReadTerms),
-                ),
+              ConsentCheckboxes(
+                acceptTerms: _acceptTerms,
+                confirmAdult: _confirmAdult,
+                showErrors: _showConsentErrors,
+                onAcceptTerms: (value) => setState(() => _acceptTerms = value),
+                onConfirmAdult: (value) => setState(() => _confirmAdult = value),
               ),
               FormErrorText(submitError),
               const SizedBox(height: BcubeSpacing.md),

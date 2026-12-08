@@ -1,0 +1,16 @@
+:host { display: flex; flex-direction: column; min-height: 0; }
+.view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.lock-banner { padding: 0.9rem 1.1rem; border-radius: 10px; margin-bottom: 1rem; }
+.lock-banner-warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+.lock-list { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.lock-card { padding: 1rem 1.25rem; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); border-left: 4px solid #22c55e; }
+.lock-card-warn { border-left-color: #f97316; }
+.lock-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.lock-head strong { display: block; }
+.lock-meta { color: #6b7280; }
+.lock-state { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #f3f4f6; }
+.lock-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.75rem 0; color: #374151; font-size: 0.9rem; }
+.lock-facts i { margin-right: 0.2rem; }
+.lock-cubes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lock-cubes a { padding: 0.15rem 0.6rem; border-radius: 999px; background: #eef2ff; color: #3730a3; text-decoration: none; font-size: 0.85rem; }
+.lock-warning { margin: 0.6rem 0 0; color: #9a3412; font-size: 0.9rem; }

@@ -23,6 +23,7 @@ import '../../../shared/widgets/text_scale.dart';
 import '../application/studio_providers.dart';
 import '../domain/booking_availability.dart';
 import 'widgets/studio_card.dart';
+import 'widgets/studio_details_sections.dart';
 import 'widgets/studio_gallery.dart';
 
 /// One cube: images, address, price, description and the booking picker.
@@ -68,6 +69,7 @@ class StudioDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+              StudioDetailsSections(studio: studio),
               const SizedBox(height: BcubeSpacing.md),
               BookingSection(studio: studio),
             ],

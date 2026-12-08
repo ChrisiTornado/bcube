@@ -189,7 +189,12 @@ class CheckoutController extends Notifier<CheckoutState> {
     final cardCheck = state.isCardCheck;
     state = state.copyWith(step: CheckoutStep.paying, error: () => null, outcome: () => null);
     try {
-      final result = await ref.read(paymentSheetProvider).present(clientSecret: secret, setupOnly: cardCheck);
+      // Saved cards only for a payment (a card check needs a card entered, and saves none).
+      final customer = cardCheck ? null : await _payments.walletSession(booking.id);
+      if (!ref.mounted) return;
+      final result = await ref
+          .read(paymentSheetProvider)
+          .present(clientSecret: secret, setupOnly: cardCheck, customer: customer);
       if (!ref.mounted) return;
       if (result == PaymentSheetResult.canceled) {
         state = state.copyWith(step: CheckoutStep.awaitingPayment);

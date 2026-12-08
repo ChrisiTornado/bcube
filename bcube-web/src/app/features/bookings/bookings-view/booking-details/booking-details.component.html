@@ -110,6 +110,13 @@
             </div>
           }
 
+          @if (booking.accessInstructions) {
+            <div class="access-instructions-block">
+              <span class="access-code-label"><i class="pi pi-map-marker"></i> So kommst du hinein</span>
+              <p>{{ booking.accessInstructions }}</p>
+            </div>
+          }
+
           @switch (visit) {
             @case ('upcoming') {
               <div class="visit-block">

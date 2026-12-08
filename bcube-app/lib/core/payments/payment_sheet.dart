@@ -24,13 +24,17 @@ class PaymentSheetException implements Exception {
   String toString() => 'PaymentSheetException($message)';
 }
 
+/// The user's Stripe customer and a short-lived session for their saved cards.
+typedef WalletCustomer = ({String customerId, String sessionClientSecret});
+
 /// Collects a payment (PaymentIntent) or verifies a card without charging it (SetupIntent)
 /// in Stripe's native sheet. An interface so tests and widget tests do without the native SDK.
 abstract interface class PaymentSheet {
   /// Shows the sheet for [clientSecret]; [setupOnly] for a SetupIntent (card check, no charge).
+  /// With [customer] the sheet offers the saved cards and to save this one.
   /// Returns [PaymentSheetResult.canceled] when the user closes it; throws
   /// [PaymentSheetException] when Stripe fails.
-  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly});
+  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly, WalletCustomer? customer});
 }
 
 class StripePaymentSheet implements PaymentSheet {
@@ -40,11 +44,16 @@ class StripePaymentSheet implements PaymentSheet {
   static Future<void> _ensureSetUp() => _setup ??= () async {
     Stripe.publishableKey = Env.stripePublishableKey;
     Stripe.urlScheme = stripeUrlScheme;
+    if (Env.appleMerchantId.isNotEmpty) Stripe.merchantIdentifier = Env.appleMerchantId;
     await Stripe.instance.applySettings();
   }();
 
   @override
-  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly}) async {
+  Future<PaymentSheetResult> present({
+    required String clientSecret,
+    required bool setupOnly,
+    WalletCustomer? customer,
+  }) async {
     // A build without STRIPE_PUBLISHABLE_KEY (see env/*.example.json) cannot take payments.
     if (Env.stripePublishableKey.isEmpty) {
       debugPrint('Stripe: STRIPE_PUBLISHABLE_KEY is not set');
@@ -57,6 +66,20 @@ class StripePaymentSheet implements PaymentSheet {
           paymentIntentClientSecret: setupOnly ? null : clientSecret,
           setupIntentClientSecret: setupOnly ? clientSecret : null,
           merchantDisplayName: 'bcube',
+          customerId: customer?.customerId,
+          customerSessionClientSecret: customer?.sessionClientSecret,
+          // Wallets only for a payment; a card check takes a real card. Apple Pay needs the
+          // merchant id, Google Pay the manifest entry (android/app/src/main/AndroidManifest.xml).
+          applePay: setupOnly || Env.appleMerchantId.isEmpty
+              ? null
+              : const PaymentSheetApplePay(merchantCountryCode: 'AT'),
+          googlePay: setupOnly
+              ? null
+              : PaymentSheetGooglePay(
+                  merchantCountryCode: 'AT',
+                  currencyCode: 'EUR',
+                  testEnv: Env.stripePublishableKey.startsWith('pk_test_'),
+                ),
           returnURL: '$stripeUrlScheme://stripe-redirect',
           appearance: _appearance,
         ),

@@ -66,6 +66,12 @@ public class BookingReminderService {
         for (Booking booking : candidates) {
             try {
                 UserDto user = userClient.getUserByIdAsService(booking.getUserId());
+                if (Boolean.FALSE.equals(user.getBookingReminders())) {
+                    // Turned off in the settings: marked as handled, so it isn't checked again.
+                    booking.setReminderSentAt(now);
+                    bookingRepository.save(booking);
+                    continue;
+                }
                 StudioDto studio = studioClient.getStudioById(booking.getStudioId());
 
                 notificationClient.sendBookingReminder(

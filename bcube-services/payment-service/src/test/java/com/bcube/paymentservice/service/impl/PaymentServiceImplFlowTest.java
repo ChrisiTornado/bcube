@@ -192,6 +192,25 @@ class PaymentServiceImplFlowTest {
     }
 
     @Test
+    void aCompanyAddressAsOfThePaymentIsOnTheInvoiceEvenIfChangedLater() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(paymentRepository.findById(10L)).thenReturn(Optional.of(payment));
+        var company = new com.bcube.paymentservice.client.UserDto.BillingAddress(
+                "Muster GmbH", "ATU12345678", "Hauptstraße 1", "1100", "Wien", "Österreich");
+        when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster", company));
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        webhook("payment_intent.succeeded");
+
+        // Moved since: the invoice keeps the address it was issued to.
+        when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster", null));
+        service.generateInvoicePdf(10L, OWNER, "jwt");
+
+        var buyer = org.mockito.ArgumentCaptor.forClass(com.bcube.paymentservice.client.UserDto.class);
+        verify(invoicePdfService).generate(eq(payment), buyer.capture());
+        assertThat(buyer.getValue().getBillingAddress()).isEqualTo(company);
+    }
+
+    @Test
     void anOlderInvoiceWithoutBuyerGetsItOnceOnTheFirstDownload() {
         Payment payment = payment(PaymentStatus.SUCCEEDED);
         payment.setInvoiceNumber("RE-2026-000010");

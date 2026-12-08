@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { PaymentService } from '@features/payments/payment.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StripeCardComponent } from './stripe-card.component';
 
@@ -7,7 +9,8 @@ describe('StripeCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StripeCardComponent]
+      imports: [StripeCardComponent],
+      providers: [{ provide: PaymentService, useValue: { walletSession: () => of({ customerId: null, customerSessionClientSecret: null }) } }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(StripeCardComponent);

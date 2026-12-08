@@ -37,7 +37,46 @@
           }
           <div class="studio-description-content" [innerHTML]="studio.description | markdown">
           </div>
+          @if (studio.capacity || studio.sizeSqm) {
+            <div class="studio-facts">
+              @if (studio.capacity) {
+                <span class="studio-fact"><i class="pi pi-users"></i> bis {{ studio.capacity }} {{ studio.capacity === 1 ? 'Person' : 'Personen' }}</span>
+              }
+              @if (studio.sizeSqm) {
+                <span class="studio-fact"><i class="pi pi-th-large"></i> {{ studio.sizeSqm }} m²</span>
+              }
+            </div>
+          }
         </section>
+        @if (equipmentGroups.length) {
+          <section class="clean-card">
+            <h2>Ausstattung</h2>
+            <div class="equipment-groups">
+              @for (group of equipmentGroups; track group.label) {
+                <div class="equipment-group">
+                  <h3>{{ group.label }}</h3>
+                  <ul>
+                    @for (name of group.names; track $index) {
+                      <li>{{ name }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          </section>
+        }
+        @if (studio.houseRules) {
+          <section class="clean-card">
+            <h2>Hausregeln</h2>
+            <p class="studio-text-block">{{ studio.houseRules }}</p>
+          </section>
+        }
+        @if (isAdmin && studio.accessInstructions) {
+          <section class="clean-card">
+            <h2>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
+            <p class="studio-text-block">{{ studio.accessInstructions }}</p>
+          </section>
+        }
         <section #calendarCard class="clean-card calendar-card">
           <div class="section-head">
             <div>

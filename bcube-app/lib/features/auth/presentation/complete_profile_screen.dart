@@ -11,10 +11,12 @@ import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/buttons.dart';
 import 'widgets/auth_form_layout.dart';
+import 'widgets/consent_checkboxes.dart';
 
-/// After a Google sign-in that came back without phone (or name). Mandatory: the router allows
-/// no other screen until the profile is complete (same rule as the web app). Pre-filled with what
-/// Google provided.
+/// After a Google sign-in that came back without phone (or name), and whenever the current terms
+/// are not accepted yet (new Google account, or the terms changed). Mandatory: the router allows
+/// no other screen until both are done (same rule as the web app). Pre-filled with what Google
+/// provided.
 class CompleteProfileScreen extends ConsumerStatefulWidget {
   const CompleteProfileScreen({super.key});
 
@@ -28,6 +30,11 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
   late final _firstName = TextEditingController(text: _user?.firstName);
   late final _lastName = TextEditingController(text: _user?.lastName);
   late final _phone = TextEditingController(text: _user?.phone);
+  late final _needsProfile = !(_user?.hasProfileFields ?? false);
+  late final _needsTerms = _user?.termsAccepted == false;
+  bool _acceptTerms = false;
+  bool _confirmAdult = false;
+  bool _showConsentErrors = false;
 
   @override
   void dispose() {
@@ -40,13 +47,24 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
   Future<void> _save() async {
     final user = _user;
     if (user == null || !_formKey.currentState!.validate()) return;
+    final consented = !_needsTerms || (_acceptTerms && _confirmAdult);
+    setState(() => _showConsentErrors = !consented);
+    if (!consented) return;
     final l10n = AppLocalizations.of(context);
     await runSubmit(() async {
-      final updated = await ref
-          .read(userRepositoryProvider)
-          .updateOwnProfile(user: user, firstName: _firstName.text, lastName: _lastName.text, phone: _phone.text);
+      final users = ref.read(userRepositoryProvider);
+      var updated = user;
+      if (_needsProfile) {
+        updated = await users.updateOwnProfile(
+          user: user,
+          firstName: _firstName.text,
+          lastName: _lastName.text,
+          phone: _phone.text,
+        );
+      }
+      if (_needsTerms) updated = await users.acceptTerms();
       await ref.read(sessionControllerProvider.notifier).updateUser(updated);
-      showAppMessage(ref, l10n.profileSaved);
+      showAppMessage(ref, _needsProfile ? l10n.profileSaved : l10n.termsUpdateAccept);
     });
   }
 
@@ -54,8 +72,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AuthFormLayout(
-      title: l10n.completeProfileTitle,
-      subtitle: l10n.completeProfileSubtitle,
+      title: _needsProfile ? l10n.completeProfileTitle : l10n.termsUpdateTitle,
+      subtitle: _needsProfile ? l10n.completeProfileSubtitle : l10n.termsUpdateSubtitle,
       footer: TextButton(
         onPressed: () => ref.read(sessionControllerProvider.notifier).logout(),
         child: Text(l10n.logout),
@@ -70,34 +88,50 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
                 Text(_user.email, style: BcubeTextStyles.bodySecondary),
                 const SizedBox(height: BcubeSpacing.md),
               ],
-              BcubeTextField(
-                controller: _firstName,
-                label: l10n.firstNameLabel,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.givenName],
-                validator: Validators.required(l10n.validationFirstName),
-              ),
-              formGap,
-              BcubeTextField(
-                controller: _lastName,
-                label: l10n.lastNameLabel,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.familyName],
-                validator: Validators.required(l10n.validationLastName),
-              ),
-              formGap,
-              BcubeTextField(
-                controller: _phone,
-                label: l10n.phoneLabel,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _save(),
-                validator: Validators.phone(l10n),
-              ),
+              if (_needsProfile) ...[
+                BcubeTextField(
+                  controller: _firstName,
+                  label: l10n.firstNameLabel,
+                  textCapitalization: TextCapitalization.words,
+                  autofillHints: const [AutofillHints.givenName],
+                  validator: Validators.required(l10n.validationFirstName),
+                ),
+                formGap,
+                BcubeTextField(
+                  controller: _lastName,
+                  label: l10n.lastNameLabel,
+                  textCapitalization: TextCapitalization.words,
+                  autofillHints: const [AutofillHints.familyName],
+                  validator: Validators.required(l10n.validationLastName),
+                ),
+                formGap,
+                BcubeTextField(
+                  controller: _phone,
+                  label: l10n.phoneLabel,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(),
+                  validator: Validators.phone(l10n),
+                ),
+              ],
+              if (_needsTerms) ...[
+                const SizedBox(height: BcubeSpacing.sm),
+                ConsentCheckboxes(
+                  acceptTerms: _acceptTerms,
+                  confirmAdult: _confirmAdult,
+                  showErrors: _showConsentErrors,
+                  onAcceptTerms: (value) => setState(() => _acceptTerms = value),
+                  onConfirmAdult: (value) => setState(() => _confirmAdult = value),
+                ),
+              ],
               FormErrorText(submitError),
               const SizedBox(height: BcubeSpacing.lg),
-              BcubePrimaryButton(label: l10n.completeProfileSave, loading: submitting, onPressed: _save),
+              BcubePrimaryButton(
+                label: _needsProfile ? l10n.completeProfileSave : l10n.termsUpdateAccept,
+                loading: submitting,
+                onPressed: _save,
+              ),
             ],
           ),
         ),

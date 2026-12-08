@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user.dart';
@@ -38,6 +40,38 @@ class UserRepository {
     );
     return envelope.data;
   }
+
+  /// Accepts the current terms and confirms the age.
+  Future<User> acceptTerms() async {
+    final envelope = await _api.post(
+      '/api/users/me/terms',
+      body: {'acceptTerms': true, 'confirmAdult': true},
+      decode: (data) => User.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
+  /// Null (or all empty) removes it. Returns the user and the backend message.
+  Future<({User user, String message})> updateBilling(BillingAddress? billing) async {
+    final envelope = await _api.put(
+      '/api/users/me/billing',
+      body: billing?.toJson() ?? const <String, Object?>{},
+      decode: (data) => User.fromJson(asJsonMap(data)),
+    );
+    return (user: envelope.data, message: envelope.message);
+  }
+
+  Future<User> updatePreferences({required bool bookingReminders}) async {
+    final envelope = await _api.put(
+      '/api/users/me/preferences',
+      body: {'bookingReminders': bookingReminders},
+      decode: (data) => User.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
+  /// Everything stored about the signed-in user, as JSON text (GDPR export).
+  Future<Uint8List> exportData() => _api.getBytes('/api/users/me/export');
 
   /// `DELETE /api/users/me`. Refused (with the backend's reason) while bookings are open.
   Future<void> deleteOwnAccount() async {

@@ -12,4 +12,6 @@ export interface JwtResponse {
   authProvider?: 'LOCAL' | 'GOOGLE';
   /** Only for the app: the web gets it as HttpOnly cookie instead (see AuthService). */
   refreshToken?: string;
+  /** False: ask for the current terms and the age before anything else. */
+  termsAccepted?: boolean;
 }

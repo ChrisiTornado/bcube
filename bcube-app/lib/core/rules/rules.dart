@@ -97,12 +97,41 @@ class BookingPolicy {
 
 /// studio-service's studio rules (`GET /api/studios/rules`, `bcube.studio.rules.*`).
 class StudioPolicy {
-  const StudioPolicy({required this.imageCount});
+  const StudioPolicy({
+    required this.imageCount,
+    this.maxEquipment = 60,
+    this.maxCapacity = 30,
+    this.maxSizeSqm = 500,
+    this.maxTextLength = 2000,
+    this.equipmentCategories = const [],
+  });
 
-  factory StudioPolicy.fromJson(Map<String, dynamic> json) => StudioPolicy(imageCount: json['imageCount'] as int);
+  factory StudioPolicy.fromJson(Map<String, dynamic> json) => StudioPolicy(
+    imageCount: json['imageCount'] as int,
+    maxEquipment: json['maxEquipment'] as int? ?? 60,
+    maxCapacity: json['maxCapacity'] as int? ?? 30,
+    maxSizeSqm: json['maxSizeSqm'] as int? ?? 500,
+    maxTextLength: json['maxTextLength'] as int? ?? 2000,
+    equipmentCategories: [
+      for (final option in (json['equipmentCategories'] as List? ?? const []))
+        (key: (option as Map)['key'] as String, label: option['label'] as String),
+    ],
+  );
 
   /// How many images a cube has; the first is the preview.
   final int imageCount;
+  final int maxEquipment;
+  final int maxCapacity;
+  final int maxSizeSqm;
+
+  /// House rules and access instructions.
+  final int maxTextLength;
+
+  /// In display order; the label is German.
+  final List<({String key, String label})> equipmentCategories;
+
+  String categoryLabel(String key) =>
+      equipmentCategories.where((option) => option.key == key).map((option) => option.label).firstOrNull ?? key;
 }
 
 /// Both rule sets; public endpoints.

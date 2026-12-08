@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.util.List;
 
 @Entity
 @Table(name = "studios")
@@ -47,14 +46,6 @@ public class Studio {
     @Column
     private Double longitude;
 
-    @Lob
-    @Column(name = "image_data")
-    private byte[] image;
-
-    @Lob
-    @Column(name = "image_gallery_json", columnDefinition = "TEXT")
-    private String imageGalleryJson;
-
     @Column(name = "is_active", nullable = false)
     private boolean isActive;
 
@@ -63,6 +54,21 @@ public class Studio {
     // validation layer instead (@NotNull @Positive on CreateStudioRequest/UpdateStudioRequest).
     @Column(name = "hourly_rate_cents")
     private Integer hourlyRateCents;
+
+    /** How many people the cube is made for; null = not stated. */
+    @Column
+    private Integer capacity;
+
+    @Column(name = "size_sqm")
+    private Integer sizeSqm;
+
+    /** Public: shown on the studio page. */
+    @Column(name = "house_rules", length = 2000)
+    private String houseRules;
+
+    /** Only for admins and customers with a confirmed booking (entrance, floor, where the lock is). */
+    @Column(name = "access_instructions", length = 2000)
+    private String accessInstructions;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

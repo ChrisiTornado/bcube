@@ -14,4 +14,6 @@ public class UserDto {
     private String phone;
     private String firstName;
     private String lastName;
+    /** The reminder email; null (an older user-service) counts as on. */
+    private Boolean bookingReminders;
 }

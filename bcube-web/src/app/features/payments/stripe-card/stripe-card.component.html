@@ -9,7 +9,7 @@
     pButton
     type="button"
     class="w-full pay-button"
-    [disabled]="submitting"
+    [disabled]="submitting || !ready"
     (click)="confirmPayment()">
     {{ submitting ? 'Wird verarbeitet…' : submitLabel }}
   </button>

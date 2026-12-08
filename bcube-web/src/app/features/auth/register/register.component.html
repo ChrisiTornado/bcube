@@ -74,12 +74,23 @@
           <span>
             Ich stimme den
             <a routerLink="/legal" [queryParams]="{ section: 'agb' }" [state]="{ returnUrl: '/register' }">AGB</a>
+            und der
+            <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" [state]="{ returnUrl: '/register' }">Datenschutzerklärung</a>
             zu.
           </span>
         </label>
         @if (acceptTerms.invalid && submitted) {
           <small class="register-terms-error">
-            Bitte stimme den AGB zu.
+            Bitte stimme den AGB und der Datenschutzerklärung zu.
+          </small>
+        }
+        <label class="register-terms-check mt-2">
+          <input type="checkbox" formControlName="confirmAdult">
+          <span>Ich bin mindestens 18 Jahre alt.</span>
+        </label>
+        @if (confirmAdult.invalid && submitted) {
+          <small class="register-terms-error">
+            Bitte bestätige, dass du mindestens 18 Jahre alt bist.
           </small>
         }
       </div>

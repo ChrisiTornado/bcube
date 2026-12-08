@@ -26,6 +26,11 @@ class StudioDraft {
     this.latitude,
     this.longitude,
     this.isActive,
+    this.capacity,
+    this.sizeSqm,
+    this.houseRules = '',
+    this.accessInstructions = '',
+    this.equipment = const [],
   });
 
   final int smartlockId;
@@ -40,6 +45,15 @@ class StudioDraft {
   final double? longitude;
   final bool? isActive;
 
+  /// Null: not given (sent as 0, which clears it).
+  final int? capacity;
+  final int? sizeSqm;
+  final String houseRules;
+
+  /// Shown to customers on a confirmed booking.
+  final String accessInstructions;
+  final List<EquipmentItem> equipment;
+
   Map<String, Object> toJson() => {
     'smartlockId': smartlockId,
     'name': name.trim(),
@@ -52,6 +66,12 @@ class StudioDraft {
     'latitude': ?latitude,
     'longitude': ?longitude,
     'isActive': ?isActive,
+    // Always sent: 0, '' and [] clear them (null would keep the stored value).
+    'capacity': capacity ?? 0,
+    'sizeSqm': sizeSqm ?? 0,
+    'houseRules': houseRules.trim(),
+    'accessInstructions': accessInstructions.trim(),
+    'equipment': [for (final item in equipment) item.toJson()],
   };
 }
 

@@ -186,6 +186,23 @@ password manager: it's the only readable copy.
 - **Stripe Dashboard** → Developers → Webhooks → add the endpoint `https://bcube.at/api/payments/webhook`.
   Its signing secret (`whsec_...`) is `STRIPE_WEBHOOK_SECRET` in `secrets.env`. If you add it
   later, seal again and redeploy.
+- **Apple Pay on the web**: Stripe Dashboard → Settings → Payment methods → Apple Pay → add the
+  domain `bcube.at` (Stripe hosts the verification file for you). Google Pay needs nothing extra.
+- **Apple Pay in the iOS app**: Apple Developer → Identifiers → Merchant IDs → create
+  `merchant.at.bcube.app`; in Stripe (Settings → Payment methods → Apple Pay → iOS certificate)
+  create the certificate and upload it to Apple; in Xcode (Runner → Signing & Capabilities) add
+  the *Apple Pay* capability with that merchant id; set `APPLE_MERCHANT_ID` in `env/prod.json`.
+  Without it the app simply offers no Apple Pay.
+
+### 4.8a Before going live
+
+- `NUKI_MOCK_ENABLED=false`, otherwise no code reaches a lock. The admin page *Schlösser* shows a
+  warning while the mock is on, and lists every lock with state, battery and codes.
+- Fill in each cube's *Zugang* (entrance, floor, key box): customers see it on a confirmed booking.
+- **Changing the AGB or privacy policy**: publish the new text, then raise
+  `BCUBE_LEGAL_TERMS_VERSION` (user-service, e.g. `2027-03`) and redeploy. Every user is asked to
+  accept the new version at the next sign-in or app start (web and app); the version and time
+  are stored per user.
 
 ### 4.9 Deploy 🚀
 

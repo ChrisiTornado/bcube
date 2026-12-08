@@ -32,6 +32,8 @@ public class WebSecurityConfig {
     @Bean
     AuthorizationRules userAuthorizationRules() {
         return auth -> auth
+                // Signed in only: ends every session of the caller.
+                .requestMatchers(HttpMethod.POST, "/api/auth/logout-all").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()
                 // Public key set the other services check tokens with.
                 .requestMatchers(HttpMethod.GET, JwksController.PATH).permitAll();

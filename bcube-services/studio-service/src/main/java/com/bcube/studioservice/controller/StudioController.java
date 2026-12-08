@@ -1,5 +1,6 @@
 package com.bcube.studioservice.controller;
 
+import org.springframework.security.core.Authentication;
 import com.bcube.studioservice.config.StudioRules;
 import com.bcube.studioservice.persistance.entity.StudioImage;
 import com.bcube.studioservice.service.impl.StudioImageService;
@@ -39,8 +40,11 @@ public class StudioController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<StudioResponse>> getStudioById(@PathVariable long id)   {
-        StudioResponse response = studioService.getStudioById(id);
+    public ResponseEntity<ApiResponse<StudioResponse>> getStudioById(@PathVariable long id, Authentication authentication) {
+        // Public, but an admin (signed in) also gets the access instructions for editing.
+        boolean admin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        StudioResponse response = studioService.getStudioById(id, admin);
         return ResponseEntity.ok(new ApiResponse<>("Studio erfolgreich gesendet", response));
     }
 

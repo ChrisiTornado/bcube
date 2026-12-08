@@ -81,6 +81,43 @@
             </span>
             <span class="settings-item-arrow pi pi-chevron-right"></span>
           </button>
+          <button type="button" class="settings-item" (click)="openSavedCards()">
+            <span class="settings-item-icon pi pi-wallet"></span>
+            <span class="settings-item-copy">
+              <span class="settings-item-title">Zahlungsmethoden</span>
+              <span class="settings-item-text">Gespeicherte Karten ansehen und entfernen.</span>
+            </span>
+            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          </button>
+          <button type="button" class="settings-item" (click)="openBilling()">
+            <span class="settings-item-icon pi pi-building"></span>
+            <span class="settings-item-copy">
+              <span class="settings-item-title">Rechnungsadresse</span>
+              <span class="settings-item-text">{{ billingSummary }}</span>
+            </span>
+            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          </button>
+          <label class="settings-item settings-item-toggle">
+            <span class="settings-item-icon pi pi-bell"></span>
+            <span class="settings-item-copy">
+              <span class="settings-item-title">Erinnerung vor der Buchung</span>
+              <span class="settings-item-text">E-Mail am Vortag. Bestätigungen, Rechnungen und Stornos kommen immer.</span>
+            </span>
+            <input type="checkbox" class="settings-switch" [checked]="user?.bookingReminders !== false"
+              [disabled]="savingReminders" (change)="toggleReminders($event)" aria-label="Erinnerung vor der Buchung">
+          </label>
+          <button type="button" class="settings-item" (click)="exportData()" [disabled]="exporting">
+            <span class="settings-item-icon pi pi-download"></span>
+            <span class="settings-item-copy">
+              <span class="settings-item-title">Meine Daten herunterladen</span>
+              <span class="settings-item-text">Profil, Buchungen und Zahlungen als Datei (JSON).</span>
+            </span>
+            @if (exporting) {
+              <span class="settings-item-loading pi pi-spin pi-spinner"></span>
+            } @else {
+              <span class="settings-item-arrow pi pi-chevron-right"></span>
+            }
+          </button>
           <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="settings-item">
             <span class="settings-item-icon pi pi-file-edit"></span>
             <span class="settings-item-copy">
@@ -105,6 +142,14 @@
             </span>
             <span class="settings-item-arrow pi pi-chevron-right"></span>
           </button>
+          <button type="button" class="settings-item" (click)="openLogoutEverywhereDialog()">
+            <span class="settings-item-icon pi pi-power-off"></span>
+            <span class="settings-item-copy">
+              <span class="settings-item-title">Auf allen Geräten abmelden</span>
+              <span class="settings-item-text">Beendet jede Sitzung dieses Kontos, z. B. nach einem verlorenen Handy.</span>
+            </span>
+            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          </button>
           <button type="button" class="settings-item settings-item-danger" (click)="openDeleteAccountDialog()">
             <span class="settings-item-icon pi pi-trash"></span>
             <span class="settings-item-copy">
@@ -124,3 +169,61 @@
     </div>
   }
 </section>
+
+<p-dialog header="Zahlungsmethoden" [(visible)]="cardsDialog" [modal]="true" [style]="{ width: '440px' }"
+  [draggable]="false" [resizable]="false" appendTo="body">
+  @if (cardsLoading) {
+    <p class="dialog-note"><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
+  } @else if (!savedCards.length) {
+    <p class="dialog-note">Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
+  } @else {
+    <ul class="saved-cards">
+      @for (card of savedCards; track card.id) {
+        <li class="saved-card">
+          <span class="pi pi-credit-card"></span>
+          <span class="saved-card-copy">
+            <strong>{{ cardLabel(card) }}</strong>
+            <small>Gültig bis {{ cardExpiry(card) }}@if (card.wallet === 'apple_pay') { · Apple Pay } @else if (card.wallet === 'google_pay') { · Google Pay }</small>
+          </span>
+          <p-button icon="pi pi-trash" [text]="true" severity="danger" ariaLabel="Karte entfernen"
+            [loading]="removingCardId === card.id" (click)="removeCard(card)"></p-button>
+        </li>
+      }
+    </ul>
+  }
+  <p class="dialog-hint">Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
+</p-dialog>
+
+<p-dialog header="Rechnungsadresse" [(visible)]="billingDialog" [modal]="true" [style]="{ width: '480px' }"
+  [draggable]="false" [resizable]="false" appendTo="body">
+  <form [formGroup]="billingForm" class="billing-form" (ngSubmit)="saveBilling()">
+    <p class="dialog-note">Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.</p>
+    <label for="billing-company">Firma</label>
+    <input id="billing-company" pInputText formControlName="company" maxlength="100">
+    <label for="billing-vat">UID-Nummer</label>
+    <input id="billing-vat" pInputText formControlName="vatId" maxlength="20" placeholder="z. B. ATU12345678">
+    <label for="billing-street">Straße und Hausnummer</label>
+    <input id="billing-street" pInputText formControlName="street" maxlength="100">
+    <div class="billing-row">
+      <div>
+        <label for="billing-plz">PLZ</label>
+        <input id="billing-plz" pInputText formControlName="plz" maxlength="10">
+      </div>
+      <div>
+        <label for="billing-city">Ort</label>
+        <input id="billing-city" pInputText formControlName="city" maxlength="60">
+      </div>
+    </div>
+    <label for="billing-country">Land</label>
+    <input id="billing-country" pInputText formControlName="country" maxlength="60">
+    @if (billingSubmitted && billingIncomplete) {
+      <small class="p-error">Bitte Straße, PLZ, Ort und Land vollständig angeben (für eine Firmenrechnung erforderlich).</small>
+    }
+    <div class="billing-actions">
+      @if (user?.billingAddress) {
+        <p-button label="Entfernen" [text]="true" severity="danger" (click)="saveBilling(true)" [disabled]="savingBilling"></p-button>
+      }
+      <p-button type="submit" label="Speichern" icon="pi pi-check" [loading]="savingBilling"></p-button>
+    </div>
+  </form>
+</p-dialog>

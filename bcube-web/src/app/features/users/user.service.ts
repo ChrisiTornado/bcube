@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { User } from '@models/user.model';
+import { BillingAddress, User } from '@models/user.model';
 import { environment } from '@environments/environment';
 import { Observable } from 'rxjs';
 import { ApiResponse } from '@models/responses/api-response';
@@ -98,5 +98,29 @@ export class UserService extends CollectionStore<User> {
     return this.http.delete<ApiResponse<void>>(
       environment.userApiUrl + '/me'
     );
+  }
+
+  /** Accepts the current terms and confirms the age (completion step). */
+  acceptTerms(): Observable<ApiResponse<User>> {
+    return this.http.post<ApiResponse<User>>(environment.userApiUrl + '/me/terms', { acceptTerms: true, confirmAdult: true });
+  }
+
+  /** All empty clears it. */
+  updateBilling(billing: BillingAddress): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(environment.userApiUrl + '/me/billing', billing);
+  }
+
+  updatePreferences(bookingReminders: boolean): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(environment.userApiUrl + '/me/preferences', { bookingReminders });
+  }
+
+  /** Everything stored about the signed-in user, as a JSON file. */
+  exportData(): Observable<Blob> {
+    return this.http.get(environment.userApiUrl + '/me/export', { responseType: 'blob' });
+  }
+
+  /** The signed-in user's own profile, with settings (billing address, reminders). */
+  getOwnProfile(id: number): Observable<User> {
+    return this.http.get<ApiResponse<User>>(environment.userApiUrl + '/' + id).pipe(map(res => res.data));
   }
 }

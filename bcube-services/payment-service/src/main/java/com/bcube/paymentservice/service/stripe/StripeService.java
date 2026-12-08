@@ -1,5 +1,13 @@
 package com.bcube.paymentservice.service.stripe;
 
+import java.util.List;
+import com.stripe.exception.InvalidRequestException;
+import com.stripe.param.PaymentIntentUpdateParams;
+import com.stripe.param.CustomerListPaymentMethodsParams;
+import com.stripe.param.CustomerSessionCreateParams;
+import com.stripe.param.CustomerCreateParams;
+import com.stripe.model.CustomerSession;
+import com.stripe.model.Customer;
 import com.bcube.paymentservice.exception.InvalidWebhookSignatureException;
 import com.bcube.paymentservice.exception.StripeOperationException;
 import com.stripe.exception.SignatureVerificationException;
@@ -34,6 +42,9 @@ public class StripeService {
                     .setAutomaticPaymentMethods(
                             PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
                                     .setEnabled(true)
+                                    // Card, Apple Pay, Google Pay: no method that leaves the
+                                    // page (the booking flow has no return URL to come back to).
+                                    .setAllowRedirects(PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER)
                                     .build()
                     )
                     .build();
@@ -67,6 +78,7 @@ public class StripeService {
                     .setAutomaticPaymentMethods(
                             SetupIntentCreateParams.AutomaticPaymentMethods.builder()
                                     .setEnabled(true)
+                                    .setAllowRedirects(SetupIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER)
                                     .build()
                     )
                     .build();
@@ -127,6 +139,115 @@ public class StripeService {
             return Webhook.constructEvent(payload, sigHeader, webhookSecret);
         } catch (SignatureVerificationException e) {
             throw new InvalidWebhookSignatureException("Ungültige Webhook-Signatur");
+        }
+    }
+
+    // ----- Saved cards: one Stripe customer per user -----
+
+    /** A customer carrying only our user id (no name or email: Stripe doesn't need them here). */
+    public String createCustomer(Long userId) {
+        try {
+            Customer customer = Customer.create(CustomerCreateParams.builder()
+                            .putMetadata("userId", String.valueOf(userId)).build(),
+                    RequestOptions.builder().setIdempotencyKey("customer-" + userId).build());
+            return customer.getId();
+        } catch (StripeException e) {
+            throw new StripeOperationException("Kundenkonto bei Stripe konnte nicht angelegt werden: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Puts the customer on a payment that doesn't have one yet, so the payment form can offer the
+     * saved cards and saving the new one. False when Stripe no longer allows it (already paid).
+     */
+    public boolean attachCustomer(String paymentIntentId, String customerId) {
+        try {
+            PaymentIntent intent = PaymentIntent.retrieve(paymentIntentId);
+            if (customerId.equals(intent.getCustomer())) {
+                return true;
+            }
+            if (intent.getCustomer() != null) {
+                return false;
+            }
+            intent.update(PaymentIntentUpdateParams.builder().setCustomer(customerId).build());
+            return true;
+        } catch (StripeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Short-lived access for the payment form to the customer's saved cards: show them, save the
+     * new card (the user ticks it), remove one. [mobile]: the app's PaymentSheet, else the web's
+     * Payment Element.
+     */
+    public String createCustomerSession(String customerId, boolean mobile) {
+        try {
+            CustomerSessionCreateParams.Components components = mobile
+                    ? CustomerSessionCreateParams.Components.builder()
+                        .setMobilePaymentElement(CustomerSessionCreateParams.Components.MobilePaymentElement.builder()
+                                .setEnabled(true)
+                                .setFeatures(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.builder()
+                                        .setPaymentMethodSave(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodSave.ENABLED)
+                                        .setPaymentMethodRemove(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRemove.ENABLED)
+                                        .setPaymentMethodRedisplay(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRedisplay.ENABLED)
+                                        .build())
+                                .build())
+                        .build()
+                    : CustomerSessionCreateParams.Components.builder()
+                        .setPaymentElement(CustomerSessionCreateParams.Components.PaymentElement.builder()
+                                .setEnabled(true)
+                                .setFeatures(CustomerSessionCreateParams.Components.PaymentElement.Features.builder()
+                                        .setPaymentMethodSave(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodSave.ENABLED)
+                                        // Required with saving: a ticked card is saved for payments the customer
+                                        // makes themselves (never charged without them).
+                                        .setPaymentMethodSaveUsage(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodSaveUsage.ON_SESSION)
+                                        .setPaymentMethodRemove(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodRemove.ENABLED)
+                                        .setPaymentMethodRedisplay(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodRedisplay.ENABLED)
+                                        .build())
+                                .build())
+                        .build();
+            return CustomerSession.create(CustomerSessionCreateParams.builder()
+                    .setCustomer(customerId).setComponents(components).build()).getClientSecret();
+        } catch (StripeException e) {
+            throw new StripeOperationException("Gespeicherte Karten konnten nicht geladen werden: " + e.getMessage(), e);
+        }
+    }
+
+    public List<PaymentMethod> listCards(String customerId) {
+        try {
+            return Customer.retrieve(customerId).listPaymentMethods(
+                    CustomerListPaymentMethodsParams.builder().setType(CustomerListPaymentMethodsParams.Type.CARD).setLimit(20L).build()
+            ).getData();
+        } catch (StripeException e) {
+            throw new StripeOperationException("Gespeicherte Karten konnten nicht geladen werden: " + e.getMessage(), e);
+        }
+    }
+
+    /** Removes the card if it belongs to [customerId]; false when it doesn't (or no longer exists). */
+    public boolean detachCard(String customerId, String paymentMethodId) {
+        try {
+            PaymentMethod method = PaymentMethod.retrieve(paymentMethodId);
+            if (!customerId.equals(method.getCustomer())) {
+                return false;
+            }
+            method.detach();
+            return true;
+        } catch (InvalidRequestException e) {
+            return false;
+        } catch (StripeException e) {
+            throw new StripeOperationException("Karte konnte nicht entfernt werden: " + e.getMessage(), e);
+        }
+    }
+
+    /** Deletes the customer and with it every saved card. */
+    public void deleteCustomer(String customerId) {
+        try {
+            Customer.retrieve(customerId).delete();
+        } catch (InvalidRequestException e) {
+            // Already gone.
+        } catch (StripeException e) {
+            throw new StripeOperationException("Kundenkonto bei Stripe konnte nicht gelöscht werden: " + e.getMessage(), e);
         }
     }
 }

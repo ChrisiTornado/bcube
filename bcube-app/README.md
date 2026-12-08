@@ -40,6 +40,7 @@ cp env/prod.example.json env/prod.json   # store builds
 | `API_BASE_URL` | Origin that serves `/api/...`. Empty means: dev uses `http://localhost:4200` (iOS simulator) or `http://10.0.2.2:4200` (Android emulator); prod uses `https://bcube.at` |
 | `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (payments, phase 4) |
 | `MAPBOX_TOKEN` | Mapbox public token (map, phase 5) |
+| `APPLE_MERCHANT_ID` | Apple Pay merchant id (`merchant.at.bcube.app`); empty = no Apple Pay. Needs the Xcode capability, see `infra/README.md` 4.8 |
 
 Only public values belong here: anything in the app can be read out of the binary.
 

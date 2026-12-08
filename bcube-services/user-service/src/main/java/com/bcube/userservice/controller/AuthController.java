@@ -1,5 +1,8 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.security.RequestingUser;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -68,6 +71,20 @@ public class AuthController {
             refreshTokenCookie.clear(request, response);
         }
         return ResponseEntity.ok(new ApiResponse<>("Abgemeldet", null));
+    }
+
+    /**
+     * "Auf allen Geräten abmelden": ends every session of the signed-in user, this one too (the
+     * apps then go to the login). Access tokens already issued stay valid for their last minutes.
+     */
+    @PostMapping("/logout-all")
+    public ResponseEntity<ApiResponse<Void>> logoutEverywhere(@AuthenticationPrincipal Jwt jwt,
+                                                              HttpServletRequest request, HttpServletResponse response) {
+        authService.logoutEverywhere(RequestingUser.from(jwt).userId());
+        if (refreshTokenCookie.requested(request)) {
+            refreshTokenCookie.clear(request, response);
+        }
+        return ResponseEntity.ok(new ApiResponse<>("Auf allen Geräten abgemeldet", null));
     }
 
     /** From the body (app) or the HttpOnly cookie (web). */

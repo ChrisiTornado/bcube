@@ -137,6 +137,31 @@ public class BcubeSecurityAutoConfiguration {
         return new RolesClaimAuthenticationConverter();
     }
 
+    /**
+     * Where admin actions are recorded: user-service's {@code /internal/audit} ({@code bcube.audit.url},
+     * with the internal key). user-service itself replaces this with a sink that writes its table.
+     * Without a URL the events are only logged.
+     */
+    @Bean
+    @ConditionalOnMissingBean(AuditSink.class)
+    AuditSink httpAuditSink(BcubeSecurityProperties properties,
+                            @org.springframework.beans.factory.annotation.Value("${bcube.audit.url:}") String url) {
+        if (!StringUtils.hasText(url) || !StringUtils.hasText(properties.internalServiceKey())) {
+            return event -> { };
+        }
+        org.springframework.http.client.SimpleClientHttpRequestFactory timeouts = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        timeouts.setConnectTimeout(java.time.Duration.ofSeconds(3));
+        timeouts.setReadTimeout(java.time.Duration.ofSeconds(5));
+        return new HttpAuditSink(org.springframework.web.client.RestClient.builder().requestFactory(timeouts).build(),
+                url, properties.internalServiceKey());
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    AuditLog auditLog(AuditSink sink) {
+        return new AuditLog(sink);
+    }
+
     /** Runs before Spring Security's filter, so 401/403 responses carry the X-Request-Id too. */
     @Bean
     FilterRegistrationBean<RequestIdFilter> requestIdFilter() {

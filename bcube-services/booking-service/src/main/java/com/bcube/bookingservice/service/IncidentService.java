@@ -1,5 +1,6 @@
 package com.bcube.bookingservice.service;
 
+import com.bcube.security.AuditLog;
 import com.bcube.bookingservice.client.StudioClient;
 import com.bcube.bookingservice.client.UserClient;
 import com.bcube.bookingservice.persistance.entity.Booking;
@@ -41,6 +42,7 @@ public class IncidentService {
     private final UserClient userClient;
     private final StudioClient studioClient;
     private final Clock bookingClock;
+    private final AuditLog auditLog;
 
     @Transactional(readOnly = true)
     public Page<IncidentResponse> list(IncidentStatus status, Long studioId, int page, int size) {
@@ -62,6 +64,12 @@ public class IncidentService {
         incident.setAdminNote(note == null || note.isEmpty() ? null : note);
         incident.setResolvedAt(request.getStatus() == IncidentStatus.RESOLVED ? Instant.now(bookingClock) : null);
         incidentRepository.save(incident);
+        auditLog.record("INCIDENT_UPDATED", "INCIDENT", incident.getId(),
+                "Meldung #" + incident.getId() + " auf " + switch (incident.getStatus()) {
+                    case OPEN -> "offen";
+                    case IN_PROGRESS -> "in Bearbeitung";
+                    case RESOLVED -> "erledigt";
+                } + " gesetzt");
         return toResponse(incident, new Lookups(), true);
     }
 

@@ -23,6 +23,13 @@ _Studio _$StudioFromJson(Map<String, dynamic> json) => _Studio(
   imageUrls:
       (json['imageUrls'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  capacity: (json['capacity'] as num?)?.toInt(),
+  sizeSqm: (json['sizeSqm'] as num?)?.toInt(),
+  houseRules: json['houseRules'] as String?,
+  equipment: (json['equipment'] as List<dynamic>?)
+      ?.map((e) => EquipmentItem.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  accessInstructions: json['accessInstructions'] as String?,
 );
 
 Map<String, dynamic> _$StudioToJson(_Studio instance) => <String, dynamic>{
@@ -40,4 +47,18 @@ Map<String, dynamic> _$StudioToJson(_Studio instance) => <String, dynamic>{
   'hourlyRateCents': instance.hourlyRateCents,
   'thumbnailUrl': instance.thumbnailUrl,
   'imageUrls': instance.imageUrls,
+  'capacity': instance.capacity,
+  'sizeSqm': instance.sizeSqm,
+  'houseRules': instance.houseRules,
+  'equipment': instance.equipment,
+  'accessInstructions': instance.accessInstructions,
 };
+
+_EquipmentItem _$EquipmentItemFromJson(Map<String, dynamic> json) =>
+    _EquipmentItem(
+      category: json['category'] as String,
+      name: json['name'] as String,
+    );
+
+Map<String, dynamic> _$EquipmentItemToJson(_EquipmentItem instance) =>
+    <String, dynamic>{'category': instance.category, 'name': instance.name};

@@ -34,6 +34,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/payments")
 public class PaymentController {
+    private final com.bcube.security.AuditLog auditLog;
     private final PaymentService paymentService;
     private final VoucherService voucherService;
 
@@ -83,6 +84,8 @@ public class PaymentController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nur Administratoren können Zahlungen erstatten");
         }
         PaymentResponse response = paymentService.refund(bookingId, request);
+        auditLog.record("PAYMENT_REFUNDED", "BOOKING", bookingId,
+                "Buchung #" + bookingId + ": " + request.getRefundPercentage() + " % erstattet");
         return ResponseEntity.ok(new ApiResponse<>("Rückerstattung erfolgreich verarbeitet", response));
     }
 

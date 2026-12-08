@@ -56,6 +56,16 @@ export class AuthService {
     this.router.navigate(['/studios']);
   }
 
+  /** Ends every session of this account (all devices), this one too, then back to the start. */
+  logoutEverywhere(): Observable<unknown> {
+    return this.http.post(environment.authUrl + '/logout-all', null).pipe(
+      finalize(() => {
+        this.clearSession();
+        this.router.navigate(['/studios']);
+      })
+    );
+  }
+
   clearSession(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
@@ -107,7 +117,8 @@ export class AuthService {
       const jwt = res.data;
       localStorage.setItem(this.tokenKey, jwt.token);
       localStorage.setItem(this.refreshKey, 'cookie');
-      this.persistUserUpdate({ email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN' });
+      // termsAccepted turns false when the terms changed: the guards then ask for them.
+      this.persistUserUpdate({ email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN', termsAccepted: jwt.termsAccepted });
       return jwt.token;
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 401) {

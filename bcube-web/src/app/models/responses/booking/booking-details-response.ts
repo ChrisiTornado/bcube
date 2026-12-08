@@ -23,4 +23,6 @@ export interface BookingDetailsResponse {
     /** When the lock accepts the access code (only sent with the code). */
     accessCodeValidFrom?: string | null;
     accessCodeValidUntil?: string | null;
+    /** How to get in (entrance, floor, the lock), for confirmed bookings. */
+    accessInstructions?: string | null;
 }

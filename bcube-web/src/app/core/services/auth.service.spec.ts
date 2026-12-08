@@ -54,7 +54,7 @@ describe('AuthService', () => {
 
   describe('register', () => {
     it('posts the registration payload to the auth register endpoint', () => {
-      const payload = { email: 'new@example.com', password: 'secret', firstName: 'A', lastName: 'B', phone: '123' };
+      const payload = { email: 'new@example.com', password: 'secret', firstName: 'A', lastName: 'B', phone: '123', acceptTerms: true, confirmAdult: true };
       service.register(payload).subscribe();
 
       const req = httpMock.expectOne(environment.authUrl + '/register');

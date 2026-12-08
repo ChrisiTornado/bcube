@@ -32,7 +32,7 @@ class BookingServiceImplBookTest {
 
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
             bookingRepository, mock(UserClient.class), studioClient, mock(AccessCodeClient.class),
-            mock(PaymentClient.class), mock(NotificationClient.class), ipAbuseGuardService, BookingRules.DEFAULTS
+            mock(PaymentClient.class), mock(NotificationClient.class), ipAbuseGuardService, BookingRules.DEFAULTS, mock(com.bcube.security.AuditLog.class)
     );
 
     private static final RequestingUser OWNER = new RequestingUser(2L, false);

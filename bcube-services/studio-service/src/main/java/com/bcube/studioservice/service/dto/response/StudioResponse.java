@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.time.Instant;
 import java.util.List;
+import com.bcube.studioservice.service.dto.EquipmentItem;
 
 @Data
 @AllArgsConstructor
@@ -33,4 +34,12 @@ public class StudioResponse {
     private String thumbnailUrl;
     /** Display-size images as URLs to fetch separately (detail views). */
     private List<String> imageUrls;
+
+    private Integer capacity;
+    private Integer sizeSqm;
+    private String houseRules;
+    /** Detail views only (null in lists). */
+    private List<EquipmentItem> equipment;
+    /** Admins only (null for everyone else): customers get it with their confirmed booking. */
+    private String accessInstructions;
 }

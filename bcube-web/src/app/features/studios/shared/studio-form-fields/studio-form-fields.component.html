@@ -85,6 +85,68 @@
     </div>
   </div>
 </div>
+<div class="field-row mb-4">
+  <div class="field-col">
+    <label for="capacity" class="block text-900 font-medium mb-2">Personen (max.)</label>
+    <input id="capacity" [formControl]="capacity" type="number" min="1" placeholder="z. B. 4" pInputText class="w-full">
+    <div class="field-error-wrap">
+      @if ((capacity.hasError('min') || capacity.hasError('max')) && submitted) {
+        <small class="field-error">Zwischen 1 und {{ rules?.maxCapacity }} Personen</small>
+      }
+    </div>
+  </div>
+  <div class="field-col">
+    <label for="sizeSqm" class="block text-900 font-medium mb-2">Größe (m²)</label>
+    <input id="sizeSqm" [formControl]="sizeSqm" type="number" min="1" placeholder="z. B. 18" pInputText class="w-full">
+    <div class="field-error-wrap">
+      @if ((sizeSqm.hasError('min') || sizeSqm.hasError('max')) && submitted) {
+        <small class="field-error">Zwischen 1 und {{ rules?.maxSizeSqm }} m²</small>
+      }
+    </div>
+  </div>
+</div>
+<div class="mb-4">
+  <label class="block text-900 font-medium mb-2">
+    Ausstattung
+    <span class="image-count">({{ equipment.length }} von höchstens {{ rules?.maxEquipment }})</span>
+  </label>
+  <div class="equipment-editor">
+    @for (row of equipment.controls; track row; let i = $index) {
+      <div class="equipment-row" [formGroup]="row">
+        <select formControlName="category" class="equipment-category" [attr.aria-label]="'Kategorie ' + (i + 1)">
+          @for (category of rules?.equipmentCategories ?? []; track category.key) {
+            <option [value]="category.key">{{ category.label }}</option>
+          }
+        </select>
+        <input formControlName="name" type="text" maxlength="100" placeholder="z. B. Neumann U87 Ai" pInputText
+          class="equipment-name" [attr.aria-label]="'Bezeichnung ' + (i + 1)">
+        <button type="button" class="equipment-action" (click)="moveEquipmentUp(i)" [disabled]="i === 0" aria-label="Nach oben">
+          <i class="pi pi-arrow-up"></i>
+        </button>
+        <button type="button" class="equipment-action" (click)="removeEquipment(i)" aria-label="Entfernen">
+          <i class="pi pi-trash"></i>
+        </button>
+      </div>
+      @if (row.invalid && submitted) {
+        <small class="field-error">Kategorie und Bezeichnung (höchstens 100 Zeichen) angeben</small>
+      }
+    }
+    <button type="button" class="equipment-add" (click)="addEquipment()" [disabled]="!canAddEquipment">
+      <i class="pi pi-plus"></i> Ausstattung hinzufügen
+    </button>
+  </div>
+</div>
+<div class="mb-4">
+  <label for="houseRules" class="block text-900 font-medium mb-2">Hausregeln</label>
+  <textarea id="houseRules" [formControl]="houseRules" rows="3" pInputTextarea class="w-full"
+    [attr.maxlength]="rules?.maxTextLength" placeholder="z. B. Nicht rauchen, keine Getränke am Pult"></textarea>
+</div>
+<div class="mb-4">
+  <label for="accessInstructions" class="block text-900 font-medium mb-2">Zugang</label>
+  <textarea id="accessInstructions" [formControl]="accessInstructions" rows="3" pInputTextarea class="w-full"
+    [attr.maxlength]="rules?.maxTextLength" placeholder="z. B. Hintereingang, 2. Stock, Schloss rechts neben der Tür"></textarea>
+  <small class="field-hint">Nur für Kund:innen mit bestätigter Buchung sichtbar, nicht auf der Cubeseite.</small>
+</div>
 <div class="mb-4">
   <label class="block text-900 font-medium mb-2">
     Cubebilder

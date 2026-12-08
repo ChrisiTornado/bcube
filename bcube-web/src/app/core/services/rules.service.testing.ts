@@ -19,7 +19,24 @@ export const TEST_BOOKING_RULES: BookingRules = {
   breakMinutes: 15
 };
 
-export const TEST_STUDIO_RULES: StudioRules = { imageCount: 5 };
+export const TEST_STUDIO_RULES: StudioRules = {
+  imageCount: 5,
+  maxEquipment: 60,
+  maxCapacity: 30,
+  maxSizeSqm: 500,
+  maxTextLength: 2000,
+  equipmentCategories: [
+    { key: 'MICROPHONE', label: 'Mikrofone' },
+    { key: 'INTERFACE', label: 'Interfaces & Wandler' },
+    { key: 'MONITORING', label: 'Abhöre' },
+    { key: 'HEADPHONES', label: 'Kopfhörer' },
+    { key: 'INSTRUMENT', label: 'Instrumente' },
+    { key: 'OUTBOARD', label: 'Outboard & Effekte' },
+    { key: 'SOFTWARE', label: 'Software' },
+    { key: 'ROOM', label: 'Raum & Akustik' },
+    { key: 'OTHER', label: 'Sonstiges' }
+  ]
+};
 
 /** A RulesService with the rules already loaded (no HTTP). */
 export function provideTestRules(booking: BookingRules | null = TEST_BOOKING_RULES, studio: StudioRules | null = TEST_STUDIO_RULES): Provider {

@@ -194,3 +194,37 @@ class CreditNote {
   final String number;
   final int amountCents;
 }
+
+/// A card saved at Stripe; [wallet] is e.g. `apple_pay` / `google_pay` when it came from there.
+class SavedCard {
+  const SavedCard({
+    required this.id,
+    required this.brand,
+    required this.last4,
+    required this.expMonth,
+    required this.expYear,
+    this.wallet,
+  });
+
+  factory SavedCard.fromJson(Map<String, dynamic> json) => SavedCard(
+    id: json['id'] as String,
+    brand: json['brand'] as String? ?? '',
+    last4: json['last4'] as String? ?? '',
+    expMonth: (json['expMonth'] as num?)?.toInt() ?? 0,
+    expYear: (json['expYear'] as num?)?.toInt() ?? 0,
+    wallet: json['wallet'] as String?,
+  );
+
+  final String id;
+  final String brand;
+  final String last4;
+  final int expMonth;
+  final int expYear;
+  final String? wallet;
+
+  /// `Visa •••• 4242`
+  String get label => '${brand.isEmpty ? 'Karte' : brand[0].toUpperCase() + brand.substring(1)} •••• $last4';
+
+  /// `04/29`
+  String get expiry => '${expMonth.toString().padLeft(2, '0')}/${(expYear % 100).toString().padLeft(2, '0')}';
+}

@@ -15,7 +15,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { PickedImage, pickedImagesToByteArrays } from '@shared/util/image-file.util';
-import { buildStudioForm, studioPositionFields } from '@features/studios/shared/studio-form.util';
+import { buildStudioForm, patchStudioDetails, studioDetailFields, studioPositionFields } from '@features/studios/shared/studio-form.util';
 import { StudioFormFieldsComponent } from '@features/studios/shared/studio-form-fields/studio-form-fields.component';
 
 import { RulesService } from '@core/services/rules.service';
@@ -35,17 +35,35 @@ export class UpdateStudioComponent implements OnInit {
   visible!: boolean;
   submitted!: boolean;
   pickedImages: PickedImage[] = [];
+  /** The cube with its details (equipment, access); null until loaded. */
+  details: Studio | null = null;
+  detailsLoading = false;
 
   constructor(private studioService: StudioService, private messageService: MessageService, private fb: FormBuilder,
               private rulesService: RulesService) {}
 
 ngOnInit(): void {
-  this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? NaN, this.studio);
+  this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? NaN, this.studio, this.rulesService.studio);
+  this.details = this.studio.equipment !== undefined ? this.studio : null;
   this.pickedImages = this.getExistingGallery().map(preview => ({ preview }));
 }
 
 openDialog() {
     this.visible = true;
+    // From a list the cube comes without its details: load them first, so saving can't wipe them.
+    if (!this.details) {
+      this.detailsLoading = true;
+      this.studioService.getStudioById(this.studio.id)
+        .pipe(finalize(() => this.detailsLoading = false))
+        .subscribe({
+          next: studio => {
+            this.details = studio;
+            patchStudioDetails(this.fb, this.createForm, studio);
+          },
+          error: () => this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler',
+            detail: 'Die Ausstattung konnte nicht geladen werden. Sie bleibt beim Speichern unverändert.' })
+        });
+    }
   }
 
   closeDialog() {
@@ -67,6 +85,9 @@ openDialog() {
     pinMoved: false,
     isActive: this.studio.isActive
   });
+  if (this.details) {
+    patchStudioDetails(this.fb, this.createForm, this.details);
+  }
 }
 
   onImagesChanged(images: PickedImage[]): void {
@@ -92,13 +113,16 @@ submit() {
       image: galleryBytes[0] ?? [],
       images: galleryBytes,
       hourlyRateCents: Math.round(this.hourlyRate.value * 100),
-      ...studioPositionFields(this.createForm, true)
+      ...studioPositionFields(this.createForm, true),
+      // Only once loaded: without them studio-service keeps the stored details.
+      ...(this.details ? studioDetailFields(this.createForm) : {})
     };
 
     this.studioService.update(payload)
       .pipe(finalize(() => this.loading = false))
       .subscribe({
         next: (res: ApiResponse<StudioResponse>) => {
+          if (res.data) this.details = res.data as unknown as Studio;
           this.studioService.reloadAllStudios();
           this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolgreich', detail: res.message });
           this.closeDialog();

@@ -419,7 +419,10 @@ public class PaymentServiceImpl implements PaymentService {
         if (!hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
             paymentRepository.save(payment);
         }
-        return new UserDto(payment.getUserId(), payment.getBuyerEmail(), null, payment.getBuyerFirstName(), payment.getBuyerLastName());
+        boolean billing = payment.getBuyerCompany() != null || payment.getBuyerVatId() != null || payment.getBuyerStreet() != null;
+        return new UserDto(payment.getUserId(), payment.getBuyerEmail(), null, payment.getBuyerFirstName(), payment.getBuyerLastName(),
+                billing ? new UserDto.BillingAddress(payment.getBuyerCompany(), payment.getBuyerVatId(), payment.getBuyerStreet(),
+                        payment.getBuyerPlz(), payment.getBuyerCity(), payment.getBuyerCountry()) : null);
     }
 
     private static boolean hasBuyerSnapshot(Payment payment) {
@@ -435,6 +438,15 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setBuyerFirstName(user.getFirstName());
         payment.setBuyerLastName(user.getLastName());
         payment.setBuyerEmail(user.getEmail());
+        UserDto.BillingAddress billing = user.getBillingAddress();
+        if (billing != null) {
+            payment.setBuyerCompany(billing.company());
+            payment.setBuyerVatId(billing.vatId());
+            payment.setBuyerStreet(billing.street());
+            payment.setBuyerPlz(billing.plz());
+            payment.setBuyerCity(billing.city());
+            payment.setBuyerCountry(billing.country());
+        }
         return true;
     }
 

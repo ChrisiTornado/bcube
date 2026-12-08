@@ -79,6 +79,7 @@ class Booking with BookingTimeRange {
     this.checkInOpensAt,
     this.accessCodeValidFrom,
     this.accessCodeValidUntil,
+    this.accessInstructions,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -98,6 +99,7 @@ class Booking with BookingTimeRange {
     checkInOpensAt: json['checkInOpensAt'] == null ? null : parseInstant(json['checkInOpensAt']),
     accessCodeValidFrom: json['accessCodeValidFrom'] == null ? null : parseInstant(json['accessCodeValidFrom']),
     accessCodeValidUntil: json['accessCodeValidUntil'] == null ? null : parseInstant(json['accessCodeValidUntil']),
+    accessInstructions: _nonEmpty(json['accessInstructions']),
   );
 
   final int id;
@@ -139,6 +141,9 @@ class Booking with BookingTimeRange {
   final DateTime? accessCodeValidFrom;
   final DateTime? accessCodeValidUntil;
 
+  /// How to get into the cube (entrance, floor, key box); only on confirmed bookings.
+  final String? accessInstructions;
+
   bool get needsPayment => clientSecret != null;
   bool get isCheckedIn => checkedInAt != null;
   bool get isCheckedOut => checkedOutAt != null;
@@ -163,6 +168,7 @@ class Booking with BookingTimeRange {
         checkInOpensAt: checkInOpensAt,
         accessCodeValidFrom: accessCodeValidFrom,
         accessCodeValidUntil: accessCodeValidUntil,
+        accessInstructions: accessInstructions,
       );
 }
 

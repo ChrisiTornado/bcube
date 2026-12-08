@@ -72,6 +72,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('detail: room facts and equipment by category; customers see no access instructions', (tester) async {
+    await start(
+      tester,
+      FakeBookingRepository(),
+      studios: [
+        _studio.copyWith(
+          capacity: 4,
+          sizeSqm: 18,
+          houseRules: 'Keine Getränke am Pult.',
+          equipment: const [
+            EquipmentItem(category: 'MONITORING', name: 'Genelec 8030'),
+            EquipmentItem(category: 'MICROPHONE', name: 'Neumann U87'),
+            EquipmentItem(category: 'MICROPHONE', name: 'Shure SM7B'),
+          ],
+        ),
+      ],
+    );
+    await openStudio(tester);
+
+    await scrollTo(tester, find.text('Bis 4 Personen'));
+    expect(find.text('Bis 4 Personen'), findsOneWidget);
+    expect(find.text('18 m²'), findsOneWidget);
+    await scrollTo(tester, find.text('Hausregeln'));
+    expect(find.text('Ausstattung'), findsOneWidget);
+    // In the rules' order: microphones first, though listed second.
+    final microphones = tester.getTopLeft(find.text('Mikrofone')).dy;
+    expect(microphones, lessThan(tester.getTopLeft(find.text('Abhöre')).dy));
+    expect(find.text('• Neumann U87'), findsOneWidget);
+    expect(find.text('Keine Getränke am Pult.'), findsOneWidget);
+    expect(find.text('Zugang'), findsNothing);
+  });
+
   testWidgets('list -> detail -> default 12:00–15:00 today -> checkout -> confirmed', (tester) async {
     final bookings = FakeBookingRepository();
     await start(tester, bookings);

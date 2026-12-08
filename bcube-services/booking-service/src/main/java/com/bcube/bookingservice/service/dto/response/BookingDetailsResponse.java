@@ -37,4 +37,7 @@ public class BookingDetailsResponse {
     /** When the lock accepts the access code (only with the code). */
     private Instant accessCodeValidFrom;
     private Instant accessCodeValidUntil;
+
+    /** How to get in (entrance, floor, the lock): the cube's instructions, for confirmed bookings. */
+    private String accessInstructions;
 }

@@ -38,9 +38,9 @@
   "googleErrorEmailUnverified": "Deine Google-E-Mail-Adresse ist nicht bestätigt.",
   "registerTitle": "Registrieren",
   "registerSubtitle": "Erstelle dein bcube-Konto.",
-  "registerAcceptTerms": "Ich akzeptiere die AGB.",
+  "registerAcceptTerms": "Ich stimme den AGB und der Datenschutzerklärung zu.",
   "registerReadTerms": "AGB lesen",
-  "registerTermsRequired": "Bitte stimme den AGB zu.",
+  "registerTermsRequired": "Bitte stimme den AGB und der Datenschutzerklärung zu.",
   "registerButton": "Konto erstellen",
   "registerHaveAccount": "Schon ein Konto?",
   "registerLoginLink": "Einloggen",
@@ -164,9 +164,21 @@
   "bookingProblemFullyBooked": "Dieser Tag ist bereits ausgebucht.",
   "bookingProblemEndNotAfterStart": "Die Endzeit muss nach der Startzeit liegen.",
   "bookingProblemStartTooSoon": "Buchungen sind bis spätestens {minutes} Minuten vor Beginn möglich.",
-  "@bookingProblemStartTooSoon": {"placeholders": {"minutes": {"type": "int"}}},
+  "@bookingProblemStartTooSoon": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "bookingBreakHint": "Inklusive {minutes} Minuten Pause vor und nach jeder Buchung.",
-  "@bookingBreakHint": {"placeholders": {"minutes": {"type": "int"}}},
+  "@bookingBreakHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "bookingProblemOverlap": "Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.",
   "bookingNotBookable": "Dieser Cube kann gerade nicht gebucht werden.",
   "bookingContinue": "Weiter",
@@ -238,9 +250,24 @@
   },
   "checkoutVoucherInvalid": "Der Gutschein konnte nicht angewendet werden.",
   "checkoutCancellationNote": "Kostenlos stornierbar bis {hours} Stunden vor Beginn, danach werden {percent} % erstattet.",
-  "@checkoutCancellationNote": {"placeholders": {"hours": {"type": "int"}, "percent": {"type": "int"}}},
+  "@checkoutCancellationNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "checkoutHoldNote": "Der Termin bleibt {minutes} Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.",
-  "@checkoutHoldNote": {"placeholders": {"minutes": {"type": "int"}}},
+  "@checkoutHoldNote": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "checkoutCardCheckTitle": "Kartenprüfung offen",
   "checkoutCardCheckMessage": "Dein Gutschein deckt die Buchung vollständig ab. Zum Schutz vor Missbrauch prüfen wir trotzdem eine Karte, ohne sie zu belasten.",
   "checkoutPay": "Jetzt bezahlen",
@@ -258,7 +285,9 @@
   "paymentsCreditNote": "Gutschrift {amount}",
   "@paymentsCreditNote": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "paymentsDiscount": "Gutschein −{amount}",
@@ -327,8 +356,12 @@
   "bookingAccessCodeValidity": "Gültig von {from} bis {until}",
   "@bookingAccessCodeValidity": {
     "placeholders": {
-      "from": { "type": "String" },
-      "until": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
     }
   },
   "bookingAccessCodeCopy": "Code kopieren",
@@ -825,5 +858,169 @@
       }
     }
   },
-  "settingsRemindersDenied": "Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen."
+  "settingsRemindersDenied": "Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen.",
+  "registerReadPrivacy": "Datenschutz lesen",
+  "registerConfirmAdult": "Ich bin mindestens 18 Jahre alt.",
+  "registerAdultRequired": "Bitte bestätige, dass du mindestens 18 Jahre alt bist.",
+  "termsUpdateTitle": "Nutzungsbedingungen",
+  "termsUpdateSubtitle": "Bitte stimme unseren aktuellen AGB und der Datenschutzerklärung zu, um bcube weiter zu nutzen.",
+  "termsUpdateAccept": "Zustimmen",
+  "studioCapacity": "Bis {count} Personen",
+  "@studioCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioSize": "{sqm} m²",
+  "@studioSize": {
+    "placeholders": {
+      "sqm": {
+        "type": "int"
+      }
+    }
+  },
+  "studioEquipment": "Ausstattung",
+  "studioHouseRules": "Hausregeln",
+  "studioAccessAdmin": "Zugang",
+  "studioAccessAdminHint": "Nur für Admins sichtbar. Kund:innen sehen den Zugang bei einer bestätigten Buchung.",
+  "bookingAccessInstructions": "So kommst du hinein",
+  "adminStudioRoom": "Raum & Ausstattung",
+  "adminStudioCapacity": "Personen (max.)",
+  "adminStudioSize": "Größe in m²",
+  "adminStudioEquipment": "Ausstattung",
+  "adminStudioEquipmentHint": "Höchstens {max} Einträge, in der angezeigten Reihenfolge.",
+  "@adminStudioEquipmentHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStudioEquipmentCategory": "Kategorie",
+  "adminStudioEquipmentName": "Bezeichnung",
+  "adminStudioEquipmentUp": "Nach oben",
+  "adminStudioEquipmentRemove": "Entfernen",
+  "adminStudioEquipmentAdd": "Eintrag hinzufügen",
+  "adminStudioHouseRules": "Hausregeln (optional)",
+  "adminStudioAccessInstructions": "Zugang (optional)",
+  "adminStudioAccessInstructionsHint": "Eingang, Stockwerk, Schlüsselbox: sehen Kund:innen erst bei einer bestätigten Buchung.",
+  "validationNumberRange": "Bitte eine Zahl von {min} bis {max} eingeben.",
+  "@validationNumberRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsPaymentMethods": "Zahlungsmethoden",
+  "settingsPaymentMethodsHint": "Gespeicherte Karten ansehen und entfernen",
+  "settingsBilling": "Rechnungsadresse",
+  "settingsBillingHint": "Optional: Firma, UID-Nummer und Adresse für deine Rechnungen",
+  "settingsLocks": "Schlösser",
+  "settingsLocksHint": "Status, Batterie und Codes der Nuki-Schlösser",
+  "settingsAudit": "Protokoll",
+  "settingsAuditHint": "Was Admins geändert haben",
+  "settingsExport": "Meine Daten herunterladen",
+  "settingsExportHint": "Profil, Buchungen und Zahlungen als Datei (JSON)",
+  "settingsLogoutEverywhere": "Auf allen Geräten abmelden",
+  "settingsLogoutEverywhereMessage": "Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.",
+  "settingsEmailReminders": "Erinnerung per E-Mail",
+  "settingsEmailRemindersHint": "Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.",
+  "paymentMethodsLoading": "Karten werden geladen…",
+  "paymentMethodsEmpty": "Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.",
+  "paymentMethodsValidUntil": "Gültig bis {expiry}",
+  "@paymentMethodsValidUntil": {
+    "placeholders": {
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodsHint": "Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.",
+  "paymentMethodsRemove": "Entfernen",
+  "paymentMethodsRemoveTitle": "Karte entfernen",
+  "paymentMethodsRemoveMessage": "{card} wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.",
+  "@paymentMethodsRemoveMessage": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "billingHint": "Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.",
+  "billingCompany": "Firma",
+  "billingVatId": "UID-Nummer",
+  "billingStreet": "Straße und Hausnummer",
+  "billingRemove": "Rechnungsadresse entfernen",
+  "locksLoading": "Schlösser werden geladen…",
+  "locksMockMode": "Nuki-Testmodus aktiv: Es werden keine echten Codes gesendet, Status und Batterie sind unbekannt. Vor dem Start abschalten (NUKI_MOCK_ENABLED=false).",
+  "locksNukiUnreachable": "Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.",
+  "locksEmpty": "Keine Schlösser.",
+  "locksUnknown": "Nuki kennt dieses Schloss nicht – Smartlock-ID im Cube prüfen",
+  "locksOffline": "Offline – neue Codes erreichen das Schloss nicht",
+  "locksBatteryLow": "Batterie fast leer",
+  "locksFailedRemovals": "{count} Code(s) ließen sich nicht entfernen – in der Nuki-App prüfen",
+  "@locksFailedRemovals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locksNoCube": "Keinem Cube zugeordnet",
+  "locksOnline": "Online",
+  "locksOfflineShort": "Offline",
+  "locksBattery": "Batterie {percent} %",
+  "@locksBattery": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "locksBatteryCritical": "Batterie kritisch",
+  "locksBatteryOk": "Batterie ok",
+  "locksDoorOpen": "Tür offen",
+  "locksDoorClosed": "Tür zu",
+  "locksActiveCodes": "{count} aktive Codes",
+  "@locksActiveCodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locksPendingRemovals": "{count} werden entfernt",
+  "@locksPendingRemovals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locksFallbackName": "Schloss {id}",
+  "@locksFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "locksCubeInactive": "nicht buchbar",
+  "auditLoading": "Protokoll wird geladen…",
+  "auditEmpty": "Noch keine Einträge.",
+  "auditDeletedActor": "Konto #{id} (gelöscht)",
+  "@auditDeletedActor": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "auditSystem": "System"
 }

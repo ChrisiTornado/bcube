@@ -98,6 +98,11 @@ void main() {
       'city': 'Wien',
       'country': 'Österreich',
       'hourlyRateCents': 1990,
+      'capacity': 0,
+      'sizeSqm': 0,
+      'houseRules': '',
+      'accessInstructions': '',
+      'equipment': <Object>[],
     });
     expect(find.text('Cube angelegt.'), findsOneWidget);
     expect(find.text('bcube Westbahnhof'), findsOneWidget, reason: 'back on the reloaded list');

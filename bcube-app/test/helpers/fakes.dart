@@ -146,7 +146,10 @@ const testBookingPolicy = BookingPolicy(
   paymentHoldMinutes: 15,
   breakMinutes: 15,
 );
-const testStudioPolicy = StudioPolicy(imageCount: 5);
+const testStudioPolicy = StudioPolicy(
+  imageCount: 5,
+  equipmentCategories: [(key: 'MICROPHONE', label: 'Mikrofone'), (key: 'MONITORING', label: 'Abhöre')],
+);
 
 /// Studios from a list, [pageSize] per page.
 class FakeStudioRepository implements StudioRepository {
@@ -417,6 +420,26 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<void> confirmCardVerification(int bookingId) async => cardChecks.add(bookingId);
 
+  /// Saved cards in the sheet ([walletSession]) and in the settings.
+  WalletCustomer? wallet;
+  List<SavedCard> savedCards = [];
+  final List<int> walletSessions = [];
+
+  @override
+  Future<WalletCustomer?> walletSession(int bookingId) async {
+    walletSessions.add(bookingId);
+    return wallet;
+  }
+
+  @override
+  Future<List<SavedCard>> getSavedCards() async => savedCards;
+
+  @override
+  Future<void> removeSavedCard(String paymentMethodId) async => savedCards = [
+    for (final card in savedCards)
+      if (card.id != paymentMethodId) card,
+  ];
+
   /// Whose history was asked for, in order.
   final List<int> requestedUserIds = [];
 
@@ -457,12 +480,16 @@ class FakePaymentSheet implements PaymentSheet {
   FakePaymentSheet([this.results = const [PaymentSheetResult.canceled]]);
 
   final List<Object> results;
-  final List<({String secret, bool setupOnly})> presented = [];
+  final List<({String secret, bool setupOnly, WalletCustomer? customer})> presented = [];
 
   @override
-  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly}) async {
+  Future<PaymentSheetResult> present({
+    required String clientSecret,
+    required bool setupOnly,
+    WalletCustomer? customer,
+  }) async {
     final result = results[presented.length < results.length ? presented.length : results.length - 1];
-    presented.add((secret: clientSecret, setupOnly: setupOnly));
+    presented.add((secret: clientSecret, setupOnly: setupOnly, customer: customer));
     if (result is PaymentSheetException) throw result;
     return result as PaymentSheetResult;
   }
@@ -472,8 +499,12 @@ class FakeInvoiceSharer implements InvoiceSharer {
   final List<({String fileName, Uint8List pdf})> shared = [];
 
   @override
-  Future<void> share(Uint8List pdf, {required String fileName, Rect? origin}) async =>
-      shared.add((fileName: fileName, pdf: pdf));
+  Future<void> share(
+    Uint8List pdf, {
+    required String fileName,
+    Rect? origin,
+    String mimeType = 'application/pdf',
+  }) async => shared.add((fileName: fileName, pdf: pdf));
 }
 
 /// `/api/admin/users`: users in a list, [pageSize] per page; updates and deletions are applied

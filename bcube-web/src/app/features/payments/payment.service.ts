@@ -61,4 +61,38 @@ export class PaymentService {
   downloadInvoice(paymentId: number): Observable<Blob> {
     return this.http.get(`${environment.paymentApiUrl}/${paymentId}/invoice`, { responseType: 'blob' });
   }
+
+  /**
+   * Opens the user's saved cards in the payment form (Stripe customer session). Both fields null:
+   * the form works without them (card check, or the payment already went through).
+   */
+  walletSession(bookingId: number): Observable<WalletSession> {
+    return this.http.post<ApiResponse<WalletSession>>(`${environment.paymentApiUrl}/${bookingId}/wallet-session`, null,
+      { params: { platform: 'web' } }).pipe(map(res => res.data));
+  }
+
+  /** The signed-in user's saved cards (stored at Stripe). */
+  getSavedCards(): Observable<SavedCard[]> {
+    return this.http.get<ApiResponse<SavedCard[]>>(`${environment.paymentApiUrl}/methods`).pipe(map(res => res.data ?? []));
+  }
+
+  removeSavedCard(paymentMethodId: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${environment.paymentApiUrl}/methods/${encodeURIComponent(paymentMethodId)}`)
+      .pipe(map(() => undefined));
+  }
+}
+
+export interface WalletSession {
+  customerId: string | null;
+  customerSessionClientSecret: string | null;
+}
+
+/** A card saved at Stripe; `wallet` is e.g. apple_pay / google_pay when it came from there. */
+export interface SavedCard {
+  id: string;
+  brand: string;
+  last4: string;
+  expMonth: number;
+  expYear: number;
+  wallet: string | null;
 }

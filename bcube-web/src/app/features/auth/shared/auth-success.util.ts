@@ -20,12 +20,14 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
     firstName: jwt.firstName,
     lastName: jwt.lastName,
     phone: jwt.phone,
-    authProvider: jwt.authProvider
+    authProvider: jwt.authProvider,
+    termsAccepted: jwt.termsAccepted
   };
 
   auth.storeAuth(jwt.token, user);
   sessionStorage.setItem('loginSuccessMessage', res.message);
-  router.navigateByUrl(getPostLoginUrl(auth, user));
+  // Terms not (yet) accepted: the completion step first; the guards keep sending there anyway.
+  router.navigateByUrl(user.termsAccepted === false ? '/auth/complete-profile' : getPostLoginUrl(auth, user));
 }
 
 /**

@@ -65,6 +65,24 @@ export class StudioDetailsComponent implements OnInit {
   // === Properties ===
   studio: Studio | null = null;
   isUser = false;
+  /**
+   * The equipment in the rules' category order, with the rules' labels (an unknown key, e.g. from
+   * a newer backend, goes to the end under its key).
+   */
+  get equipmentGroups(): { label: string; names: string[] }[] {
+    const items = this.studio?.equipment ?? [];
+    if (!items.length) return [];
+    const categories = this.rulesService.studio?.equipmentCategories ?? [];
+    const order = new Map(categories.map((category, index) => [category.key, index]));
+    const groups = new Map<string, string[]>();
+    for (const item of items) {
+      groups.set(item.category, [...(groups.get(item.category) ?? []), item.name]);
+    }
+    return [...groups.entries()]
+      .sort(([a], [b]) => (order.get(a) ?? 999) - (order.get(b) ?? 999))
+      .map(([key, names]) => ({ label: categories.find(category => category.key === key)?.label ?? key, names }));
+  }
+
   isAdmin = false;
   isGuest = false;
   private returnUrl?: string;

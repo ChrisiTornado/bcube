@@ -68,6 +68,23 @@ public class NukiService {
         }
     }
 
+    /** Whether Nuki is switched off (nuki.mock-enabled): no lock is called. */
+    public boolean isMock() {
+        return mockEnabled;
+    }
+
+    /** Every lock of the Nuki account with its state ({@code GET /smartlock}); empty in mock mode. */
+    public List<Map<String, Object>> listSmartlocks() {
+        if (mockEnabled) {
+            return List.of();
+        }
+        List<Map<String, Object>> locks = nukiRestClient.get()
+                .uri("smartlock")
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        return locks == null ? List.of() : locks;
+    }
+
     /**
      * One name per code, not per booking: a booking can get a new code on the same lock while the
      * removal of its old one is still pending, and that removal must not hit the new one.

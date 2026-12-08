@@ -2,6 +2,7 @@
   "/api/auth": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
   "/api/users": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
   "/api/admin/users": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
+  "/api/admin/audit": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
   "/oauth2": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
   "/login/oauth2": { "target": "http://localhost:8081", "secure": false, "xfwd": true },
 

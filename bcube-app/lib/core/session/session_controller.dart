@@ -91,13 +91,27 @@ class SessionController extends AsyncNotifier<Session?> {
       final token = envelope.data['token'];
       final next = envelope.data['refreshToken'];
       if (token is! String || next is! String) return null;
-      final renewed = session.copyWith(token: token, refreshToken: next, user: User.fromJson(envelope.data));
+      // The token answer has no settings (billing address, reminders): keep the known ones.
+      final fromToken = User.fromJson(envelope.data);
+      final user = fromToken.copyWith(
+        billingAddress: session.user.billingAddress,
+        bookingReminders: session.user.bookingReminders,
+        termsAccepted: fromToken.termsAccepted ?? session.user.termsAccepted,
+      );
+      final renewed = session.copyWith(token: token, refreshToken: next, user: user);
       await _storage.write(renewed);
       return renewed;
     } on ApiException catch (error) {
       if (error.isUnauthorized) return null;
       throw const _RenewFailed();
     }
+  }
+
+  /// Ends every session of this account (all devices), then this one locally.
+  Future<void> logoutEverywhere() async {
+    await ref.read(apiClientProvider).post('/api/auth/logout-all', decode: ignoreData);
+    await _storage.clear();
+    state = const AsyncData(null);
   }
 
   Future<void> logout() async {

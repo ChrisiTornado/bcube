@@ -99,9 +99,10 @@
         (paymentFailed)="onCardFailed($event)">
       </app-stripe-card>
     } @else {
-      <p class="step-note">Bitte Kartendaten eingeben, um die Buchung abzuschließen.</p>
+      <p class="step-note">Bezahle mit Karte, Apple Pay oder Google Pay, um die Buchung abzuschließen.</p>
       <app-stripe-card
         [clientSecret]="booking!.clientSecret!"
+        [bookingId]="booking!.id"
         (paymentSucceeded)="onCardSucceeded()"
         (paymentFailed)="onCardFailed($event)">
       </app-stripe-card>

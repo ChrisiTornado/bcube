@@ -1,5 +1,8 @@
 package com.bcube.accessservice.controller;
-import com.bcube.accessservice.service.AccessService;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.bcube.accessservice.service.impl.LockStatusService;import com.bcube.accessservice.service.AccessService;
 import com.bcube.accessservice.service.dto.request.AccessRequest;
 import com.bcube.accessservice.service.dto.response.AccessCodeResponse;
 import com.bcube.accessservice.service.dto.response.ApiResponse;
@@ -23,6 +26,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/internal/access")
 public class AccessController {
     private final AccessService accessService;
+    private final LockStatusService lockStatusService;
+
+    /** studio-service's lock page: Nuki's locks, plus [ids] (the cubes' locks) in any case. */
+    @GetMapping("/smartlocks")
+    public ResponseEntity<ApiResponse<LockStatusService.Overview>> smartlocks(@RequestParam(required = false) List<Long> ids) {
+        return ResponseEntity.ok(new ApiResponse<>("Schlösser geladen", lockStatusService.overview(ids == null ? List.of() : ids)));
+    }
 
     @PostMapping
     public ResponseEntity<ApiResponse<AccessCodeResponse>> createPermission(

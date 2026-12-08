@@ -1,10 +1,15 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { loadStripe, Stripe, StripeCardElement, StripeElements } from '@stripe/stripe-js';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { loadStripe, Stripe, StripeElements, StripePaymentElement } from '@stripe/stripe-js';
+import { firstValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { environment } from '@environments/environment';
+import { PaymentService } from '@features/payments/payment.service';
 
-// TODO: SetupIntent-based saved cards - deferred, see plan's "explicitly deferred" list.
-
+/**
+ * Stripe's Payment Element: card, Apple Pay and Google Pay (where the browser offers them), and in
+ * payment mode the user's saved cards with the option to save this one. The card data goes from
+ * Stripe's frame straight to Stripe, never through our page or servers.
+ */
 @Component({
     selector: 'app-stripe-card',
     imports: [ButtonModule],
@@ -13,10 +18,14 @@ import { environment } from '@environments/environment';
     styleUrl: './stripe-card.component.css'
 })
 export class StripeCardComponent implements OnInit, OnDestroy {
+  private readonly paymentService = inject(PaymentService);
+
   @Input({ required: true }) clientSecret!: string;
+  /** For the saved cards (payment mode only). */
+  @Input() bookingId: number | null = null;
   @Input() submitLabel = 'Bezahlen';
   // 'setup' verifies+fingerprints a card via a SetupIntent without charging it - used for
-  // requiresCardVerification vouchers (welcome voucher) redeeming to a FREE booking.
+  // requiresCardVerification vouchers (welcome voucher) redeeming to a FREE booking. Never saves it.
   @Input() mode: 'payment' | 'setup' = 'payment';
 
   @Output() paymentSucceeded = new EventEmitter<void>();
@@ -25,10 +34,11 @@ export class StripeCardComponent implements OnInit, OnDestroy {
   @ViewChild('cardElement') cardElementRef!: ElementRef<HTMLDivElement>;
 
   submitting = false;
+  ready = false;
   cardError: string | null = null;
   private stripe: Stripe | null = null;
   private elements: StripeElements | null = null;
-  private card: StripeCardElement | null = null;
+  private paymentElement: StripePaymentElement | null = null;
 
   async ngOnInit(): Promise<void> {
     this.stripe = await loadStripe(environment.stripePublishableKey);
@@ -37,44 +47,55 @@ export class StripeCardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.elements = this.stripe.elements();
-    // Stripe Elements renders into its own isolated iframe, so our app's dark theme CSS
-    // never reaches it - without an explicit style here it falls back to black-on-transparent,
-    // which is invisible against our dark background.
-    this.card = this.elements.create('card', {
-      hidePostalCode: true,
-      style: {
-        base: {
-          color: '#ffffff',
-          fontSize: '16px',
-          '::placeholder': { color: 'rgba(255, 255, 255, 0.45)' },
-          iconColor: '#ffffff'
-        },
-        invalid: {
-          color: '#f38b8b',
-          iconColor: '#f38b8b'
-        }
+    // Saved cards are a bonus: without the session the form still takes a new card.
+    let customerSessionClientSecret: string | undefined;
+    if (this.mode === 'payment' && this.bookingId != null) {
+      try {
+        customerSessionClientSecret = (await firstValueFrom(this.paymentService.walletSession(this.bookingId)))
+          .customerSessionClientSecret ?? undefined;
+      } catch {
+        customerSessionClientSecret = undefined;
+      }
+    }
+
+    // Stripe renders into its own iframe, so our dark theme never reaches it: 'night' matches it.
+    this.elements = this.stripe.elements({
+      clientSecret: this.clientSecret,
+      customerSessionClientSecret,
+      locale: 'de',
+      appearance: {
+        theme: 'night',
+        variables: { colorPrimary: '#ffffff', colorDanger: '#f38b8b', borderRadius: '8px' }
       }
     });
-    this.card.mount(this.cardElementRef.nativeElement);
-    this.card.on('change', event => {
-      this.cardError = event.error ? event.error.message : null;
+    this.paymentElement = this.elements.create('payment', {
+      layout: 'tabs',
+      // The address isn't needed for cards in Austria; Stripe asks where a method requires it.
+      fields: { billingDetails: { address: 'if_required' } }
+    });
+    this.paymentElement.mount(this.cardElementRef.nativeElement);
+    this.paymentElement.on('ready', () => this.ready = true);
+    this.paymentElement.on('change', event => {
+      if (event.complete) this.cardError = null;
     });
   }
 
   ngOnDestroy(): void {
-    this.card?.destroy();
+    this.paymentElement?.destroy();
   }
 
   async confirmPayment(): Promise<void> {
-    if (!this.stripe || !this.card || this.submitting) return;
+    if (!this.stripe || !this.elements || this.submitting) return;
 
     this.submitting = true;
     this.cardError = null;
 
+    // Only methods without a redirect are offered (payment-service: allow_redirects=never), so
+    // the result comes back here; the return URL is only Stripe's formal requirement.
+    const confirmParams = { return_url: window.location.href };
     const result = this.mode === 'setup'
-      ? await this.stripe.confirmCardSetup(this.clientSecret, { payment_method: { card: this.card } })
-      : await this.stripe.confirmCardPayment(this.clientSecret, { payment_method: { card: this.card } });
+      ? await this.stripe.confirmSetup({ elements: this.elements, confirmParams, redirect: 'if_required' })
+      : await this.stripe.confirmPayment({ elements: this.elements, confirmParams, redirect: 'if_required' });
 
     this.submitting = false;
 

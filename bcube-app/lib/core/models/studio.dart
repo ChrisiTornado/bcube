@@ -28,6 +28,17 @@ abstract class Studio with _$Studio {
     /// Relative to the API base URL, e.g. `/api/studios/1/images/0?size=thumb&v=...`.
     String? thumbnailUrl,
     @Default([]) List<String> imageUrls,
+
+    /// People; null = not given.
+    int? capacity,
+    int? sizeSqm,
+    String? houseRules,
+
+    /// Only in the details (a list has none); null there too when none is listed.
+    List<EquipmentItem>? equipment,
+
+    /// Only for admins (customers get it on a confirmed booking).
+    String? accessInstructions,
   }) = _Studio;
 
   factory Studio.fromJson(Map<String, dynamic> json) => _$StudioFromJson(json);
@@ -39,4 +50,12 @@ abstract class Studio with _$Studio {
   ].where((part) => part.isNotEmpty).join(', ');
 
   bool get hasCoordinates => latitude != null && longitude != null;
+}
+
+/// One piece of equipment; [category] is a key of `StudioPolicy.equipmentCategories`.
+@freezed
+abstract class EquipmentItem with _$EquipmentItem {
+  const factory EquipmentItem({required String category, required String name}) = _EquipmentItem;
+
+  factory EquipmentItem.fromJson(Map<String, dynamic> json) => _$EquipmentItemFromJson(json);
 }

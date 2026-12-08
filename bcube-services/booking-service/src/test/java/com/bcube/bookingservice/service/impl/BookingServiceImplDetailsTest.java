@@ -31,7 +31,7 @@ class BookingServiceImplDetailsTest {
 
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
             bookingRepository, userClient, studioClient, accessCodeClient, mock(PaymentClient.class),
-            mock(NotificationClient.class), mock(IpAbuseGuardService.class), BookingRules.DEFAULTS
+            mock(NotificationClient.class), mock(IpAbuseGuardService.class), BookingRules.DEFAULTS, mock(com.bcube.security.AuditLog.class)
     );
 
     private static final Instant START = Instant.parse("2026-12-10T11:00:00Z");
@@ -74,5 +74,23 @@ class BookingServiceImplDetailsTest {
     void adminsAlwaysSeeTheCode() {
         booking();
         assertThat(bookingService.getBookingById(1L, "t", new RequestingUser(9L, true)).getAccessCode()).isEqualTo("482913");
+    }
+
+    @Test
+    void aConfirmedBookingShowsHowToGetInAlreadyBeforeTheCheckIn() {
+        booking();
+        when(studioClient.getAccessInstructions(3L)).thenReturn("Hintereingang, 2. Stock");
+
+        assertThat(bookingService.getBookingById(1L, "t", new RequestingUser(2L, false)).getAccessInstructions())
+                .isEqualTo("Hintereingang, 2. Stock");
+    }
+
+    @Test
+    void aCancelledBookingShowsNoAccessInstructions() {
+        booking().setStatus(BookingStatus.CANCELLED);
+        when(studioClient.getAccessInstructions(3L)).thenReturn("Hintereingang");
+
+        assertThat(bookingService.getBookingById(1L, "t", new RequestingUser(2L, false)).getAccessInstructions()).isNull();
+        verify(studioClient, never()).getAccessInstructions(anyLong());
     }
 }

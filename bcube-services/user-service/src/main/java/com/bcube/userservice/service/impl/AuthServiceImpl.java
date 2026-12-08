@@ -1,5 +1,7 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.userservice.config.LegalTerms;
+import com.bcube.userservice.service.dto.response.UserResponse;
 import org.springframework.web.server.ResponseStatusException;
 
 import org.springframework.http.HttpStatus;
@@ -54,6 +56,7 @@ public class AuthServiceImpl implements AuthService {
     private final PaymentClient paymentClient;
     private final RateLimiter rateLimiter;
     private final RefreshTokenService refreshTokenService;
+    private final LegalTerms legalTerms;
     private final SecureRandom secureRandom = new SecureRandom();
 
     private static final int MAX_LOGIN_ATTEMPTS = 10;
@@ -73,6 +76,9 @@ public class AuthServiceImpl implements AuthService {
                 .lastName(registerRequest.getLastName())
                 .phone(registerRequest.getPhone())
                 .role(Role.USER)
+                .termsVersion(legalTerms.termsVersion())
+                .termsAcceptedAt(Instant.now())
+                .adultConfirmedAt(Instant.now())
                 .build();
 
         userRepository.save(user);
@@ -266,6 +272,14 @@ public class AuthServiceImpl implements AuthService {
                 userDetails.getLastName(),
                 userDetails.getPhone(),
                 userDetails.getAuthProvider(),
-                refreshToken);
+                refreshToken,
+                userRepository.findById(userDetails.getId())
+                        .map(user -> UserResponse.hasAccepted(user, legalTerms.termsVersion()))
+                        .orElse(false));
+    }
+
+    @Override
+    public void logoutEverywhere(Long userId) {
+        refreshTokenService.revokeAll(userId);
     }
 }

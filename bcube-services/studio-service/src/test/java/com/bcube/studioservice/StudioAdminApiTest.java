@@ -142,19 +142,70 @@ class StudioAdminApiTest {
         assertThat(asUser.statusCode()).isEqualTo(403);
     }
 
-    /** Older rows keep an image in image_data, a Postgres large object: readable only in a transaction. */
     @Test
-    void listsWorkWithLegacyImageData() throws Exception {
-        Studio legacy = studioRepository.save(Studio.builder()
-                .smartlockId(7L).name("Alt").description("d").street("s").plz(1010).city("Wien").country("AT")
-                .isActive(true).hourlyRateCents(1500).image(new byte[]{1, 2, 3}).build());
-        try {
-            assertThat(send("GET", "/api/studios/page?size=50", null).statusCode()).isEqualTo(200);
-            assertThat(send("GET", "/api/studios", null).statusCode()).isEqualTo(200);
-            assertThat(send("GET", "/api/admin/studios/page?size=50", null).statusCode()).isEqualTo(200);
-        } finally {
-            studioRepository.delete(legacy);
-        }
+    void detailsAndEquipmentAreSavedAndTheAccessInstructionsOnlyShownToAdmins() throws Exception {
+        ObjectNode update = updateOfSeededStudio();
+        update.put("capacity", 4).put("sizeSqm", 18).put("houseRules", "Nicht rauchen.")
+                .put("accessInstructions", "Hintereingang, 2. Stock");
+        update.putArray("equipment")
+                .add(json.createObjectNode().put("category", "MICROPHONE").put("name", "Neumann U87 Ai"))
+                .add(json.createObjectNode().put("category", "INTERFACE").put("name", " DAD AX32 "));
+        data(send("PUT", "/api/admin/studios/1", update.toString()));
+
+        JsonNode asAdmin = data(send("GET", "/api/studios/1", null));
+        assertThat(asAdmin.get("capacity").asInt()).isEqualTo(4);
+        assertThat(asAdmin.get("sizeSqm").asInt()).isEqualTo(18);
+        assertThat(asAdmin.get("houseRules").asText()).isEqualTo("Nicht rauchen.");
+        assertThat(asAdmin.get("accessInstructions").asText()).isEqualTo("Hintereingang, 2. Stock");
+        assertThat(asAdmin.get("equipment").get(1).get("name").asText()).isEqualTo("DAD AX32");
+
+        HttpResponse<String> visitor = client.send(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + port + "/api/studios/1")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        JsonNode asVisitor = data(visitor);
+        assertThat(asVisitor.get("equipment").get(0).get("category").asText()).isEqualTo("MICROPHONE");
+        assertThat(asVisitor.get("accessInstructions").isNull()).isTrue();
+
+        // A client that doesn't send the details keeps them; empty values clear them.
+        data(send("PUT", "/api/admin/studios/1", updateOfSeededStudio().toString()));
+        assertThat(data(send("GET", "/api/studios/1", null)).get("equipment").size()).isEqualTo(2);
+        ObjectNode clear = updateOfSeededStudio();
+        clear.put("capacity", 0).put("houseRules", "").put("accessInstructions", " ");
+        clear.putArray("equipment");
+        JsonNode cleared = data(send("PUT", "/api/admin/studios/1", clear.toString()));
+        assertThat(cleared.get("capacity").isNull()).isTrue();
+        assertThat(cleared.get("houseRules").isNull()).isTrue();
+        assertThat(cleared.get("accessInstructions").isNull()).isTrue();
+        assertThat(cleared.get("equipment").size()).isZero();
+    }
+
+    @Test
+    void theLimitsAndCategoriesComeFromTheRules() throws Exception {
+        JsonNode rules = data(send("GET", "/api/studios/rules", null));
+        assertThat(rules.get("equipmentCategories").get(0).get("key").asText()).isEqualTo("MICROPHONE");
+        assertThat(rules.get("equipmentCategories").get(0).get("label").asText()).isEqualTo("Mikrofone");
+        int max = rules.get("maxCapacity").asInt();
+
+        ObjectNode tooMany = updateOfSeededStudio();
+        tooMany.put("capacity", max + 1);
+        assertThat(send("PUT", "/api/admin/studios/1", tooMany.toString()).statusCode()).isEqualTo(400);
+
+        ObjectNode unknown = updateOfSeededStudio();
+        unknown.putArray("equipment").add(json.createObjectNode().put("category", "SPACESHIP").put("name", "x"));
+        assertThat(send("PUT", "/api/admin/studios/1", unknown.toString()).statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    void theAccessInstructionsAreServedToServicesWithTheKey() throws Exception {
+        ObjectNode update = updateOfSeededStudio();
+        update.put("accessInstructions", "Tür links");
+        data(send("PUT", "/api/admin/studios/1", update.toString()));
+
+        HttpResponse<String> withKey = client.send(HttpRequest.newBuilder(
+                        URI.create("http://localhost:" + port + "/internal/studios/1/access-info"))
+                .header("X-Internal-Key", "test-internal-key").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(data(withKey).get("accessInstructions").asText()).isEqualTo("Tür links");
+
+        assertThat(send("GET", "/internal/studios/1/access-info", null).statusCode()).isIn(401, 403);
     }
 
     @Test

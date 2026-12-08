@@ -1,5 +1,9 @@
 package com.bcube.bookingservice.client;
 
+import com.bcube.security.InternalKeyFilter;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.client.RestClientException;
+import java.util.Map;
 import com.bcube.bookingservice.exception.StudioNotFoundException;
 import com.bcube.bookingservice.service.dto.Classes.StudioDto;
 import com.bcube.bookingservice.service.dto.response.ApiResponse;
@@ -11,6 +15,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientResponseException;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 /**
@@ -53,6 +58,31 @@ public class StudioClient {
             throw new StudioNotFoundException("Studio nicht gefunden");
         } catch (RestClientResponseException e) {
             throw new RuntimeException("Fehler beim Abrufen des Studios: " + e.getMessage(), e);
+        }
+    }
+
+    @Value("${studio-service.internal-url}")
+    private String studioServiceInternalUrl;
+
+    @Value("${bcube.security.internal-service-key}")
+    private String internalServiceKey;
+
+    /**
+     * How to get in (entrance, floor, the lock), for a customer with a confirmed booking. Null when
+     * the cube has none or studio-service can't be reached: the booking page still works without.
+     */
+    public String getAccessInstructions(Long studioId) {
+        try {
+            ApiResponse<Map<String, String>> response = restClientBuilder.build()
+                    .get()
+                    .uri(studioServiceInternalUrl + "/" + studioId + "/access-info")
+                    .headers(headers -> headers.set(InternalKeyFilter.HEADER, internalServiceKey))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ApiResponse<Map<String, String>>>() {});
+            return response == null || response.getData() == null ? null : response.getData().get("accessInstructions");
+        } catch (RestClientException e) {
+            log.warn("Zugangsinfos für Studio {} nicht abrufbar: {}", studioId, e.getMessage());
+            return null;
         }
     }
 }

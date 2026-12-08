@@ -330,3 +330,15 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 }
+
+.studio-facts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.studio-fact {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.9rem;
+}
+.equipment-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem 1.5rem; }
+.equipment-group h3 { margin: 0 0 0.4rem; font-size: 0.95rem; opacity: 0.75; font-weight: 600; }
+.equipment-group ul { margin: 0; padding-left: 1.1rem; }
+.equipment-group li { margin: 0.15rem 0; }
+.studio-text-block { white-space: pre-line; margin: 0; }
+.admin-only-note { font-size: 0.75rem; font-weight: 400; opacity: 0.65; }

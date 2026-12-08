@@ -8,6 +8,8 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { InputTextModule } from 'primeng/inputtext';
+import { DialogModule } from 'primeng/dialog';
+import { PaymentService, SavedCard } from '@features/payments/payment.service';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@features/users/user.service';
@@ -24,7 +26,8 @@ import { getDashboardPath } from '@shared/util/dashboard-path.util';
     ButtonModule,
     ToastModule,
     ConfirmDialogModule,
-    InputTextModule
+    InputTextModule,
+    DialogModule
 ],
     templateUrl: './profile-view.component.html',
     styleUrl: './profile-view.component.css',
@@ -41,6 +44,21 @@ export class ProfileViewComponent implements OnInit {
   deleting = false;
   loading = true;
 
+  // Saved cards (stored at Stripe)
+  cardsDialog = false;
+  cardsLoading = false;
+  savedCards: SavedCard[] = [];
+  removingCardId: string | null = null;
+
+  // Billing address
+  billingDialog = false;
+  savingBilling = false;
+  billingSubmitted = false;
+  readonly billingForm: FormGroup;
+
+  savingReminders = false;
+  exporting = false;
+
   /** Google-supplied fields (name, email) aren't user-editable here - only phone always is. */
   get isGoogleAccount(): boolean {
     return this.user?.authProvider === 'GOOGLE';
@@ -52,7 +70,8 @@ export class ProfileViewComponent implements OnInit {
     private readonly router: Router,
     private readonly formBuilder: FormBuilder,
     private readonly messageService: MessageService,
-    private readonly confirmationService: ConfirmationService
+    private readonly confirmationService: ConfirmationService,
+    private readonly paymentService: PaymentService
   ) {
     this.user = this.authService.resolveStoredUser();
     this.displayName = this.buildDisplayName(this.user);
@@ -64,6 +83,156 @@ export class ProfileViewComponent implements OnInit {
       email: [this.user?.email || '', [Validators.required, Validators.email]],
       phone: [this.user?.phone || '', Validators.required]
     });
+    this.billingForm = this.formBuilder.group({
+      company: ['', Validators.maxLength(100)],
+      vatId: ['', Validators.maxLength(20)],
+      street: ['', Validators.maxLength(100)],
+      plz: ['', Validators.maxLength(10)],
+      city: ['', Validators.maxLength(60)],
+      country: ['', Validators.maxLength(60)]
+    });
+  }
+
+  // ----- Saved cards -----
+
+  openSavedCards(): void {
+    this.cardsDialog = true;
+    this.cardsLoading = true;
+    this.paymentService.getSavedCards()
+      .pipe(finalize(() => this.cardsLoading = false))
+      .subscribe({
+        next: cards => this.savedCards = cards,
+        error: (e: HttpErrorResponse) => this.showError(e, 'Gespeicherte Karten konnten nicht geladen werden.')
+      });
+  }
+
+  removeCard(card: SavedCard): void {
+    this.confirmationService.confirm({
+      header: 'Karte entfernen',
+      message: `${this.cardLabel(card)} wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.`,
+      acceptLabel: 'Entfernen',
+      rejectLabel: 'Abbrechen',
+      accept: () => {
+        this.removingCardId = card.id;
+        this.paymentService.removeSavedCard(card.id)
+          .pipe(finalize(() => this.removingCardId = null))
+          .subscribe({
+            next: () => this.savedCards = this.savedCards.filter(c => c.id !== card.id),
+            error: (e: HttpErrorResponse) => this.showError(e, 'Karte konnte nicht entfernt werden.')
+          });
+      }
+    });
+  }
+
+  cardLabel(card: SavedCard): string {
+    const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : 'Karte';
+    return `${brand} •••• ${card.last4}`;
+  }
+
+  cardExpiry(card: SavedCard): string {
+    return `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}`;
+  }
+
+  // ----- Billing address -----
+
+  get billingSummary(): string {
+    const billing = this.user?.billingAddress;
+    if (!billing) return 'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen.';
+    return [billing.company, billing.street && `${billing.street}, ${billing.plz} ${billing.city}`].filter(Boolean).join(' · ');
+  }
+
+  openBilling(): void {
+    const billing = this.user?.billingAddress;
+    this.billingSubmitted = false;
+    this.billingForm.reset({
+      company: billing?.company ?? '', vatId: billing?.vatId ?? '', street: billing?.street ?? '',
+      plz: billing?.plz ?? '', city: billing?.city ?? '', country: billing?.country ?? 'Österreich'
+    });
+    this.billingDialog = true;
+  }
+
+  /** Street, postcode, city and country together or not at all; company/VAT ID need them. */
+  get billingIncomplete(): boolean {
+    const v = this.billingForm.value;
+    const parts = [v.street, v.plz, v.city, v.country].filter((part: string) => part?.trim()).length;
+    const business = !!(v.company?.trim() || v.vatId?.trim());
+    return (parts > 0 && parts < 4) || (business && parts < 4);
+  }
+
+  saveBilling(clear = false): void {
+    this.billingSubmitted = true;
+    if (!clear && (this.billingForm.invalid || this.billingIncomplete)) return;
+    const v = this.billingForm.value;
+    const payload = clear ? {} : {
+      company: v.company?.trim() || null, vatId: v.vatId?.trim() || null, street: v.street?.trim() || null,
+      plz: v.plz?.trim() || null, city: v.city?.trim() || null, country: v.country?.trim() || null
+    };
+    // Only a country (the default) is no address.
+    if (!clear && ![payload.company, payload.vatId, payload.street, payload.plz, payload.city].some(Boolean)) {
+      return this.saveBilling(true);
+    }
+    this.savingBilling = true;
+    this.userService.updateBilling(payload)
+      .pipe(finalize(() => this.savingBilling = false))
+      .subscribe({
+        next: res => {
+          this.user = { ...this.user!, billingAddress: res.data.billingAddress ?? null };
+          this.billingDialog = false;
+          this.messageService.add({ severity: 'success', summary: 'Gespeichert', detail: res.message });
+        },
+        error: (e: HttpErrorResponse) => this.showError(e, 'Rechnungsadresse konnte nicht gespeichert werden.')
+      });
+  }
+
+  // ----- Email reminder -----
+
+  toggleReminders(event: Event): void {
+    const enabled = (event.target as HTMLInputElement).checked;
+    this.savingReminders = true;
+    this.userService.updatePreferences(enabled)
+      .pipe(finalize(() => this.savingReminders = false))
+      .subscribe({
+        next: res => this.user = { ...this.user!, bookingReminders: res.data.bookingReminders },
+        error: (e: HttpErrorResponse) => {
+          (event.target as HTMLInputElement).checked = !enabled;
+          this.showError(e, 'Einstellung konnte nicht gespeichert werden.');
+        }
+      });
+  }
+
+  // ----- Data export -----
+
+  exportData(): void {
+    this.exporting = true;
+    this.userService.exportData()
+      .pipe(finalize(() => this.exporting = false))
+      .subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'bcube-daten.json';
+          link.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (e: HttpErrorResponse) => this.showError(e, 'Deine Daten konnten nicht exportiert werden.')
+      });
+  }
+
+  // ----- Sign out everywhere -----
+
+  openLogoutEverywhereDialog(): void {
+    this.confirmationService.confirm({
+      header: 'Auf allen Geräten abmelden',
+      message: 'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.',
+      acceptLabel: 'Abmelden',
+      rejectLabel: 'Abbrechen',
+      accept: () => this.authService.logoutEverywhere().subscribe({ error: () => {} })
+    });
+  }
+
+  private showError(e: HttpErrorResponse, fallback: string): void {
+    this.messageService.add({ severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
   }
 
   ngOnInit(): void {

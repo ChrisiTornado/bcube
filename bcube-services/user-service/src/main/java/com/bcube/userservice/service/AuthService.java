@@ -15,4 +15,7 @@ public interface AuthService {
     /** A new access token (with the user's current data and role) and a new refresh token. */
     JwtResponse refresh(String refreshToken);
     void logout(String refreshToken);
+
+    /** Ends every session of the user (all refresh tokens); access tokens run out within minutes. */
+    void logoutEverywhere(Long userId);
 }

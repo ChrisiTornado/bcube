@@ -20,4 +20,6 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> search(@Param("status") IncidentStatus status, @Param("studioId") Long studioId, Pageable pageable);
 
     long countByStatusNot(IncidentStatus status);
+
+    java.util.List<Incident> findAllByUserIdOrderByCreatedAtAsc(Long userId);
 }

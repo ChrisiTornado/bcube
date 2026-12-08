@@ -22,4 +22,6 @@ public class JwtResponse {
     private AuthProvider authProvider;
     /** Renews the short-lived token (POST /api/auth/refresh); used once, then replaced. */
     private String refreshToken;
+    /** False: the apps ask for the current terms (and the age) before anything else. */
+    private boolean termsAccepted;
 }

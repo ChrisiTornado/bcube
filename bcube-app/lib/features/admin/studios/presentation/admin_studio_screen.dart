@@ -22,6 +22,7 @@ import '../../../../shared/widgets/screens.dart';
 import '../../../studios/application/studio_providers.dart';
 import '../../vouchers/presentation/admin_voucher_form_screen.dart' show parseDecimal;
 import '../application/admin_studio_providers.dart';
+import 'studio_equipment_editor.dart';
 import 'studio_gallery_editor.dart';
 import 'studio_pin_picker.dart';
 
@@ -47,7 +48,7 @@ class AdminStudioScreen extends ConsumerWidget {
     if (id == null) {
       return DetailPage(
         title: l10n.adminStudioNew,
-        child: withPolicy((policy) => _StudioForm(imageCount: policy.imageCount)),
+        child: withPolicy((policy) => _StudioForm(policy: policy)),
       );
     }
     return DetailPage(
@@ -57,7 +58,7 @@ class AdminStudioScreen extends ConsumerWidget {
           value: ref.watch(studioProvider(id)),
           loadingMessage: l10n.adminStudioLoading,
           onRetry: () => ref.invalidate(studioProvider(id)),
-          data: (studio) => _StudioForm(key: ValueKey(studio), studio: studio, imageCount: policy.imageCount),
+          data: (studio) => _StudioForm(key: ValueKey(studio), studio: studio, policy: policy),
         ),
       ),
     );
@@ -65,10 +66,12 @@ class AdminStudioScreen extends ConsumerWidget {
 }
 
 class _StudioForm extends ConsumerStatefulWidget {
-  const _StudioForm({super.key, this.studio, required this.imageCount});
+  const _StudioForm({super.key, this.studio, required this.policy});
 
   final Studio? studio;
-  final int imageCount;
+  final StudioPolicy policy;
+
+  int get imageCount => policy.imageCount;
 
   @override
   ConsumerState<_StudioForm> createState() => _StudioFormState();
@@ -90,6 +93,15 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
         : (_original!.hourlyRateCents! / 100).toStringAsFixed(2).replaceAll('.', ','),
   );
 
+  late final _capacity = TextEditingController(text: _original?.capacity?.toString());
+  late final _size = TextEditingController(text: _original?.sizeSqm?.toString());
+  late final _houseRules = TextEditingController(text: _original?.houseRules);
+  late final _accessInstructions = TextEditingController(text: _original?.accessInstructions);
+  late final List<EquipmentRow> _equipment = [
+    for (final item in _original?.equipment ?? const <EquipmentItem>[])
+      EquipmentRow(category: item.category, name: item.name),
+  ];
+
   /// The pin on the map, and whether the admin placed it (only then it is sent).
   late LatLng? _pin = _original != null && _original.hasCoordinates
       ? LatLng(_original.latitude!, _original.longitude!)
@@ -104,7 +116,21 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
 
   @override
   void dispose() {
-    for (final controller in [_smartlock, _name, _description, _street, _plz, _city, _country, _rate]) {
+    for (final controller in [
+      _smartlock,
+      _name,
+      _description,
+      _street,
+      _plz,
+      _city,
+      _country,
+      _rate,
+      _capacity,
+      _size,
+      _houseRules,
+      _accessInstructions,
+      for (final row in _equipment) row.name,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -122,7 +148,25 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
     latitude: _pinMoved ? _pin?.latitude : null,
     longitude: _pinMoved ? _pin?.longitude : null,
     isActive: _isNew ? null : _active,
+    capacity: int.tryParse(_capacity.text.trim()),
+    sizeSqm: int.tryParse(_size.text.trim()),
+    houseRules: _houseRules.text,
+    accessInstructions: _accessInstructions.text,
+    equipment: [for (final row in _equipment) EquipmentItem(category: row.category, name: row.name.text.trim())],
   );
+
+  /// Empty is fine; otherwise a whole number from 1 to [max].
+  String? Function(String?) _optionalNumber(AppLocalizations l10n, int max) => (value) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) return null;
+    final number = int.tryParse(trimmed);
+    return number == null || number < 1 || number > max ? l10n.validationNumberRange(1, max) : null;
+  };
+
+  String? Function(String?) _optionalText(AppLocalizations l10n) =>
+      (value) => (value ?? '').trim().length > widget.policy.maxTextLength
+      ? l10n.validationMaxLength(widget.policy.maxTextLength)
+      : null;
 
   void _resetPin() => setState(() {
     final original = _original;
@@ -248,6 +292,61 @@ class _StudioFormState extends ConsumerState<_StudioForm> with SubmitState {
                   inputFormatters: digits,
                   validator: (value) => int.tryParse((value ?? '').trim()) == null ? l10n.validationWholeNumber : null,
                 ),
+                const SizedBox(height: BcubeSpacing.lg),
+                SectionEyebrow(title: l10n.adminStudioRoom),
+                const SizedBox(height: BcubeSpacing.sm),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: BcubeTextField(
+                        controller: _capacity,
+                        label: l10n.adminStudioCapacity,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: digits,
+                        validator: _optionalNumber(l10n, widget.policy.maxCapacity),
+                      ),
+                    ),
+                    const SizedBox(width: BcubeSpacing.sm),
+                    Expanded(
+                      child: BcubeTextField(
+                        controller: _size,
+                        label: l10n.adminStudioSize,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: digits,
+                        validator: _optionalNumber(l10n, widget.policy.maxSizeSqm),
+                      ),
+                    ),
+                  ],
+                ),
+                formGap,
+                StudioEquipmentEditor(
+                  rows: _equipment,
+                  categories: widget.policy.equipmentCategories,
+                  maxItems: widget.policy.maxEquipment,
+                  onChanged: () => setState(() {}),
+                ),
+                formGap,
+                BcubeTextField(
+                  controller: _houseRules,
+                  label: l10n.adminStudioHouseRules,
+                  textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  maxLines: 5,
+                  validator: _optionalText(l10n),
+                ),
+                formGap,
+                BcubeTextField(
+                  controller: _accessInstructions,
+                  label: l10n.adminStudioAccessInstructions,
+                  textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  maxLines: 4,
+                  validator: _optionalText(l10n),
+                ),
+                Text(l10n.adminStudioAccessInstructionsHint, style: BcubeTextStyles.caption),
                 const SizedBox(height: BcubeSpacing.lg),
                 SectionEyebrow(title: l10n.adminStudioAddress),
                 const SizedBox(height: BcubeSpacing.sm),

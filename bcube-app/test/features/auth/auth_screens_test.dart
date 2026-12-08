@@ -1,6 +1,7 @@
 import 'package:app/app/routes.dart';
 import 'package:app/core/network/api_exception.dart';
 import 'package:app/core/session/session.dart';
+import 'package:app/core/models/user.dart';
 import 'package:app/features/auth/data/google_sign_in.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,7 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   group('register', () {
-    testWidgets('requires the terms, then signs in and shows the welcome', (tester) async {
+    testWidgets('requires the terms and the age, then signs in and shows the welcome', (tester) async {
       when(
         () => auth.register(
           email: any(named: 'email'),
@@ -47,6 +48,8 @@ void main() {
           firstName: any(named: 'firstName'),
           lastName: any(named: 'lastName'),
           phone: any(named: 'phone'),
+          acceptTerms: any(named: 'acceptTerms'),
+          confirmAdult: any(named: 'confirmAdult'),
         ),
       ).thenAnswer(
         (_) async => (session: const Session(token: 't', user: testUser), message: 'Registrierung erfolgreich!'),
@@ -64,7 +67,8 @@ void main() {
       await tapButton(tester, 'Konto erstellen');
 
       expect(find.text('Das Passwort muss mindestens 8 Zeichen lang sein.'), findsOneWidget);
-      expect(find.text('Bitte stimme den AGB zu.'), findsOneWidget);
+      expect(find.text('Bitte stimme den AGB und der Datenschutzerklärung zu.'), findsOneWidget);
+      expect(find.text('Bitte bestätige, dass du mindestens 18 Jahre alt bist.'), findsOneWidget);
       verifyNever(
         () => auth.register(
           email: any(named: 'email'),
@@ -72,11 +76,18 @@ void main() {
           firstName: any(named: 'firstName'),
           lastName: any(named: 'lastName'),
           phone: any(named: 'phone'),
+          acceptTerms: any(named: 'acceptTerms'),
+          confirmAdult: any(named: 'confirmAdult'),
         ),
       );
 
       await tester.enterText(field('Passwort'), 'lang-genug');
-      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox).first);
+      await tapButton(tester, 'Konto erstellen');
+      // Still the age missing.
+      expect(find.text('Bitte bestätige, dass du mindestens 18 Jahre alt bist.'), findsOneWidget);
+      await tester.ensureVisible(find.byType(Checkbox).last);
+      await tester.tap(find.byType(Checkbox).last);
       await tapButton(tester, 'Konto erstellen');
 
       verify(
@@ -86,6 +97,8 @@ void main() {
           firstName: 'Max',
           lastName: 'Muster',
           phone: '+43 660 1234567',
+          acceptTerms: true,
+          confirmAdult: true,
         ),
       ).called(1);
       expect(find.text('Registrierung erfolgreich!'), findsOneWidget);
@@ -206,6 +219,36 @@ void main() {
       await tapButton(tester, 'Mit Google anmelden');
       expect(find.text('Deine Google-E-Mail-Adresse ist nicht bestätigt.'), findsOneWidget);
     });
+  });
+
+  testWidgets('changed terms: asked after the start, accepted, then the tabs', (tester) async {
+    const pending = User(
+      id: 1,
+      email: 'max@bcube.at',
+      role: UserRole.user,
+      firstName: 'Max',
+      lastName: 'Muster',
+      phone: '+43 660 1',
+      termsAccepted: false,
+    );
+    when(() => users.getUser(1, token: 't')).thenAnswer((_) async => pending);
+    when(() => users.acceptTerms()).thenAnswer((_) async => pending.copyWith(termsAccepted: true));
+    storage.session = const Session(token: 't', user: pending);
+    await pumpApp(tester, await overrides());
+
+    expect(find.text('Nutzungsbedingungen'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Telefonnummer'), findsNothing, reason: 'the profile is complete');
+    await tapButton(tester, 'Zustimmen');
+    expect(find.text('Bitte bestätige, dass du mindestens 18 Jahre alt bist.'), findsOneWidget);
+    verifyNever(() => users.acceptTerms());
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(Checkbox).last);
+    await tapButton(tester, 'Zustimmen');
+
+    verify(() => users.acceptTerms()).called(1);
+    expect(find.text('Cubes'), findsWidgets);
+    expect(storage.session?.user.termsAccepted, isTrue);
   });
 
   testWidgets('logout from complete-profile returns to login', (tester) async {

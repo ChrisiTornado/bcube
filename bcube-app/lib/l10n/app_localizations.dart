@@ -319,7 +319,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerAcceptTerms.
   ///
   /// In de, this message translates to:
-  /// **'Ich akzeptiere die AGB.'**
+  /// **'Ich stimme den AGB und der Datenschutzerklärung zu.'**
   String get registerAcceptTerms;
 
   /// No description provided for @registerReadTerms.
@@ -331,7 +331,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerTermsRequired.
   ///
   /// In de, this message translates to:
-  /// **'Bitte stimme den AGB zu.'**
+  /// **'Bitte stimme den AGB und der Datenschutzerklärung zu.'**
   String get registerTermsRequired;
 
   /// No description provided for @registerButton.
@@ -2601,6 +2601,468 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mitteilungen sind für bcube ausgeschaltet. Erlaube sie in den Systemeinstellungen.'**
   String get settingsRemindersDenied;
+
+  /// No description provided for @registerReadPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenschutz lesen'**
+  String get registerReadPrivacy;
+
+  /// No description provided for @registerConfirmAdult.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich bin mindestens 18 Jahre alt.'**
+  String get registerConfirmAdult;
+
+  /// No description provided for @registerAdultRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte bestätige, dass du mindestens 18 Jahre alt bist.'**
+  String get registerAdultRequired;
+
+  /// No description provided for @termsUpdateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzungsbedingungen'**
+  String get termsUpdateTitle;
+
+  /// No description provided for @termsUpdateSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte stimme unseren aktuellen AGB und der Datenschutzerklärung zu, um bcube weiter zu nutzen.'**
+  String get termsUpdateSubtitle;
+
+  /// No description provided for @termsUpdateAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Zustimmen'**
+  String get termsUpdateAccept;
+
+  /// No description provided for @studioCapacity.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis {count} Personen'**
+  String studioCapacity(int count);
+
+  /// No description provided for @studioSize.
+  ///
+  /// In de, this message translates to:
+  /// **'{sqm} m²'**
+  String studioSize(int sqm);
+
+  /// No description provided for @studioEquipment.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausstattung'**
+  String get studioEquipment;
+
+  /// No description provided for @studioHouseRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Hausregeln'**
+  String get studioHouseRules;
+
+  /// No description provided for @studioAccessAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugang'**
+  String get studioAccessAdmin;
+
+  /// No description provided for @studioAccessAdminHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur für Admins sichtbar. Kund:innen sehen den Zugang bei einer bestätigten Buchung.'**
+  String get studioAccessAdminHint;
+
+  /// No description provided for @bookingAccessInstructions.
+  ///
+  /// In de, this message translates to:
+  /// **'So kommst du hinein'**
+  String get bookingAccessInstructions;
+
+  /// No description provided for @adminStudioRoom.
+  ///
+  /// In de, this message translates to:
+  /// **'Raum & Ausstattung'**
+  String get adminStudioRoom;
+
+  /// No description provided for @adminStudioCapacity.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen (max.)'**
+  String get adminStudioCapacity;
+
+  /// No description provided for @adminStudioSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Größe in m²'**
+  String get adminStudioSize;
+
+  /// No description provided for @adminStudioEquipment.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausstattung'**
+  String get adminStudioEquipment;
+
+  /// No description provided for @adminStudioEquipmentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {max} Einträge, in der angezeigten Reihenfolge.'**
+  String adminStudioEquipmentHint(int max);
+
+  /// No description provided for @adminStudioEquipmentCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get adminStudioEquipmentCategory;
+
+  /// No description provided for @adminStudioEquipmentName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get adminStudioEquipmentName;
+
+  /// No description provided for @adminStudioEquipmentUp.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach oben'**
+  String get adminStudioEquipmentUp;
+
+  /// No description provided for @adminStudioEquipmentRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get adminStudioEquipmentRemove;
+
+  /// No description provided for @adminStudioEquipmentAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag hinzufügen'**
+  String get adminStudioEquipmentAdd;
+
+  /// No description provided for @adminStudioHouseRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Hausregeln (optional)'**
+  String get adminStudioHouseRules;
+
+  /// No description provided for @adminStudioAccessInstructions.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugang (optional)'**
+  String get adminStudioAccessInstructions;
+
+  /// No description provided for @adminStudioAccessInstructionsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingang, Stockwerk, Schlüsselbox: sehen Kund:innen erst bei einer bestätigten Buchung.'**
+  String get adminStudioAccessInstructionsHint;
+
+  /// No description provided for @validationNumberRange.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl von {min} bis {max} eingeben.'**
+  String validationNumberRange(int min, int max);
+
+  /// No description provided for @settingsPaymentMethods.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungsmethoden'**
+  String get settingsPaymentMethods;
+
+  /// No description provided for @settingsPaymentMethodsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Karten ansehen und entfernen'**
+  String get settingsPaymentMethodsHint;
+
+  /// No description provided for @settingsBilling.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechnungsadresse'**
+  String get settingsBilling;
+
+  /// No description provided for @settingsBillingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen'**
+  String get settingsBillingHint;
+
+  /// No description provided for @settingsLocks.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlösser'**
+  String get settingsLocks;
+
+  /// No description provided for @settingsLocksHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Status, Batterie und Codes der Nuki-Schlösser'**
+  String get settingsLocksHint;
+
+  /// No description provided for @settingsAudit.
+  ///
+  /// In de, this message translates to:
+  /// **'Protokoll'**
+  String get settingsAudit;
+
+  /// No description provided for @settingsAuditHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was Admins geändert haben'**
+  String get settingsAuditHint;
+
+  /// No description provided for @settingsExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Daten herunterladen'**
+  String get settingsExport;
+
+  /// No description provided for @settingsExportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil, Buchungen und Zahlungen als Datei (JSON)'**
+  String get settingsExportHint;
+
+  /// No description provided for @settingsLogoutEverywhere.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf allen Geräten abmelden'**
+  String get settingsLogoutEverywhere;
+
+  /// No description provided for @settingsLogoutEverywhereMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.'**
+  String get settingsLogoutEverywhereMessage;
+
+  /// No description provided for @settingsEmailReminders.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerung per E-Mail'**
+  String get settingsEmailReminders;
+
+  /// No description provided for @settingsEmailRemindersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.'**
+  String get settingsEmailRemindersHint;
+
+  /// No description provided for @paymentMethodsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Karten werden geladen…'**
+  String get paymentMethodsLoading;
+
+  /// No description provided for @paymentMethodsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.'**
+  String get paymentMethodsEmpty;
+
+  /// No description provided for @paymentMethodsValidUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig bis {expiry}'**
+  String paymentMethodsValidUntil(String expiry);
+
+  /// No description provided for @paymentMethodsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.'**
+  String get paymentMethodsHint;
+
+  /// No description provided for @paymentMethodsRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get paymentMethodsRemove;
+
+  /// No description provided for @paymentMethodsRemoveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte entfernen'**
+  String get paymentMethodsRemoveTitle;
+
+  /// No description provided for @paymentMethodsRemoveMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{card} wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.'**
+  String paymentMethodsRemoveMessage(String card);
+
+  /// No description provided for @billingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.'**
+  String get billingHint;
+
+  /// No description provided for @billingCompany.
+  ///
+  /// In de, this message translates to:
+  /// **'Firma'**
+  String get billingCompany;
+
+  /// No description provided for @billingVatId.
+  ///
+  /// In de, this message translates to:
+  /// **'UID-Nummer'**
+  String get billingVatId;
+
+  /// No description provided for @billingStreet.
+  ///
+  /// In de, this message translates to:
+  /// **'Straße und Hausnummer'**
+  String get billingStreet;
+
+  /// No description provided for @billingRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechnungsadresse entfernen'**
+  String get billingRemove;
+
+  /// No description provided for @locksLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlösser werden geladen…'**
+  String get locksLoading;
+
+  /// No description provided for @locksMockMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Nuki-Testmodus aktiv: Es werden keine echten Codes gesendet, Status und Batterie sind unbekannt. Vor dem Start abschalten (NUKI_MOCK_ENABLED=false).'**
+  String get locksMockMode;
+
+  /// No description provided for @locksNukiUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.'**
+  String get locksNukiUnreachable;
+
+  /// No description provided for @locksEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Schlösser.'**
+  String get locksEmpty;
+
+  /// No description provided for @locksUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Nuki kennt dieses Schloss nicht – Smartlock-ID im Cube prüfen'**
+  String get locksUnknown;
+
+  /// No description provided for @locksOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline – neue Codes erreichen das Schloss nicht'**
+  String get locksOffline;
+
+  /// No description provided for @locksBatteryLow.
+  ///
+  /// In de, this message translates to:
+  /// **'Batterie fast leer'**
+  String get locksBatteryLow;
+
+  /// No description provided for @locksFailedRemovals.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Code(s) ließen sich nicht entfernen – in der Nuki-App prüfen'**
+  String locksFailedRemovals(int count);
+
+  /// No description provided for @locksNoCube.
+  ///
+  /// In de, this message translates to:
+  /// **'Keinem Cube zugeordnet'**
+  String get locksNoCube;
+
+  /// No description provided for @locksOnline.
+  ///
+  /// In de, this message translates to:
+  /// **'Online'**
+  String get locksOnline;
+
+  /// No description provided for @locksOfflineShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline'**
+  String get locksOfflineShort;
+
+  /// No description provided for @locksBattery.
+  ///
+  /// In de, this message translates to:
+  /// **'Batterie {percent} %'**
+  String locksBattery(int percent);
+
+  /// No description provided for @locksBatteryCritical.
+  ///
+  /// In de, this message translates to:
+  /// **'Batterie kritisch'**
+  String get locksBatteryCritical;
+
+  /// No description provided for @locksBatteryOk.
+  ///
+  /// In de, this message translates to:
+  /// **'Batterie ok'**
+  String get locksBatteryOk;
+
+  /// No description provided for @locksDoorOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Tür offen'**
+  String get locksDoorOpen;
+
+  /// No description provided for @locksDoorClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'Tür zu'**
+  String get locksDoorClosed;
+
+  /// No description provided for @locksActiveCodes.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} aktive Codes'**
+  String locksActiveCodes(int count);
+
+  /// No description provided for @locksPendingRemovals.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} werden entfernt'**
+  String locksPendingRemovals(int count);
+
+  /// No description provided for @locksFallbackName.
+  ///
+  /// In de, this message translates to:
+  /// **'Schloss {id}'**
+  String locksFallbackName(int id);
+
+  /// No description provided for @locksCubeInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht buchbar'**
+  String get locksCubeInactive;
+
+  /// No description provided for @auditLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Protokoll wird geladen…'**
+  String get auditLoading;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Einträge.'**
+  String get auditEmpty;
+
+  /// No description provided for @auditDeletedActor.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto #{id} (gelöscht)'**
+  String auditDeletedActor(int id);
+
+  /// No description provided for @auditSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get auditSystem;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

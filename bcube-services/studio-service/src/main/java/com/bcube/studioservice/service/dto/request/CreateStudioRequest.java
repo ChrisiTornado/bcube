@@ -5,6 +5,9 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
+import com.bcube.studioservice.service.dto.EquipmentItem;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -49,4 +52,18 @@ public class CreateStudioRequest {
     @DecimalMin(value = "-180", message = "Längengrad muss zwischen -180 und 180 liegen")
     @DecimalMax(value = "180", message = "Längengrad muss zwischen -180 und 180 liegen")
     private Double longitude;
+
+    // Details. On update each one is optional: null keeps the current value, so a client that
+    // doesn't know a field can't wipe it. A blank text, 0 or an empty list clears it. Limits:
+    // StudioRules (checked in AdminStudioImpl) and the column sizes below.
+    @PositiveOrZero(message = "Personenanzahl darf nicht negativ sein")
+    private Integer capacity;
+    @PositiveOrZero(message = "Größe darf nicht negativ sein")
+    private Integer sizeSqm;
+    @Size(max = 2000, message = "Hausregeln dürfen höchstens 2000 Zeichen lang sein")
+    private String houseRules;
+    @Size(max = 2000, message = "Zugangsinfos dürfen höchstens 2000 Zeichen lang sein")
+    private String accessInstructions;
+    @Valid
+    private List<EquipmentItem> equipment;
 }

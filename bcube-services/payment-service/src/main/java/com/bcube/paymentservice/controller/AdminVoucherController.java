@@ -1,5 +1,6 @@
 package com.bcube.paymentservice.controller;
 
+import com.bcube.security.AuditLog;
 import com.bcube.paymentservice.persistance.entity.Voucher;
 import com.bcube.paymentservice.service.dto.request.CreateVoucherRequest;
 import com.bcube.paymentservice.service.dto.response.ApiResponse;
@@ -17,10 +18,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/admin/payments/vouchers")
 public class AdminVoucherController {
     private final VoucherService voucherService;
+    private final AuditLog auditLog;
 
     @PostMapping
     public ResponseEntity<ApiResponse<VoucherResponse>> create(@Valid @RequestBody CreateVoucherRequest request) {
         Voucher voucher = voucherService.create(request);
+        auditLog.record("VOUCHER_CREATED", "VOUCHER", voucher.getId(), "Gutschein " + voucher.getCode() + " angelegt");
         return ResponseEntity.ok(new ApiResponse<>("Gutschein erfolgreich erstellt", toResponse(voucher)));
     }
 
@@ -33,6 +36,7 @@ public class AdminVoucherController {
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<ApiResponse<VoucherResponse>> deactivate(@PathVariable Long id) {
         Voucher voucher = voucherService.deactivate(id);
+        auditLog.record("VOUCHER_DEACTIVATED", "VOUCHER", id, "Gutschein " + voucher.getCode() + " deaktiviert");
         return ResponseEntity.ok(new ApiResponse<>("Gutschein deaktiviert", toResponse(voucher)));
     }
 

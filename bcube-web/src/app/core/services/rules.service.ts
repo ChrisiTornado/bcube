@@ -37,6 +37,13 @@ export interface BookingRules {
 export interface StudioRules {
   /** How many images a cube has; the first is the preview. */
   imageCount: number;
+  /** Limits for the cube details. */
+  maxEquipment: number;
+  maxCapacity: number;
+  maxSizeSqm: number;
+  maxTextLength: number;
+  /** The equipment groups in display order, with their labels. */
+  equipmentCategories: { key: string; label: string }[];
 }
 
 /**

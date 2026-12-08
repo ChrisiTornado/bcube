@@ -1,5 +1,6 @@
-import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Studio } from '@models/studio.model';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { EquipmentItem, Studio } from '@models/studio.model';
+import { StudioRules } from '@core/services/rules.service';
 
 /** Every studio must show exactly `imageCount` images (studio-service's rule, GET /api/studios/rules) everywhere (list, map preview, detail
  * gallery) - enforcing an exact count here at the source (instead of padding a shorter gallery
@@ -13,8 +14,24 @@ function exactImageCountValidator(count: number): ValidatorFn {
   };
 }
 
-export function buildStudioForm(fb: FormBuilder, imageCount: number, studio?: Studio): FormGroup {
+/** One equipment row: a category key from the rules and a name. */
+export function equipmentRow(fb: FormBuilder, item?: EquipmentItem): FormGroup {
   return fb.group({
+    category: [item?.category ?? null, Validators.required],
+    name: [item?.name ?? '', [Validators.required, Validators.maxLength(100)]]
+  });
+}
+
+export function buildStudioForm(fb: FormBuilder, imageCount: number, studio?: Studio, rules?: StudioRules | null): FormGroup {
+  const maxText = rules?.maxTextLength ?? 2000;
+  return fb.group({
+    // Details. Limits from the studio rules; studio-service checks them again.
+    capacity: [studio?.capacity ?? null, [Validators.min(1), Validators.max(rules?.maxCapacity ?? 1000)]],
+    sizeSqm: [studio?.sizeSqm ?? null, [Validators.min(1), Validators.max(rules?.maxSizeSqm ?? 100000)]],
+    houseRules: [studio?.houseRules ?? '', Validators.maxLength(maxText)],
+    accessInstructions: [studio?.accessInstructions ?? '', Validators.maxLength(maxText)],
+    equipment: fb.array((studio?.equipment ?? []).map(item => equipmentRow(fb, item)),
+      Validators.maxLength(rules?.maxEquipment ?? 1000)),
     smartlockId: [studio?.smartlockId ?? null, Validators.required],
     name: [studio?.name ?? null, Validators.required],
     description: [studio?.description ?? null, Validators.required],
@@ -37,6 +54,38 @@ export function buildStudioForm(fb: FormBuilder, imageCount: number, studio?: St
     // "Buchbar": off hides the cube from customers and stops new bookings. Only when editing.
     isActive: [studio?.isActive ?? true]
   });
+}
+
+/** Puts a loaded studio's details into the form (the edit dialog loads them on opening). */
+export function patchStudioDetails(fb: FormBuilder, form: FormGroup, studio: Studio): void {
+  form.patchValue({
+    capacity: studio.capacity ?? null,
+    sizeSqm: studio.sizeSqm ?? null,
+    houseRules: studio.houseRules ?? '',
+    accessInstructions: studio.accessInstructions ?? ''
+  });
+  const equipment = form.get('equipment') as FormArray;
+  equipment.clear();
+  (studio.equipment ?? []).forEach(item => equipment.push(equipmentRow(fb, item)));
+}
+
+/**
+ * The details as request fields. Empty values clear them (0 / '' / []): studio-service keeps a
+ * field only when it is missing, which is what an older app sends.
+ */
+export function studioDetailFields(form: FormGroup): {
+  capacity: number; sizeSqm: number; houseRules: string; accessInstructions: string; equipment: EquipmentItem[];
+} {
+  const value = form.value;
+  return {
+    capacity: value.capacity ?? 0,
+    sizeSqm: value.sizeSqm ?? 0,
+    houseRules: (value.houseRules ?? '').trim(),
+    accessInstructions: (value.accessInstructions ?? '').trim(),
+    equipment: (value.equipment ?? [])
+      .filter((item: EquipmentItem) => item.category && item.name?.trim())
+      .map((item: EquipmentItem) => ({ category: item.category, name: item.name.trim() }))
+  };
 }
 
 /** The form's position and bookable state as request fields (same rules as the app). */
