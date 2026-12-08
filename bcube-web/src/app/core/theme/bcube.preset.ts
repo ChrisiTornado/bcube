@@ -137,9 +137,14 @@ export const BcubePreset = definePreset(Aura, {
       colorScheme: {
         light: { info: toastSeverity, success: toastSeverity, warn: toastSeverity, error: toastSeverity },
       },
+      // The icon sits on the first text line (title), not above or below it: the title gets a fixed
+      // line height and the icon is centred on it.
       css: () => `
         .p-toast-message { background: ${panelGradient}; }
         .p-toast-close-icon, .p-toast-close-button { color: ${orange}; }
+        .p-toast-message-text { margin-top: 0; padding-top: 0; }
+        .p-toast-summary { line-height: 1.5rem; margin: 0; }
+        .p-toast-message-icon { width: 1.125rem; height: 1.125rem; font-size: 1.125rem; margin-top: 0.1875rem; }
       `,
     },
     floatlabel: {
