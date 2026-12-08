@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { User } from '@models/user.model';
 import { LoginRequest } from '@models/requests/user/login-request';
@@ -8,12 +8,16 @@ import { ApiResponse } from '@models/responses/api-response';
 import { JwtResponse } from '@models/responses/user/jwt-response';
 import { Observable, finalize, firstValueFrom, from, of, shareReplay, timeout } from 'rxjs';
 import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { ResetPasswordRequest } from '@models/requests/user/reset-password-request';
 import { ResetPasswordResponse } from '@models/responses/user/reset-password-response';
 import { VerifyCodeResponse } from '@models/responses/user/verify-code-response';
 import { ChangePasswordResponse } from '@models/responses/user/change-password-response';
 import { ChangePasswordRequest } from '@models/requests/user/change-password-request';
 import { isJwtExpired } from '@shared/util/jwt.util';
+
+/** Toast after signing out (shown by the user shell). */
+export const LOGOUT_MESSAGE = 'Erfolgreich abgemeldet.';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -27,7 +31,7 @@ export class AuthService {
   private readonly refreshKey = 'auth_refresh';
   private refreshing$: Observable<string | null> | null = null;
 
-  constructor(private http: HttpClient, private router: Router) { }
+  constructor(private http: HttpClient, private router: Router, @Optional() private messageService: MessageService | null) { }
 
   login(payload: LoginRequest): Observable<ApiResponse<JwtResponse>> {
     return this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/login', payload);
@@ -44,7 +48,8 @@ export class AuthService {
     localStorage.setItem(this.refreshKey, 'cookie');
   }
 
-  logout(): void {
+  /** [announce]: the "signed out" toast (not after deleting the account, which has its own). */
+  logout(announce = true): void {
     const hadSession = this.hasRefreshToken();
     const body = this.legacyRefreshBody();
     this.clearSession();
@@ -53,8 +58,10 @@ export class AuthService {
     if (hadSession) {
       this.http.post(environment.authUrl + '/logout', body).subscribe({ error: () => {} });
     }
-    // The landing page is public now, so signing out just drops back to browsing as a guest.
-    this.router.navigate(['/studios']);
+    // The landing page is public now, so signing out just drops back to browsing as a guest; the
+    // shell shows sign-in and registration again and this message.
+    this.router.navigate(['/studios']).then(() => announce &&
+      this.messageService?.add({ key: 'main', severity: 'success', summary: 'Abgemeldet', detail: LOGOUT_MESSAGE }));
   }
 
 

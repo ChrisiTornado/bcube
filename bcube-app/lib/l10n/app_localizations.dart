@@ -814,12 +814,6 @@ abstract class AppLocalizations {
   /// **'Buchungen sind bis spätestens {minutes} Minuten vor Beginn möglich.'**
   String bookingProblemStartTooSoon(int minutes);
 
-  /// No description provided for @bookingBreakHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Inklusive {minutes} Minuten Pause vor und nach jeder Buchung.'**
-  String bookingBreakHint(int minutes);
-
   /// No description provided for @bookingProblemOverlap.
   ///
   /// In de, this message translates to:
@@ -3081,6 +3075,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Steht auf deinen Rechnungen.'**
   String get profileAddressHint;
+
+  /// No description provided for @logoutDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erfolgreich abgemeldet.'**
+  String get logoutDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

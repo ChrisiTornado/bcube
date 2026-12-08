@@ -313,10 +313,6 @@ export class StudioDetailsComponent implements OnInit {
     return `${formatTimeOfDay(blocked.start)} – ${formatTimeOfDay(blocked.end)}`;
   }
 
-  /** Minutes kept free before and after every booking, for the calendar hint. */
-  get breakMinutes(): number {
-    return this.rulesService.booking?.breakMinutes ?? 0;
-  }
 
   // === Booking actions ===
 

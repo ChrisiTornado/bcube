@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RulesService } from '@core/services/rules.service';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -25,7 +25,7 @@ const POLL_TIMEOUT_MS = 15000;
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './booking-payment-step.component.css'
 })
-export class BookingPaymentStepComponent implements OnInit, OnChanges {
+export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) studio!: Studio;
   @Input({ required: true }) times!: { startTime: Date; endTime: Date };
   @Input({ required: true }) userId!: number;
@@ -39,6 +39,8 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges {
 
   state: PaymentStepState = 'confirm';
   pollError: string | null = null;
+  /** The unpaid booking was already cancelled (Abbrechen). */
+  private withdrawn = false;
   cancelling = false;
 
   voucherCode = '';
@@ -134,12 +136,24 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges {
     }
 
     this.cancelling = true;
+    this.withdrawn = true;
     this.bookingService.storno(this.booking.id)
       .pipe(finalize(() => this.cancelling = false))
       .subscribe({
         next: () => this.cancelled.emit(),
         error: () => this.cancelled.emit()
       });
+  }
+
+  /**
+   * A booking only counts once paid: leaving the page with an unpaid one withdraws it, so it
+   * neither holds the time nor lingers as "Ausstehend". Not once the card went through (state
+   * 'polling'): that booking is being confirmed.
+   */
+  ngOnDestroy(): void {
+    if (this.booking && this.state !== 'polling' && !this.withdrawn) {
+      this.bookingService.storno(this.booking.id).subscribe({ error: () => {} });
+    }
   }
 
   onCardSucceeded(): void {

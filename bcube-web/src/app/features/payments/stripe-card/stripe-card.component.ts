@@ -4,6 +4,36 @@ import { firstValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { environment } from '@environments/environment';
 import { PaymentService } from '@features/payments/payment.service';
+import { AuthService } from '@core/services/auth.service';
+import { UserService } from '@features/users/user.service';
+import { User } from '@models/user.model';
+
+/** Stripe wants ISO codes; the profile stores the country as typed (German name). */
+const COUNTRY_CODES: Record<string, string> = {
+  'österreich': 'AT', 'austria': 'AT', 'at': 'AT', 'deutschland': 'DE', 'germany': 'DE', 'de': 'DE',
+  'schweiz': 'CH', 'switzerland': 'CH', 'ch': 'CH', 'liechtenstein': 'LI', 'italien': 'IT', 'italy': 'IT',
+  'slowenien': 'SI', 'slowakei': 'SK', 'tschechien': 'CZ', 'ungarn': 'HU', 'kroatien': 'HR', 'polen': 'PL',
+  'frankreich': 'FR', 'niederlande': 'NL', 'belgien': 'BE', 'luxemburg': 'LU', 'spanien': 'ES'
+};
+
+type BillingDetails = {
+  name: string;
+  email: string;
+  phone: string;
+  address: { line1: string; line2: string; city: string; postal_code: string; country: string; state: string };
+};
+
+/** The account's data as Stripe billing details, or null when the address can't be passed on. */
+export function billingDetailsOf(user: User | null): BillingDetails | null {
+  const country = COUNTRY_CODES[(user?.country ?? '').trim().toLowerCase()];
+  if (!user || !country || !user.street?.trim() || !user.plz?.trim() || !user.city?.trim()) return null;
+  return {
+    name: [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.email,
+    email: user.email,
+    phone: user.phone ?? '',
+    address: { line1: user.street.trim(), line2: '', city: user.city.trim(), postal_code: user.plz.trim(), country, state: '' }
+  };
+}
 
 /**
  * Stripe's Payment Element: card, Apple Pay and Google Pay (where the browser offers them), and in
@@ -19,6 +49,10 @@ import { PaymentService } from '@features/payments/payment.service';
 })
 export class StripeCardComponent implements OnInit, OnDestroy {
   private readonly paymentService = inject(PaymentService);
+  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
+  /** From the account: Stripe then asks for nothing but the card. */
+  private billingDetails: BillingDetails | null = null;
 
   @Input({ required: true }) clientSecret!: string;
   /** For the saved cards (payment mode only). */
@@ -47,6 +81,8 @@ export class StripeCardComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.billingDetails = billingDetailsOf(await this.loadUser());
+
     // Saved cards are a bonus: without the session the form still takes a new card.
     let customerSessionClientSecret: string | undefined;
     if (this.mode === 'payment' && this.bookingId != null) {
@@ -68,16 +104,34 @@ export class StripeCardComponent implements OnInit, OnDestroy {
         variables: { colorPrimary: '#ffffff', colorDanger: '#f38b8b', borderRadius: '8px' }
       }
     });
+    // Name, email, phone and address come from the account (passed on when confirming), so only
+    // the card is typed in. Link would ask for an email and phone again: off.
+    const known = this.billingDetails != null;
     this.paymentElement = this.elements.create('payment', {
       layout: 'tabs',
-      // The address isn't needed for cards in Austria; Stripe asks where a method requires it.
-      fields: { billingDetails: { address: 'if_required' } }
+      wallets: { link: 'never' },
+      fields: {
+        billingDetails: known
+          ? { name: 'never', email: 'never', phone: 'never', address: 'never' }
+          : { address: 'if_required' }
+      }
     });
     this.paymentElement.mount(this.cardElementRef.nativeElement);
     this.paymentElement.on('ready', () => this.ready = true);
     this.paymentElement.on('change', event => {
       if (event.complete) this.cardError = null;
     });
+  }
+
+  /** The stored session lacks the address; user-service has it. Falls back to Stripe's fields. */
+  private async loadUser(): Promise<User | null> {
+    const stored = this.authService.getUser();
+    if (!stored?.id) return null;
+    try {
+      return { ...stored, ...(await firstValueFrom(this.userService.getById(stored.id))) };
+    } catch {
+      return stored;
+    }
   }
 
   ngOnDestroy(): void {
@@ -92,7 +146,10 @@ export class StripeCardComponent implements OnInit, OnDestroy {
 
     // Only methods without a redirect are offered (payment-service: allow_redirects=never), so
     // the result comes back here; the return URL is only Stripe's formal requirement.
-    const confirmParams = { return_url: window.location.href };
+    const confirmParams = {
+      return_url: window.location.href,
+      ...(this.billingDetails ? { payment_method_data: { billing_details: this.billingDetails } } : {})
+    };
     const result = this.mode === 'setup'
       ? await this.stripe.confirmSetup({ elements: this.elements, confirmParams, redirect: 'if_required' })
       : await this.stripe.confirmPayment({ elements: this.elements, confirmParams, redirect: 'if_required' });

@@ -488,16 +488,17 @@ class FakePaymentSheet implements PaymentSheet {
   FakePaymentSheet([this.results = const [PaymentSheetResult.canceled]]);
 
   final List<Object> results;
-  final List<({String secret, bool setupOnly, WalletCustomer? customer})> presented = [];
+  final List<({String secret, bool setupOnly, WalletCustomer? customer, User? user})> presented = [];
 
   @override
   Future<PaymentSheetResult> present({
     required String clientSecret,
     required bool setupOnly,
     WalletCustomer? customer,
+    User? user,
   }) async {
     final result = results[presented.length < results.length ? presented.length : results.length - 1];
-    presented.add((secret: clientSecret, setupOnly: setupOnly, customer: customer));
+    presented.add((secret: clientSecret, setupOnly: setupOnly, customer: customer, user: user));
     if (result is PaymentSheetException) throw result;
     return result as PaymentSheetResult;
   }

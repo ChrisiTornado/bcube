@@ -194,7 +194,12 @@ class CheckoutController extends Notifier<CheckoutState> {
       if (!ref.mounted) return;
       final result = await ref
           .read(paymentSheetProvider)
-          .present(clientSecret: secret, setupOnly: cardCheck, customer: customer);
+          .present(
+            clientSecret: secret,
+            setupOnly: cardCheck,
+            customer: customer,
+            user: ref.read(sessionControllerProvider).value?.user,
+          );
       if (!ref.mounted) return;
       if (result == PaymentSheetResult.canceled) {
         state = state.copyWith(step: CheckoutStep.awaitingPayment);

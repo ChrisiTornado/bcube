@@ -6,6 +6,7 @@ import 'package:flutter_stripe/flutter_stripe.dart';
 
 import '../../app/theme.dart';
 import '../config/env.dart';
+import '../models/user.dart';
 
 /// URL scheme Stripe returns to after a redirect-based payment method (e.g. EPS) on iOS.
 /// Registered in ios/Runner/Info.plist (CFBundleURLTypes).
@@ -34,7 +35,60 @@ abstract interface class PaymentSheet {
   /// With [customer] the sheet offers the saved cards and to save this one.
   /// Returns [PaymentSheetResult.canceled] when the user closes it; throws
   /// [PaymentSheetException] when Stripe fails.
-  Future<PaymentSheetResult> present({required String clientSecret, required bool setupOnly, WalletCustomer? customer});
+  /// [user]'s name, email, phone and address are passed on, so the sheet asks only for the card.
+  Future<PaymentSheetResult> present({
+    required String clientSecret,
+    required bool setupOnly,
+    WalletCustomer? customer,
+    User? user,
+  });
+}
+
+/// Stripe wants ISO codes; the profile stores the country as typed (German name).
+const _countryCodes = {
+  'österreich': 'AT',
+  'austria': 'AT',
+  'at': 'AT',
+  'deutschland': 'DE',
+  'germany': 'DE',
+  'de': 'DE',
+  'schweiz': 'CH',
+  'switzerland': 'CH',
+  'ch': 'CH',
+  'liechtenstein': 'LI',
+  'italien': 'IT',
+  'italy': 'IT',
+  'slowenien': 'SI',
+  'slowakei': 'SK',
+  'tschechien': 'CZ',
+  'ungarn': 'HU',
+  'kroatien': 'HR',
+  'polen': 'PL',
+  'frankreich': 'FR',
+  'niederlande': 'NL',
+  'belgien': 'BE',
+  'luxemburg': 'LU',
+  'spanien': 'ES',
+};
+
+/// The account as Stripe billing details, or null when the address can't be passed on (then the
+/// sheet asks for what the card needs). Same as the web's billingDetailsOf.
+BillingDetails? billingDetailsOf(User? user) {
+  final country = _countryCodes[(user?.country ?? '').trim().toLowerCase()];
+  if (user == null || country == null || !user.hasAddress) return null;
+  return BillingDetails(
+    name: user.displayName,
+    email: user.email,
+    phone: user.phone,
+    address: Address(
+      line1: user.street!.trim(),
+      line2: null,
+      city: user.city!.trim(),
+      postalCode: user.plz!.trim(),
+      country: country,
+      state: null,
+    ),
+  );
 }
 
 class StripePaymentSheet implements PaymentSheet {
@@ -53,7 +107,9 @@ class StripePaymentSheet implements PaymentSheet {
     required String clientSecret,
     required bool setupOnly,
     WalletCustomer? customer,
+    User? user,
   }) async {
+    final billing = billingDetailsOf(user);
     // A build without STRIPE_PUBLISHABLE_KEY (see env/*.example.json) cannot take payments.
     if (Env.stripePublishableKey.isEmpty) {
       debugPrint('Stripe: STRIPE_PUBLISHABLE_KEY is not set');
@@ -81,6 +137,17 @@ class StripePaymentSheet implements PaymentSheet {
                   testEnv: Env.stripePublishableKey.startsWith('pk_test_'),
                 ),
           returnURL: '$stripeUrlScheme://stripe-redirect',
+          // From the account: only the card is typed in.
+          billingDetails: billing,
+          billingDetailsCollectionConfiguration: billing == null
+              ? null
+              : const BillingDetailsCollectionConfiguration(
+                  name: CollectionMode.never,
+                  email: CollectionMode.never,
+                  phone: CollectionMode.never,
+                  address: AddressCollectionMode.never,
+                  attachDefaultsToPaymentMethod: true,
+                ),
           appearance: _appearance,
         ),
       );

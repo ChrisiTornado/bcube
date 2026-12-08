@@ -88,7 +88,8 @@ void main() {
       secret: 'pi_secret',
       setupOnly: false,
       customer: (customerId: 'cus_1', sessionClientSecret: 'cuss_1'),
-    ));
+      user: testUser,
+    ), reason: 'the account goes along, so the sheet asks only for the card');
     expect(payments.walletSessions, [77]);
     expect(bookings.lookedUp, [77, 77, 77]);
     expect(find.text('bcube Hauptbahnhof erfolgreich gebucht'), findsOneWidget);

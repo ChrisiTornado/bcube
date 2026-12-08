@@ -56,6 +56,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
 
+    /** Not (yet) gone through: not in the customer's own list. */
+    private static final List<BookingStatus> HIDDEN_FROM_CUSTOMER = List.of(BookingStatus.PENDING, BookingStatus.FAILED);
+
     private static final Set<BookingStatus> BLOCKING_STATUSES = Set.of(
             BookingStatus.CONFIRMED,
             BookingStatus.PENDING,
@@ -196,10 +199,16 @@ public class BookingServiceImpl implements BookingService {
         Pageable pageable = PageRequest.of(page, size, resolveSort(sortBy, sortDirection));
         Page<Booking> bookings;
 
-        if (studioId != null) {
-            bookings = bookingRepository.findAllByUserIdAndStudioId(userId, studioId, pageable);
+        if (requester.admin()) {
+            bookings = studioId != null
+                    ? bookingRepository.findAllByUserIdAndStudioId(userId, studioId, pageable)
+                    : bookingRepository.findAllByUserId(userId, pageable);
         } else {
-            bookings = bookingRepository.findAllByUserId(userId, pageable);
+            // Customers see a booking once it went through: not while it awaits payment, nor after
+            // the payment failed or ran out (admins see every state).
+            bookings = studioId != null
+                    ? bookingRepository.findAllByUserIdAndStudioIdAndStatusNotIn(userId, studioId, HIDDEN_FROM_CUSTOMER, pageable)
+                    : bookingRepository.findAllByUserIdAndStatusNotIn(userId, HIDDEN_FROM_CUSTOMER, pageable);
         }
 
         return bookings.map(booking -> {

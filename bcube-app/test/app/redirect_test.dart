@@ -44,10 +44,11 @@ void main() {
     expect(go(signedOut, AppRoutes.completeProfile), AppRoutes.login);
   });
 
-  test('after signing in: back to where the login started, if it belongs to the role', () {
+  test('after signing in: always the cubes of the role, not the page before the login', () {
     String? afterLogin(AsyncValue<Session?> session, String from) =>
         resolveRedirect(session: session, location: AppRoutes.login, from: from);
-    expect(afterLogin(userSession, AppRoutes.studioCheckout(3)), AppRoutes.studioCheckout(3));
+    expect(afterLogin(userSession, AppRoutes.studioCheckout(3)), AppRoutes.studios);
+    expect(afterLogin(userSession, AppRoutes.bookings), AppRoutes.studios);
     expect(afterLogin(userSession, AppRoutes.adminUsers), AppRoutes.studios);
     expect(afterLogin(adminSession, AppRoutes.studioCheckout(3)), AppRoutes.adminStudios);
     expect(afterLogin(userSession, 'https://example.com'), AppRoutes.studios);

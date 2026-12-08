@@ -175,7 +175,7 @@ export class ProfileViewComponent implements OnInit {
             summary: 'Account gelöscht',
             detail: 'Dein Account wurde entfernt.'
           });
-          this.authService.logout();
+          this.authService.logout(false);
         },
         error: (error: HttpErrorResponse) => {
           this.messageService.add({

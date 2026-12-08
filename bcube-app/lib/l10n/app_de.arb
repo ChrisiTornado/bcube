@@ -169,14 +169,6 @@
       }
     }
   },
-  "bookingBreakHint": "Inklusive {minutes} Minuten Pause vor und nach jeder Buchung.",
-  "@bookingBreakHint": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "bookingProblemOverlap": "Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.",
   "bookingNotBookable": "Dieser Cube kann gerade nicht gebucht werden.",
   "bookingContinue": "Weiter",
@@ -1032,5 +1024,6 @@
   "settingsPersonal": "Persönliche Daten",
   "settingsAddressMissing": "Noch keine Adresse hinterlegt",
   "settingsPasswordHint": "Neues Passwort mit Code per E-Mail",
-  "profileAddressHint": "Steht auf deinen Rechnungen."
+  "profileAddressHint": "Steht auf deinen Rechnungen.",
+  "logoutDone": "Erfolgreich abgemeldet."
 }

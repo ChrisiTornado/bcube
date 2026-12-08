@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a guest sees the cubes and free times; booking signs in and continues to the checkout', (tester) async {
+  testWidgets('a guest sees the cubes and free times; booking signs in and lands on the cubes', (tester) async {
     final (_, bookings) = await startAsGuest(tester);
     expect(find.text('bcube Hauptbahnhof'), findsOneWidget, reason: 'guests start on the cubes');
 
@@ -74,10 +74,9 @@ void main() {
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
     await signIn(tester);
 
-    expect(find.text('Buchung prüfen'), findsOneWidget, reason: 'back to the checkout');
-    expect(find.text('12:00 – 15:00'), findsOneWidget, reason: 'with the range chosen before');
-    await tapButton(tester, 'Zahlungspflichtig buchen');
-    expect(bookings.created, hasLength(1));
+    expect(find.text('Buchung prüfen'), findsNothing, reason: 'after signing in always the cubes');
+    expect(find.text('bcube Hauptbahnhof'), findsOneWidget);
+    expect(bookings.created, isEmpty);
   });
 
   testWidgets('bookings and calendar ask a guest to sign in and come back after it', (tester) async {

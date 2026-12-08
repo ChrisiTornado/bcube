@@ -25,6 +25,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     Page<Booking> findAllByUserId(Long userId, Pageable pageable);
 
+    Page<Booking> findAllByUserIdAndStatusNotIn(Long userId, Collection<BookingStatus> statuses, Pageable pageable);
+
+    Page<Booking> findAllByUserIdAndStudioIdAndStatusNotIn(Long userId, Long studioId, Collection<BookingStatus> statuses, Pageable pageable);
+
     List<Booking> findAllByUserIdOrderByStartTimeAsc(Long userId);
 
     List<Booking> findAllByStudioId(Long studioId);

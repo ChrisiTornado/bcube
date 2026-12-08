@@ -75,7 +75,7 @@ describe('AuthService', () => {
 
     it('clears storage and navigates to the public landing page on logout', () => {
       service.storeAuth('jwt-token', testUser);
-      const navigateSpy = spyOn(router, 'navigate');
+      const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
 
       service.logout();
 

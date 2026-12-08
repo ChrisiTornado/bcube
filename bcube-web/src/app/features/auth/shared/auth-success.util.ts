@@ -33,16 +33,10 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
 }
 
 /**
- * Where to land once signed in: back on the page a guest was browsing when they chose to log in
- * (e.g. a studio they wanted to book), otherwise the role's dashboard. Admins always go to their
- * own dashboard - the remembered URL only ever points into the user area.
+ * Where to land once signed in: always the cubes of the role (same in the app). A remembered page
+ * from before the login is dropped, so it can't send a later login somewhere else.
  */
 export function getPostLoginUrl(auth: AuthService, user: User): string {
-  const returnUrl = consumeReturnUrl();
-
-  if (auth.isAdmin(user)) {
-    return '/admin-dashboard/studios';
-  }
-
-  return returnUrl ?? '/studios';
+  consumeReturnUrl();
+  return auth.isAdmin(user) ? '/admin-dashboard/studios' : '/studios';
 }

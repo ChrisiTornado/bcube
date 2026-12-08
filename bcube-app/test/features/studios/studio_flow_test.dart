@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     // The booking with its 15-minute breaks.
     expect(find.text('11:45 – 14:15'), findsOneWidget);
-    expect(find.text('Inklusive 15 Minuten Pause vor und nach jeder Buchung.'), findsOneWidget);
+    expect(find.textContaining('Minuten Pause'), findsNothing);
     // 12:00–15:00 is taken, so the next three free hours are suggested (after the break).
     expect(find.bySemanticsLabel('Von 14:15'), findsOneWidget);
     expect(find.bySemanticsLabel('Bis 17:15'), findsOneWidget);

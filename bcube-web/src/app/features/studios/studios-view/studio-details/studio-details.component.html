@@ -93,9 +93,6 @@
           <div class="calendar-shell">
             <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
           </div>
-          @if (breakMinutes > 0) {
-            <p class="selected-date-note">Belegte Zeiten inklusive {{ breakMinutes }} Minuten Pause vor und nach jeder Buchung.</p>
-          }
           @if (date) {
             <div class="selected-date-note booking-date-note">
               Gewähltes Datum: {{ formatSelectedDateLabel() }}

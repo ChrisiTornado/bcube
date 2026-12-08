@@ -21,11 +21,21 @@ import { StudioService } from '@features/studios/studio.service';
     styleUrl: './user-shell.component.css'
 })
 export class UserShellComponent implements OnInit {
-  items: NavItem[] = [];
   // "My Cube" only makes sense while there's exactly one studio to refer to - with several
   // studios "my cube" would be ambiguous, so the tab just doesn't appear.
   private showMyCubeTab = false;
-  isLoggedIn = false;
+  private menu: NavItem[] = [];
+  private menuForLoggedIn: boolean | null = null;
+
+  /** Read live: signing out keeps this shell (profile -> studios), so the header must follow. */
+  get isLoggedIn(): boolean {
+    return this.authService.isAuthenticated();
+  }
+
+  get items(): NavItem[] {
+    if (this.menuForLoggedIn !== this.isLoggedIn) this.buildMenu();
+    return this.menu;
+  }
 
   constructor(
     private router: Router,
@@ -35,8 +45,6 @@ export class UserShellComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.isLoggedIn = this.authService.isAuthenticated();
-
     const message = sessionStorage.getItem('loginSuccessMessage');
     if (message) {
       setTimeout(() => {
@@ -59,7 +67,8 @@ export class UserShellComponent implements OnInit {
   }
 
   private buildMenu(): void {
-    this.items = [
+    this.menuForLoggedIn = this.isLoggedIn;
+    this.menu = [
       { label: 'Cubes', icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
       ...(this.showMyCubeTab
         ? [{ label: 'Mein Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]

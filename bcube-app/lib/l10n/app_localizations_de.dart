@@ -389,11 +389,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String bookingBreakHint(int minutes) {
-    return 'Inklusive $minutes Minuten Pause vor und nach jeder Buchung.';
-  }
-
-  @override
   String get bookingProblemOverlap => 'Der gewählte Zeitraum überschneidet sich mit einer bestehenden Buchung.';
 
   @override
@@ -1686,4 +1681,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileAddressHint => 'Steht auf deinen Rechnungen.';
+
+  @override
+  String get logoutDone => 'Erfolgreich abgemeldet.';
 }

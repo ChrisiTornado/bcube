@@ -43,7 +43,10 @@ void main() {
       expect(find.text(label), findsWidgets, reason: label);
     }
     expect(find.text('Studios'), findsNothing, reason: 'no admin tabs');
-    // Back where the login started (Einstellungen), now with the account.
+    // After signing in always the cubes; the account is in the settings.
+    expect(find.text('Max Muster'), findsNothing);
+    await tester.tap(find.text('Einstellungen').last);
+    await tester.pumpAndSettle();
     expect(find.text('Max Muster'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Abmelden'), 200, scrollable: find.byType(Scrollable).last);
@@ -52,6 +55,7 @@ void main() {
     expect(find.text('Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.'), findsOneWidget);
     await tester.tap(find.text('Abmelden').last);
     await tester.pumpAndSettle();
+    expect(find.text('Erfolgreich abgemeldet.'), findsOneWidget);
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
   });
 

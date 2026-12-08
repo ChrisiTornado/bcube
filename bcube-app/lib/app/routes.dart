@@ -91,9 +91,9 @@ abstract final class AppRoutes {
 ///
 /// - while the session restores: the splash screen
 /// - signed out (guest): public routes and what guests may browse ([AppRoutes.isGuestAllowed]);
-///   splash goes to the cubes, everything else to login with `from`, to come back after signing in
+///   splash goes to the cubes, everything else to the login
 /// - signed in with an incomplete profile: only the complete-profile screen
-/// - signed in: public routes and splash go home; each role stays in its own shell. The backend
+/// - signed in: public routes and splash go to the cubes; each role stays in its own shell. The backend
 ///   enforces the roles anyway (`/api/admin/**` needs ROLE_ADMIN), this only keeps the UI tidy.
 String? resolveRedirect({required AsyncValue<Session?> session, required String location, String? from}) {
   if (session.isLoading && !session.hasValue) {
@@ -116,17 +116,8 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   }
 
   final home = AppRoutes.homeFor(user.role);
-  if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) {
-    // Back to where the sign-in started (e.g. the checkout), if that is in this role's shell.
-    final back = from;
-    final canReturn =
-        back != null &&
-        back.startsWith('/') &&
-        !AppRoutes.isPublic(back) &&
-        back != AppRoutes.splash &&
-        user.isAdmin == AppRoutes.isAdminLocation(back);
-    return canReturn ? back : home;
-  }
+  // After signing in always the cubes of the role (as on the web), not the page before the login.
+  if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) return home;
   if (user.isAdmin != AppRoutes.isAdminLocation(location)) return home;
   return null;
 }

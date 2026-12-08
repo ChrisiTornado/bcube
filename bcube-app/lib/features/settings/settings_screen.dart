@@ -166,6 +166,7 @@ Future<void> _logout(BuildContext context, WidgetRef ref) async {
   );
   if (!confirmed) return;
   await ref.read(sessionControllerProvider.notifier).logout();
+  showAppMessage(ref, l10n.logoutDone);
   // Guests could stay here; after logging out the login screen is the expected place.
   if (context.mounted) context.go(AppRoutes.login);
 }
@@ -205,12 +206,13 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BcubeSecondaryButton(
-      label: l10n.profileDelete,
-      icon: Icons.delete_forever_rounded,
-      foreground: BcubeColors.danger,
-      loading: _deleting,
-      onPressed: _delete,
+    // Rarely needed and irreversible: a quiet link, not a highlighted action (the dialog warns).
+    return Center(
+      child: TextButton(
+        onPressed: _deleting ? null : _delete,
+        style: TextButton.styleFrom(foregroundColor: BcubeColors.textSecondary),
+        child: Text(l10n.profileDelete, style: BcubeTextStyles.caption.copyWith(decoration: TextDecoration.underline)),
+      ),
     );
   }
 }

@@ -197,7 +197,6 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
     final today = CalendarDate.ofInstant(now);
     final problem = availability.problemWith(draft.day, draft.start, draft.end, now: now);
     final blocked = availability.blockedOn(draft.day);
-    final breakMinutes = availability.policy.breakMinutes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,10 +229,6 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
                 _TakenChip(label: '${formatMinutes(range.start)} – ${formatMinutes(range.end)}'),
             ],
           ),
-          if (breakMinutes > 0) ...[
-            const SizedBox(height: 4),
-            Text(l10n.bookingBreakHint(breakMinutes), style: BcubeTextStyles.caption),
-          ],
         ],
         const SizedBox(height: BcubeSpacing.md),
         Row(

@@ -74,14 +74,12 @@
         </div>
       </section>
 
-      <section class="danger-row">
-        <div class="danger-copy">
-          <strong>Account löschen</strong>
-          <span>Dauerhaft und nicht rückgängig zu machen. Offene Buchungen müssen vorher abgeschlossen sein.</span>
-        </div>
-        <p-button label="Account löschen" icon="pi pi-trash" severity="danger" [outlined]="true"
-          [loading]="deleting" (onClick)="openDeleteAccountDialog()"></p-button>
-      </section>
+      <div class="delete-account">
+        <button type="button" class="delete-account-link" [disabled]="deleting" (click)="openDeleteAccountDialog()">
+          @if (deleting) { <span class="pi pi-spin pi-spinner"></span> }
+          Account löschen
+        </button>
+      </div>
     </div>
   }
 </section>
