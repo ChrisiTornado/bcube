@@ -1,5 +1,8 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.service.dto.request.ConfirmEmailRequest;
+import com.bcube.userservice.service.impl.EmailVerificationService;
+
 import com.bcube.userservice.i18n.RequestLanguage;
 import com.bcube.userservice.service.dto.request.AcceptTermsRequest;
 import com.bcube.userservice.service.dto.request.PreferencesRequest;
@@ -23,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+    private final EmailVerificationService emailVerification;
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
@@ -67,6 +71,21 @@ public class UserController {
         return ResponseEntity.ok(new ApiResponse<>("Zustimmung gespeichert", userService.acceptTerms(RequestingUser.from(jwt).userId())));
     }
 
+
+    /** Mails a new code to confirm the address (also after the address changed). */
+    @PostMapping("/me/email-verification")
+    public ResponseEntity<ApiResponse<Void>> resendEmailCode(@AuthenticationPrincipal Jwt jwt) {
+        emailVerification.resend(RequestingUser.from(jwt).userId());
+        return ResponseEntity.ok(new ApiResponse<>("Code erfolgreich gesendet", null));
+    }
+
+    @PostMapping("/me/email-verification/confirm")
+    public ResponseEntity<ApiResponse<UserResponse>> confirmEmail(@AuthenticationPrincipal Jwt jwt,
+                                                                 @RequestHeader("Authorization") String authorizationHeader,
+                                                                 @Valid @RequestBody ConfirmEmailRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("E-Mail-Adresse bestätigt", emailVerification.confirm(
+                RequestingUser.from(jwt).userId(), request.code(), authorizationHeader.replace("Bearer ", ""))));
+    }
 
     @PutMapping("/me/preferences")
     public ResponseEntity<ApiResponse<UserResponse>> updatePreferences(@AuthenticationPrincipal Jwt jwt,

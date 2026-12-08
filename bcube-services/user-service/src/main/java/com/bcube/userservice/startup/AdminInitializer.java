@@ -47,6 +47,7 @@ public class AdminInitializer implements CommandLineRunner {
             admin.setLastName("User");
             admin.setPhone("+4369919547566");
             admin.setRole(Role.ADMIN);
+            admin.setEmailVerifiedAt(java.time.Instant.now());
             userRepository.save(admin);
             log.info("Default-Admin-Account für {} angelegt.", defaultEmail);
         }

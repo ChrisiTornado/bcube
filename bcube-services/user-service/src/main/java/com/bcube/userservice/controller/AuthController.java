@@ -42,6 +42,14 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>("Registrierung erfolgreich, willkommen " + response.getFirstName() + "!", response));
     }
 
+    /** Sign in with Apple (web and iOS app): Apple's identity token in, our tokens out. */
+    @PostMapping("/apple")
+    public ResponseEntity<ApiResponse<JwtResponse>> apple(@Valid @RequestBody AppleSignInRequest appleRequest,
+                                                          HttpServletRequest request, HttpServletResponse servletResponse) {
+        JwtResponse response = deliverRefreshToken(authService.signInWithApple(appleRequest), request, servletResponse);
+        return ResponseEntity.ok(new ApiResponse<>("Anmeldung mit Apple erfolgreich", response));
+    }
+
     @PostMapping("/reset-password")
     public ResponseEntity<ApiResponse<ResetPasswordResponse>> resetPassword(@Valid @RequestBody ResetPasswordRequest resetPasswordRequest) {
         ResetPasswordResponse response = authService.resetPassword(resetPasswordRequest);

@@ -1,5 +1,9 @@
 package com.bcube.bookingservice.service.impl;
 
+import org.springframework.http.HttpStatus;
+
+import org.springframework.web.server.ResponseStatusException;
+
 import com.bcube.security.AuditLog;
 import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.client.AccessCodeClient;
@@ -484,6 +488,13 @@ public class BookingServiceImpl implements BookingService {
     public BookingDetailsResponse bookTimeSlot(BookStudioRequest bookStudioRequest, String ipAddress, String token, RequestingUser requester) {
         requester.requireSelfOrAdmin(bookStudioRequest.getUserID());
         ipAbuseGuardService.assertNotBanned(ipAddress);
+        if (!requester.admin()) {
+            // Booking mails must reach the person who books: e-mail sign-ups confirm their address first.
+            UserDto booker = userClient.getUserById(bookStudioRequest.getUserID(), token);
+            if (booker != null && Boolean.FALSE.equals(booker.getEmailVerified())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bitte bestätige zuerst deine E-Mail-Adresse");
+            }
+        }
 
         StudioDto studio = studioClient.getStudioById(bookStudioRequest.getStudioID());
         if (!studio.isActive()) {

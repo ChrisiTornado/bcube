@@ -30,8 +30,10 @@ class BookingServiceImplBookTest {
     private final StudioClient studioClient = mock(StudioClient.class);
     private final IpAbuseGuardService ipAbuseGuardService = mock(IpAbuseGuardService.class);
 
+    private final UserClient userClient = mock(UserClient.class);
+
     private final BookingServiceImpl bookingService = new BookingServiceImpl(
-            bookingRepository, mock(UserClient.class), studioClient, mock(AccessCodeClient.class),
+            bookingRepository, userClient, studioClient, mock(AccessCodeClient.class),
             mock(PaymentClient.class), mock(NotificationClient.class), ipAbuseGuardService, BookingRules.DEFAULTS, mock(com.bcube.security.AuditLog.class)
     );
 
@@ -52,6 +54,19 @@ class BookingServiceImplBookTest {
         when(studio.getSmartlockId()).thenReturn(77L);
         when(studioClient.getStudioById(3L)).thenReturn(studio);
         return studio;
+    }
+
+    @Test
+    void anUnconfirmedAddressCannotBook() {
+        studio(true);
+        com.bcube.bookingservice.service.dto.Classes.UserDto user = mock(com.bcube.bookingservice.service.dto.Classes.UserDto.class);
+        when(user.getEmailVerified()).thenReturn(false);
+        when(userClient.getUserById(2L, "token")).thenReturn(user);
+
+        assertThatThrownBy(() -> bookingService.bookTimeSlot(request(), "127.0.0.1", "token", OWNER))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("Bitte bestätige zuerst deine E-Mail-Adresse");
+        verify(bookingRepository, never()).save(any());
     }
 
     @Test

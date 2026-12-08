@@ -37,6 +37,8 @@ services:
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
       JWT_KEY_ID: ${JWT_KEY_ID:-bcube-1}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # Sign in with Apple: the iOS debug build (at.bcube.app.dev); add the Services ID to try the web.
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-at.bcube.app.dev}
       OAUTH_REDIRECT_URI: ${OAUTH_REDIRECT_URI:-http://localhost:4200/login/oauth2/code/google}
       OAUTH_APP_REDIRECT_URI: ${OAUTH_APP_REDIRECT_URI:-at.bcube.app://oauth-callback}
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME}

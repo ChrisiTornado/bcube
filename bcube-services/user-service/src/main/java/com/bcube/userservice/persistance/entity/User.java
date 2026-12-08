@@ -102,6 +102,24 @@ public class User {
     @Builder.Default
     private String language = "de";
 
+    /** When the address was confirmed; null = an e-mail sign-up that hasn't entered its code yet. */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "email_code_hash", length = 100)
+    private String emailCodeHash;
+
+    @Column(name = "email_code_expires_at")
+    private Instant emailCodeExpiresAt;
+
+    @Column(name = "email_code_attempts", nullable = false)
+    @Builder.Default
+    private int emailCodeAttempts = 0;
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
     /** Name, phone and address are there (Google leaves out the phone and the address). */
     public boolean hasCompleteProfile() {
         return java.util.stream.Stream.of(firstName, lastName, phone, street, plz, city, country)

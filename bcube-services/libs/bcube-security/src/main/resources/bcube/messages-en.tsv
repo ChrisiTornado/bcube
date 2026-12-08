@@ -238,3 +238,22 @@ Buchungs-ID ist erforderlich	Booking ID is required
 Gültig-ab-Zeitpunkt ist erforderlich	Valid-from time is required
 Gültig-bis-Zeitpunkt ist erforderlich	Valid-until time is required
 Zutrittscode konnte nicht gelesen werden	The access code couldn't be read
+
+# E-mail confirmation, Apple, light profiles (user-service)
+Deine E-Mail-Adresse ist bereits bestätigt	Your email address is already confirmed
+Der Code ist abgelaufen. Bitte fordere einen neuen an.	The code has expired. Please request a new one.
+E-Mail-Adresse bestätigt	Email address confirmed
+Der Code hat 6 Ziffern	The code has 6 digits
+Bitte bestätige zuerst deine E-Mail-Adresse	Please confirm your email address first
+Die Anmeldung mit Apple ist nicht eingerichtet	Sign in with Apple isn't set up
+Die Anmeldung mit Apple ist fehlgeschlagen	Signing in with Apple failed
+Apple hat keine bestätigte E-Mail-Adresse übermittelt	Apple didn't provide a confirmed email address
+Anmeldung mit Apple erfolgreich	Signed in with Apple
+Lichtregeln geladen	Light rules loaded
+Lichtprofil geladen	Light profile loaded
+Lichtprofil gespeichert	Light profile saved
+Helligkeit muss zwischen 0 und 100 liegen	Brightness must be between 0 and 100
+Unbekannter Lichtmodus	Unknown light mode
+Farbtemperatur muss zwischen 2000 und 9000 K liegen	Colour temperature must be between 2000 and 9000 K
+Farbwerte müssen zwischen 0 und 255 liegen	Colour values must be between 0 and 255
+Unbekannte Szene	Unknown scene

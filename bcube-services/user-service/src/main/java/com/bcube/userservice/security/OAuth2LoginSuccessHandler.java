@@ -79,6 +79,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                     .role(Role.USER)
                     .authProvider(AuthProvider.GOOGLE)
                     .providerId(sub)
+                    .emailVerifiedAt(java.time.Instant.now())
                     .language(RequestLanguage.current().orElse(Messages.GERMAN))
                     .build();
             userRepository.save(user);
@@ -92,6 +93,9 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
             user.setResetTokenHash(null);
             user.setResetVerifiedAt(null);
+            if (!user.isEmailVerified()) {
+                user.setEmailVerifiedAt(java.time.Instant.now()); // Google has confirmed the address
+            }
             userRepository.save(user);
             refreshTokenService.revokeAll(user.getId());
         }
@@ -110,7 +114,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
-                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}&termsAccepted={termsAccepted}")
+                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}&termsAccepted={termsAccepted}&emailVerified=true")
                 .buildAndExpand(
                         jwt,
                         refreshToken,

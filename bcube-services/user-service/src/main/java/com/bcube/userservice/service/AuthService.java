@@ -9,6 +9,8 @@ import com.bcube.userservice.service.dto.response.VerifyCodeResponse;
 public interface AuthService {
     JwtResponse register(RegisterRequest registerRequest);
     JwtResponse login(LoginRequest loginRequest);
+
+    JwtResponse signInWithApple(AppleSignInRequest request);
     ResetPasswordResponse resetPassword(ResetPasswordRequest resetPasswordRequest);
     VerifyCodeResponse verifyCode(VerifyCodeRequest verifyCodeRequest);
     ChangePasswordResponse changePassword(ChangePasswordRequest changePasswordRequest);

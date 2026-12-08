@@ -1,0 +1,195 @@
+package com.bcube.userservice;
+
+import com.bcube.userservice.client.PaymentClient;
+import com.bcube.userservice.persistance.entity.AuthProvider;
+import com.bcube.userservice.persistance.entity.User;
+import com.bcube.userservice.persistance.repository.UserRepository;
+import com.bcube.userservice.light.LightProfileChangeRepository;
+import com.bcube.userservice.security.AppleIdTokenVerifier;
+import com.bcube.userservice.service.impl.MailService;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** E-mail confirmation, Sign in with Apple and the light profile, over real HTTP. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(TestcontainersConfiguration.class)
+@ActiveProfiles("test")
+class NewAccountFeaturesTest {
+
+    @Value("${local.server.port}")
+    private int port;
+    @Autowired
+    private UserRepository users;
+    @Autowired
+    private LightProfileChangeRepository lightChanges;
+    @MockitoBean
+    private MailService mailService;
+    @MockitoBean
+    private PaymentClient paymentClient;
+    @MockitoBean
+    private AppleIdTokenVerifier appleVerifier;
+
+    private final HttpClient client = HttpClient.newHttpClient();
+
+    // --- E-mail confirmation -----------------------------------------------------------
+
+    @Test
+    void aNewEmailAccountConfirmsItsAddressWithTheMailedCode() throws Exception {
+        String email = "new-" + UUID.randomUUID() + "@example.com";
+        HttpResponse<String> registered = register(email);
+        assertThat(registered.statusCode()).isEqualTo(200);
+        assertThat(registered.body()).contains("\"emailVerified\":false");
+        String token = field(registered.body(), "token");
+        long id = Long.parseLong(number(registered.body(), "id"));
+        verify(mailService, never()).sendWelcomeEmail(eq(email), anyString());
+        verify(paymentClient, never()).grantWelcomeVoucher(eq(id), anyString(), anyString());
+
+        String code = mailedCode(email);
+        String wrong = code.equals("000000") ? "111111" : "000000";
+        assertThat(send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + wrong + "\"}", token).statusCode()).isEqualTo(422);
+
+        HttpResponse<String> confirmed = send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + code + "\"}", token);
+        assertThat(confirmed.statusCode()).isEqualTo(200);
+        assertThat(confirmed.body()).contains("\"emailVerified\":true");
+        verify(mailService).sendWelcomeEmail(eq(email), anyString());
+        verify(paymentClient).grantWelcomeVoucher(eq(id), anyString(), anyString());
+        assertThat(send("GET", "/api/users/" + id, null, token).body()).contains("\"emailVerified\":true");
+    }
+
+    @Test
+    void theCodeLocksAfterFiveWrongTries() throws Exception {
+        String email = "locked-" + UUID.randomUUID() + "@example.com";
+        String token = field(register(email).body(), "token");
+        String code = mailedCode(email);
+        String wrong = code.equals("000000") ? "111111" : "000000";
+        for (int i = 0; i < 5; i++) {
+            send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + wrong + "\"}", token);
+        }
+        // Even the right code no longer works: a new one has to be requested.
+        assertThat(send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + code + "\"}", token).statusCode()).isEqualTo(422);
+        assertThat(send("POST", "/api/users/me/email-verification", null, token).statusCode()).isEqualTo(200);
+    }
+
+    // --- Sign in with Apple ----------------------------------------------------------------
+
+    @Test
+    void appleCreatesAConfirmedAccountAndSignsInAgain() throws Exception {
+        String email = "apple-" + UUID.randomUUID() + "@privaterelay.appleid.com";
+        when(appleVerifier.verify("apple-token", "nonce-1")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-1", email, true));
+
+        String body = "{\"identityToken\":\"apple-token\",\"nonce\":\"nonce-1\",\"firstName\":\"Ada\",\"lastName\":\"Apple\"}";
+        HttpResponse<String> first = send("POST", "/api/auth/apple", body, null);
+        assertThat(first.statusCode()).isEqualTo(200);
+        assertThat(first.body()).contains("\"authProvider\":\"APPLE\"", "\"emailVerified\":true", "\"profileComplete\":false");
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+        assertThat(user.getFirstName()).isEqualTo("Ada");
+        verify(mailService).sendWelcomeEmail(eq(email), anyString());
+
+        // Apple sends the name only the first time; signing in again keeps the account.
+        HttpResponse<String> again = send("POST", "/api/auth/apple", "{\"identityToken\":\"apple-token\",\"nonce\":\"nonce-1\"}", null);
+        assertThat(again.statusCode()).isEqualTo(200);
+        assertThat(field(again.body(), "id") == null ? number(again.body(), "id") : field(again.body(), "id")).isEqualTo(String.valueOf(user.getId()));
+    }
+
+    @Test
+    void appleTakesOverAnEmailAccountWithTheSameAddress() throws Exception {
+        String email = "takeover-" + UUID.randomUUID() + "@example.com";
+        register(email);
+        when(appleVerifier.verify("t2", "n2")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-2", email, true));
+
+        assertThat(send("POST", "/api/auth/apple", "{\"identityToken\":\"t2\",\"nonce\":\"n2\"}", null).statusCode()).isEqualTo(200);
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+        assertThat(user.getAuthProvider()).isEqualTo(AuthProvider.APPLE);
+        assertThat(user.isEmailVerified()).isTrue();
+        // The old password no longer works.
+        assertThat(send("POST", "/api/auth/login", "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!123\"}", null).statusCode()).isEqualTo(422);
+    }
+
+    @Test
+    void appleWithoutAConfirmedAddressIsRefused() throws Exception {
+        when(appleVerifier.verify("t3", "n3")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-3", null, false));
+        assertThat(send("POST", "/api/auth/apple", "{\"identityToken\":\"t3\",\"nonce\":\"n3\"}", null).statusCode()).isEqualTo(422);
+    }
+
+    // --- Light profile -------------------------------------------------------------------
+
+    @Test
+    void theLightProfileIsStoredWithItsHistory() throws Exception {
+        String email = "light-" + UUID.randomUUID() + "@example.com";
+        HttpResponse<String> registered = register(email);
+        String token = field(registered.body(), "token");
+        long id = Long.parseLong(number(registered.body(), "id"));
+
+        assertThat(send("GET", "/api/users/light-rules", null, null).body()).contains("\"colorTemMax\":9000");
+        assertThat(send("GET", "/api/users/me/light-profile", null, token).body()).contains("\"saved\":false", "\"brightness\":70");
+
+        String warm = "{\"brightness\":40,\"mode\":\"white\",\"colorTem\":3000,\"color\":{\"r\":255,\"g\":135,\"b\":40},\"scene\":\"sunset\"}";
+        assertThat(send("PUT", "/api/users/me/light-profile", warm, token).statusCode()).isEqualTo(200);
+        assertThat(send("PUT", "/api/users/me/light-profile", warm, token).statusCode()).isEqualTo(200); // unchanged
+        String red = warm.replace("\"white\"", "\"color\"").replace("\"r\":255,\"g\":135", "\"r\":255,\"g\":0");
+        assertThat(send("PUT", "/api/users/me/light-profile", red, token).statusCode()).isEqualTo(200);
+
+        assertThat(send("GET", "/api/users/me/light-profile", null, token).body()).contains("\"saved\":true", "\"mode\":\"color\"", "\"g\":0");
+        assertThat(lightChanges.findAllByUserIdOrderByChangedAtAsc(id)).hasSize(2);
+
+        String tooBright = warm.replace("\"brightness\":40", "\"brightness\":140");
+        assertThat(send("PUT", "/api/users/me/light-profile", tooBright, token).statusCode()).isEqualTo(400);
+        assertThat(send("GET", "/api/users/me/light-profile", null, null).statusCode()).isEqualTo(401);
+    }
+
+    // --- helpers --------------------------------------------------------------------------
+
+    private HttpResponse<String> register(String email) throws Exception {
+        return send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!123\",\"firstName\":\"Test\","
+                + "\"lastName\":\"Person\",\"phone\":\"+4366012345678\",\"street\":\"Teststraße 1\",\"plz\":\"1010\","
+                + "\"city\":\"Wien\",\"country\":\"Österreich\",\"acceptTerms\":true,\"confirmAdult\":true}", null);
+    }
+
+    private String mailedCode(String email) {
+        ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
+        verify(mailService, atLeastOnce()).sendEmailVerificationCode(eq(email), anyString(), code.capture());
+        return code.getValue();
+    }
+
+    private HttpResponse<String> send(String method, String path, String json, String token) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Content-Type", "application/json")
+                .method(method, json == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json));
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
+        }
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String field(String body, String name) {
+        Matcher m = Pattern.compile("\"" + name + "\":\"([^\"]+)\"").matcher(body);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static String number(String body, String name) {
+        Matcher m = Pattern.compile("\"" + name + "\":(\\d+)").matcher(body);
+        return m.find() ? m.group(1) : null;
+    }
+}

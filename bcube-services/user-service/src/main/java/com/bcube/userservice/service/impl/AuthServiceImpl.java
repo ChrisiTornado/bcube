@@ -17,6 +17,8 @@ import com.bcube.userservice.persistance.entity.Role;
 import com.bcube.userservice.persistance.entity.User;
 import com.bcube.userservice.persistance.repository.UserRepository;
 import com.bcube.userservice.security.JwtTokenProvider;
+import com.bcube.userservice.security.AppleIdTokenVerifier;
+import com.bcube.userservice.persistance.entity.AuthProvider;
 import com.bcube.userservice.service.AuthService;
 import com.bcube.userservice.service.dto.request.*;
 import com.bcube.userservice.service.dto.response.ChangePasswordResponse;
@@ -59,6 +61,8 @@ public class AuthServiceImpl implements AuthService {
     private final RateLimiter rateLimiter;
     private final RefreshTokenService refreshTokenService;
     private final LegalTerms legalTerms;
+    private final EmailVerificationService emailVerification;
+    private final AppleIdTokenVerifier appleIdTokenVerifier;
     private final SecureRandom secureRandom = new SecureRandom();
 
     private static final int MAX_LOGIN_ATTEMPTS = 10;
@@ -90,11 +94,9 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
 
-        JwtResponse jwtResponse = authenticateAndCreateJwt(registerRequest.getEmail(), registerRequest.getPassword());
-        paymentClient.grantWelcomeVoucher(jwtResponse.getId(), registerRequest.getPhone(), jwtResponse.getToken());
-        mailSender.sendWelcomeEmail(user.getEmail(), user.getFirstName());
-
-        return jwtResponse;
+        // Welcome mail and voucher follow once the address is confirmed (EmailVerificationService).
+        emailVerification.start(user);
+        return authenticateAndCreateJwt(registerRequest.getEmail(), registerRequest.getPassword());
     }
 
     @Override
@@ -284,7 +286,57 @@ public class AuthServiceImpl implements AuthService {
                 userDetails.getAuthProvider(),
                 refreshToken,
                 user.map(found -> UserResponse.hasAccepted(found, legalTerms.termsVersion())).orElse(false),
-                user.map(User::hasCompleteProfile).orElse(false));
+                user.map(User::hasCompleteProfile).orElse(false),
+                user.map(User::isEmailVerified).orElse(false));
+    }
+
+    /**
+     * Sign in with Apple, for the web (Apple's JS popup) and the iOS app (native sheet): both hand
+     * over Apple's identity token. Like Google: an unknown address becomes a new account (name,
+     * phone and address follow in "complete profile"); an e-mail account with the same, confirmed
+     * address becomes an Apple account, ending its password and sessions, since registration does
+     * not prove who set that password.
+     */
+    @Override
+    public JwtResponse signInWithApple(AppleSignInRequest request) {
+        AppleIdTokenVerifier.AppleIdentity apple = appleIdTokenVerifier.verify(request.identityToken(), request.nonce());
+        if (apple.email() == null || !apple.emailVerified()) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Apple hat keine bestätigte E-Mail-Adresse übermittelt");
+        }
+        String email = Emails.normalize(apple.email());
+        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (user == null) {
+            user = User.builder()
+                    .email(email)
+                    .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
+                    .firstName(blankToNull(request.firstName()))
+                    .lastName(blankToNull(request.lastName()))
+                    .role(Role.USER)
+                    .authProvider(AuthProvider.APPLE)
+                    .providerId(apple.subject())
+                    .emailVerifiedAt(Instant.now())
+                    .language(RequestLanguage.current().orElse(Messages.GERMAN))
+                    .build();
+            userRepository.save(user);
+            mailSender.sendWelcomeEmail(user.getEmail(), user.getFirstName() != null ? user.getFirstName() : "");
+        } else if (user.getAuthProvider() == null || user.getAuthProvider() == AuthProvider.LOCAL) {
+            user.setAuthProvider(AuthProvider.APPLE);
+            user.setProviderId(apple.subject());
+            user.setPassword(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
+            user.setResetTokenHash(null);
+            user.setResetVerifiedAt(null);
+            if (!user.isEmailVerified()) {
+                user.setEmailVerifiedAt(Instant.now());
+            }
+            userRepository.save(user);
+            refreshTokenService.revokeAll(user.getId());
+        }
+        rememberLanguage(email);
+        return toResponse(UserDetailsImpl.build(user), refreshTokenService.issue(user.getId()));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /** Later emails (reminders, receipts) go out in the language the user signs in with. */

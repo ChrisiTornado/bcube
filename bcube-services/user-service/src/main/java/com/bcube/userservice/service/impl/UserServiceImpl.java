@@ -30,6 +30,7 @@ public class UserServiceImpl implements UserService {
     private final MailService mailService;
     private final PaymentClient paymentClient;
     private final LegalTerms legalTerms;
+    private final EmailVerificationService emailVerification;
 
     @Override
     public UserResponse getUserById(long id) {
@@ -49,7 +50,7 @@ public class UserServiceImpl implements UserService {
         // provided them - only ever accept a change here for whichever of them is still blank
         // (i.e. genuinely missing, being filled in for the first time via the complete-profile
         // flow). Phone always comes from the user directly, regardless of auth provider.
-        if (user.getAuthProvider() == AuthProvider.GOOGLE) {
+        if (user.getAuthProvider() == AuthProvider.GOOGLE || user.getAuthProvider() == AuthProvider.APPLE) {
             if (!StringUtils.hasText(user.getFirstName())) {
                 user.setFirstName(request.getFirstName());
             }
@@ -64,7 +65,12 @@ public class UserServiceImpl implements UserService {
                     && userRepository.existsByEmailIgnoreCaseAndIdNot(email, user.getId())) {
                 throw new EmailAlreadyTakenException("Diese E-Mail-Adresse wird bereits verwendet");
             }
+            boolean changed = !user.getEmail().equalsIgnoreCase(email);
             user.setEmail(email);
+            if (changed) {
+                // A new address has to be confirmed again before the next booking.
+                emailVerification.start(user);
+            }
         }
         user.setPhone(request.getPhone());
         user.setStreet(request.getStreet().strip());
@@ -75,7 +81,7 @@ public class UserServiceImpl implements UserService {
 
         // Google accounts give their phone number only here (completing the profile): this is
         // their registration, so they get the welcome voucher now, like email sign-ups.
-        if (user.getAuthProvider() == AuthProvider.GOOGLE && !hadPhone && StringUtils.hasText(user.getPhone())) {
+        if (user.getAuthProvider() != AuthProvider.LOCAL && !hadPhone && StringUtils.hasText(user.getPhone())) {
             paymentClient.grantWelcomeVoucher(user.getId(), user.getPhone(), token);
         }
         return UserResponse.of(user, legalTerms.termsVersion());

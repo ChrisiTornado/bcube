@@ -35,6 +35,7 @@ public class WebSecurityConfig {
                 // Signed in only: ends every session of the caller.
                 .requestMatchers("/api/auth/**").permitAll()
                 // Public key set the other services check tokens with.
-                .requestMatchers(HttpMethod.GET, JwksController.PATH).permitAll();
+                .requestMatchers(HttpMethod.GET, JwksController.PATH).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/users/light-rules").permitAll();
     }
 }

@@ -27,6 +27,8 @@ public class UserResponse {
     /** Name, phone and address are there; false = the apps ask for the missing ones. */
     private boolean profileComplete;
     private boolean bookingReminders;
+    /** false = booking is blocked until the code from the confirmation mail is entered. */
+    private boolean emailVerified;
 
     public static UserResponse of(User user, String currentTermsVersion) {
         return new UserResponse(
@@ -43,7 +45,8 @@ public class UserResponse {
                 user.getCity(),
                 user.getCountry(),
                 user.hasCompleteProfile(),
-                user.isBookingReminders()
+                user.isBookingReminders(),
+                user.isEmailVerified()
         );
     }
 

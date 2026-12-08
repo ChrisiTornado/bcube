@@ -49,6 +49,14 @@ public class MailService {
         ));
     }
 
+    public void sendEmailVerificationCode(String to, String firstName, String code) {
+        String lang = ownRequestLanguage(to);
+        sendHtmlEmailSafely(to, subject(lang, "Bestätige deine E-Mail-Adresse", "Confirm your email address"), template(lang, "email-verify"), Map.of(
+                "firstName", firstName == null ? "" : firstName,
+                "code", code
+        ));
+    }
+
     public void sendPasswordChangedConfirmation(String to, String firstName) {
         String lang = ownRequestLanguage(to);
         sendHtmlEmailSafely(to, subject(lang, "Dein Passwort wurde geändert", "Your password has been changed"), template(lang, "password-changed"), Map.of(

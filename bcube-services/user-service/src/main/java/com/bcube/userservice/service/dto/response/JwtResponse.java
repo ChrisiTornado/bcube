@@ -26,4 +26,6 @@ public class JwtResponse {
     private boolean termsAccepted;
     /** False: the apps ask for the missing name, phone or address first. */
     private boolean profileComplete;
+    /** false = an e-mail sign-up that still has to enter the code from the confirmation mail. */
+    private boolean emailVerified;
 }

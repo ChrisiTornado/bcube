@@ -6,3 +6,5 @@ data:
   FRONTEND_URL: https://bcube.at
   # Must also be an authorized redirect URI of the Google OAuth client (Google Cloud console).
   OAUTH_REDIRECT_URI: https://bcube.at/login/oauth2/code/google
+  # Sign in with Apple: the iOS bundle id and the web Services ID (Apple Developer -> Identifiers).
+  APPLE_CLIENT_IDS: at.bcube.app,at.bcube.web
