@@ -20,10 +20,20 @@ sequenceDiagram
     B-->>W: PENDING (15 min reserviert)
     W->>S: Karte / Apple Pay / Google Pay
     S-->>P: Webhook „bezahlt“
+    W->>P: nachfragen (/sync): P fragt Stripe selbst
     P->>B: Zahlung ok
     B->>B: CONFIRMED + Türcode anlegen
     B-->>K: 🎸 Mail „Gebucht“ + 🧾 Beleg
 ```
+
+Im Web ist das ein Kasten: **Von** und **Bis** als Listen, die nur freie Zeiten zeigen (Buchungen
+samt Pause und die Vorlaufzeit sind schon heraus). Ein Start setzt gleich die übliche Länge, Preis
+und Gutschein stehen darunter, dann **Weiter zur Zahlung** und das Kartenformular. Nur Karte, Apple
+Pay und Google Pay, keine Fremddienste wie Link oder Klarna.
+
+Die Bestätigung hängt nicht am Webhook allein: Nach der Kartenzahlung fragt Web/App den
+payment-service, der bei Stripe nachsieht. Ein Job prüft außerdem jede Minute die offenen Zahlungen
+der letzten zwei Stunden.
 
 ## Zustände einer Buchung
 

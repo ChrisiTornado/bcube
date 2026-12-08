@@ -319,6 +319,38 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    @Override
+    @Transactional
+    public void syncWithStripe(Long bookingId, RequestingUser requester) {
+        Payment payment = paymentRepository.findFirstByBookingIdOrderByIdDesc(bookingId)
+                .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
+        requester.requireSelfOrAdmin(payment.getUserId());
+        confirmIfPaidAtStripe(payment);
+    }
+
+    @Override
+    @Transactional
+    public void syncWithStripe(Long paymentId) {
+        paymentRepository.findById(paymentId).ifPresent(this::confirmIfPaidAtStripe);
+    }
+
+    @Override
+    public java.util.List<Long> openCardPaymentIds(Instant since) {
+        return paymentRepository.findOpenCardPaymentIds(java.util.List.of(PaymentStatus.REQUIRES_PAYMENT, PaymentStatus.FAILED), since);
+    }
+
+    /** Stripe says paid: the same as the webhook (which then finds it done, and vice versa). */
+    private void confirmIfPaidAtStripe(Payment payment) {
+        String intentId = payment.getStripePaymentIntentId();
+        boolean open = payment.getStatus() == PaymentStatus.REQUIRES_PAYMENT || payment.getStatus() == PaymentStatus.FAILED;
+        if (intentId == null || !open) {
+            return;
+        }
+        if ("succeeded".equals(stripeService.paymentIntentStatus(intentId))) {
+            handlePaymentSucceeded(intentId);
+        }
+    }
+
     /**
      * Confirms the booking; if it no longer waits for this payment (hold expired, cancelled, door
      * code impossible), the payment is refunded in full and the voucher given back.

@@ -449,6 +449,12 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<void> confirmCardVerification(int bookingId) async => cardChecks.add(bookingId);
 
+  /// Bookings whose payment was checked at Stripe while waiting for the confirmation.
+  final List<int> syncs = [];
+
+  @override
+  Future<void> syncWithStripe(int bookingId) async => syncs.add(bookingId);
+
   /// Saved cards in the sheet ([walletSession]) and in the settings.
   WalletCustomer? wallet;
   List<SavedCard> savedCards = [];

@@ -1,10 +1,10 @@
-import { formatEuro } from '@shared/util/money.util';
+import { formatDuration, formatEuro } from '@shared/util/money.util';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RulesService } from '@core/services/rules.service';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 import { Studio } from '@models/studio.model';
 import { BookingDetailsResponse } from '@models/responses/booking/booking-details-response';
 import { VoucherPreviewResponse } from '@models/responses/payment/voucher-preview-response';
@@ -17,7 +17,7 @@ import { extractErrorMessage } from '@shared/util/error-message.util';
 type PaymentStepState = 'confirm' | 'card' | 'polling';
 
 const POLL_INTERVAL_MS = 2000;
-const POLL_TIMEOUT_MS = 15000;
+const POLL_TIMEOUT_MS = 30000;
 
 @Component({
     selector: 'app-booking-payment-step',
@@ -28,7 +28,8 @@ const POLL_TIMEOUT_MS = 15000;
 })
 export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) studio!: Studio;
-  @Input({ required: true }) times!: { startTime: Date; endTime: Date };
+  /** The chosen range, or null while none is chosen (the button waits for it). */
+  @Input() times: { startTime: Date; endTime: Date } | null = null;
   @Input({ required: true }) userId!: number;
   @Input() booking: BookingDetailsResponse | null = null;
   @Input() creating = false;
@@ -64,8 +65,20 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['booking'] && this.booking?.clientSecret) {
-      this.state = 'card';
+    if (changes['booking']) {
+      if (this.booking?.clientSecret) {
+        this.state = 'card';
+      } else if (!this.booking && this.state === 'card') {
+        this.state = 'confirm';
+      }
+    }
+    // Other times, other price: a voucher is checked again for them.
+    if (changes['times'] && !changes['times'].firstChange && this.voucherPreview) {
+      if (this.times) {
+        this.applyVoucher();
+      } else {
+        this.voucherPreview = null;
+      }
     }
   }
 
@@ -76,7 +89,12 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   }
 
   get durationHours(): number {
-    return (this.times.endTime.getTime() - this.times.startTime.getTime()) / 3_600_000;
+    return this.times ? (this.times.endTime.getTime() - this.times.startTime.getTime()) / 3_600_000 : 0;
+  }
+
+  /** "3 Std." next to the price. */
+  get durationLabel(): string {
+    return formatDuration(Math.round(this.durationHours * 60));
   }
 
   get baseAmountCents(): number {
@@ -93,7 +111,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
 
   applyVoucher(): void {
     const code = this.voucherCode.trim();
-    if (!code || this.validatingVoucher) return;
+    if (!code || this.validatingVoucher || !this.times) return;
 
     this.validatingVoucher = true;
     this.voucherError = null;
@@ -121,6 +139,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   }
 
   confirmBooking(): void {
+    if (!this.times) return;
     this.confirmClicked.emit(this.voucherPreview ? this.voucherCode.trim() : undefined);
   }
 
@@ -185,8 +204,13 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
 
   private pollBookingStatus(startedAt: number): void {
     if (!this.booking) return;
+    const id = this.booking.id;
 
-    this.bookingService.getBookingById(this.booking.id).subscribe({
+    // First let payment-service check at Stripe (a lost webhook can't hold the booking up), then read it.
+    this.paymentService.syncWithStripe(id).pipe(
+      catchError(() => of(undefined)),
+      switchMap(() => this.bookingService.getBookingById(id))
+    ).subscribe({
       next: details => {
         if (details.status === 'CONFIRMED') {
           this.paymentConfirmed.emit(this.booking!.id);

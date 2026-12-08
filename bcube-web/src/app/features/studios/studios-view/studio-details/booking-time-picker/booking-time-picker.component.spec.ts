@@ -217,28 +217,59 @@ describe('BookingTimePickerComponent', () => {
     });
   });
 
-  describe('requestBooking', () => {
-    it('emits the selected start/end time', () => {
-      const start = new Date(2099, 0, 1, 10, 0);
-      const end = new Date(2099, 0, 1, 12, 0);
-      component.startTime = start;
-      component.endTime = end;
+  describe('free times as lists', () => {
+    // A day far ahead (no cut-off) with a booking 14:00-16:00; the break is 15 minutes.
+    const day = new Date(2099, 0, 1);
+    const at = (h: number, m = 0) => h * 60 + m;
 
-      const emitted: { startTime: Date; endTime: Date }[] = [];
-      component.bookRequested.subscribe(value => emitted.push(value));
-
-      component.requestBooking();
-
-      expect(emitted).toEqual([{ startTime: start, endTime: end }]);
+    beforeEach(() => {
+      component.date = day;
+      component.bookings = [makeBooking('2099-01-01', new Date(2099, 0, 1, 14, 0).toISOString(), new Date(2099, 0, 1, 16, 0).toISOString())];
     });
 
-    it('does not emit when start or end time is missing', () => {
-      const emitted: unknown[] = [];
-      component.bookRequested.subscribe(value => emitted.push(value));
+    it('offers only starts that are free, including the break around a booking', () => {
+      const starts = component.startOptions.map(o => o.value);
+      expect(starts).toContain(at(13, 30));
+      expect(starts).not.toContain(at(13, 45));
+      expect(starts).not.toContain(at(15, 0));
+      expect(starts).toContain(at(16, 15));
+      expect(component.startOptions[0].label).toBe('00:00');
+    });
 
-      component.requestBooking();
+    it('ends stop before the next booking', () => {
+      component.selectStart(at(12, 0));
+      const ends = component.endOptions.map(o => o.value);
+      expect(ends[0]).toBe(at(12, 15));
+      expect(ends[ends.length - 1]).toBe(at(13, 45));
+    });
 
-      expect(emitted.length).toBe(0);
+    it('a start picks the usual length right away, shortened to what is free', () => {
+      const emitted: ({ startTime: Date; endTime: Date } | null)[] = [];
+      component.rangeChange.subscribe(value => emitted.push(value));
+
+      component.selectStart(at(9, 0));
+      expect(component.endMinutes).toBe(at(12, 0), 'usual length: 3 hours');
+      expect(emitted[emitted.length - 1]).toEqual({ startTime: new Date(2099, 0, 1, 9, 0), endTime: new Date(2099, 0, 1, 12, 0) });
+
+      component.selectStart(at(12, 30));
+      expect(component.endMinutes).toBe(at(13, 45), 'up to the break before the booking');
+    });
+
+    it('a changed end is passed on; no start, no range', () => {
+      const emitted: ({ startTime: Date; endTime: Date } | null)[] = [];
+      component.rangeChange.subscribe(value => emitted.push(value));
+      component.selectStart(at(9, 0));
+      component.selectEnd(at(10, 0));
+      expect(emitted[emitted.length - 1]!.endTime).toEqual(new Date(2099, 0, 1, 10, 0));
+
+      component.selectStart(null);
+      expect(component.endTime).toBeNull();
+      expect(emitted[emitted.length - 1]).toBeNull();
+    });
+
+    it('nothing to choose without a day', () => {
+      component.date = null;
+      expect(component.startOptions).toEqual([]);
     });
   });
 

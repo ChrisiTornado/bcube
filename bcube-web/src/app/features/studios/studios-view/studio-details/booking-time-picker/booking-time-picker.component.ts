@@ -1,15 +1,21 @@
-import { formatDuration, formatEuro, priceForMinutes } from '@shared/util/money.util';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
-import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
 import { BookedSlot } from '@models/booked-slot.model';
 import { toIsoDate } from '@shared/util/booking-time.util';
 import { RulesService } from '@core/services/rules.service';
 
+const DAY_MINUTES = 24 * 60;
+
+export interface TimeOption {
+  label: string;
+  /** Minutes since midnight. */
+  value: number;
+}
+
 @Component({
     selector: 'app-booking-time-picker',
-    imports: [FormsModule, DatePickerModule, ButtonModule],
+    imports: [FormsModule, SelectModule],
     templateUrl: './booking-time-picker.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './booking-time-picker.component.css'
@@ -18,10 +24,11 @@ export class BookingTimePickerComponent implements OnChanges {
   @Input() date: Date | null = null;
   @Input() bookings: BookedSlot[] = [];
   @Input() disabledDates: Date[] = [];
-  /** For the price preview under the times (vouchers come in the payment step). */
-  @Input() hourlyRateCents: number | null = null;
+  /** Locked while a booking for the chosen range waits for its payment. */
+  @Input() locked = false;
 
-  @Output() bookRequested = new EventEmitter<{ startTime: Date; endTime: Date }>();
+  /** The chosen range when it can be booked, else null (the payment step below follows it). */
+  @Output() rangeChange = new EventEmitter<{ startTime: Date; endTime: Date } | null>();
 
   startTime: Date | null = null;
   endTime: Date | null = null;
@@ -34,7 +41,111 @@ export class BookingTimePickerComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date'] || changes['bookings']) {
       this.checkTimeConflict();
+      // A choice that is no longer free (other day, new booking): start over.
+      if (this.startTime && !this.startOptions.some(o => o.value === this.minutesOf(this.startTime!))) {
+        this.reset();
+      }
+      this.emitRange();
     }
+  }
+
+  readonly noTimesMessage = $localize`Keine freie Zeit an diesem Tag`;
+
+  /** Free starts of the chosen day on the slot grid (not too soon, not in a booking or its break). */
+  get startOptions(): TimeOption[] {
+    if (!this.date || !this.rules) return [];
+    const step = this.rules.slotMinutes;
+    const options: TimeOption[] = [];
+    for (let m = 0; m + step < DAY_MINUTES; m += step) {
+      const start = this.at(m);
+      if (this.tooSoonAt(start) || this.blocked(start, this.at(m + step))) continue;
+      options.push({ label: this.label(m), value: m });
+    }
+    return options;
+  }
+
+  /** Ends after the chosen start, up to the next booking (with its break) or the end of the day. */
+  get endOptions(): TimeOption[] {
+    if (!this.date || !this.rules || !this.startTime) return [];
+    const step = this.rules.slotMinutes;
+    const start = this.minutesOf(this.startTime);
+    const options: TimeOption[] = [];
+    for (let m = start + step; m < DAY_MINUTES; m += step) {
+      if (this.blocked(this.at(start), this.at(m))) break;
+      options.push({ label: this.label(m), value: m });
+    }
+    return options;
+  }
+
+  get startMinutes(): number | null {
+    return this.startTime ? this.minutesOf(this.startTime) : null;
+  }
+
+  get endMinutes(): number | null {
+    return this.endTime ? this.minutesOf(this.endTime) : null;
+  }
+
+  /** A start picks the usual length right away (as far as it is free); the end can then be changed. */
+  selectStart(minutes: number | null): void {
+    this.startTime = minutes == null ? null : this.at(minutes);
+    const ends = this.endOptions;
+    const end = this.endMinutes;
+    if (this.startTime && (end == null || !ends.some(o => o.value === end))) {
+      const wanted = this.minutesOf(this.startTime) + this.defaultLength();
+      const fitting = ends.filter(o => o.value <= wanted);
+      this.endTime = fitting.length ? this.at(fitting[fitting.length - 1].value) : (ends.length ? this.at(ends[0].value) : null);
+    }
+    if (!this.startTime) this.endTime = null;
+    this.checkTimeConflict();
+    this.emitRange();
+  }
+
+  selectEnd(minutes: number | null): void {
+    this.endTime = minutes == null ? null : this.at(minutes);
+    this.checkTimeConflict();
+    this.emitRange();
+  }
+
+  private emitRange(): void {
+    this.rangeChange.emit(this.canBook() ? { startTime: this.startTime!, endTime: this.endTime! } : null);
+  }
+
+  /** The preselected range's length (defaultStart to defaultEnd), at least one slot. */
+  private defaultLength(): number {
+    const rules = this.rules!;
+    const [sh, sm] = rules.defaultStart.split(':').map(Number);
+    const [eh, em] = rules.defaultEnd.split(':').map(Number);
+    return Math.max(rules.slotMinutes, (eh * 60 + em) - (sh * 60 + sm));
+  }
+
+  private at(minutes: number): Date {
+    const d = new Date(this.date!);
+    d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+    return d;
+  }
+
+  private minutesOf(time: Date): number {
+    return time.getHours() * 60 + time.getMinutes();
+  }
+
+  private label(minutes: number): string {
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  }
+
+  private tooSoonAt(start: Date): boolean {
+    const earliest = this.rulesService.earliestStart();
+    return !earliest || start.getTime() < earliest.getTime();
+  }
+
+  /** [start, end) overlaps a booking of that day including its breaks. */
+  private blocked(start: Date, end: Date): boolean {
+    const day = toIsoDate(this.date!);
+    return this.bookings
+      .filter(b => toIsoDate(new Date(b.date)) === day)
+      .some(b => {
+        const range = this.rulesService.blockedRange(new Date(b.startTime), new Date(b.endTime));
+        return start < range.end && end > range.start;
+      });
   }
 
   canBook(): boolean {
@@ -48,21 +159,6 @@ export class BookingTimePickerComponent implements OnChanges {
       !this.isTooSoon() &&
       !this.hasTimeConflict
     );
-  }
-
-  /** "3 Std. · € 45,00" for a valid range, else null. */
-  get priceSummary(): string | null {
-    if (!this.startTime || !this.endTime || this.endTime <= this.startTime || this.hourlyRateCents == null) return null;
-    const minutes = Math.round((this.endTime.getTime() - this.startTime.getTime()) / 60000);
-    return `${formatDuration(minutes)} · ${formatEuro(priceForMinutes(this.hourlyRateCents, minutes))}`;
-  }
-
-  requestBooking(): void {
-    if (!this.startTime || !this.endTime) {
-      return;
-    }
-
-    this.bookRequested.emit({ startTime: this.startTime, endTime: this.endTime });
   }
 
   public checkTimeConflict(): void {
@@ -177,6 +273,7 @@ export class BookingTimePickerComponent implements OnChanges {
     this.startTime = null;
     this.endTime = null;
     this.hasTimeConflict = false;
+    this.rangeChange.emit(null);
   }
 
   /** Today at `HH:mm`. */

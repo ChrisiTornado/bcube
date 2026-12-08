@@ -92,6 +92,7 @@ void main() {
     ), reason: 'the account goes along, so the sheet asks only for the card');
     expect(payments.walletSessions, [77]);
     expect(bookings.lookedUp, [77, 77, 77]);
+    expect(payments.syncs, [77, 77, 77], reason: 'checked at Stripe before each look, no webhook needed');
     expect(find.text('bcube Hauptbahnhof erfolgreich gebucht'), findsOneWidget);
     expectOnBookingsTab(tester);
 

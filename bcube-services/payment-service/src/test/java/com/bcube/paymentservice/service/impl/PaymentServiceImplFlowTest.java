@@ -114,6 +114,39 @@ class PaymentServiceImplFlowTest {
     }
 
     @Test
+    void withoutAWebhookThePageStillConfirmsAPaidBookingByAskingStripe() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        when(stripeService.paymentIntentStatus("pi_1")).thenReturn("succeeded");
+
+        service.syncWithStripe(1L, OWNER);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        verify(bookingClient).updatePaymentStatus(1L, "SUCCEEDED");
+    }
+
+    @Test
+    void anUnpaidIntentStaysOpenAndAConfirmedOneIsNotAskedAgain() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(stripeService.paymentIntentStatus("pi_1")).thenReturn("requires_payment_method");
+        service.syncWithStripe(1L, OWNER);
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REQUIRES_PAYMENT);
+        verifyNoInteractions(bookingClient);
+
+        payment.setStatus(PaymentStatus.SUCCEEDED);
+        service.syncWithStripe(1L, OWNER);
+        verify(stripeService).paymentIntentStatus("pi_1");
+    }
+
+    @Test
+    void onlyTheOwnerMaySync() {
+        payment(PaymentStatus.REQUIRES_PAYMENT);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.syncWithStripe(1L, new RequestingUser(99L, false)))
+                .isInstanceOf(RuntimeException.class);
+        verify(stripeService, never()).paymentIntentStatus(anyString());
+    }
+
+    @Test
     void aRedeliveredSuccessIsNotProcessedTwice() {
         payment(PaymentStatus.SUCCEEDED);
 

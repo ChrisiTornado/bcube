@@ -63,7 +63,7 @@ public class InvoicePdfService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            document.add(sellerBlock(seller));
+            document.add(header(seller));
             document.add(Chunk.NEWLINE);
             document.add(recipientBlock(buyer));
             document.add(Chunk.NEWLINE);
@@ -106,7 +106,7 @@ public class InvoicePdfService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            document.add(sellerBlock(seller));
+            document.add(header(seller));
             document.add(Chunk.NEWLINE);
             document.add(recipientBlock(buyer));
             document.add(Chunk.NEWLINE);
@@ -180,6 +180,43 @@ public class InvoicePdfService {
     /** What to save with a new invoice number. */
     public String sellerSnapshot() {
         return configured.snapshot();
+    }
+
+    /** The bcube logo (dark, for paper), or null if it can't be read: the invoice is valid without it. */
+    private static byte[] logoPng() {
+        try (var in = InvoicePdfService.class.getResourceAsStream("/invoice/bcube-logo-dark.png")) {
+            return in == null ? null : in.readAllBytes();
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    private static final byte[] LOGO = logoPng();
+
+    /** Seller on the left, the logo on the right. */
+    private PdfPTable header(InvoiceSeller seller) {
+        PdfPTable table = new PdfPTable(new float[]{3, 2});
+        table.setWidthPercentage(100);
+        PdfPCell left = new PdfPCell(sellerBlock(seller));
+        left.setBorder(PdfPCell.NO_BORDER);
+        left.setPadding(0);
+        table.addCell(left);
+        PdfPCell right = new PdfPCell();
+        right.setBorder(PdfPCell.NO_BORDER);
+        right.setPadding(0);
+        right.setHorizontalAlignment(com.lowagie.text.Element.ALIGN_RIGHT);
+        if (LOGO != null) {
+            try {
+                com.lowagie.text.Image logo = com.lowagie.text.Image.getInstance(LOGO);
+                logo.scaleToFit(120, 52);
+                logo.setAlignment(com.lowagie.text.Image.ALIGN_RIGHT);
+                right.addElement(logo);
+            } catch (Exception e) {
+                // Without the logo the invoice is still complete.
+            }
+        }
+        table.addCell(right);
+        return table;
     }
 
     private Paragraph sellerBlock(InvoiceSeller seller) {

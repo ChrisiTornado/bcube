@@ -25,4 +25,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     Page<Payment> findAllByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     java.util.List<Payment> findAllByUserIdOrderByCreatedAtAsc(Long userId);
+
+    @org.springframework.data.jpa.repository.Query("select p.id from Payment p where p.status in :statuses"
+            + " and p.stripePaymentIntentId is not null and p.createdAt > :since")
+    java.util.List<Long> findOpenCardPaymentIds(java.util.Collection<com.bcube.paymentservice.persistance.entity.PaymentStatus> statuses,
+                                                java.time.Instant since);
 }

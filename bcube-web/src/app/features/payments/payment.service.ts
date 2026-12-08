@@ -40,6 +40,13 @@ export class PaymentService {
       .pipe(map(res => res.data));
   }
 
+  /** Asks payment-service to check the payment at Stripe and confirm the booking (no webhook needed). */
+  syncWithStripe(bookingId: number): Observable<void> {
+    return this.http
+      .post<ApiResponse<void>>(`${environment.paymentApiUrl}/${bookingId}/sync`, {})
+      .pipe(map(() => undefined));
+  }
+
   confirmCardVerification(bookingId: number): Observable<void> {
     return this.http
       .post<ApiResponse<void>>(`${environment.paymentApiUrl}/${bookingId}/confirm-card-verification`, {})

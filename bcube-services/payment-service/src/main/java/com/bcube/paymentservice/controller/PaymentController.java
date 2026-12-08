@@ -96,6 +96,13 @@ public class PaymentController {
         return ResponseEntity.ok().build();
     }
 
+    /** After the card step: confirms the booking as soon as Stripe has the money (no webhook needed). */
+    @PostMapping("/{bookingId}/sync")
+    public ResponseEntity<ApiResponse<Void>> sync(@PathVariable Long bookingId, @AuthenticationPrincipal Jwt jwt) {
+        paymentService.syncWithStripe(bookingId, RequestingUser.from(jwt));
+        return ResponseEntity.ok(new ApiResponse<>("Zahlungsstatus geprüft", null));
+    }
+
     @PostMapping("/{bookingId}/confirm-card-verification")
     public ResponseEntity<ApiResponse<Void>> confirmCardVerification(@PathVariable Long bookingId, @AuthenticationPrincipal Jwt jwt) {
         paymentService.confirmCardVerification(bookingId, RequestingUser.from(jwt));

@@ -100,9 +100,14 @@
 }
 
 .confirm-button {
-  background-color: black;
-  border-color: black;
-  color: white;
+  width: 100%;
+  font-weight: 700;
+}
+
+/* Clearly not clickable until times are chosen (it used to look the same either way). */
+.confirm-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .cancel-link {

@@ -108,27 +108,25 @@
             <p class="sidebar-note" i18n>Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
           }
           @if (isUser) {
-            @if (!pendingBookingTimes) {
-              <app-booking-time-picker
-                [date]="date"
-                [bookings]="bookings"
-                [disabledDates]="disabledDates"
-                [hourlyRateCents]="studio.hourlyRateCents"
-                (bookRequested)="startPaymentFlow($event)">
-              </app-booking-time-picker>
-            } @else {
-              <app-booking-payment-step
-                [studio]="studio"
-                [times]="pendingBookingTimes"
-                [userId]="currentUserId"
-                [booking]="pendingBooking"
-                [creating]="creatingBooking"
-                (confirmClicked)="createPendingBooking($event)"
-                (paymentConfirmed)="onPaymentConfirmed($event)"
-                (paymentFailed)="onPaymentFailed($event)"
-                (cancelled)="cancelPaymentFlow()">
-              </app-booking-payment-step>
-            }
+            <!-- One panel: times, price and voucher, then "Weiter zur Zahlung" and the card form below. -->
+            <app-booking-time-picker
+              [date]="date"
+              [bookings]="bookings"
+              [disabledDates]="disabledDates"
+              [locked]="!!pendingBooking || creatingBooking"
+              (rangeChange)="startPaymentFlow($event)">
+            </app-booking-time-picker>
+            <app-booking-payment-step
+              [studio]="studio"
+              [times]="pendingBookingTimes"
+              [userId]="currentUserId"
+              [booking]="pendingBooking"
+              [creating]="creatingBooking"
+              (confirmClicked)="createPendingBooking($event)"
+              (paymentConfirmed)="onPaymentConfirmed($event)"
+              (paymentFailed)="onPaymentFailed($event)"
+              (cancelled)="cancelPaymentFlow()">
+            </app-booking-payment-step>
           }
           @if (isGuest) {
             <div class="guest-booking-hint">

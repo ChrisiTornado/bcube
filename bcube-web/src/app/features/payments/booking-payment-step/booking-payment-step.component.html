@@ -1,6 +1,7 @@
 <div class="payment-step">
+  @if (times) {
   <div class="price-summary">
-    <span class="price-label" i18n>Gesamtpreis</span>
+    <span class="price-label"><ng-container i18n>Gesamtpreis</ng-container> · {{ durationLabel }}</span>
     <span class="price-value">
       @if (voucherPreview) {
         <span class="price-original">{{ formatAmount(baseAmountCents) }}</span>
@@ -8,9 +9,9 @@
       {{ formatAmount(amountCents) }}
     </span>
   </div>
+  }
 
   @if (state === 'confirm') {
-    <p class="step-note" i18n>Cube "{{ studio.name }}" für {{ durationHours }} Stunde(n) buchen.</p>
 
     @if (!voucherPreview && availableVouchers.length > 0) {
       <div class="voucher-chips">
@@ -18,7 +19,7 @@
           <button
             type="button"
             class="voucher-chip"
-            [disabled]="validatingVoucher || creating"
+            [disabled]="!times || validatingVoucher || creating"
             (click)="applyVoucherChip(voucher)">
             <i class="pi pi-gift"></i>
             {{ voucher.name }}
@@ -41,7 +42,7 @@
           pButton
           type="button"
           class="p-button-outlined"
-          [disabled]="!voucherCode.trim() || validatingVoucher || creating"
+          [disabled]="!times || !voucherCode.trim() || validatingVoucher || creating"
           (click)="applyVoucher()">
           @if (validatingVoucher) { … } @else { <ng-container i18n>Anwenden</ng-container> }
         </button>
@@ -68,19 +69,10 @@
       <button
         pButton
         type="button"
-        class="p-button-outlined"
-        [loading]="cancelling"
-        [disabled]="creating || cancelling"
-        (click)="cancel()" i18n>
-        Abbrechen
-      </button>
-      <button
-        pButton
-        type="button"
         class="confirm-button"
-        [disabled]="creating || cancelling"
+        [disabled]="!times || creating || cancelling"
         (click)="confirmBooking()">
-        @if (creating) { <ng-container i18n>Wird vorbereitet…</ng-container> } @else { <ng-container i18n>Jetzt buchen</ng-container> }
+        @if (creating) { <ng-container i18n>Wird vorbereitet…</ng-container> } @else { <ng-container i18n>Weiter zur Zahlung</ng-container> }
       </button>
     </div>
   }
@@ -99,7 +91,6 @@
         (paymentFailed)="onCardFailed($event)">
       </app-stripe-card>
     } @else {
-      <p class="step-note" i18n>Bezahle mit Karte, Apple Pay oder Google Pay, um die Buchung abzuschließen.</p>
       <app-stripe-card
         [clientSecret]="booking!.clientSecret!"
         [bookingId]="booking!.id"

@@ -48,6 +48,12 @@ class PaymentRepository {
     return envelope.data;
   }
 
+  /// Lets payment-service check the payment at Stripe and confirm the booking, so a lost webhook
+  /// can't hold it up. Best effort: the booking is read right after either way.
+  Future<void> syncWithStripe(int bookingId) async {
+    await _api.post('/api/payments/$bookingId/sync', decode: ignoreData);
+  }
+
   /// After Stripe's SetupIntent succeeded: the backend checks the card's fingerprint against
   /// earlier uses of the voucher and confirms the booking.
   Future<void> confirmCardVerification(int bookingId) async {

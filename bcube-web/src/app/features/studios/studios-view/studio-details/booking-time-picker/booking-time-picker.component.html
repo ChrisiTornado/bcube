@@ -1,48 +1,23 @@
 <div class="booking-elements">
-  <div class="time-field-row">
-    <label for="startTime" class="time-field-label" i18n>Startzeitpunkt</label>
-    <p-datepicker class="time-field-input" id="startTime" [(ngModel)]="startTime" [timeOnly]="true"
-      hourFormat="24" [stepMinute]="rules?.slotMinutes ?? 1" placeholder="Startzeit wählen" i18n-placeholder [showIcon]="true"
-      (onFocus)="setDefaultTime('start')"
-      (ngModelChange)="startTime = normalizeToSlot($event); checkTimeConflict();">
-    </p-datepicker>
+  <div class="time-fields">
+    <div class="time-field-row">
+      <label for="startTime" class="time-field-label" i18n>Von</label>
+      <p-select inputId="startTime" class="time-field-input" [options]="startOptions" optionLabel="label" optionValue="value"
+        [ngModel]="startMinutes" (ngModelChange)="selectStart($event)" [disabled]="locked || !date || !rules"
+        placeholder="Start" i18n-placeholder [emptyMessage]="noTimesMessage" appendTo="body" scrollHeight="16rem" />
+    </div>
+    <div class="time-field-row">
+      <label for="endTime" class="time-field-label" i18n>Bis</label>
+      <p-select inputId="endTime" class="time-field-input" [options]="endOptions" optionLabel="label" optionValue="value"
+        [ngModel]="endMinutes" (ngModelChange)="selectEnd($event)" [disabled]="locked || !startTime"
+        placeholder="Ende" i18n-placeholder appendTo="body" scrollHeight="16rem" />
+    </div>
   </div>
-  <div class="time-field-row">
-    <label for="endTime" class="time-field-label" i18n>Endzeitpunkt</label>
-    <p-datepicker class="time-field-input" id="endTime" [(ngModel)]="endTime" [timeOnly]="true" hourFormat="24"
-      [stepMinute]="rules?.slotMinutes ?? 1" placeholder="Endzeit wählen" i18n-placeholder [showIcon]="true" (onFocus)="setDefaultTime('end')"
-      (ngModelChange)="endTime = normalizeToSlot($event); checkTimeConflict();">
-    </p-datepicker>
-  </div>
-  <div class="booking-error-wrap">
-    @if (!rules) {
-      <p class="booking-error" i18n>
-        Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.
-      </p>
-    }
-    @if (!isEndTimeValid()) {
-      <p class="booking-error" i18n>
-        Endzeit muss nach der Startzeit liegen.
-      </p>
-    }
-    @if (rules && date && startTime && endTime && isTooSoon()) {
-      <p class="booking-error" i18n>
-        Buchungen sind bis spätestens {{ rules.bookingLeadMinutes }} Minuten vor Beginn möglich.
-      </p>
-    }
-    @if (hasTimeConflict) {
-      <p class="booking-error" i18n>
-        Der gewählte Zeitraum ist bereits belegt (inklusive Pause vor und nach jeder Buchung).
-      </p>
-    }
-  </div>
-  @if (priceSummary) {
-    <p class="price-summary">{{ priceSummary }}</p>
+  @if (!rules) {
+    <p class="booking-error" i18n>Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.</p>
+  } @else if (!date) {
+    <p class="time-hint" i18n>Wähle zuerst einen Tag im Kalender.</p>
+  } @else if (startOptions.length === 0) {
+    <p class="booking-error" i18n>An diesem Tag ist keine Zeit mehr frei.</p>
   }
-  <div class="info-booking-action">
-    <button pButton type="button" [disabled]="!canBook()" class="booking-button"
-      (click)="requestBooking()" i18n>
-      Cube buchen
-    </button>
-  </div>
 </div>

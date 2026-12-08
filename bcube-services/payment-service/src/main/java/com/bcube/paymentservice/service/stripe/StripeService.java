@@ -40,14 +40,9 @@ public class StripeService {
                     .setAmount(amountCents)
                     .setCurrency(currency.toLowerCase())
                     .putAllMetadata(metadata)
-                    .setAutomaticPaymentMethods(
-                            PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
-                                    .setEnabled(true)
-                                    // Card, Apple Pay, Google Pay: no method that leaves the
-                                    // page (the booking flow has no return URL to come back to).
-                                    .setAllowRedirects(PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER)
-                                    .build()
-                    )
+                    // Only the card (Apple Pay and Google Pay are cards too): no Link, Klarna or
+                    // other third-party method in the form, none that leaves the page.
+                    .addPaymentMethodType("card")
                     .build();
             return PaymentIntent.create(params);
         } catch (StripeException e) {
@@ -76,12 +71,7 @@ public class StripeService {
         try {
             SetupIntentCreateParams params = SetupIntentCreateParams.builder()
                     .putAllMetadata(metadata)
-                    .setAutomaticPaymentMethods(
-                            SetupIntentCreateParams.AutomaticPaymentMethods.builder()
-                                    .setEnabled(true)
-                                    .setAllowRedirects(SetupIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER)
-                                    .build()
-                    )
+                    .addPaymentMethodType("card")
                     .build();
             return SetupIntent.create(params);
         } catch (StripeException e) {
@@ -172,6 +162,19 @@ public class StripeService {
             }
         } catch (StripeException ignored) {
             // Nothing is charged by a card check, so a leftover one costs nothing.
+        }
+    }
+
+    /**
+     * The PaymentIntent's status at Stripe ("succeeded", "processing", ...), or null when Stripe
+     * can't be reached. Lets a payment be confirmed without waiting for the webhook.
+     */
+    public String paymentIntentStatus(String paymentIntentId) {
+        try {
+            return PaymentIntent.retrieve(paymentIntentId).getStatus();
+        } catch (StripeException | RuntimeException e) {
+            log.warn("Status von PaymentIntent {} nicht abrufbar: {}", paymentIntentId, e.getMessage());
+            return null;
         }
     }
 

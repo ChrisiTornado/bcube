@@ -59,6 +59,16 @@ class InvoicePdfServiceTest {
     }
 
     @Test
+    void carriesTheLogoAndWritesÖsterreichCorrectly() throws Exception {
+        byte[] pdf = new InvoicePdfService(InvoiceSeller.example()).generate(payment(PaymentStatus.SUCCEEDED, null), BUYER);
+        assertThat(text(pdf)).contains("Österreich").doesNotContain("Ã");
+        try (PdfReader reader = new PdfReader(pdf)) {
+            var resources = reader.getPageN(1).getAsDict(com.lowagie.text.pdf.PdfName.RESOURCES);
+            assertThat(resources.getAsDict(com.lowagie.text.pdf.PdfName.XOBJECT)).as("the logo image").isNotNull();
+        }
+    }
+
+    @Test
     void smallBusinessInvoicesHaveNoVatButTheRequiredNote() throws Exception {
         InvoiceSeller seller = new InvoiceSeller("BCUBE GmbH", "Gasse 2", "1010 Wien", "Österreich", "", "", "office@bcube.at", "", 0);
 

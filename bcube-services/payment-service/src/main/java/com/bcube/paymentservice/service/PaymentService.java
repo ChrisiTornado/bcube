@@ -22,6 +22,19 @@ public interface PaymentService {
     /** Stops the payment of a booking that will not happen and gives its voucher back (booking-service). */
     void cancel(Long bookingId);
     void handleWebhookEvent(String payload, String sigHeader);
+
+    /**
+     * Asks Stripe whether the booking's payment went through and, if so, confirms it as the
+     * webhook would (idempotent). The page calls it after the card step: the booking no longer
+     * depends on the webhook arriving.
+     */
+    void syncWithStripe(Long bookingId, RequestingUser requester);
+
+    /** The same for one payment, by id (the background check of open payments). */
+    void syncWithStripe(Long paymentId);
+
+    /** Ids of card payments still waiting, created after [since]. */
+    java.util.List<Long> openCardPaymentIds(java.time.Instant since);
     byte[] generateCreditNotePdf(Long paymentId, Long creditNoteId, RequestingUser requester, String bearerToken);
     byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken);
 

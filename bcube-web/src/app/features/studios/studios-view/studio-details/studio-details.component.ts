@@ -1,4 +1,3 @@
-import { RouterLink } from '@angular/router';
 import { appLocale } from '@core/i18n/language';
 import { formatEuro } from '@shared/util/money.util';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
@@ -54,8 +53,7 @@ import { RulesService } from '@core/services/rules.service';
         MarkdownPipe,
         StudioGalleryComponent,
         BookingTimePickerComponent,
-        BookingPaymentStepComponent,
-        RouterLink
+        BookingPaymentStepComponent
     ],
     templateUrl: './studio-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -322,10 +320,10 @@ export class StudioDetailsComponent implements OnInit {
 
   // === Booking actions ===
 
-  /** Shows the payment step instead of the time picker - the payment step itself is the confirmation */
-  startPaymentFlow(times: { startTime: Date; endTime: Date }): void {
+  /** The picker's bookable range (or null): the payment step below shows its price and "Weiter zur Zahlung". */
+  startPaymentFlow(times: { startTime: Date; endTime: Date } | null): void {
+    if (this.pendingBooking) return; // the times are locked while the booking waits for payment
     this.pendingBookingTimes = times;
-    this.pendingBooking = null;
   }
 
   /** Creates the booking; finishes right away if confirmed instantly (no clientSecret), otherwise shows the card step */
@@ -381,9 +379,8 @@ export class StudioDetailsComponent implements OnInit {
     });
   }
 
-  /** Cancels the payment step and returns to the time picker */
+  /** Leaves the card step (the booking was withdrawn); the chosen times stay for another try. */
   cancelPaymentFlow(): void {
-    this.pendingBookingTimes = null;
     this.pendingBooking = null;
   }
 

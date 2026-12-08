@@ -109,7 +109,7 @@ class CheckoutState {
 typedef ConfirmationPolling = ({Duration interval, int attempts});
 
 final confirmationPollingProvider = Provider<ConfirmationPolling>(
-  (ref) => (interval: const Duration(seconds: 2), attempts: 8),
+  (ref) => (interval: const Duration(seconds: 2), attempts: 15),
 );
 
 /// The checkout of the draft booking of one studio: voucher, booking, Stripe payment or card
@@ -221,6 +221,12 @@ class CheckoutController extends Notifier<CheckoutState> {
       if (!ref.mounted) return;
       final BookingStatus status;
       try {
+        // payment-service asks Stripe first (as on the web): no need to wait for the webhook.
+        try {
+          await _payments.syncWithStripe(bookingId);
+        } on Exception {
+          // Reading the booking still tells.
+        }
         status = (await _bookings.getBooking(bookingId)).status;
       } on Exception {
         continue; // A failed lookup is retried like a pending one.
