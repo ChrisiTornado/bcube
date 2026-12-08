@@ -69,7 +69,8 @@ class AccountSettingsTest {
 
         HttpResponse<String> registered = send("POST", "/api/auth/register", "{" + base + address + ",\"acceptTerms\":true,\"confirmAdult\":true}", null);
         assertThat(registered.statusCode()).isEqualTo(200);
-        assertThat(registered.body()).contains("\"termsAccepted\":true").contains("\"profileComplete\":true");
+        // No session before the code: only where the code went and how long it is valid.
+        assertThat(registered.body()).contains("\"codeValidMinutes\":15").doesNotContain("\"token\"");
         User user = users.findByEmailIgnoreCase(email).orElseThrow();
         assertThat(user.getTermsVersion()).isEqualTo(termsVersion);
         assertThat(user.getTermsAcceptedAt()).isNotNull();
@@ -156,7 +157,8 @@ class AccountSettingsTest {
         return users.save(User.builder().email(email).password(encoder.encode(PASSWORD))
                 .firstName("Test").lastName("Person").phone("+4366012345678").role(role)
                 .street("Hauptstraße 1").plz("1100").city("Wien").country("Österreich")
-                .termsVersion(termsVersion).termsAcceptedAt(Instant.now()).adultConfirmedAt(Instant.now()).build());
+                .termsVersion(termsVersion).termsAcceptedAt(Instant.now()).adultConfirmedAt(Instant.now())
+                .emailVerifiedAt(Instant.now()).build());
     }
 
     private String tokenOf(User user) {

@@ -71,7 +71,7 @@ public class AuthServiceImpl implements AuthService {
     private static final int MAX_RESET_STEPS = 10;
 
     @Override
-    public JwtResponse register(RegisterRequest registerRequest) {
+    public com.bcube.userservice.service.dto.response.VerificationPendingResponse register(RegisterRequest registerRequest) {
         if (userRepository.existsByEmailIgnoreCase(registerRequest.getEmail())) {
             throw new EmailAlreadyTakenException("E-Mail-Adresse ist bereits registriert.");
         }
@@ -95,9 +95,24 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
 
-        // Welcome mail and voucher follow once the address is confirmed (EmailVerificationService).
-        emailVerification.start(user);
-        return authenticateAndCreateJwt(registerRequest.getEmail(), registerRequest.getPassword());
+        // No session until the code from the mail is entered (verifyEmail); welcome mail and
+        // voucher follow then.
+        emailVerification.startSignUp(user);
+        return new com.bcube.userservice.service.dto.response.VerificationPendingResponse(
+                user.getEmail(), EmailVerificationService.CODE_VALIDITY.toMinutes());
+    }
+
+    @Override
+    public JwtResponse verifyEmail(String email, String code) {
+        User user = emailVerification.confirmSignUp(Emails.normalize(email), code);
+        JwtResponse response = toResponse(UserDetailsImpl.build(user), refreshTokenService.issue(user.getId()));
+        emailVerification.grantWelcomeVoucher(user, response.getToken());
+        return response;
+    }
+
+    @Override
+    public void resendEmailVerification(String email) {
+        emailVerification.resendSignUp(Emails.normalize(email));
     }
 
     @Override
@@ -212,6 +227,11 @@ public class AuthServiceImpl implements AuthService {
         RefreshTokenService.Rotation rotation = refreshTokenService.rotate(refreshToken);
         User user = userRepository.findById(rotation.userId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sitzung abgelaufen. Bitte melde dich erneut an."));
+        if (!user.isEmailVerified()) {
+            // Sessions from before the code became mandatory: end them.
+            refreshTokenService.revokeAll(user.getId());
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sitzung abgelaufen. Bitte melde dich erneut an.");
+        }
         UserDetailsImpl userDetails = UserDetailsImpl.build(user);
         return toResponse(userDetails, rotation.refreshToken());
     }
@@ -262,6 +282,14 @@ public class AuthServiceImpl implements AuthService {
             User user = userRepository.findByEmailIgnoreCase(email)
                     .orElseThrow(() -> new UserNotFoundException("Kein Benutzer mit der E-Mail-Adresse gefunden: " + email));
             userDetails = UserDetailsImpl.build(user);
+        }
+
+        // An e-mail sign-up without its code: right password, but no session (a fresh code is sent).
+        User account = userRepository.findById(userDetails.getId()).orElseThrow();
+        if (!account.isEmailVerified()) {
+            SecurityContextHolder.clearContext();
+            emailVerification.sendSignUpCodeIfExpired(account);
+            throw new com.bcube.userservice.exception.EmailNotVerifiedException(account.getEmail());
         }
 
         return toResponse(userDetails, refreshTokenService.issue(userDetails.getId()));

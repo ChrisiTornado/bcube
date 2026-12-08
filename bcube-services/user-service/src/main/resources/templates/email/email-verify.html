@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{email/layout :: page('de', '✉️', 'brand', 'Fast geschafft', 'Bestätige deine E-Mail-Adresse', 'Dein Code ist 24 Stunden gültig.', ~{::#content})}">
+      th:replace="~{email/layout :: page('de', '✉️', 'brand', 'Fast geschafft', 'Bestätige deine E-Mail-Adresse', 'Dein Code ist 15 Minuten gültig.', ~{::#content})}">
 <body>
 <div id="content">
-<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hallo,' : |Hallo ${firstName},|">Hallo Anna,</p><p style="margin:0 0 12px;">gib diesen Code in der App oder auf der Website ein. Danach kannst du deinen ersten Cube buchen:</p><table th:replace="~{email/layout :: code(${code})}"></table><p style="margin:0 0 12px;">Der Code gilt <strong>24 Stunden</strong>.</p><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Du hast dich nicht bei bcube registriert? Dann ignoriere diese E-Mail einfach.</p>
+<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hallo,' : |Hallo ${firstName},|">Hallo Anna,</p><p style="margin:0 0 12px;">gib diesen Code in der App oder auf der Website ein, um deine E-Mail-Adresse zu bestätigen:</p><table th:replace="~{email/layout :: code(${code})}"></table><p style="margin:0 0 12px;">Der Code gilt <strong>15 Minuten</strong>.</p><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Du hast dich nicht bei bcube registriert? Dann ignoriere diese E-Mail einfach.</p>
 </div>
 </body>
 </html>

@@ -22,7 +22,8 @@ class AuthRepository {
   Future<SignInResult> login({required String email, required String password}) =>
       _signIn('/api/auth/login', {'email': email.trim(), 'password': password});
 
-  Future<SignInResult> register({
+  /// Creates the account; no session yet. Returns the address the code went to and the message.
+  Future<({String email, String message})> register({
     required String email,
     required String password,
     required String firstName,
@@ -34,19 +35,43 @@ class AuthRepository {
     required String country,
     required bool acceptTerms,
     required bool confirmAdult,
-  }) => _signIn('/api/auth/register', {
-    'email': email.trim(),
-    'password': password,
-    'firstName': firstName.trim(),
-    'lastName': lastName.trim(),
-    'phone': phone.trim(),
-    'street': street.trim(),
-    'plz': plz.trim(),
-    'city': city.trim(),
-    'country': country.trim(),
-    'acceptTerms': acceptTerms,
-    'confirmAdult': confirmAdult,
-  });
+  }) async {
+    final envelope = await _api.post(
+      '/api/auth/register',
+      authenticated: false,
+      body: {
+        'email': email.trim(),
+        'password': password,
+        'firstName': firstName.trim(),
+        'lastName': lastName.trim(),
+        'phone': phone.trim(),
+        'street': street.trim(),
+        'plz': plz.trim(),
+        'city': city.trim(),
+        'country': country.trim(),
+        'acceptTerms': acceptTerms,
+        'confirmAdult': confirmAdult,
+      },
+      decode: asJsonMap,
+    );
+    final address = envelope.data['email'];
+    return (email: address is String ? address : email.trim(), message: envelope.message);
+  }
+
+  /// The code from the sign-up mail: confirms the address and signs in (the only way into a new account).
+  Future<SignInResult> verifyEmail({required String email, required String code}) =>
+      _signIn('/api/auth/verify-email', {'email': email.trim(), 'code': code});
+
+  /// A new sign-up code; the server answers the same for any address. Returns its message.
+  Future<String> resendSignUpCode(String email) async {
+    final envelope = await _api.post(
+      '/api/auth/verify-email/resend',
+      authenticated: false,
+      body: {'email': email.trim()},
+      decode: ignoreData,
+    );
+    return envelope.message;
+  }
 
   /// Step 1 of the reset: the backend mails a 6-digit code. Returns the backend message.
   Future<String> requestPasswordReset(String email) async {
@@ -83,7 +108,7 @@ class AuthRepository {
     return envelope.message;
   }
 
-  /// Login and register both answer with a JwtResponse.
+  /// Login and the sign-up code both answer with a JwtResponse.
   Future<SignInResult> _signIn(String path, Map<String, Object?> body) async {
     final envelope = await _api.post(path, authenticated: false, body: body, decode: asJsonMap);
     final jwt = envelope.data;

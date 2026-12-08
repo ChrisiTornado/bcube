@@ -35,11 +35,27 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>("Login erfolgreich, willkommen zurück " + response.getFirstName() + "!", response));
     }
 
+    /** Creates the account; no session yet: the code from the mail comes first (/verify-email). */
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<JwtResponse>> register(@Valid @RequestBody RegisterRequest registerRequest,
-                                                             HttpServletRequest request, HttpServletResponse servletResponse) {
-        JwtResponse response = deliverRefreshToken(authService.register(registerRequest), request, servletResponse);
-        return ResponseEntity.ok(new ApiResponse<>("Registrierung erfolgreich, willkommen " + response.getFirstName() + "!", response));
+    public ResponseEntity<ApiResponse<com.bcube.userservice.service.dto.response.VerificationPendingResponse>> register(
+            @Valid @RequestBody RegisterRequest registerRequest) {
+        return ResponseEntity.ok(new ApiResponse<>("Wir haben dir einen Code geschickt. Bitte bestätige deine E-Mail-Adresse.",
+                authService.register(registerRequest)));
+    }
+
+    /** The sign-up code: confirms the address and signs in (the only way into a new e-mail account). */
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<JwtResponse>> verifyEmail(@Valid @RequestBody com.bcube.userservice.service.dto.request.VerifyEmailRequest body,
+                                                                HttpServletRequest request, HttpServletResponse servletResponse) {
+        JwtResponse response = deliverRefreshToken(authService.verifyEmail(body.email(), body.code()), request, servletResponse);
+        return ResponseEntity.ok(new ApiResponse<>("E-Mail-Adresse bestätigt, willkommen " + response.getFirstName() + "!", response));
+    }
+
+    /** A new sign-up code; the same answer whether or not the address has an unconfirmed account. */
+    @PostMapping("/verify-email/resend")
+    public ResponseEntity<ApiResponse<Void>> resendEmailVerification(@Valid @RequestBody com.bcube.userservice.service.dto.request.EmailRequest body) {
+        authService.resendEmailVerification(body.email());
+        return ResponseEntity.ok(new ApiResponse<>("Code erfolgreich gesendet", null));
     }
 
     /** Sign in with Apple (web and iOS app): Apple's identity token in, our tokens out. */

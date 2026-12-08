@@ -19,7 +19,7 @@ enum ApiErrorKind {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.serverMessage, this.statusCode});
+  const ApiException(this.kind, {this.serverMessage, this.statusCode, this.data});
 
   final ApiErrorKind kind;
 
@@ -27,6 +27,16 @@ class ApiException implements Exception {
   /// Shown in preference to the generic text, as the iOS app and the web app do.
   final String? serverMessage;
   final int? statusCode;
+
+  /// The envelope's `data` when it is an object (e.g. `{verificationRequired, email}`).
+  final Map<String, Object?>? data;
+
+  /// Login with the right password to an account whose address is not confirmed yet: its address
+  /// (the server sent a code); null otherwise.
+  String? get verificationRequiredEmail {
+    final email = data?['email'];
+    return statusCode == 403 && data?['verificationRequired'] == true && email is String ? email : null;
+  }
 
   bool get isUnauthorized => kind == ApiErrorKind.unauthorized;
 
@@ -42,7 +52,14 @@ class ApiException implements Exception {
       };
     }
     final status = response.statusCode ?? 0;
-    return ApiException(kindForStatus(status), serverMessage: backendMessage(response.data), statusCode: status);
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    return ApiException(
+      kindForStatus(status),
+      serverMessage: backendMessage(body),
+      statusCode: status,
+      data: data is Map ? data.map((key, value) => MapEntry('$key', value)) : null,
+    );
   }
 
   static ApiErrorKind kindForStatus(int status) => switch (status) {

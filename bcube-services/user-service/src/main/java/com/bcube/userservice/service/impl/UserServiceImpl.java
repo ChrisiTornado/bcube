@@ -66,11 +66,11 @@ public class UserServiceImpl implements UserService {
                     && userRepository.existsByEmailIgnoreCaseAndIdNot(email, user.getId())) {
                 throw new EmailAlreadyTakenException("Diese E-Mail-Adresse wird bereits verwendet");
             }
-            boolean changed = !user.getEmail().equalsIgnoreCase(email);
-            user.setEmail(email);
-            if (changed) {
-                // A new address has to be confirmed again before the next booking.
-                emailVerification.start(user);
+            if (!user.getEmail().equalsIgnoreCase(email)) {
+                // The new address counts once its code is entered; the old one stays until then.
+                emailVerification.startEmailChange(user, email);
+            } else if (user.getPendingEmail() != null) {
+                user.setPendingEmail(null); // back to the current address: nothing to confirm
             }
         }
         user.setPhone(request.getPhone());

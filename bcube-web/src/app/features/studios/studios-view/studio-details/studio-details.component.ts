@@ -91,8 +91,6 @@ export class StudioDetailsComponent implements OnInit {
 
   isAdmin = false;
   isGuest = false;
-  /** An e-mail sign-up that hasn't confirmed its address: booking is blocked (server-side too). */
-  emailUnverified = false;
   private returnUrl?: string;
   loadError = false;
   date: Date | null = null;
@@ -152,7 +150,6 @@ export class StudioDetailsComponent implements OnInit {
     this.isUser = this.authService.isUser();
     this.isAdmin = this.authService.isAdmin();
     this.isGuest = !this.authService.isAuthenticated();
-    this.emailUnverified = this.isUser && this.authService.getUser()?.emailVerified === false;
     this.returnUrl = history.state?.returnUrl;
 
     const studioId = this.route.snapshot.paramMap.get('id');

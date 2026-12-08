@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{email/layout :: page('en', '✉️', 'brand', 'Almost there', 'Confirm your email address', 'Your code is valid for 24 hours.', ~{::#content})}">
+      th:replace="~{email/layout :: page('en', '✉️', 'brand', 'Almost there', 'Confirm your email address', 'Your code is valid for 15 minutes.', ~{::#content})}">
 <body>
 <div id="content">
-<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">enter this code in the app or on the website. Then you can book your first cube:</p><table th:replace="~{email/layout :: code(${code})}"></table><p style="margin:0 0 12px;">The code is valid for <strong>24 hours</strong>.</p><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Didn’t sign up for bcube? Just ignore this email.</p>
+<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">enter this code in the app or on the website to confirm your email address:</p><table th:replace="~{email/layout :: code(${code})}"></table><p style="margin:0 0 12px;">The code is valid for <strong>15 minutes</strong>.</p><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Didn’t sign up for bcube? Just ignore this email.</p>
 </div>
 </body>
 </html>

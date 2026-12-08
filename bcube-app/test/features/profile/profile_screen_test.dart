@@ -81,15 +81,21 @@ void main() {
     );
   });
 
-  testWidgets('email changed: saved, then signed out to sign in with the new address', (tester) async {
+  testWidgets('email changed: the old one stays until the code for the new one is entered', (tester) async {
     await openProfile(tester);
-    answerUpdate((_) => testUser.copyWith(email: 'neu@example.com'));
+    answerUpdate((_) => testUser.copyWith(pendingEmail: 'neu@example.com'));
 
     await tester.enterText(field('E-Mail'), 'neu@example.com');
     await tapButton(tester, 'Speichern');
-    expect(find.text('E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.'), findsOneWidget);
-    expect(await storage.read(), isNull);
-    expect(find.text('Anmelden'), findsWidgets);
+    expect(find.text('Neue E-Mail-Adresse bestätigen'), findsWidgets);
+    final session = await storage.read();
+    expect(session?.user.email, testUser.email, reason: 'still signed in with the old address');
+    expect(session?.user.pendingEmail, 'neu@example.com');
+
+    when(() => users.cancelEmailChange()).thenAnswer((_) async => testUser);
+    await tapButton(tester, 'Abbrechen');
+    expect((await storage.read())?.user.pendingEmail, isNull);
+    expect(find.text('Neue E-Mail-Adresse bestätigen'), findsNothing);
   });
 
   testWidgets('address: its own screen; saved with the personal data unchanged', (tester) async {

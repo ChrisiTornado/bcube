@@ -27,6 +27,13 @@ public class GlobalExceptionHandler {
      * below instead - since it's a RuntimeException and no more specific handler existed for it,
      * every intended status/message got flattened into a plain 500.
      */
+    /** 403 with {verificationRequired: true, email}: web and app open the code screen. */
+    @ExceptionHandler(EmailNotVerifiedException.class)
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> handleEmailNotVerified(EmailNotVerifiedException ex) {
+        return new ResponseEntity<>(new ApiResponse<>(ex.getMessage(),
+                java.util.Map.of("verificationRequired", true, "email", ex.getEmail())), HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> handleResponseStatusException(ResponseStatusException ex) {
         HttpStatusCode status = ex.getStatusCode();

@@ -13,6 +13,7 @@ import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/buttons.dart';
+import '../application/pending_sign_up.dart';
 import '../data/auth_repository.dart';
 import '../data/apple_sign_in.dart';
 import '../data/google_sign_in.dart';
@@ -48,7 +49,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
     FocusScope.of(context).unfocus();
     setState(() => _googleError = null);
     await runSubmit(() async {
-      final result = await ref.read(authRepositoryProvider).login(email: _email.text, password: _password.text);
+      final SignInResult result;
+      try {
+        result = await ref.read(authRepositoryProvider).login(email: _email.text, password: _password.text);
+      } on ApiException catch (error) {
+        // Right password, address not confirmed yet: the code screen (the server sent a code).
+        final email = error.verificationRequiredEmail;
+        if (email == null) rethrow;
+        ref.read(pendingSignUpProvider.notifier).remember(email);
+        if (error.serverMessage != null) showAppMessage(ref, error.serverMessage!);
+        if (mounted) context.go(AppRoutes.verifyEmail);
+        return;
+      }
       await ref.read(sessionControllerProvider.notifier).start(result.session);
       showAppMessage(ref, result.message);
     });

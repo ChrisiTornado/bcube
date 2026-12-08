@@ -1409,12 +1409,6 @@ abstract class AppLocalizations {
   /// **'Name und E-Mail kommen von deinem Google-Konto und können hier nicht geändert werden.'**
   String get profileGoogleHint;
 
-  /// No description provided for @profileEmailChanged.
-  ///
-  /// In de, this message translates to:
-  /// **'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.'**
-  String get profileEmailChanged;
-
   /// No description provided for @profileDelete.
   ///
   /// In de, this message translates to:
@@ -3170,7 +3164,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyEmailSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Wir haben einen 6-stelligen Code an {email} geschickt. Erst nach der Bestätigung kannst du buchen.'**
+  /// **'Wir haben einen 6-stelligen Code an {email} geschickt. Gib ihn hier ein, um die Adresse zu bestätigen.'**
   String verifyEmailSubtitle(String email);
 
   /// No description provided for @verifyEmailConfirm.
@@ -3179,41 +3173,35 @@ abstract class AppLocalizations {
   /// **'Bestätigen'**
   String get verifyEmailConfirm;
 
-  /// No description provided for @verifyEmailLater.
+  /// No description provided for @verifyEmailBackToLogin.
   ///
   /// In de, this message translates to:
-  /// **'Später'**
-  String get verifyEmailLater;
+  /// **'Zurück zur Anmeldung'**
+  String get verifyEmailBackToLogin;
+
+  /// No description provided for @verifyEmailChangeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue E-Mail-Adresse bestätigen'**
+  String get verifyEmailChangeTitle;
+
+  /// No description provided for @verifyEmailChangeDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine neue E-Mail-Adresse ist bestätigt.'**
+  String get verifyEmailChangeDone;
 
   /// No description provided for @verifyEmailSpamHint.
   ///
   /// In de, this message translates to:
-  /// **'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.'**
+  /// **'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.'**
   String get verifyEmailSpamHint;
 
   /// No description provided for @verifyEmailDone.
   ///
   /// In de, this message translates to:
-  /// **'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.'**
+  /// **'Deine E-Mail-Adresse ist bestätigt. Willkommen bei bcube!'**
   String get verifyEmailDone;
-
-  /// No description provided for @verifyEmailSettingsHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Ohne Bestätigung kannst du nicht buchen.'**
-  String get verifyEmailSettingsHint;
-
-  /// No description provided for @verifyEmailEnterCode.
-  ///
-  /// In de, this message translates to:
-  /// **'Code eingeben'**
-  String get verifyEmailEnterCode;
-
-  /// No description provided for @bookingVerifyEmailFirst.
-  ///
-  /// In de, this message translates to:
-  /// **'Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.'**
-  String get bookingVerifyEmailFirst;
 
   /// No description provided for @myCubeTitle.
   ///

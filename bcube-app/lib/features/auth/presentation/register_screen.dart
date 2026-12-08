@@ -3,14 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_messenger.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme.dart';
-import '../../../core/session/session_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/forms/address_fields.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
 import '../../../shared/widgets/buttons.dart';
+import '../application/pending_sign_up.dart';
 import '../data/auth_repository.dart';
 import 'widgets/auth_form_layout.dart';
 import 'widgets/consent_checkboxes.dart';
@@ -66,8 +67,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
             acceptTerms: _acceptTerms,
             confirmAdult: _confirmAdult,
           );
-      await ref.read(sessionControllerProvider.notifier).start(result.session);
+      // No session yet: only the code from the mail signs in.
+      ref.read(pendingSignUpProvider.notifier).remember(result.email);
       showAppMessage(ref, result.message);
+      if (mounted) context.go(AppRoutes.verifyEmail);
     });
   }
 

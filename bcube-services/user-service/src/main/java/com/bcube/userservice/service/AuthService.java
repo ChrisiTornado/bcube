@@ -7,7 +7,11 @@ import com.bcube.userservice.service.dto.response.ResetPasswordResponse;
 import com.bcube.userservice.service.dto.response.VerifyCodeResponse;
 
 public interface AuthService {
-    JwtResponse register(RegisterRequest registerRequest);
+    /** Creates the account and mails the code; no session until {@link #verifyEmail}. */
+    com.bcube.userservice.service.dto.response.VerificationPendingResponse register(RegisterRequest registerRequest);
+    /** The sign-up code: confirms the address and signs in. */
+    JwtResponse verifyEmail(String email, String code);
+    void resendEmailVerification(String email);
     JwtResponse login(LoginRequest loginRequest);
 
     JwtResponse signInWithApple(AppleSignInRequest request);

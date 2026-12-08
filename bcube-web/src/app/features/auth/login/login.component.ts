@@ -20,6 +20,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
 import { rememberReturnUrl } from '@shared/util/auth-return-url.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { EmailVerificationService } from '@core/services/email-verification.service';
 import { environment } from '@environments/environment';
 
 @Component({
@@ -83,6 +84,13 @@ export class LoginComponent implements OnInit {
       .subscribe({
         next: (res: ApiResponse<JwtResponse>) => handleAuthSuccess(res, this.auth, this.router),
         error: (e: HttpErrorResponse) => {
+          // Right password, address not confirmed yet: the code page (the server sent a code).
+          const pending = e.status === 403 ? e.error?.data : null;
+          if (pending?.verificationRequired && pending.email) {
+            EmailVerificationService.rememberSignUp(pending.email);
+            this.router.navigateByUrl('/auth/verify-email');
+            return;
+          }
           const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
           this.messageService.add({
             key: 'main',

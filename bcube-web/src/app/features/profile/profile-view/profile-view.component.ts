@@ -163,10 +163,6 @@ export class ProfileViewComponent implements OnInit {
     });
   }
 
-  verifyEmail(): void {
-    this.router.navigateByUrl('/auth/verify-email');
-  }
-
   /** profile/personal, profile/address, profile/notifications (in the area of the role). */
   open(page: 'personal' | 'address' | 'notifications'): void {
     this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'profile', page)]);

@@ -135,7 +135,7 @@ class AuthFlowTest {
     private String newUser() {
         String email = "user-" + UUID.randomUUID() + "@example.com";
         users.save(User.builder().email(email).password(encoder.encode(PASSWORD))
-                .firstName("Test").lastName("Person").phone("+4366012345678").role(Role.USER).build());
+                .firstName("Test").lastName("Person").phone("+4366012345678").role(Role.USER).emailVerifiedAt(java.time.Instant.now()).build());
         return email;
     }
 

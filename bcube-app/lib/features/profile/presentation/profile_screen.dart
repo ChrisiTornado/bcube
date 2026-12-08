@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_messenger.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme.dart';
 import '../../../core/models/user.dart';
 import '../../../core/session/session_controller.dart';
@@ -117,15 +118,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
             email: _email.text,
           );
       final session = ref.read(sessionControllerProvider.notifier);
-      if (emailChanged) {
-        // The session token names the old address; user-service would no longer find it.
-        showAppMessage(ref, l10n.profileEmailChanged);
-        await session.logout();
-      } else {
-        await session.updateUser(updated);
-        showAppMessage(ref, l10n.profileSaved);
-        if (mounted) context.pop();
+      await session.updateUser(updated);
+      if (emailChanged && updated.pendingEmail != null) {
+        // The new address counts once its code is entered; until then the old one stays.
+        if (mounted) context.go(AppRoutes.verifyEmail);
+        return;
       }
+      showAppMessage(ref, l10n.profileSaved);
+      if (mounted) context.pop();
     });
   }
 

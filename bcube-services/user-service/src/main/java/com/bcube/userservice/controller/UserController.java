@@ -68,19 +68,26 @@ public class UserController {
     }
 
 
-    /** Mails a new code to confirm the address (also after the address changed). */
-    @PostMapping("/me/email-verification")
-    public ResponseEntity<ApiResponse<Void>> resendEmailCode(@AuthenticationPrincipal Jwt jwt) {
-        emailVerification.resend(RequestingUser.from(jwt).userId());
+    /** A new code for the new address from the profile (pendingEmail). */
+    @PostMapping("/me/email-change/resend")
+    public ResponseEntity<ApiResponse<Void>> resendEmailChangeCode(@AuthenticationPrincipal Jwt jwt) {
+        emailVerification.resendEmailChange(RequestingUser.from(jwt).userId());
         return ResponseEntity.ok(new ApiResponse<>("Code erfolgreich gesendet", null));
     }
 
-    @PostMapping("/me/email-verification/confirm")
-    public ResponseEntity<ApiResponse<UserResponse>> confirmEmail(@AuthenticationPrincipal Jwt jwt,
-                                                                 @RequestHeader("Authorization") String authorizationHeader,
-                                                                 @Valid @RequestBody ConfirmEmailRequest request) {
-        return ResponseEntity.ok(new ApiResponse<>("E-Mail-Adresse bestätigt", emailVerification.confirm(
-                RequestingUser.from(jwt).userId(), request.code(), authorizationHeader.replace("Bearer ", ""))));
+    /** The code sent to the new address: from now on the account uses it. */
+    @PostMapping("/me/email-change/confirm")
+    public ResponseEntity<ApiResponse<UserResponse>> confirmEmailChange(@AuthenticationPrincipal Jwt jwt,
+                                                                       @Valid @RequestBody ConfirmEmailRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("E-Mail-Adresse geändert",
+                emailVerification.confirmEmailChange(RequestingUser.from(jwt).userId(), request.code())));
+    }
+
+    /** Keeps the old address. */
+    @DeleteMapping("/me/email-change")
+    public ResponseEntity<ApiResponse<UserResponse>> cancelEmailChange(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(new ApiResponse<>("Die E-Mail-Adresse bleibt unverändert",
+                emailVerification.cancelEmailChange(RequestingUser.from(jwt).userId())));
     }
 
     /** The account's language, chosen in the web profile or the app settings; emails follow it. */

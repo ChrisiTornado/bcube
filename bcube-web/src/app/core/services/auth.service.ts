@@ -37,8 +37,9 @@ export class AuthService {
     return this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/login', payload);
   }
 
-  register(payload: RegisterRequest): Observable<ApiResponse<JwtResponse>> {
-    return this.http.post<ApiResponse<JwtResponse>>(environment.authUrl + '/register', payload);
+  /** Creates the account; no session yet: the code from the mail signs in (verify-email page). */
+  register(payload: RegisterRequest): Observable<ApiResponse<{ email: string; codeValidMinutes: number }>> {
+    return this.http.post<ApiResponse<{ email: string; codeValidMinutes: number }>>(environment.authUrl + '/register', payload);
   }
 
   /** After a sign-in: the backend has set the refresh token cookie. */

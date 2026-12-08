@@ -7,7 +7,7 @@ import { consumeReturnUrl } from '@shared/util/auth-return-url.util';
 import { adoptAccountLanguage } from '@core/i18n/language';
 
 /**
- * Shared "login succeeded" handling used by both login and register: persists the
+ * Shared "login succeeded" handling (login, the sign-up code, Apple): persists the
  * session, hands the success message to the next page via sessionStorage, and
  * routes back to the remembered page or the role-appropriate dashboard.
  */
@@ -32,8 +32,7 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
   sessionStorage.setItem('loginSuccessMessage', res.message);
   // Terms not (yet) accepted or data missing: the completion step first; the guards keep sending there anyway.
   const incomplete = user.termsAccepted === false || user.profileComplete === false;
-  // Then the code from the confirmation mail (e-mail sign-ups); "later" there leads on to the cubes.
-  const next = incomplete ? '/auth/complete-profile' : user.emailVerified === false ? '/auth/verify-email' : getPostLoginUrl(auth, user);
+  const next = incomplete ? '/auth/complete-profile' : getPostLoginUrl(auth, user);
   // The account speaks another language than this page: load the next page in it.
   if (adoptAccountLanguage(jwt.language)) {
     window.location.assign(next);

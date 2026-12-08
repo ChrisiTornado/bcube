@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/session/session_controller.dart';
-
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -300,13 +298,7 @@ class _BookingSectionState extends ConsumerState<BookingSection> {
             label: l10n.bookingSignInToBook,
             onPressed: problem == null ? () => context.go(AppRoutes.loginFrom(AppRoutes.studioCheckout(_id))) : null,
           )
-        else if (ref.watch(sessionControllerProvider.select((s) => s.value?.user.needsEmailVerification ?? false)))
-        // The server refuses bookings until the address is confirmed.
-        ...[
-          Text(l10n.bookingVerifyEmailFirst, style: BcubeTextStyles.caption),
-          const SizedBox(height: BcubeSpacing.sm),
-          BcubePrimaryButton(label: l10n.verifyEmailEnterCode, onPressed: () => context.go(AppRoutes.verifyEmail)),
-        ] else
+        else
           BcubePrimaryButton(
             label: l10n.bookingContinue,
             onPressed: problem == null ? () => context.go(AppRoutes.studioCheckout(_id)) : null,

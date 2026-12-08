@@ -119,10 +119,10 @@ export class ProfileEditComponent implements OnInit {
       .subscribe({
         next: (res) => {
           const { id, isAdmin, ...patch } = payload;
-          const emailVerified = res?.data?.emailVerified;
-          this.authService.persistUserUpdate({ ...patch, profileComplete: true, ...(emailVerified !== undefined ? { emailVerified } : {}) });
-          if (emailVerified === false && this.user?.emailVerified !== false) {
-            // A new address: the server mailed a code to it.
+          // A new address counts once its code is entered: until then the server keeps the old one.
+          const pendingEmail = res?.data?.pendingEmail ?? null;
+          this.authService.persistUserUpdate({ ...patch, email: res?.data?.email ?? patch.email, pendingEmail, profileComplete: true });
+          if (pendingEmail) {
             this.router.navigateByUrl('/auth/verify-email');
             return;
           }

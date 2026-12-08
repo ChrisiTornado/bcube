@@ -60,40 +60,89 @@ class NewAccountFeaturesTest {
     // --- E-mail confirmation -----------------------------------------------------------
 
     @Test
-    void aNewEmailAccountConfirmsItsAddressWithTheMailedCode() throws Exception {
+    void aNewEmailAccountGetsNoSessionUntilTheMailedCodeIsEntered() throws Exception {
         String email = "new-" + UUID.randomUUID() + "@example.com";
         HttpResponse<String> registered = register(email);
         assertThat(registered.statusCode()).isEqualTo(200);
-        assertThat(registered.body()).contains("\"emailVerified\":false");
-        String token = field(registered.body(), "token");
-        long id = Long.parseLong(number(registered.body(), "id"));
+        assertThat(registered.body()).contains("\"codeValidMinutes\":15").doesNotContain("\"token\"", "refreshToken");
         verify(mailService, never()).sendWelcomeEmail(eq(email), anyString());
-        verify(paymentClient, never()).grantWelcomeVoucher(eq(id), anyString(), anyString());
 
+        // The password alone does not get in, neither does a wrong code.
+        HttpResponse<String> login = login(email);
+        assertThat(login.statusCode()).isEqualTo(403);
+        assertThat(login.body()).contains("\"verificationRequired\":true").doesNotContain("\"token\"");
         String code = mailedCode(email);
         String wrong = code.equals("000000") ? "111111" : "000000";
-        assertThat(send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + wrong + "\"}", token).statusCode()).isEqualTo(422);
+        assertThat(verifyEmail(email, wrong).statusCode()).isEqualTo(422);
 
-        HttpResponse<String> confirmed = send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + code + "\"}", token);
+        HttpResponse<String> confirmed = verifyEmail(email, code);
         assertThat(confirmed.statusCode()).isEqualTo(200);
-        assertThat(confirmed.body()).contains("\"emailVerified\":true");
+        assertThat(confirmed.body()).contains("\"emailVerified\":true", "\"token\"");
+        long id = Long.parseLong(number(confirmed.body(), "id"));
         verify(mailService).sendWelcomeEmail(eq(email), anyString());
         verify(paymentClient).grantWelcomeVoucher(eq(id), anyString(), anyString());
-        assertThat(send("GET", "/api/users/" + id, null, token).body()).contains("\"emailVerified\":true");
+        assertThat(login(email).statusCode()).isEqualTo(200);
+        assertThat(verifyEmail(email, code).statusCode()).as("used once").isEqualTo(422);
+    }
+
+    @Test
+    void theCodeIsValidForFifteenMinutes() throws Exception {
+        String email = "expired-" + UUID.randomUUID() + "@example.com";
+        register(email);
+        String code = mailedCode(email);
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+        assertThat(user.getEmailCodeExpiresAt()).isBetween(java.time.Instant.now().plusSeconds(14 * 60), java.time.Instant.now().plusSeconds(15 * 60));
+        user.setEmailCodeExpiresAt(java.time.Instant.now().minusSeconds(1));
+        users.save(user);
+
+        assertThat(verifyEmail(email, code).statusCode()).isEqualTo(410);
+        // Signing in again with the password sends a fresh code.
+        assertThat(login(email).statusCode()).isEqualTo(403);
+        String fresh = mailedCode(email);
+        assertThat(verifyEmail(email, fresh).statusCode()).isEqualTo(200);
     }
 
     @Test
     void theCodeLocksAfterFiveWrongTries() throws Exception {
         String email = "locked-" + UUID.randomUUID() + "@example.com";
-        String token = field(register(email).body(), "token");
+        register(email);
         String code = mailedCode(email);
         String wrong = code.equals("000000") ? "111111" : "000000";
         for (int i = 0; i < 5; i++) {
-            send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + wrong + "\"}", token);
+            verifyEmail(email, wrong);
         }
         // Even the right code no longer works: a new one has to be requested.
-        assertThat(send("POST", "/api/users/me/email-verification/confirm", "{\"code\":\"" + code + "\"}", token).statusCode()).isEqualTo(422);
-        assertThat(send("POST", "/api/users/me/email-verification", null, token).statusCode()).isEqualTo(200);
+        assertThat(verifyEmail(email, code).statusCode()).isEqualTo(422);
+        assertThat(send("POST", "/api/auth/verify-email/resend", "{\"email\":\"" + email + "\"}", null).statusCode()).isEqualTo(200);
+        assertThat(verifyEmail(email, mailedCode(email)).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void resendingAnswersTheSameForUnknownAddresses() throws Exception {
+        assertThat(send("POST", "/api/auth/verify-email/resend", "{\"email\":\"nobody-" + UUID.randomUUID() + "@example.com\"}", null).statusCode())
+                .isEqualTo(200);
+        assertThat(verifyEmail("nobody-" + UUID.randomUUID() + "@example.com", "123456").statusCode()).isEqualTo(422);
+    }
+
+    @Test
+    void aNewAddressCountsOnlyOnceItsCodeIsEntered() throws Exception {
+        String email = "change-" + UUID.randomUUID() + "@example.com";
+        String token = field(signUp(email).body(), "token");
+        long id = users.findByEmailIgnoreCase(email).orElseThrow().getId();
+        String newEmail = "changed-" + UUID.randomUUID() + "@example.com";
+
+        HttpResponse<String> saved = send("PUT", "/api/users/me", "{\"id\":" + id + ",\"email\":\"" + newEmail + "\",\"firstName\":\"Test\","
+                + "\"lastName\":\"Person\",\"phone\":\"+4366012345678\",\"street\":\"Teststraße 1\",\"plz\":\"1010\","
+                + "\"city\":\"Wien\",\"country\":\"Österreich\"}", token);
+        assertThat(saved.statusCode()).as(saved.body()).isEqualTo(200);
+        // Still the old address, still confirmed and signed in; the new one waits for its code.
+        assertThat(saved.body()).contains("\"email\":\"" + email + "\"", "\"pendingEmail\":\"" + newEmail + "\"", "\"emailVerified\":true");
+        assertThat(login(email).statusCode()).isEqualTo(200);
+
+        HttpResponse<String> confirmed = send("POST", "/api/users/me/email-change/confirm", "{\"code\":\"" + mailedCode(newEmail) + "\"}", token);
+        assertThat(confirmed.statusCode()).as(confirmed.body()).isEqualTo(200);
+        assertThat(confirmed.body()).contains("\"email\":\"" + newEmail + "\"", "\"pendingEmail\":null");
+        assertThat(login(newEmail).statusCode()).isEqualTo(200);
     }
 
     // --- Sign in with Apple ----------------------------------------------------------------
@@ -161,7 +210,7 @@ class NewAccountFeaturesTest {
     @Test
     void theLightProfileIsStoredWithItsHistory() throws Exception {
         String email = "light-" + UUID.randomUUID() + "@example.com";
-        HttpResponse<String> registered = register(email);
+        HttpResponse<String> registered = signUp(email);
         String token = field(registered.body(), "token");
         long id = Long.parseLong(number(registered.body(), "id"));
 
@@ -187,7 +236,7 @@ class NewAccountFeaturesTest {
     @Test
     void theLanguageBelongsToTheAccountAndSigningInDoesNotChangeIt() throws Exception {
         String email = "lang-" + UUID.randomUUID() + "@example.com";
-        HttpResponse<String> registered = register(email);
+        HttpResponse<String> registered = signUp(email);
         String token = field(registered.body(), "token");
         long id = Long.parseLong(number(registered.body(), "id"));
 
@@ -211,6 +260,22 @@ class NewAccountFeaturesTest {
         return send("POST", "/api/auth/register", "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!123\",\"firstName\":\"Test\","
                 + "\"lastName\":\"Person\",\"phone\":\"+4366012345678\",\"street\":\"Teststraße 1\",\"plz\":\"1010\","
                 + "\"city\":\"Wien\",\"country\":\"Österreich\",\"acceptTerms\":true,\"confirmAdult\":true}", null);
+    }
+
+    /** Registers and enters the mailed code: the signed-in response. */
+    private HttpResponse<String> signUp(String email) throws Exception {
+        register(email);
+        HttpResponse<String> confirmed = verifyEmail(email, mailedCode(email));
+        assertThat(confirmed.statusCode()).isEqualTo(200);
+        return confirmed;
+    }
+
+    private HttpResponse<String> verifyEmail(String email, String code) throws Exception {
+        return send("POST", "/api/auth/verify-email", "{\"email\":\"" + email + "\",\"code\":\"" + code + "\"}", null);
+    }
+
+    private HttpResponse<String> login(String email) throws Exception {
+        return send("POST", "/api/auth/login", "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!123\"}", null);
     }
 
     private String mailedCode(String email) {

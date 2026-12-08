@@ -1,8 +1,8 @@
 <app-auth-container [title]="title">
   <div class="verify-email">
     <p class="verify-email-text" i18n>
-      Wir haben einen 6-stelligen Code an <strong>{{ email }}</strong> geschickt. Gib ihn hier ein, um deine
-      Adresse zu bestätigen. Erst dann kannst du buchen.
+      Wir haben einen 6-stelligen Code an <strong>{{ email }}</strong> geschickt. Gib ihn hier ein, um die
+      Adresse zu bestätigen.
     </p>
 
     <p-inputotp class="verify-email-code" [(ngModel)]="code" [length]="6" [integerOnly]="true"
@@ -17,9 +17,13 @@
 
     <div class="verify-email-actions">
       <p-button label="Code erneut senden" i18n-label [text]="true" [loading]="resending" (onClick)="resend()" />
-      <p-button label="Später" i18n-label [text]="true" severity="secondary" (onClick)="later()" />
+      @if (change) {
+        <p-button class="verify-email-back" label="Abbrechen" i18n-label [text]="true" severity="secondary" (onClick)="back()" />
+      } @else {
+        <p-button class="verify-email-back" label="Zurück zur Anmeldung" i18n-label [text]="true" severity="secondary" (onClick)="back()" />
+      }
     </div>
 
-    <p class="verify-email-hint" i18n>Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.</p>
+    <p class="verify-email-hint" i18n>Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.</p>
   </div>
 </app-auth-container>

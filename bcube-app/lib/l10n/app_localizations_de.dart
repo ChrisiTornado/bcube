@@ -723,9 +723,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Name und E-Mail kommen von deinem Google-Konto und können hier nicht geändert werden.';
 
   @override
-  String get profileEmailChanged => 'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.';
-
-  @override
   String get profileDelete => 'Konto löschen';
 
   @override
@@ -1730,29 +1727,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String verifyEmailSubtitle(String email) {
-    return 'Wir haben einen 6-stelligen Code an $email geschickt. Erst nach der Bestätigung kannst du buchen.';
+    return 'Wir haben einen 6-stelligen Code an $email geschickt. Gib ihn hier ein, um die Adresse zu bestätigen.';
   }
 
   @override
   String get verifyEmailConfirm => 'Bestätigen';
 
   @override
-  String get verifyEmailLater => 'Später';
+  String get verifyEmailBackToLogin => 'Zurück zur Anmeldung';
 
   @override
-  String get verifyEmailSpamHint => 'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.';
+  String get verifyEmailChangeTitle => 'Neue E-Mail-Adresse bestätigen';
 
   @override
-  String get verifyEmailDone => 'Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.';
+  String get verifyEmailChangeDone => 'Deine neue E-Mail-Adresse ist bestätigt.';
 
   @override
-  String get verifyEmailSettingsHint => 'Ohne Bestätigung kannst du nicht buchen.';
+  String get verifyEmailSpamHint => 'Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.';
 
   @override
-  String get verifyEmailEnterCode => 'Code eingeben';
-
-  @override
-  String get bookingVerifyEmailFirst => 'Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.';
+  String get verifyEmailDone => 'Deine E-Mail-Adresse ist bestätigt. Willkommen bei bcube!';
 
   @override
   String get myCubeTitle => 'Mein Cube';

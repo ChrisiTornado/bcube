@@ -395,7 +395,6 @@
   "legalTerms": "AGB",
   "profileTitle": "Profil",
   "profileGoogleHint": "Name und E-Mail kommen von deinem Google-Konto und können hier nicht geändert werden.",
-  "profileEmailChanged": "E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.",
   "profileDelete": "Konto löschen",
   "profileDeleteTitle": "Konto löschen?",
   "profileDeleteMessage": "Dein Konto und deine Daten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Offene Buchungen musst du vorher stornieren.",
@@ -1040,7 +1039,7 @@
   "profileAppleHint": "Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.",
   "adminUserApple": "Apple",
   "verifyEmailTitle": "E-Mail-Adresse bestätigen",
-  "verifyEmailSubtitle": "Wir haben einen 6-stelligen Code an {email} geschickt. Erst nach der Bestätigung kannst du buchen.",
+  "verifyEmailSubtitle": "Wir haben einen 6-stelligen Code an {email} geschickt. Gib ihn hier ein, um die Adresse zu bestätigen.",
   "@verifyEmailSubtitle": {
     "placeholders": {
       "email": {
@@ -1049,12 +1048,11 @@
     }
   },
   "verifyEmailConfirm": "Bestätigen",
-  "verifyEmailLater": "Später",
-  "verifyEmailSpamHint": "Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 24 Stunden.",
-  "verifyEmailDone": "Deine E-Mail-Adresse ist bestätigt. Du kannst jetzt buchen.",
-  "verifyEmailSettingsHint": "Ohne Bestätigung kannst du nicht buchen.",
-  "verifyEmailEnterCode": "Code eingeben",
-  "bookingVerifyEmailFirst": "Bestätige zuerst deine E-Mail-Adresse: Wir haben dir einen Code geschickt.",
+  "verifyEmailBackToLogin": "Zurück zur Anmeldung",
+  "verifyEmailChangeTitle": "Neue E-Mail-Adresse bestätigen",
+  "verifyEmailChangeDone": "Deine neue E-Mail-Adresse ist bestätigt.",
+  "verifyEmailSpamHint": "Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.",
+  "verifyEmailDone": "Deine E-Mail-Adresse ist bestätigt. Willkommen bei bcube!",
   "myCubeTitle": "Mein Cube",
   "myCubeSettingsHint": "Dein Licht im Cube: Helligkeit, Farbe, Szene.",
   "myCubeSaved": "Dein Lichtprofil ist gespeichert, in der App und im Web.",

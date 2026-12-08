@@ -20,7 +20,7 @@ flowchart LR
 | Thema | Kurz erklärt | Details |
 |---|---|---|
 | 🏗️ **Aufbau** | Fünf kleine Spring-Boot-Dienste mit je eigener Datenbank, davor Web (Angular) und App (Flutter). Ein Proxy leitet `/api/...` an den richtigen Dienst. | [Architektur](concepts/architektur.md) |
-| 👤 **Konto & Anmeldung** | Anmelden mit E-Mail, Google oder Apple. Neue E-Mail-Konten bestätigen ihre Adresse mit einem 6-stelligen Code, erst dann ist Buchen möglich. | [Konto & Anmeldung](concepts/konto-und-anmeldung.md) |
+| 👤 **Konto & Anmeldung** | Anmelden mit E-Mail, Google oder Apple. Neue E-Mail-Konten kommen erst mit dem 6-stelligen Code aus der Mail hinein (15 min gültig). | [Konto & Anmeldung](concepts/konto-und-anmeldung.md) |
 | 📅 **Buchen & Bezahlen** | Freie Zeit im 15-Minuten-Raster wählen, mit Karte, Apple Pay oder Google Pay zahlen (Stripe). Storno bis 24 h vorher kostenlos, danach 50 % zurück. | [Buchung & Bezahlung](concepts/buchung-und-bezahlung.md) |
 | 🚪 **Zutritt (Nuki)** | Jede Buchung bekommt einen eigenen Code am Türschloss, gültig nur in ihrem Zeitfenster. Die App speichert ihn vorab, darum klappt der Zutritt auch **ohne Netz** vor der Tür. | [Zutritt & Offline](concepts/zutritt-offline.md) |
 | ✉️ **Mails & Benachrichtigungen** | Zwölf Mails im bcube-Design, in der Sprache des Kontos. Die App erinnert lokal vor Beginn und Ende, ganz ohne Push-Server. | [Mails & Benachrichtigungen](concepts/mails-und-benachrichtigungen.md) |

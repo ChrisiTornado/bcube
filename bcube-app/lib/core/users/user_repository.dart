@@ -68,20 +68,26 @@ class UserRepository {
     return envelope.data;
   }
 
-  /// The 6-digit code from the confirmation mail. Returns the user, now confirmed.
-  Future<User> confirmEmail(String code) async {
+  /// The code sent to the new address from the profile: from now on the account uses it.
+  Future<User> confirmEmailChange(String code) async {
     final envelope = await _api.post(
-      '/api/users/me/email-verification/confirm',
+      '/api/users/me/email-change/confirm',
       body: {'code': code},
       decode: (data) => User.fromJson(asJsonMap(data)),
     );
     return envelope.data;
   }
 
-  /// Mails a new code (at most a few times). Returns the backend message.
-  Future<String> resendEmailCode() async {
-    final envelope = await _api.post('/api/users/me/email-verification', body: const {}, decode: ignoreData);
+  /// A new code to the new address (at most a few times). Returns the backend message.
+  Future<String> resendEmailChangeCode() async {
+    final envelope = await _api.post('/api/users/me/email-change/resend', body: const {}, decode: ignoreData);
     return envelope.message;
+  }
+
+  /// Keeps the current address.
+  Future<User> cancelEmailChange() async {
+    final envelope = await _api.delete('/api/users/me/email-change', decode: (data) => User.fromJson(asJsonMap(data)));
+    return envelope.data;
   }
 
   /// The account's language (`de`/`en`): the web and the emails follow it.

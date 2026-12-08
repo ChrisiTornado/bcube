@@ -268,3 +268,9 @@ Der Grund darf höchstens 300 Zeichen haben	The reason may have at most 300 char
 Die Tür konnte nicht geöffnet werden. Ist das Schloss online?	The door could not be opened. Is the lock online?
 Testmodus: Nuki ist ausgeschaltet, die Tür wurde nicht wirklich geöffnet	Test mode: Nuki is switched off, the door was not really opened
 Die Buchung hat sich gerade geändert. Bitte lade sie neu und versuche es noch einmal.	The booking just changed. Please reload it and try again.
+Bitte bestätige zuerst deine E-Mail-Adresse. Wir haben dir einen Code geschickt.	Please confirm your email address first. We have sent you a code.
+Wir haben dir einen Code geschickt. Bitte bestätige deine E-Mail-Adresse.	We have sent you a code. Please confirm your email address.
+Es wartet keine neue E-Mail-Adresse auf Bestätigung	No new email address is waiting to be confirmed
+E-Mail-Adresse geändert	Email address changed
+Die E-Mail-Adresse bleibt unverändert	The email address stays as it was
+E-Mail-Adresse bestätigt, willkommen {}!	Email address confirmed, welcome {}!

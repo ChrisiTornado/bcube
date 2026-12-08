@@ -3,8 +3,8 @@
 [← Übersicht](../README.md)
 
 **Kurz:** Drei Wege hinein: E-Mail mit Passwort, Google oder Apple. Wer sich per E-Mail
-registriert, bestätigt die Adresse mit einem 6-stelligen Code aus der Mail. Erst dann ist Buchen
-möglich. Fehlen Name, Telefon, Adresse oder die AGB, fragt Web oder App danach.
+registriert, gibt danach den 6-stelligen Code aus der Mail ein. Erst der Code meldet an: ohne ihn
+kommt niemand ins Konto. Fehlen Name, Telefon, Adresse oder die AGB, fragt Web oder App danach.
 
 ```mermaid
 flowchart TD
@@ -12,8 +12,8 @@ flowchart TD
     B -->|E-Mail| C[Konto angelegt<br/>✉️ Code per Mail]
     B -->|Google / Apple| D[Konto angelegt<br/>Adresse schon bestätigt]
     C --> E[Code eingeben]
-    E -->|richtig| F[✅ bestätigt<br/>🎧 Willkommensmail + Gutschein]
-    C -->|„Später“| G[Cubes ansehen<br/>Buchen gesperrt]
+    E -->|richtig| F[✅ bestätigt + angemeldet<br/>🎧 Willkommensmail + Gutschein]
+    C -->|Zurück zur Anmeldung| G[keine Sitzung<br/>Anmelden führt wieder zum Code]
     G --> E
     D --> H{Profil vollständig?}
     F --> H
@@ -24,9 +24,14 @@ flowchart TD
 
 ## E-Mail-Bestätigung
 
-- Code: 6 Ziffern, **24 h gültig**, höchstens 5 Versuche, höchstens 3 Mal neu anfordern.
-- Wer „Später“ wählt, kann stöbern. Buchen lehnt der Server ab (403), bis der Code eingegeben ist.
-- Wer die Adresse im Profil ändert, bestätigt die neue genauso.
+- Code: 6 Ziffern, **15 min gültig**, höchstens 5 Versuche, höchstens 3 Mal neu anfordern.
+- Pflicht, kein Überspringen: Die Registrierung gibt keine Sitzung aus. Erst `POST /api/auth/verify-email`
+  mit dem richtigen Code meldet an.
+- Anmelden mit richtigem Passwort, aber unbestätigter Adresse: 403 mit `verificationRequired`. Web und
+  App zeigen den Code-Schritt. Ist der alte Code abgelaufen, schickt der Server einen neuen.
+- Ein Refresh-Token eines unbestätigten Kontos wird abgelehnt, alle Sitzungen enden.
+- Neue Adresse im Profil: Sie wartet als `pendingEmail`, der Code geht an sie. Bis er eingegeben ist,
+  bleibt die alte Adresse gültig. „Abbrechen“ behält die alte.
 - Ältere Konten und Google/Apple-Konten gelten als bestätigt.
 
 ## Google & Apple

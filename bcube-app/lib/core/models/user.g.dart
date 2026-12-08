@@ -22,6 +22,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   profileComplete: json['profileComplete'] as bool?,
   bookingReminders: json['bookingReminders'] as bool? ?? true,
   emailVerified: json['emailVerified'] as bool?,
+  pendingEmail: json['pendingEmail'] as String?,
   language: json['language'] as String?,
 );
 
@@ -41,6 +42,7 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'profileComplete': instance.profileComplete,
   'bookingReminders': instance.bookingReminders,
   'emailVerified': instance.emailVerified,
+  'pendingEmail': instance.pendingEmail,
   'language': instance.language,
 };
 

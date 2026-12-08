@@ -40,7 +40,7 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   group('register', () {
-    testWidgets('requires the terms and the age, then signs in and shows the welcome', (tester) async {
+    testWidgets('requires the terms and the age; only the mailed code signs in', (tester) async {
       when(
         () => auth.register(
           email: any(named: 'email'),
@@ -55,7 +55,8 @@ void main() {
           acceptTerms: any(named: 'acceptTerms'),
           confirmAdult: any(named: 'confirmAdult'),
         ),
-      ).thenAnswer(
+      ).thenAnswer((_) async => (email: 'max@bcube.at', message: 'Wir haben dir einen Code geschickt.'));
+      when(() => auth.verifyEmail(email: 'max@bcube.at', code: '123456')).thenAnswer(
         (_) async => (session: const Session(token: 't', user: testUser), message: 'Registrierung erfolgreich!'),
       );
 
@@ -119,10 +120,41 @@ void main() {
           confirmAdult: true,
         ),
       ).called(1);
+      // No session yet: the code screen, without a way around it.
+      expect(storage.session, isNull);
+      expect(find.text('E-Mail-Adresse bestätigen'), findsWidgets);
+      expect(find.text('Später'), findsNothing);
+      expect(find.textContaining('max@bcube.at'), findsWidgets);
+
+      await tester.enterText(find.byType(TextField).first, '123456');
+      await tester.pumpAndSettle();
+      verify(() => auth.verifyEmail(email: 'max@bcube.at', code: '123456')).called(1);
       expect(find.text('Registrierung erfolgreich!'), findsOneWidget);
       expect(find.text('Cubes'), findsWidgets);
       expect(storage.session?.token, 't');
     });
+  });
+
+  testWidgets('login to an unconfirmed account leads to the code, without a session', (tester) async {
+    when(() => auth.login(email: 'max@bcube.at', password: 'lang-genug')).thenThrow(
+      const ApiException(
+        ApiErrorKind.forbidden,
+        statusCode: 403,
+        serverMessage: 'Bitte bestätige zuerst deine E-Mail-Adresse.',
+        data: {'verificationRequired': true, 'email': 'max@bcube.at'},
+      ),
+    );
+    await pumpApp(tester, await overrides());
+    await openLogin(tester);
+    await tester.enterText(field('E-Mail'), 'max@bcube.at');
+    await tester.enterText(field('Passwort'), 'lang-genug');
+    await tapButton(tester, 'Anmelden');
+
+    expect(storage.session, isNull);
+    expect(find.text('E-Mail-Adresse bestätigen'), findsWidgets);
+    await tapButton(tester, 'Zurück zur Anmeldung');
+    expect(find.text('E-Mail-Adresse bestätigen'), findsNothing);
+    expect(storage.session, isNull);
   });
 
   group('password reset', () {

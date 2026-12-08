@@ -110,7 +110,8 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   final isPublic = AppRoutes.isPublic(location);
 
   if (user == null) {
-    if (isPublic || AppRoutes.isGuestAllowed(location)) return null;
+    // The sign-up code screen: no session until the code is entered.
+    if (isPublic || location == AppRoutes.verifyEmail || AppRoutes.isGuestAllowed(location)) return null;
     // Guests start on the cubes; anything that needs an account goes through the login and back.
     if (location == AppRoutes.splash) return AppRoutes.studios;
     if (AppRoutes.isAdminLocation(location) || location == AppRoutes.completeProfile) return AppRoutes.login;
@@ -122,12 +123,8 @@ String? resolveRedirect({required AsyncValue<Session?> session, required String 
   }
 
   final home = AppRoutes.homeFor(user.role);
-  if (location == AppRoutes.verifyEmail) return null;
-  // Right after signing in (or completing the profile): the code from the confirmation mail first,
-  // as on the web. Not on every app start; the settings keep offering it.
-  if (user.needsEmailVerification && (isPublic || location == AppRoutes.completeProfile)) {
-    return AppRoutes.verifyEmail;
-  }
+  // Signed in: only for a new address from the profile (it has its own way back).
+  if (location == AppRoutes.verifyEmail) return user.pendingEmail == null ? home : null;
   // After signing in always the cubes of the role (as on the web), not the page before the login.
   if (isPublic || location == AppRoutes.splash || location == AppRoutes.completeProfile) return home;
   if (user.isAdmin != AppRoutes.isAdminLocation(location)) return home;

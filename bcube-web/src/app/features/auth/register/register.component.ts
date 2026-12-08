@@ -12,10 +12,8 @@ import { finalize } from "rxjs";
 import { HttpErrorResponse } from '@angular/common/http';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
 import { RegisterRequest } from '@models/requests/user/register-request';
-import { ApiResponse } from '@models/responses/api-response';
-import { JwtResponse } from '@models/responses/user/jwt-response';
 import { InputTextModule } from 'primeng/inputtext';
-import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
+import { EmailVerificationService } from '@core/services/email-verification.service';
 import { rememberReturnUrl } from '@shared/util/auth-return-url.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { formErrorMessage } from '@shared/util/form-errors.util';
@@ -82,7 +80,11 @@ export class RegisterComponent implements OnInit {
       }
       ))
       .subscribe({
-        next: (res: ApiResponse<JwtResponse>) => handleAuthSuccess(res, this.auth, this.router),
+        // No session yet: the code from the mail comes first, and only it signs in.
+        next: (res) => {
+          EmailVerificationService.rememberSignUp(res.data.email);
+          this.router.navigateByUrl('/auth/verify-email');
+        },
         error: (e: HttpErrorResponse) => {
           const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
           this.messageService.add({

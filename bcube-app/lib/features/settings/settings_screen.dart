@@ -41,19 +41,6 @@ class SettingsScreen extends ConsumerWidget {
           if (user != null) ...[
             _AccountCard(user: user),
             const SizedBox(height: BcubeSpacing.md),
-            if (user.needsEmailVerification) ...[
-              _LinkCard(
-                links: [
-                  _Link(
-                    icon: Icons.mark_email_unread_rounded,
-                    title: l10n.verifyEmailTitle,
-                    subtitle: l10n.verifyEmailSettingsHint,
-                    onTap: () => context.go(AppRoutes.verifyEmail),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BcubeSpacing.md),
-            ],
             _LinkCard(
               links: [
                 _Link(

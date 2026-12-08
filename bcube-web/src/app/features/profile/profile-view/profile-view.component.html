@@ -23,13 +23,6 @@
       <section class="settings-section" aria-labelledby="account-title">
         <h2 id="account-title" class="settings-section-title" i18n>Konto</h2>
         <div class="settings-grid">
-          @if (user?.emailVerified === false) {
-            <button type="button" class="settings-tile settings-tile-warn" (click)="verifyEmail()">
-              <span class="settings-tile-icon pi pi-envelope"></span>
-              <span class="settings-tile-title" i18n>E-Mail-Adresse bestätigen</span>
-              <span class="settings-tile-text" i18n>Ohne Bestätigung kannst du nicht buchen.</span>
-            </button>
-          }
           <button type="button" class="settings-tile" (click)="open('personal')">
             <span class="settings-tile-icon pi pi-user"></span>
             <span class="settings-tile-title" i18n>Persönliche Daten</span>

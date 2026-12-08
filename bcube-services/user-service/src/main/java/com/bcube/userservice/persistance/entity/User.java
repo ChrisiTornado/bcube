@@ -109,9 +109,13 @@ public class User {
     @Builder.Default
     private String language = "de";
 
-    /** When the address was confirmed; null = an e-mail sign-up that hasn't entered its code yet. */
+    /** When the address was confirmed; null = an e-mail sign-up that hasn't entered its code yet (cannot sign in). */
     @Column(name = "email_verified_at")
     private Instant emailVerifiedAt;
+
+    /** A new address from the profile, used once its code is entered; until then the old one stays. */
+    @Column(name = "pending_email")
+    private String pendingEmail;
 
     @Column(name = "email_code_hash", length = 100)
     private String emailCodeHash;

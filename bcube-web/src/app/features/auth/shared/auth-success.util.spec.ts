@@ -16,18 +16,13 @@ describe('handleAuthSuccess', () => {
     auth.isAdmin.and.returnValue(false);
   });
 
-  it('sends a new e-mail sign-up to the code from the confirmation mail', () => {
-    signIn({ emailVerified: false });
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/verify-email');
-  });
-
   it('goes to the cubes once the address is confirmed', () => {
     signIn({ emailVerified: true });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/studios');
   });
 
   it('completes the profile first', () => {
-    signIn({ emailVerified: false, profileComplete: false });
+    signIn({ emailVerified: true, profileComplete: false });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/complete-profile');
   });
 });

@@ -40,9 +40,11 @@ abstract class User with _$User {
     /// The reminder email before a booking.
     @Default(true) bool bookingReminders,
 
-    /// False: an e-mail sign-up that hasn't entered the code from the confirmation mail yet
-    /// (booking is blocked by the server); null = not known.
+    /// Always true for a session: an unconfirmed e-mail sign-up gets none (null = not known).
     bool? emailVerified,
+
+    /// A new address from the profile, waiting for its code (the old one stays until then).
+    String? pendingEmail,
 
     /// `de` or `en`: the account's language (set in the app or on the web; emails use it).
     String? language,
@@ -60,9 +62,6 @@ abstract class User with _$User {
 
   /// Google and Apple provide name and email; they can't be edited here and there is no password.
   bool get isProviderAccount => isGoogleAccount || isAppleAccount;
-
-  /// The address still has to be confirmed with the mailed code.
-  bool get needsEmailVerification => emailVerified == false;
 
   /// Google sign-in never provides a phone number or an address (and sometimes no name), and
   /// accounts from before the address was asked for have none. Until these are set the app only
