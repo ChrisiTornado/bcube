@@ -338,7 +338,8 @@ public class AuthServiceImpl implements AuthService {
 
     /** Keeps Apple's refresh token so that deleting the account can revoke it (App Store rule). */
     private void rememberAppleToken(User user, AppleSignInRequest request, String clientId) {
-        if (user.getAuthProvider() != AuthProvider.APPLE || clientId == null) {
+        // Any account that just signed in with Apple (also a Google one with the same address).
+        if (clientId == null) {
             return;
         }
         appleTokens.exchange(request.authorizationCode(), clientId, Boolean.TRUE.equals(request.web())).ifPresent(token -> {

@@ -111,6 +111,10 @@ public class Payment {
     @Column(name = "payment_method_label", length = 80)
     private String paymentMethodLabel;
 
+    /** The company and VAT rate as of the invoice (JSON of InvoiceSeller): an issued invoice never changes. */
+    @Column(name = "invoice_seller", columnDefinition = "TEXT")
+    private String invoiceSeller;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

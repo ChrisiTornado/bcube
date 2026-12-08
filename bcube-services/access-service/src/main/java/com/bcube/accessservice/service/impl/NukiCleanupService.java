@@ -67,8 +67,13 @@ public class NukiCleanupService {
                 accessRepository.save(permission);
                 log.error("Zutrittscode für Buchung {} (Smartlock {}) seit {} nicht aus Nuki entfernbar - bitte in der Nuki-App prüfen; kein weiterer Versuch",
                         permission.getBookingId(), permission.getSmartLockId(), due);
-                opsAlertClient.send("ACCESS_REVOKE_FAILED", permission.getBookingId(), "Smartlock " + permission.getSmartLockId(),
-                        null, "Seit " + due + " nicht entfernbar, keine weiteren Versuche");
+                // Only a code that still opens the door needs a person; its own label, so the
+                // 6-hour de-duplication of the "stuck" alert above does not swallow it.
+                if (stillOpensLater) {
+                    opsAlertClient.send("ACCESS_REVOKE_FAILED", permission.getBookingId(),
+                            "Smartlock " + permission.getSmartLockId() + " (keine weiteren Versuche)",
+                            null, "Seit " + due + " nicht entfernbar, keine weiteren Versuche");
+                }
             }
         }
     }

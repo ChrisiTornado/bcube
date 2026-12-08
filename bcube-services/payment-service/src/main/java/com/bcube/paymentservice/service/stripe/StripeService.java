@@ -134,7 +134,8 @@ public class StripeService {
             default -> card.getBrand().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + card.getBrand().substring(1);
         };
         String cardText = card.getLast4() == null ? brand : brand + " •••• " + card.getLast4();
-        String wallet = card.getWallet() == null ? null : switch (card.getWallet().getType()) {
+        String walletType = card.getWallet() == null || card.getWallet().getType() == null ? "" : card.getWallet().getType();
+        String wallet = switch (walletType) {
             case "apple_pay" -> "Apple Pay";
             case "google_pay" -> "Google Pay";
             default -> null;

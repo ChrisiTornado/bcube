@@ -36,10 +36,12 @@ import java.util.Locale;
 @Service
 public class InvoicePdfService {
 
-    private final InvoiceSeller seller;
+    /** The company as configured now: for new invoices, and old ones issued before the snapshot. */
+    private final InvoiceSeller configured;
 
-    public InvoicePdfService(InvoiceSeller seller) {
-        this.seller = seller;
+    public InvoicePdfService(InvoiceSeller configured) {
+        this.configured = configured;
+        configured.warnIfIncomplete();
     }
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
@@ -53,6 +55,7 @@ public class InvoicePdfService {
     private final Font tableHeaderFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.BLACK);
 
     public byte[] generate(Payment payment, UserDto buyer) {
+        InvoiceSeller seller = sellerOf(payment);
         Document document = new Document(PageSize.A4, 50, 50, 50, 50);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
@@ -60,7 +63,7 @@ public class InvoicePdfService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            document.add(sellerBlock());
+            document.add(sellerBlock(seller));
             document.add(Chunk.NEWLINE);
             document.add(recipientBlock(buyer));
             document.add(Chunk.NEWLINE);
@@ -74,14 +77,14 @@ public class InvoicePdfService {
             document.add(Chunk.NEWLINE);
 
             Amounts amounts = Amounts.from(payment, seller.vatRate());
-            document.add(itemsTable(payment, amounts));
+            document.add(itemsTable(payment, amounts, seller));
             document.add(Chunk.NEWLINE);
 
-            document.add(summaryTable(amounts));
+            document.add(summaryTable(amounts, seller));
             document.add(Chunk.NEWLINE);
             document.add(Chunk.NEWLINE);
 
-            document.add(footerBlock(payment));
+            document.add(footerBlock(payment, seller));
             document.close();
         } catch (DocumentException e) {
             throw new RuntimeException("Rechnung konnte nicht erstellt werden", e);
@@ -95,6 +98,7 @@ public class InvoicePdfService {
      * VAT shown negative and a reference to the original invoice number.
      */
     public byte[] generateCreditNote(Payment payment, PaymentRefund refund, UserDto buyer) {
+        InvoiceSeller seller = sellerOf(payment); // a credit note corrects that invoice: same company, same VAT
         Document document = new Document(PageSize.A4, 50, 50, 50, 50);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
@@ -102,7 +106,7 @@ public class InvoicePdfService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            document.add(sellerBlock());
+            document.add(sellerBlock(seller));
             document.add(Chunk.NEWLINE);
             document.add(recipientBlock(buyer));
             document.add(Chunk.NEWLINE);
@@ -132,7 +136,7 @@ public class InvoicePdfService {
             PdfPTable items = new PdfPTable(new float[]{5.2f, 1.6f});
             items.setWidthPercentage(100);
             items.addCell(headerCell("Beschreibung"));
-            items.addCell(headerCell("Betrag netto"));
+            items.addCell(headerCell(seller.smallBusiness() ? "Betrag" : "Betrag netto"));
             items.addCell(cell("Erstattung nach Stornierung – Cube-Buchung "
                     + (payment.getStudioName() != null ? payment.getStudioName() : "Cube"), normalFont));
             items.addCell(cell("-" + formatEuro(net), normalFont));
@@ -164,7 +168,21 @@ public class InvoicePdfService {
         return out.toByteArray();
     }
 
-    private Paragraph sellerBlock() {
+    /**
+     * The company and VAT rate as of the invoice's issue (saved with its number): an issued invoice
+     * never changes, whatever INVOICE_* says later (§ 11 UStG).
+     */
+    InvoiceSeller sellerOf(Payment payment) {
+        InvoiceSeller issued = InvoiceSeller.fromSnapshot(payment.getInvoiceSeller());
+        return issued != null ? issued : configured;
+    }
+
+    /** What to save with a new invoice number. */
+    public String sellerSnapshot() {
+        return configured.snapshot();
+    }
+
+    private Paragraph sellerBlock(InvoiceSeller seller) {
         Paragraph p = new Paragraph();
         p.add(new Chunk(seller.name() + "\n", headFont));
         p.add(new Chunk(String.join("\n", seller.addressLines()), smallFont));
@@ -210,14 +228,15 @@ public class InvoicePdfService {
         table.addCell(borderlessCell(value, normalFont, 2));
     }
 
-    private PdfPTable itemsTable(Payment payment, Amounts amounts) {
+    private PdfPTable itemsTable(Payment payment, Amounts amounts, InvoiceSeller seller) {
         PdfPTable table = new PdfPTable(new float[]{4f, 1.2f, 1.6f, 1.6f});
         table.setWidthPercentage(100);
 
         table.addCell(headerCell("Beschreibung"));
         table.addCell(headerCell("Menge"));
-        table.addCell(headerCell("Einzelpreis netto"));
-        table.addCell(headerCell("Gesamt netto"));
+        // Small business: no VAT at all, so no "netto" either.
+        table.addCell(headerCell(seller.smallBusiness() ? "Einzelpreis" : "Einzelpreis netto"));
+        table.addCell(headerCell(seller.smallBusiness() ? "Gesamt" : "Gesamt netto"));
 
         String description = "Cube-Buchung – " + (payment.getStudioName() != null ? payment.getStudioName() : "Cube");
         String qty = payment.getDurationHours().stripTrailingZeros().toPlainString() + " Std.";
@@ -240,7 +259,7 @@ public class InvoicePdfService {
         return table;
     }
 
-    private PdfPTable summaryTable(Amounts amounts) {
+    private PdfPTable summaryTable(Amounts amounts, InvoiceSeller seller) {
         PdfPTable table = new PdfPTable(2);
         table.setWidthPercentage(45);
         table.setHorizontalAlignment(Element.ALIGN_RIGHT);
@@ -271,7 +290,7 @@ public class InvoicePdfService {
         return label == null || label.isBlank() ? "Online-Zahlung (Stripe)" : label + " (über Stripe)";
     }
 
-    private Paragraph footerBlock(Payment payment) {
+    private Paragraph footerBlock(Payment payment, InvoiceSeller seller) {
         Paragraph p = new Paragraph();
         if (seller.smallBusiness()) {
             p.add(new Chunk("Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG).\n", smallFont));

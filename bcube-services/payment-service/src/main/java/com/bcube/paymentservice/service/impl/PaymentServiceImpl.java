@@ -363,6 +363,7 @@ public class PaymentServiceImpl implements PaymentService {
         Instant issuedAt = Instant.now();
         int year = issuedAt.atZone(ZoneId.of("Europe/Vienna")).getYear();
         payment.setInvoiceIssuedAt(issuedAt);
+        payment.setInvoiceSeller(invoicePdfService.sellerSnapshot());
         payment.setInvoiceNumber(String.format("RE-%d-%06d", year, payment.getId()));
         snapshotBuyer(payment); // the invoice keeps the buyer as of today
     }

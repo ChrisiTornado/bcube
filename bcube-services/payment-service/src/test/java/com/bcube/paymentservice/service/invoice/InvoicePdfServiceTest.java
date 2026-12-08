@@ -73,4 +73,21 @@ class InvoicePdfServiceTest {
         String text = text(new InvoicePdfService(InvoiceSeller.example()).generate(payment(PaymentStatus.FREE, null), BUYER));
         assertThat(text).contains("Zahlungsart: Gutschein");
     }
+
+    @Test
+    void anIssuedInvoiceKeepsItsCompanyAndVatWhenTheSettingsChange() throws Exception {
+        Payment issued = payment(PaymentStatus.SUCCEEDED, null);
+        issued.setInvoiceSeller(new InvoicePdfService(InvoiceSeller.example()).sellerSnapshot()); // issued at 20 %
+
+        InvoiceSeller now = new InvoiceSeller("BCUBE GmbH", "Neue Gasse 5", "1020 Wien", "Österreich", "", "", "office@bcube.at", "", 0);
+        String text = text(new InvoicePdfService(now).generate(issued, BUYER));
+
+        assertThat(text).contains("Musterstraße 1", "20% USt", "Einzelpreis netto").doesNotContain("Neue Gasse 5", "Kleinunternehmerregelung");
+    }
+
+    @Test
+    void smallBusinessColumnsSayNothingAboutNetto() throws Exception {
+        InvoiceSeller seller = new InvoiceSeller("BCUBE GmbH", "Gasse 2", "1010 Wien", "Österreich", "", "", "office@bcube.at", "", 0);
+        assertThat(text(new InvoicePdfService(seller).generate(payment(PaymentStatus.SUCCEEDED, null), BUYER))).doesNotContain("netto");
+    }
 }

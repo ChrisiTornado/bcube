@@ -63,8 +63,9 @@ public class AppleTokens {
         this.keyId = keyId == null ? "" : keyId.trim();
         this.privateKey = privateKeyPem == null || privateKeyPem.isBlank() ? null : parse(privateKeyPem);
         this.storageKey = privateKey == null ? null : new SecretKeySpec(sha256("bcube-apple-refresh-token:" + privateKeyPem.trim()), "AES");
-        this.webRedirectUri = frontendUrl + "/auth/apple";
-        this.http = http.baseUrl(APPLE).build();
+        // Must equal the web's redirectURI (window.location.origin + "/auth/apple") exactly.
+        this.webRedirectUri = (frontendUrl == null ? "" : frontendUrl.trim().replaceAll("/+$", "")) + "/auth/apple";
+        this.http = http.clone().baseUrl(APPLE).build(); // clone: the builder bean is shared
         if (privateKey != null && (this.teamId.isEmpty() || this.keyId.isEmpty())) {
             log.warn("APPLE_PRIVATE_KEY ist gesetzt, aber APPLE_TEAM_ID oder APPLE_KEY_ID fehlt: Apple-Tokens werden nicht widerrufen");
         }

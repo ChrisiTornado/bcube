@@ -33,6 +33,18 @@ public record InvoiceSeller(
         if (vatPercent < 0 || vatPercent > 100) {
             throw new IllegalArgumentException("bcube.invoice.vat-percent must be between 0 and 100");
         }
+        name = name == null ? "" : name;
+        street = street == null ? "" : street;
+        zipCity = zipCity == null ? "" : zipCity;
+        country = country == null ? "" : country;
+        uid = uid == null ? "" : uid;
+        companyRegister = companyRegister == null ? "" : companyRegister;
+        email = email == null ? "" : email;
+        phone = phone == null ? "" : phone;
+    }
+
+    /** Logged once at startup: an invoice without these is not valid (§ 11 UStG). */
+    public void warnIfIncomplete() {
         List<String> missing = new ArrayList<>();
         if (street.isBlank()) missing.add("INVOICE_STREET");
         if (zipCity.isBlank()) missing.add("INVOICE_ZIP_CITY");
@@ -40,6 +52,18 @@ public record InvoiceSeller(
         if (!missing.isEmpty()) {
             log.warn("Rechnungsangaben unvollständig, bitte setzen: {} (sonst fehlen sie auf jeder Rechnung)", missing);
         }
+    }
+
+    private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
+
+    /** Saved with each invoice number, so the invoice never changes afterwards. */
+    public String snapshot() {
+        return JSON.writeValueAsString(this);
+    }
+
+    /** The company as saved with an invoice; null for invoices issued before snapshots existed. */
+    public static InvoiceSeller fromSnapshot(String snapshot) {
+        return snapshot == null || snapshot.isBlank() ? null : JSON.readValue(snapshot, InvoiceSeller.class);
     }
 
     public boolean smallBusiness() {
