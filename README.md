@@ -158,6 +158,8 @@ The same app also runs on Kubernetes (production target: k3s on Hetzner). To try
 k3d cluster: `./infra/k8s/local-up.sh`, then open `http://localhost:8080`. See
 [infra/README.md](infra/README.md).
 
+**Concept overview (German):** [docs/README.md](docs/README.md) – every concept in a few sentences, with diagrams and links to the details.
+
 Step-by-step guides (German):
 - [First deployment to Hetzner](docs/deployment-hetzner.md)
 - [Raspberry Pi 5 for the studio light (SD card → NVMe SSD)](docs/raspberry-pi-setup.md)

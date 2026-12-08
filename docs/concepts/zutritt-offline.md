@@ -1,0 +1,81 @@
+# Zutritt mit Nuki – auch ohne Netz
+
+[← Übersicht](../README.md)
+
+**Kurz:** Jede Buchung hat einen eigenen Türcode. Das Nuki-Keypad kennt ihn schon vorher und braucht
+selbst kein Internet. Die App lädt den Code ein paar Stunden vor Beginn und speichert ihn auf dem
+Handy. Vor der Tür reicht also das Handy, auch ohne Empfang.
+
+## Wie ein Code entsteht
+
+```mermaid
+sequenceDiagram
+    participant B as booking-service
+    participant A as access-service
+    participant N as Nuki (Cloud)
+    participant K as 🚪 Keypad am Cube
+    B->>A: Buchung bezahlt → Code anlegen
+    A->>A: 6-stelliger Code, verschlüsselt gespeichert
+    A->>N: Code + Zeitfenster der Buchung
+    N-->>K: Code liegt auf dem Schloss
+    Note over K: Ab jetzt kein Internet mehr nötig
+```
+
+- Der Code gilt **nur im Zeitfenster der Buchung**.
+- Nach einem Storno wird er gelöscht, nach dem Ende räumt ein Job ihn auf.
+- Admins sehen alle Codes. Kund:innen sehen ihren erst **nach dem Check-in**, vorher wird der Zustand
+  des Cubes kurz bestätigt („Alles in Ordnung?“).
+
+## Das Problem: schlechter Empfang vor der Tür
+
+Der Check-in braucht den Server. Ohne Netz gibt es keinen Check-in und damit keinen Code.
+
+## Die Lösung
+
+```mermaid
+timeline
+    title Ein Buchungstag
+    12 h vorher : App lädt den Code und speichert ihn (noch versteckt)
+    1 h vorher  : Erinnerung 🎶 „Gleich geht's los“
+    15 min vorher : Check-in öffnet
+    An der Tür (ohne Netz) : Check-in auf dem Handy → Code erscheint sofort
+    Wieder Netz : App schickt den Check-in mit der echten Uhrzeit nach
+```
+
+1. **Code vorab aufs Handy.** Ab 12 Stunden vor Beginn bekommt die App den Code mit
+   (`offlineAccessCode`) und legt ihn im geschützten App-Speicher ab. Angezeigt wird er erst nach dem
+   Check-in, wie bisher.
+2. **Check-in ohne Netz.** Scheitert das Senden am fehlenden Netz, merkt sich die App den Bericht mit
+   Uhrzeit und Fotos. Sie zeigt sofort den gespeicherten Code.
+3. **Nachsenden.** Sobald wieder Netz da ist, schickt die App den Bericht mit `reportedAt`. Der
+   Server übernimmt diese Zeit, wenn sie plausibel ist (nicht in der Zukunft, höchstens 24 h alt).
+4. **Sichtbar offline.** Im Tab „Buchungen“ steht: „Dein Zutritt ist auf dem Handy“. Die
+   Buchungsdetails funktionieren auch ohne Netz.
+5. **Notfall (geplant).** Ein Admin öffnet aus der Ferne, z. B. über die Nuki-App. Eine Notfallnummer
+   kommt aufs Schild an der Tür. In bcube selbst gibt es dafür noch keinen Knopf.
+
+| Regel (vom Server) | Wert |
+|---|---|
+| Code aufs Handy ab | 12 h vor Beginn (`accessCodeOfflineHoursBefore`) |
+| Check-in öffnet | 15 min vor Beginn |
+| Offline-Bericht nachsenden bis | 24 h danach (`offlineReportHours`) |
+
+## Und WLAN vor der Tür?
+
+Wir haben es bewusst **nicht** gemacht:
+
+| Idee | Warum nicht |
+|---|---|
+| Gast-WLAN vor der Tür mit Tagespasswort | Ein Schritt mehr (WLAN suchen, Passwort tippen). Die Reichweite durch die Wand ist unsicher und jeder in der Nähe sieht das Netz. |
+| Code nur per Mail | Mails werden weitergeleitet. Und offline lädt das Postfach auch nicht. |
+
+**Später als Extra:** WLAN *im* Cube mit Tagespasswort, angezeigt neben dem Code. Der Raspberry Pi
+könnte es täglich wechseln (siehe [Pi-Anleitung](../raspberry-pi-setup.md)).
+
+## Wo im Code
+
+- Server: `BookingRules.accessCodeOfflineFrom`, `BookingServiceImpl.getBookingById`
+  (`offlineAccessCode`), `BookingVisitService.reportedTime`.
+- App: `features/bookings/application/offline_access.dart` (Türkarte, Warteschlange, Sync),
+  `condition_report_screen.dart` (Speichern ohne Netz), `booking_detail_screen.dart` (Offline-Ansicht).
+- Das Web braucht das nicht: Wer im Browser ist, hat Netz.
