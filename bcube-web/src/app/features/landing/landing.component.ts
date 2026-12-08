@@ -57,9 +57,9 @@ export class LandingComponent {
 
   // The four founders. Two run the company day to day; on the page all four are simply the team.
   readonly team: TeamMember[] = [
-    { name: 'Fabien', role: $localize`Co-Founder · Geschäftsführung`, photo: 'fabien.jpg' },
-    { name: 'Maximilian', role: $localize`Co-Founder · Geschäftsführung`, photo: 'maximilian.jpg' },
-    { name: 'Christopher', role: $localize`Co-Founder`, photo: 'christopher.jpg' },
+    { name: 'Fabien Damböck', role: $localize`Co-Founder · Geschäftsführung`, photo: 'fabien.jpg' },
+    { name: 'Maximillian Röxeisen', role: $localize`Co-Founder · Geschäftsführung`, photo: 'maximillian.jpg' },
+    { name: 'Christophe Andunda', role: $localize`Co-Founder`, photo: 'christophe.jpg' },
     { name: 'Collins', role: $localize`Co-Founder`, photo: 'collins.jpg' }
   ];
 
@@ -79,7 +79,9 @@ export class LandingComponent {
   }
 
   initials(name: string): string {
-    return name.slice(0, 1).toUpperCase();
+    // First and last name: "Fabien Damböck" → "FD".
+    const parts = name.trim().split(/\s+/);
+    return (parts[0].slice(0, 1) + (parts.length > 1 ? parts[parts.length - 1].slice(0, 1) : '')).toUpperCase();
   }
 
   scrollTo(section: HTMLElement): void {

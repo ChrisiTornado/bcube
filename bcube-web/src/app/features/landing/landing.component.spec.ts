@@ -20,7 +20,7 @@ describe('LandingComponent', () => {
     expect(footerLinks.some(url => partnerUrls.includes(url))).toBeFalse();
   });
 
-  it('shows the four founders; without a photo, the initial', () => {
+  it('shows the four founders; without a photo, the initials', () => {
     TestBed.configureTestingModule({ imports: [LandingComponent], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(LandingComponent);
     fixture.detectChanges();
@@ -30,7 +30,7 @@ describe('LandingComponent', () => {
     const fabien = fixture.componentInstance.team[0];
     fixture.componentInstance.photoMissing(fabien);
     fixture.detectChanges();
-    expect(page.querySelector('.team .initials')?.textContent?.trim()).toBe('F');
+    expect(page.querySelector('.team .initials')?.textContent?.trim()).toBe('FD');
     expect(page.querySelectorAll('.team img.avatar').length).toBe(3);
   });
 
