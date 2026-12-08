@@ -371,3 +371,21 @@
 .equipment-group li { margin: 0.15rem 0; }
 .studio-text-block { white-space: pre-line; margin: 0; }
 .admin-only-note { font-size: 0.75rem; font-weight: 400; opacity: 0.65; }
+
+.booking-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.booking-rate {
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+
+.booking-rate strong {
+  color: var(--bcube-orange);
+  font-size: 1.15rem;
+}

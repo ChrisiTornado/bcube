@@ -72,7 +72,7 @@
               </div>
               <p class="studio-address">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}</p>
               <p class="studio-description">{{ getStudioTeaser(studio) }}</p>
-              <p class="studio-meta">Flexible Sessions · {{ studio.country }}</p>
+              <p class="studio-meta"><strong>{{ euro(studio.hourlyRateCents) }}</strong> pro Stunde</p>
               @if (isAdmin) {
                 <div class="admin-actions">
                   <app-update-studio [studio]="studio" (click)="$event.stopPropagation()"></app-update-studio>

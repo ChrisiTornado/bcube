@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -58,6 +59,8 @@ import { RulesService } from '@core/services/rules.service';
     styleUrl: './studio-details.component.css'
 })
 export class StudioDetailsComponent implements OnInit {
+  readonly euro = formatEuro;
+
   private readonly blockingStatuses = new Set([BookingStatus.CONFIRMED, BookingStatus.PENDING, BookingStatus.DONE]);
 
   @ViewChild(BookingTimePickerComponent) picker?: BookingTimePickerComponent;

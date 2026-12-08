@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import {
   AfterViewInit,
   Component,
@@ -42,6 +43,8 @@ type StudioViewModel = Studio & { gallery: string[] };
     styleUrl: './studios-view.component.css'
 })
 export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly euro = formatEuro;
+
   studios: StudioViewModel[] = [];
   selectedStudio: StudioViewModel | null = null;
   isAdmin = false;

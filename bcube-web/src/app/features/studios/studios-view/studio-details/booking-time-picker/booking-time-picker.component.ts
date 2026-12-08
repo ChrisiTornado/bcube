@@ -1,3 +1,4 @@
+import { formatDuration, formatEuro, priceForMinutes } from '@shared/util/money.util';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -17,6 +18,8 @@ export class BookingTimePickerComponent implements OnChanges {
   @Input() date: Date | null = null;
   @Input() bookings: BookedSlot[] = [];
   @Input() disabledDates: Date[] = [];
+  /** For the price preview under the times (vouchers come in the payment step). */
+  @Input() hourlyRateCents: number | null = null;
 
   @Output() bookRequested = new EventEmitter<{ startTime: Date; endTime: Date }>();
 
@@ -45,6 +48,13 @@ export class BookingTimePickerComponent implements OnChanges {
       !this.isTooSoon() &&
       !this.hasTimeConflict
     );
+  }
+
+  /** "3 Std. · € 45,00" for a valid range, else null. */
+  get priceSummary(): string | null {
+    if (!this.startTime || !this.endTime || this.endTime <= this.startTime || this.hourlyRateCents == null) return null;
+    const minutes = Math.round((this.endTime.getTime() - this.startTime.getTime()) / 60000);
+    return `${formatDuration(minutes)} · ${formatEuro(priceForMinutes(this.hourlyRateCents, minutes))}`;
   }
 
   requestBooking(): void {

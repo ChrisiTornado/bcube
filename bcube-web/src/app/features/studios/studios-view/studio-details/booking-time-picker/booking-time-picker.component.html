@@ -36,6 +36,9 @@
       </p>
     }
   </div>
+  @if (priceSummary) {
+    <p class="price-summary">{{ priceSummary }}</p>
+  }
   <div class="info-booking-action">
     <button pButton type="button" [disabled]="!canBook()" class="booking-button"
       (click)="requestBooking()">

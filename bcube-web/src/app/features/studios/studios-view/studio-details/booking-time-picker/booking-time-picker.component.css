@@ -42,3 +42,10 @@
   border-color: black !important;
   color: white !important;
 }
+
+.price-summary {
+  margin: 0.25rem 0 0.75rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--bcube-text);
+}
