@@ -41,6 +41,33 @@ class MailServiceLanguageTest {
         when(mailSender.createMimeMessage()).thenAnswer(invocation -> new MimeMessage(Session.getInstance(new Properties())));
     }
 
+    /** The HTML part of a sent mail (the message is multipart: text + HTML). */
+    static String html(MimeMessage message) throws Exception {
+        return part(parsed(message).getContent(), "text/html");
+    }
+
+    static String text(MimeMessage message) throws Exception {
+        return part(parsed(message).getContent(), "text/plain");
+    }
+
+    /** As the recipient gets it: written out and read back (sets the parts' content types). */
+    private static MimeMessage parsed(MimeMessage message) throws Exception {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        message.writeTo(out);
+        return new MimeMessage(Session.getInstance(new Properties()), new java.io.ByteArrayInputStream(out.toByteArray()));
+    }
+
+    private static String part(Object content, String type) throws Exception {
+        if (content instanceof jakarta.mail.Multipart multipart) {
+            for (int i = 0; i < multipart.getCount(); i++) {
+                jakarta.mail.BodyPart body = multipart.getBodyPart(i);
+                String found = body.isMimeType(type) ? (String) body.getContent() : part(body.getContent(), type);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     private MimeMessage sentMessage() {
         ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(captor.capture());
@@ -58,8 +85,8 @@ class MailServiceLanguageTest {
                 "Eine bereits erfolgte Zahlung wird automatisch rückerstattet.");
 
         MimeMessage message = sentMessage();
-        String html = (String) message.getContent();
-        assertThat(message.getSubject()).isEqualTo("Your booking has been cancelled");
+        String html = html(message);
+        assertThat(message.getSubject()).isEqualTo("Cancelled: Cube 1, 05 March 2027");
         assertThat(html).contains("Your booking has been cancelled", "05 March 2027", "12:00–15:00", "Any payment already made is refunded automatically.")
                 .doesNotContain("Uhr", "storniert");
     }
@@ -70,15 +97,16 @@ class MailServiceLanguageTest {
         mailService.sendBookingConfirmedEmail("ben@example.com", "Ben", "Cube 1", "05. März 2027", "12:00–15:00 Uhr");
 
         MimeMessage message = sentMessage();
-        assertThat(message.getSubject()).isEqualTo("Deine Buchung ist bestätigt");
-        assertThat((String) message.getContent()).contains("Deine Buchung steht", "05. März 2027", "12:00–15:00 Uhr");
+        assertThat(message.getSubject()).isEqualTo("🎸 Gebucht: Cube 1, 05. März 2027");
+        assertThat(html(message)).contains("Deine Session steht", "05. März 2027", "12:00–15:00 Uhr");
+        assertThat(text(message)).contains("Hallo Ben,", "Cube 1", "Buchung ansehen: http://localhost/bookings");
     }
 
     @Test
     void unknownAddressGetsGerman() throws Exception {
         when(userRepository.findByEmailIgnoreCase("ops@example.com")).thenReturn(Optional.empty());
         mailService.sendPaymentFailedEmail("ops@example.com", "Ops", "Cube 1", "05. März 2027");
-        assertThat(sentMessage().getSubject()).isEqualTo("Deine Zahlung konnte nicht verarbeitet werden");
+        assertThat(sentMessage().getSubject()).isEqualTo("Zahlung fehlgeschlagen: Cube 1, 05. März 2027");
     }
 
     @Test

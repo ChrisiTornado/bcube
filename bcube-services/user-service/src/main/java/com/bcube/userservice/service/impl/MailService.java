@@ -41,9 +41,16 @@ public class MailService {
     @Value("${frontend.url}")
     private String frontendUrl;
 
+    /** The sending address (the SMTP login); shown as "bcube <address>". Empty: the server's default. */
+    @Value("${spring.mail.username:}")
+    private String fromAddress;
+
+    @Value("${bcube.mail.from-name:bcube}")
+    private String fromName;
+
     public void sendPasswordResetCode(String to, String firstName, String code) {
         String lang = ownRequestLanguage(to);
-        sendHtmlEmail(to, subject(lang, "Dein Passwort-Zurücksetzen-Code", "Your password reset code"), template(lang, "password-reset"), Map.of(
+        sendHtmlEmail(to, subject(lang, "Passwort zurücksetzen: dein Code", "Reset your password: your code"), template(lang, "password-reset"), Map.of(
                 "firstName", firstName,
                 "code", code
         ));
@@ -51,7 +58,7 @@ public class MailService {
 
     public void sendEmailVerificationCode(String to, String firstName, String code) {
         String lang = ownRequestLanguage(to);
-        sendHtmlEmailSafely(to, subject(lang, "Bestätige deine E-Mail-Adresse", "Confirm your email address"), template(lang, "email-verify"), Map.of(
+        sendHtmlEmailSafely(to, subject(lang, "Dein bcube-Code: " + code, "Your bcube code: " + code), template(lang, "email-verify"), Map.of(
                 "firstName", firstName == null ? "" : firstName,
                 "code", code
         ));
@@ -66,7 +73,7 @@ public class MailService {
 
     public void sendWelcomeEmail(String to, String firstName) {
         String lang = ownRequestLanguage(to);
-        sendHtmlEmailSafely(to, subject(lang, "Willkommen bei bcube!", "Welcome to bcube!"), template(lang, "welcome"), Map.of(
+        sendHtmlEmailSafely(to, subject(lang, "Willkommen bei bcube 🎶", "Welcome to bcube 🎶"), template(lang, "welcome"), Map.of(
                 "firstName", firstName,
                 "appUrl", frontendUrl + "/studios"
         ));
@@ -82,7 +89,8 @@ public class MailService {
 
     public void sendBookingConfirmedEmail(String to, String firstName, String studioName, String date, String time) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Deine Buchung ist bestätigt", "Your booking is confirmed"), template(lang, "booking-confirmed"), Map.of(
+        String where = studioName + ", " + date(lang, date);
+        sendHtmlEmailSafely(to, subject(lang, "🎸 Gebucht: " + where, "🎸 Booked: " + where), template(lang, "booking-confirmed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
@@ -93,7 +101,8 @@ public class MailService {
 
     public void sendBookingCancelledEmail(String to, String firstName, String studioName, String date, String time, String refundNote) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Deine Buchung wurde storniert", "Your booking has been cancelled"), template(lang, "booking-cancelled"), Map.of(
+        String where = studioName + ", " + date(lang, date);
+        sendHtmlEmailSafely(to, subject(lang, "Storniert: " + where, "Cancelled: " + where), template(lang, "booking-cancelled"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
@@ -105,12 +114,14 @@ public class MailService {
 
     public void sendBookingReminderEmail(String to, String firstName, String studioName, String date, String time) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Dein Termin steht bald an", "Your session is coming up soon"), template(lang, "booking-reminder"), Map.of(
+        String where = studioName + ", " + date(lang, date);
+        sendHtmlEmailSafely(to, subject(lang, "⏰ Bald geht's los: " + where, "⏰ Coming up: " + where), template(lang, "booking-reminder"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
                 "time", time(lang, time),
-                "appUrl", frontendUrl + "/bookings"
+                "appUrl", frontendUrl + "/bookings",
+                "showManage", true
         ));
     }
 
@@ -135,7 +146,8 @@ public class MailService {
 
     public void sendPaymentSucceededEmail(String to, String firstName, String studioName, String date, String amount) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Dein Zahlungsbeleg", "Your payment receipt"), template(lang, "payment-succeeded"), Map.of(
+        sendHtmlEmailSafely(to, subject(lang, "Zahlungsbeleg: " + amount(lang, amount) + " für " + studioName,
+                "Receipt: " + amount(lang, amount) + " for " + studioName), template(lang, "payment-succeeded"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
@@ -145,7 +157,8 @@ public class MailService {
 
     public void sendPaymentFailedEmail(String to, String firstName, String studioName, String date) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Deine Zahlung konnte nicht verarbeitet werden", "Your payment couldn't be processed"), template(lang, "payment-failed"), Map.of(
+        String where = studioName + ", " + date(lang, date);
+        sendHtmlEmailSafely(to, subject(lang, "Zahlung fehlgeschlagen: " + where, "Payment failed: " + where), template(lang, "payment-failed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
@@ -155,7 +168,7 @@ public class MailService {
 
     public void sendRefundProcessedEmail(String to, String firstName, String studioName, String amount) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Deine Rückerstattung wurde veranlasst", "Your refund is on its way"), template(lang, "refund-processed"), Map.of(
+        sendHtmlEmailSafely(to, subject(lang, "Rückerstattung veranlasst: " + amount(lang, amount), "Refund issued: " + amount(lang, amount)), template(lang, "refund-processed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "amount", amount(lang, amount)
@@ -213,16 +226,21 @@ public class MailService {
     private void sendHtmlEmail(String to, String subject, String template, Map<String, Object> variables) {
         Context context = new Context(template.startsWith("email/en/") ? Locale.ENGLISH : Locale.GERMAN);
         context.setVariables(variables);
+        context.setVariable("frontendUrl", frontendUrl);
         String html = templateEngine.process(template, context);
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            // Multipart: a plain-text version next to the HTML (spam filters and text-only clients).
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            if (fromAddress != null && !fromAddress.isBlank()) {
+                helper.setFrom(fromAddress, fromName);
+            }
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(html, true);
+            helper.setText(EmailText.plain(html), html);
             mailSender.send(message);
-        } catch (MessagingException e) {
+        } catch (MessagingException | java.io.UnsupportedEncodingException e) {
             throw new RuntimeException("E-Mail konnte nicht erstellt werden", e);
         }
     }

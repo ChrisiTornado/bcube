@@ -40,4 +40,38 @@ public final class EmailText {
         Matcher euro = EURO.matcher(german);
         return euro.replaceAll(m -> Matcher.quoteReplacement("€" + m.group(1).replace('.', ',') + "." + m.group(2)));
     }
+
+    private static final Pattern HIDDEN = Pattern.compile("(?is)<head.*?</head>|<div style=\"display:none[^>]*>.*?</div>");
+    private static final Pattern LINK = Pattern.compile("(?is)<a [^>]*href=\"([^\"]+)\"[^>]*>(.*?)</a>");
+    private static final Pattern BREAK = Pattern.compile("(?i)</(p|h1|h2|tr|table|div)>|<br\\s*/?>");
+    private static final Pattern CELL = Pattern.compile("(?i)</td>");
+    private static final Pattern TAG = Pattern.compile("<[^>]+>");
+
+    /**
+     * The plain-text version of an HTML mail: the visible text, table cells side by side, links as
+     * "label: url" (the logo link becomes just the url, so it is dropped). Good enough for spam
+     * filters and text-only clients; the HTML part is what people see.
+     */
+    public static String plain(String html) {
+        String text = HIDDEN.matcher(html).replaceAll("");
+        text = LINK.matcher(text).replaceAll(match -> {
+            String label = TAG.matcher(match.group(2)).replaceAll("").strip();
+            return java.util.regex.Matcher.quoteReplacement(label.isEmpty() ? "" : label + ": " + match.group(1));
+        });
+        text = BREAK.matcher(text).replaceAll("\n");
+        text = CELL.matcher(text).replaceAll("  ");
+        text = TAG.matcher(text).replaceAll("");
+        text = text.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+                .replace("&quot;", "\"").replace("&#39;", "'");
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n")) {
+            String trimmed = line.replaceAll("\\s+", " ").strip();
+            if (trimmed.isEmpty()) {
+                if (!out.isEmpty() && !out.toString().endsWith("\n\n")) out.append('\n');
+            } else {
+                out.append(trimmed).append('\n');
+            }
+        }
+        return out.toString().strip() + "\n";
+    }
 }

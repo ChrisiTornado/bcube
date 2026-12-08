@@ -1,63 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Booking confirmed</title>
-</head>
-<body style="margin:0;padding:0;background-color:#f4f4f5;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;padding:32px 16px;">
-  <tr>
-    <td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #ececec;">
-        <tr>
-          <td style="padding:32px 40px 24px;border-bottom:1px solid #f0f0f0;">
-            <span style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:800;letter-spacing:1px;color:#111111;">CUBE</span>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:40px;font-family:Arial,Helvetica,sans-serif;color:#1f1f1f;">
-            <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#e8f8ee;color:#2f9e57;font-size:12px;font-weight:700;letter-spacing:0.02em;margin-bottom:16px;">CONFIRMED</span>
-            <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#111111;">You're booked</h1>
-            <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#3f3f3f;">
-              Hi <span th:text="${firstName}">Christophe</span>, your booking is confirmed:
-            </p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0f0f0;border-radius:12px;margin-bottom:24px;">
-              <tr>
-                <td style="padding:16px 20px;border-bottom:1px solid #f4f4f5;font-size:14px;color:#8a8a8a;">Cube</td>
-                <td style="padding:16px 20px;border-bottom:1px solid #f4f4f5;font-size:14px;font-weight:700;color:#111111;text-align:right;" th:text="${studioName}">bcube Studio Hauptbahnhof</td>
-              </tr>
-              <tr>
-                <td style="padding:16px 20px;border-bottom:1px solid #f4f4f5;font-size:14px;color:#8a8a8a;">Date</td>
-                <td style="padding:16px 20px;border-bottom:1px solid #f4f4f5;font-size:14px;font-weight:700;color:#111111;text-align:right;" th:text="${date}">05. August, 2026</td>
-              </tr>
-              <tr>
-                <td style="padding:16px 20px;font-size:14px;color:#8a8a8a;">Time</td>
-                <td style="padding:16px 20px;font-size:14px;font-weight:700;color:#111111;text-align:right;" th:text="${time}">12:00–15:00 Uhr</td>
-              </tr>
-            </table>
-            <table role="presentation" cellpadding="0" cellspacing="0">
-              <tr>
-                <td style="border-radius:10px;background-color:#ffa722;">
-                  <a th:href="${appUrl}" style="display:inline-block;padding:13px 26px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#111111;text-decoration:none;">
-                    View booking
-                  </a>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:28px 0 0;font-size:14px;line-height:1.6;color:#6b6b6b;">
-              Shortly before the start, check in under "Bookings" in the app or on the website. Then you'll see your access code.
-            </p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:24px 40px 32px;border-top:1px solid #f0f0f0;">
-            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9a9a9a;">bcube · Vienna · This email was sent automatically.</p>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: page('en', '🎸', 'success', 'Booked', 'Your session is set', |${studioName}, ${date}, ${time}|, ~{::#content})}">
+<body>
+<div id="content">
+<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">your cube is reserved. Time for music:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr><tr th:replace="~{email/layout :: row('Date', ${date})}"></tr><tr th:replace="~{email/layout :: row('Time', ${time})}"></tr></table><table th:replace="~{email/layout :: button(${appUrl}, 'View booking')}"></table><table th:replace="~{email/layout :: note('How to get in: shortly before the start, check in under “Bookings” in the app or on the website. Then you get your access code.')}"></table>
+</div>
 </body>
 </html>

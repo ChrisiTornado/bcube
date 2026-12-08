@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--/*
+  The frame of every bcube mail: dark header with the logo and a warm gradient, one emoji and a
+  coloured badge per mail, the content, and a short footer. Inline styles and tables only, so it
+  looks the same in Gmail, Outlook and Apple Mail.
+
+  page(lang, emoji, tone, badge, title, preheader, content)
+    lang      'de' or 'en' (footer and tagline)
+    tone      success | brand | warn | danger | neutral (colour of the emoji circle and the badge)
+    preheader the grey preview line in the inbox
+    content   the mail's own part: ~{::#content}
+
+  Context variables: frontendUrl (logo, links); showManage (reminder mails: how to turn them off).
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="page(lang, emoji, tone, badge, title, preheader, content)"
+      th:lang="${lang}"
+      th:with="en=${lang == 'en'},
+               accent=${tone == 'success' ? '#16a34a' : (tone == 'warn' ? '#c2410c' : (tone == 'danger' ? '#dc2626' : (tone == 'neutral' ? '#52525b' : '#e08a00')))},
+               soft=${tone == 'success' ? '#e9f8ef' : (tone == 'warn' ? '#fff1e7' : (tone == 'danger' ? '#fdecec' : (tone == 'neutral' ? '#f1f1f3' : '#fff4df')))}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light only"/>
+  <title th:text="${title}">bcube</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f5f2ed;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;" th:text="${preheader}">Preview</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f2ed;padding:32px 12px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(20,16,10,0.06);">
+        <!-- Header -->
+        <tr>
+          <td bgcolor="#14110d" style="background-color:#14110d;padding:26px 36px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="vertical-align:middle;">
+                  <a th:href="${frontendUrl}" style="text-decoration:none;">
+                    <img th:src="${frontendUrl + '/assets/images/bcube-logo-white.png'}" width="84" height="36" alt="bcube"
+                         style="display:block;border:0;width:84px;height:36px;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;color:#ffffff;"/>
+                  </a>
+                </td>
+                <td align="right" style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.04em;color:#ffc56b;"
+                    th:text="${en} ? 'your time to create ♪' : 'deine Zeit, kreativ zu sein ♪'">deine Zeit, kreativ zu sein ♪</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td height="5" bgcolor="#ffa722" style="height:5px;line-height:5px;font-size:0;background-color:#ffa722;background-image:linear-gradient(90deg,#ffa722 0%,#ff6b4a 55%,#b04bff 100%);">&nbsp;</td>
+        </tr>
+        <!-- Hero -->
+        <tr>
+          <td style="padding:36px 36px 0;font-family:Arial,Helvetica,sans-serif;">
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td width="56" height="56" align="center" th:style="'width:56px;height:56px;border-radius:28px;background-color:' + ${soft} + ';font-size:28px;line-height:56px;text-align:center;'"
+                    th:text="${emoji}">🎵</td>
+              </tr>
+            </table>
+            <div th:if="${badge}" th:style="'margin:20px 0 0;display:inline-block;padding:5px 12px;border-radius:999px;background-color:' + ${soft} + ';color:' + ${accent} + ';font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;'"
+                 th:text="${badge}">Badge</div>
+            <h1 style="margin:14px 0 0;font-size:24px;line-height:1.3;font-weight:800;color:#14110d;" th:text="${title}">Title</h1>
+          </td>
+        </tr>
+        <!-- Content -->
+        <tr>
+          <td style="padding:16px 36px 36px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#3a3631;">
+            <div th:replace="${content}">Content</div>
+          </td>
+        </tr>
+        <!-- Footer -->
+        <tr>
+          <td style="padding:22px 36px 28px;background-color:#faf8f5;border-top:1px solid #efebe5;font-family:Arial,Helvetica,sans-serif;">
+            <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6b645b;"
+               th:text="${en} ? '🎶 The stage is yours. We keep the room ready.' : '🎶 Bühne frei für deine Ideen. Wir halten den Raum bereit.'">🎶</p>
+            <p th:if="${showManage}" style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#8b847a;">
+              <span th:text="${en} ? 'Don’t want reminders by email?' : 'Keine Erinnerungen per E-Mail?'">Keine Erinnerungen per E-Mail?</span>
+              <a th:href="${frontendUrl + '/profile/notifications'}" style="color:#8b847a;text-decoration:underline;"
+                 th:text="${en} ? 'Change your notifications' : 'Benachrichtigungen ändern'">Benachrichtigungen ändern</a>
+            </p>
+            <p style="margin:0;font-size:12px;line-height:1.6;color:#a39c92;">
+              <a th:href="${frontendUrl}" style="color:#a39c92;text-decoration:none;">bcube</a> · <span th:text="${en} ? 'Vienna' : 'Wien'">Wien</span> ·
+              <span th:text="${en} ? 'Questions? Just reply to this email.' : 'Fragen? Antworte einfach auf diese E-Mail.'">Fragen?</span>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+
+<!--/* Building blocks for the content. */-->
+
+<tr th:fragment="row(label, value)">
+  <td style="padding:13px 18px;border-bottom:1px solid #efebe5;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#8b847a;" th:text="${label}">Label</td>
+  <td style="padding:13px 18px;border-bottom:1px solid #efebe5;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#14110d;text-align:right;" th:text="${value}">Value</td>
+</tr>
+
+<table th:fragment="button(href, label)" role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 8px;">
+  <tr>
+    <td bgcolor="#ffa722" style="border-radius:12px;background-color:#ffa722;">
+      <a th:href="${href}" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#14110d;text-decoration:none;border-radius:12px;"
+         th:text="${label}">Button</a>
+    </td>
+  </tr>
+</table>
+
+<table th:fragment="code(value)" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 20px;">
+  <tr>
+    <td align="center" style="padding:20px;border-radius:14px;background-color:#14110d;">
+      <span style="font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:700;letter-spacing:10px;color:#ffc56b;" th:text="${value}">123456</span>
+    </td>
+  </tr>
+</table>
+
+<table th:fragment="note(text)" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;">
+  <tr>
+    <td style="padding:14px 16px;border-radius:12px;background-color:#fff8ec;border-left:4px solid #ffa722;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#5c4a2e;"
+        th:text="${text}">Note</td>
+  </tr>
+</table>
