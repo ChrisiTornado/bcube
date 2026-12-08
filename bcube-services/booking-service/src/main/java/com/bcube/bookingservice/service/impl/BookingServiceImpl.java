@@ -259,15 +259,24 @@ public class BookingServiceImpl implements BookingService {
         // A PENDING (awaiting payment) or FAILED booking has no access code yet - only
         // CONFIRMED/DONE bookings actually had Nuki access granted. Customers see it only after
         // their check-in (the condition report comes first); admins always.
+        // The app may keep it on the phone shortly before (no signal at the door), still showing it
+        // only after the check-in.
         String accessCode = null;
+        String offlineAccessCode = null;
         Instant codeValidFrom = null;
         Instant codeValidUntil = null;
         boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
-        if (codeVisible && (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE)) {
+        boolean offlineCopy = !codeVisible && booking.getStatus() == BookingStatus.CONFIRMED
+                && !Instant.now().isBefore(bookingRules.accessCodeOfflineFrom(booking.getStartTime()));
+        if ((codeVisible || offlineCopy) && (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE)) {
             // None: revoked, or the booking is long over - nothing to show, not an error.
             AccessCodeResponse accessCodeResponse = accessCodeClient.getAccessCode(bookingId);
             if (accessCodeResponse != null) {
-                accessCode = accessCodeResponse.getAccessCode();
+                if (codeVisible) {
+                    accessCode = accessCodeResponse.getAccessCode();
+                } else {
+                    offlineAccessCode = accessCodeResponse.getAccessCode();
+                }
                 codeValidFrom = accessCodeResponse.getValidFrom();
                 codeValidUntil = accessCodeResponse.getValidUntil();
             }
@@ -292,7 +301,8 @@ public class BookingServiceImpl implements BookingService {
                 codeValidUntil,
                 // Needed before the check-in (finding the door), so not tied to the code.
                 booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE
-                        ? studioClient.getAccessInstructions(booking.getStudioId()) : null
+                        ? studioClient.getAccessInstructions(booking.getStudioId()) : null,
+                offlineAccessCode
         );
     }
 
@@ -559,7 +569,8 @@ public class BookingServiceImpl implements BookingService {
                     bookingRules.checkInOpensAt(booking.getStartTime()),
                     null,
                     null,
-                    studioClient.getAccessInstructions(booking.getStudioId())
+                    studioClient.getAccessInstructions(booking.getStudioId()),
+                    null
             );
         }
 
@@ -578,6 +589,7 @@ public class BookingServiceImpl implements BookingService {
                 null,
                 null,
                 bookingRules.checkInOpensAt(booking.getStartTime()),
+                null,
                 null,
                 null,
                 null

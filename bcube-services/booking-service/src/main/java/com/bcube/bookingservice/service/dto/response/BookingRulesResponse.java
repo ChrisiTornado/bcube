@@ -20,7 +20,8 @@ public record BookingRulesResponse(
         List<Integer> reminderMinutesBeforeEnd,
         int bookingLeadMinutes,
         int paymentHoldMinutes,
-        int breakMinutes
+        int breakMinutes,
+        int accessCodeOfflineHoursBefore
 ) {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -39,7 +40,8 @@ public record BookingRulesResponse(
                 rules.reminderMinutesBeforeEnd(),
                 rules.bookingLeadMinutes(),
                 rules.paymentHoldMinutes(),
-                rules.breakMinutes()
+                rules.breakMinutes(),
+                rules.accessCodeOfflineHoursBefore()
         );
     }
 }

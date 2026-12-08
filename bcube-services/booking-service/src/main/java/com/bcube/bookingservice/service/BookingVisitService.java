@@ -50,9 +50,11 @@ public class BookingVisitService {
     @Transactional
     public void checkIn(Long bookingId, ConditionReportRequest report, RequestingUser requester) {
         Booking booking = lockOwnBooking(bookingId, requester);
-        Instant now = Instant.now(bookingClock);
+        Instant now = reportedTime(report);
+        // DONE: an offline check-in sent after the end (the scheduler closed the booking meanwhile).
+        boolean lateOffline = report.getReportedAt() != null && booking.getStatus() == BookingStatus.DONE;
 
-        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+        if (booking.getStatus() != BookingStatus.CONFIRMED && !lateOffline) {
             throw new IllegalArgumentException("Diese Buchung kann nicht eingecheckt werden");
         }
         if (booking.getCheckedInAt() != null) {
@@ -74,7 +76,7 @@ public class BookingVisitService {
     @Transactional
     public void checkOut(Long bookingId, ConditionReportRequest report, RequestingUser requester) {
         Booking booking = lockOwnBooking(bookingId, requester);
-        Instant now = Instant.now(bookingClock);
+        Instant now = reportedTime(report);
 
         if (booking.getCheckedInAt() == null) {
             throw new IllegalArgumentException("Bitte checke zuerst ein");
@@ -94,6 +96,23 @@ public class BookingVisitService {
         booking.setCheckedOutAt(now);
         booking.setStatus(BookingStatus.DONE);
         bookingRepository.save(booking);
+    }
+
+    /**
+     * When it happened: now, or the time the app recorded without signal. Not in the future (two
+     * minutes of clock drift allowed) and at most {@link BookingRules#offlineReportHours} back.
+     */
+    private Instant reportedTime(ConditionReportRequest report) {
+        Instant now = Instant.now(bookingClock);
+        Instant reported = report.getReportedAt();
+        if (reported == null) {
+            return now;
+        }
+        if (reported.isAfter(now.plus(java.time.Duration.ofMinutes(2)))
+                || reported.isBefore(now.minus(java.time.Duration.ofHours(bookingRules.offlineReportHours())))) {
+            throw new IllegalArgumentException("Der Zeitpunkt der Meldung ist ungültig");
+        }
+        return reported.isAfter(now) ? now : reported;
     }
 
     private Booking lockOwnBooking(Long bookingId, RequestingUser requester) {

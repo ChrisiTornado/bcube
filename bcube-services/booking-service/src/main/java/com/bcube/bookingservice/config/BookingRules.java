@@ -28,6 +28,9 @@ import java.util.List;
  * @param bookingLeadMinutes            a booking (and its payment) must be made at least this long before the start
  * @param paymentHoldMinutes            an unpaid booking holds its time this long, then it expires
  * @param breakMinutes                  free time between two bookings of the same cube (cleaning, handover)
+ * @param accessCodeOfflineHoursBefore  the app may download the door code this long before the start and keep it
+ *                                      on the phone, so it works without signal at the door (shown only after the check-in)
+ * @param offlineReportHours            a check-in/-out made without signal may be sent this long afterwards
  */
 @ConfigurationProperties("bcube.booking.rules")
 public record BookingRules(
@@ -45,10 +48,12 @@ public record BookingRules(
         @DefaultValue("24") int emailReminderHoursBeforeStart,
         @DefaultValue("60") int bookingLeadMinutes,
         @DefaultValue("15") int paymentHoldMinutes,
-        @DefaultValue("15") int breakMinutes
+        @DefaultValue("15") int breakMinutes,
+        @DefaultValue("12") int accessCodeOfflineHoursBefore,
+        @DefaultValue("24") int offlineReportHours
 ) {
     public static final BookingRules DEFAULTS =
-            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15);
+            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24);
 
     public BookingRules {
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
@@ -75,6 +80,11 @@ public record BookingRules(
     /** From when a booking starting at {@code start} can be checked in. */
     public Instant checkInOpensAt(Instant start) {
         return start.minus(Duration.ofMinutes(checkInOpensMinutesBefore));
+    }
+
+    /** From when the app may keep the door code of a booking starting at {@code start} on the phone. */
+    public Instant accessCodeOfflineFrom(Instant start) {
+        return start.minus(Duration.ofHours(accessCodeOfflineHoursBefore));
     }
 
     /** Percent of the payment refunded when a booking starting at {@code start} is cancelled at {@code now}. */

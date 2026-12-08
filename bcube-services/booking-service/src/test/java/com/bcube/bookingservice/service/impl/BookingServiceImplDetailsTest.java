@@ -34,11 +34,16 @@ class BookingServiceImplDetailsTest {
             mock(NotificationClient.class), mock(IpAbuseGuardService.class), BookingRules.DEFAULTS, mock(com.bcube.security.AuditLog.class)
     );
 
-    private static final Instant START = Instant.parse("2026-12-10T11:00:00Z");
+    /** Days ahead: before the offline window (12 h), whenever the test runs. */
+    private static final Instant START = Instant.now().plus(java.time.Duration.ofDays(3)).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
 
     private Booking booking() {
+        return booking(START);
+    }
+
+    private Booking booking(Instant start) {
         Booking booking = Booking.builder().id(1L).userId(2L).studioId(3L).date(LocalDate.of(2026, 12, 10))
-                .startTime(START).endTime(START.plusSeconds(7200)).status(BookingStatus.CONFIRMED).build();
+                .startTime(start).endTime(start.plusSeconds(7200)).status(BookingStatus.CONFIRMED).build();
         when(bookingRepository.findById(1L)).thenReturn(Optional.of(booking));
         when(userClient.getUserById(anyLong(), anyString())).thenReturn(mock(UserDto.class));
         when(studioClient.getStudioById(anyLong())).thenReturn(mock(StudioDto.class));
@@ -57,6 +62,16 @@ class BookingServiceImplDetailsTest {
         assertThat(details.getAccessCode()).isNull();
         assertThat(details.getCheckInOpensAt()).isEqualTo(START.minusSeconds(15 * 60));
         verify(accessCodeClient, never()).getAccessCode(anyLong());
+    }
+
+    @Test
+    void shortlyBeforeTheStartTheAppGetsTheCodeToKeepButNotToShow() {
+        booking(Instant.now().plus(java.time.Duration.ofHours(2)));
+
+        BookingDetailsResponse details = bookingService.getBookingById(1L, "t", new RequestingUser(2L, false));
+
+        assertThat(details.getAccessCode()).isNull();
+        assertThat(details.getOfflineAccessCode()).isEqualTo("482913");
     }
 
     @Test

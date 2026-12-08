@@ -156,4 +156,31 @@ class BookingVisitServiceTest {
         at(END.plusSeconds(30 * 60)).checkOut(1L, ok(), OWNER);
         assertThat(booking.getCheckedOutAt()).isNotNull();
     }
+
+    @Test
+    void aCheckInWithoutSignalIsSentLaterWithItsTime() {
+        Booking booking = booking(BookingStatus.CONFIRMED);
+        Instant atTheDoor = START.minusSeconds(5 * 60);
+        ConditionReportRequest report = ok();
+        report.setReportedAt(atTheDoor);
+
+        // Signal again an hour later, after the end even (the scheduler closed the booking).
+        booking.setStatus(BookingStatus.DONE);
+        at(END.plusSeconds(600)).checkIn(1L, report, OWNER);
+
+        assertThat(booking.getCheckedInAt()).isEqualTo(atTheDoor);
+    }
+
+    @Test
+    void anOfflineTimeMayNotLieInTheFutureOrTooFarBack() {
+        booking(BookingStatus.CONFIRMED);
+        ConditionReportRequest future = ok();
+        future.setReportedAt(START.plusSeconds(3600));
+        assertThatThrownBy(() -> at(START).checkIn(1L, future, OWNER)).isInstanceOf(IllegalArgumentException.class);
+
+        ConditionReportRequest old = ok();
+        old.setReportedAt(START);
+        assertThatThrownBy(() -> at(START.plus(java.time.Duration.ofHours(30))).checkIn(1L, old, OWNER))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

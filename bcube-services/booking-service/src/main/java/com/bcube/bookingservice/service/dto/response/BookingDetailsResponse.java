@@ -40,4 +40,11 @@ public class BookingDetailsResponse {
 
     /** How to get in (entrance, floor, the lock): the cube's instructions, for confirmed bookings. */
     private String accessInstructions;
+
+    /**
+     * The door code for the app to keep on the phone before the check-in (from
+     * accessCodeOfflineHoursBefore before the start), so it works without signal at the door. The
+     * app shows it only after the check-in, as {@link #accessCode}; null otherwise.
+     */
+    private String offlineAccessCode;
 }

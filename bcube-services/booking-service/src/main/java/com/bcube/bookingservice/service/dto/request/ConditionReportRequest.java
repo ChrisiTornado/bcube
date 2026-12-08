@@ -25,4 +25,14 @@ public class ConditionReportRequest {
     private String description;
 
     private List<String> images;
+
+    /**
+     * When the customer actually checked in/out, if the app had no signal then and sends the
+     * report later. Empty: now. Must lie in the past (and at most offlineReportHours back).
+     */
+    private java.time.Instant reportedAt;
+
+    public ConditionReportRequest(Condition condition, String description, List<String> images) {
+        this(condition, description, images, null);
+    }
 }

@@ -122,7 +122,7 @@ class BookingServiceImplBookTest {
 
     @Test
     void theRefundFollowsTheConfiguredRule() {
-        BookingRules rules = new BookingRules(30, java.time.LocalTime.NOON, java.time.LocalTime.of(14, 0), 6, 48, 25, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15);
+        BookingRules rules = new BookingRules(30, java.time.LocalTime.NOON, java.time.LocalTime.of(14, 0), 6, 48, 25, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24);
         java.time.Instant now = java.time.Instant.parse("2026-12-01T10:00:00Z");
 
         assertThat(rules.refundPercent(now.plusSeconds(49 * 3600), now)).isEqualTo(100);
