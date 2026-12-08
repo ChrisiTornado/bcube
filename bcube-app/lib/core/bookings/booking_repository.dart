@@ -118,8 +118,19 @@ class BookingRepository {
   Future<({Booking booking, String message})> checkOut(int id, ConditionReport report) =>
       _visit('/api/bookings/$id/check-out', report);
 
-  Future<({Booking booking, String message})> _visit(String path, ConditionReport report) async {
-    final envelope = await _api.post(path, body: report.toJson(), decode: (data) => Booking.fromJson(asJsonMap(data)));
+  Future<({Booking booking, String message})> _visit(String path, ConditionReport report) =>
+      _sendVisit(path, report.toJson());
+
+  /// A check-in/-out recorded without signal ([report] from [ConditionReport.toJson] with
+  /// `reportedAt`), sent once there is signal again.
+  Future<({Booking booking, String message})> sendStoredVisit(
+    int id, {
+    required bool checkOut,
+    required Map<String, Object?> report,
+  }) => _sendVisit('/api/bookings/$id/${checkOut ? 'check-out' : 'check-in'}', report);
+
+  Future<({Booking booking, String message})> _sendVisit(String path, Map<String, Object?> body) async {
+    final envelope = await _api.post(path, body: body, decode: (data) => Booking.fromJson(asJsonMap(data)));
     return (booking: envelope.data, message: envelope.message);
   }
 
@@ -141,10 +152,12 @@ class ConditionReport {
   final String? description;
   final List<Uint8List> images;
 
-  Map<String, Object?> toJson() => {
+  /// [reportedAt]: when it happened, for a report sent later (no signal at the time).
+  Map<String, Object?> toJson({DateTime? reportedAt}) => {
     'condition': issue ? 'ISSUE' : 'OK',
     if (issue) 'description': description!.trim(),
     if (issue) 'images': [for (final image in images) base64Encode(image)],
+    if (reportedAt != null) 'reportedAt': reportedAt.toUtc().toIso8601String(),
   };
 }
 

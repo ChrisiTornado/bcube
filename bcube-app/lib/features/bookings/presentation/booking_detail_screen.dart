@@ -28,6 +28,7 @@ import '../../../shared/widgets/headers.dart';
 import '../../../shared/widgets/screens.dart';
 import '../../payments/application/payment_providers.dart';
 import '../../payments/presentation/invoice_button.dart';
+import '../application/offline_access.dart';
 import '../../payments/presentation/payment_status_text.dart';
 import '../../studios/application/studio_providers.dart';
 import '../../studios/presentation/widgets/studio_image.dart';
@@ -46,10 +47,24 @@ class BookingDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // The door code goes onto the phone as soon as the server sends it (also before the check-in).
+    ref.listen(bookingProvider(bookingId), (_, next) {
+      if (next.value case final booking?) unawaited(ref.read(offlineAccessProvider.notifier).keep(booking));
+    });
+    final offline = ref.watch(offlineAccessProvider).value;
+    final pass = offline?.passes[bookingId];
+    final value = ref.watch(bookingProvider(bookingId));
+    // No signal: what the phone kept is enough to check in and open the door.
+    if (value.hasError && !value.hasValue && pass != null) {
+      return DetailPage(
+        title: l10n.bookingDetailTitle(bookingId),
+        child: _OfflinePass(pass: pass),
+      );
+    }
     return DetailPage(
       title: l10n.bookingDetailTitle(bookingId),
       child: AsyncValueView(
-        value: ref.watch(bookingProvider(bookingId)),
+        value: value.whenData((booking) => _withOfflineVisit(booking, pass)),
         loadingMessage: l10n.bookingDetailLoading,
         onRetry: () => ref.invalidate(bookingProvider(bookingId)),
         data: (booking) => RefreshIndicator(
@@ -61,6 +76,11 @@ class BookingDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
             children: [
               _Overview(booking: booking),
+              if (offline != null &&
+                  (offline.isPending(bookingId, checkOut: false) || offline.isPending(bookingId, checkOut: true))) ...[
+                const SizedBox(height: BcubeSpacing.md),
+                _PendingNote(),
+              ],
               if (BookingRules.showsAccessCode(booking)) ...[
                 const SizedBox(height: BcubeSpacing.md),
                 _AccessCode(
@@ -103,6 +123,100 @@ class BookingDetailScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A check-in/-out made on this phone without signal counts here already (the server follows once
+/// it is sent): the code shows, the next step is offered.
+Booking _withOfflineVisit(Booking booking, DoorPass? pass) {
+  if (pass == null) return booking;
+  var result = booking;
+  if (booking.checkedInAt == null && pass.checkedInAt != null) {
+    result = result.copyWith(checkedInAt: pass.checkedInAt, accessCode: booking.accessCode ?? pass.code);
+  }
+  if (booking.checkedOutAt == null && pass.checkedOutAt != null) {
+    result = result.copyWith(checkedOutAt: pass.checkedOutAt);
+  }
+  return result;
+}
+
+class _PendingNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BcubeCard(
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_upload_rounded, color: BcubeColors.accent),
+          const SizedBox(width: BcubeSpacing.sm),
+          Expanded(child: Text(l10n.offlinePendingNote, style: BcubeTextStyles.bodySecondary)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The booking without signal: from the door pass on the phone. Check-in works here too (sent
+/// later); after it the code shows.
+class _OfflinePass extends ConsumerWidget {
+  const _OfflinePass({required this.pass});
+
+  final DoorPass pass;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final now = ref.watch(clockProvider)();
+    final checkInOpen = !now.isBefore(pass.start.subtract(const Duration(minutes: 15))) && now.isBefore(pass.end);
+    final path = GoRouterState.of(context).uri.path;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),
+      children: [
+        BcubeCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.wifi_off_rounded, color: BcubeColors.accent),
+                  const SizedBox(width: BcubeSpacing.sm),
+                  Expanded(child: Text(l10n.offlinePassTitle, style: BcubeTextStyles.headline)),
+                ],
+              ),
+              const SizedBox(height: BcubeSpacing.sm),
+              Text(
+                '${pass.studioName} · ${ViennaTime.formatDate(pass.start)} · '
+                '${ViennaTime.formatTime(pass.start)}–${ViennaTime.formatTime(pass.end)}',
+                style: BcubeTextStyles.body,
+              ),
+              const SizedBox(height: BcubeSpacing.xs),
+              Text(l10n.offlinePassHint, style: BcubeTextStyles.bodySecondary),
+            ],
+          ),
+        ),
+        const SizedBox(height: BcubeSpacing.md),
+        if (pass.checkedInAt != null) ...[
+          _AccessCode(code: pass.code, validFrom: pass.validFrom, validUntil: pass.validUntil),
+          const SizedBox(height: BcubeSpacing.md),
+          _PendingNote(),
+          if (pass.checkedOutAt == null) ...[
+            const SizedBox(height: BcubeSpacing.md),
+            BcubeSecondaryButton(
+              label: l10n.visitCheckOut,
+              icon: Icons.logout_rounded,
+              onPressed: () => context.go('$path/check-out'),
+            ),
+          ],
+        ] else if (checkInOpen)
+          BcubePrimaryButton(
+            label: l10n.visitCheckIn,
+            icon: Icons.login_rounded,
+            onPressed: () => context.go('$path/check-in'),
+          )
+        else
+          Text(l10n.visitCodeAfterCheckIn, style: BcubeTextStyles.bodySecondary),
+      ],
     );
   }
 }

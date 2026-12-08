@@ -113,6 +113,7 @@ OAuthCallback parseOAuthCallback(Uri callback) {
       phone: optional('phone'),
       // Google confirmed the address.
       emailVerified: true,
+      language: optional('language'),
     ),
   );
 }

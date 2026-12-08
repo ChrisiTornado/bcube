@@ -1,3 +1,5 @@
+import 'package:app/features/bookings/application/offline_access.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -98,6 +100,7 @@ Future<List<Override>> testOverrides({
   FakeInvoiceSharer? invoiceSharer,
   PhotoPicker? photos,
   FakeLocalNotifications? notifications,
+  MemoryOfflineAccessStore? offlineStore,
   FakeAdminUserRepository? adminUsers,
   FakeAdminVoucherRepository? adminVouchers,
   FakeAdminIncidentRepository? adminIncidents,
@@ -124,6 +127,7 @@ Future<List<Override>> testOverrides({
     invoiceSharerProvider.overrideWithValue(invoiceSharer ?? FakeInvoiceSharer()),
     photoPickerProvider.overrideWithValue(photos ?? FakePhotoPicker()),
     localNotificationsProvider.overrideWithValue(notifications ?? FakeLocalNotifications()),
+    offlineAccessStoreProvider.overrideWithValue(offlineStore ?? MemoryOfflineAccessStore()),
     adminUserRepositoryProvider.overrideWithValue(adminUsers ?? FakeAdminUserRepository()),
     adminVoucherRepositoryProvider.overrideWithValue(adminVouchers ?? FakeAdminVoucherRepository()),
     adminIncidentRepositoryProvider.overrideWithValue(adminIncidents ?? FakeAdminIncidentRepository()),
@@ -331,6 +335,21 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<({Booking booking, String message})> checkOut(int id, ConditionReport report) => _visit(id, report, true);
+
+  /// Visits recorded without signal and sent later, with their JSON (incl. `reportedAt`).
+  final List<({int id, bool checkOut, Map<String, Object?> report})> storedVisits = [];
+
+  @override
+  Future<({Booking booking, String message})> sendStoredVisit(
+    int id, {
+    required bool checkOut,
+    required Map<String, Object?> report,
+  }) async {
+    storedVisits.add((id: id, checkOut: checkOut, report: report));
+    final error = visitError;
+    if (error != null) throw error;
+    return _visit(id, const ConditionReport.fine(), checkOut);
+  }
 
   Future<({Booking booking, String message})> _visit(int id, ConditionReport report, bool checkOut) async {
     visits.add((id: id, checkOut: checkOut, report: report));
@@ -813,4 +832,14 @@ class FakeLocalNotifications implements LocalNotifications {
 
   @override
   Future<void> replaceAll(List<ScheduledReminder> reminders) async => scheduled = reminders;
+}
+
+class MemoryOfflineAccessStore implements OfflineAccessStore {
+  String? value;
+
+  @override
+  Future<String?> read() async => value;
+
+  @override
+  Future<void> write(String? value) async => this.value = value;
 }

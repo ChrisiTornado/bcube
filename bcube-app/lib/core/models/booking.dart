@@ -80,6 +80,7 @@ class Booking with BookingTimeRange {
     this.accessCodeValidFrom,
     this.accessCodeValidUntil,
     this.accessInstructions,
+    this.offlineAccessCode,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -100,7 +101,12 @@ class Booking with BookingTimeRange {
     accessCodeValidFrom: json['accessCodeValidFrom'] == null ? null : parseInstant(json['accessCodeValidFrom']),
     accessCodeValidUntil: json['accessCodeValidUntil'] == null ? null : parseInstant(json['accessCodeValidUntil']),
     accessInstructions: _nonEmpty(json['accessInstructions']),
+    offlineAccessCode: _nonEmpty(json['offlineAccessCode']),
   );
+
+  /// The door code to keep on the phone before the check-in (shortly before the start), so it works
+  /// without signal at the door. Shown only after the check-in.
+  final String? offlineAccessCode;
 
   final int id;
 
@@ -169,6 +175,7 @@ class Booking with BookingTimeRange {
         accessCodeValidFrom: accessCodeValidFrom,
         accessCodeValidUntil: accessCodeValidUntil,
         accessInstructions: accessInstructions,
+        offlineAccessCode: offlineAccessCode,
       );
 }
 

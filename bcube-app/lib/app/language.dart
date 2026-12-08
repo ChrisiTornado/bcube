@@ -39,17 +39,27 @@ class LanguageController extends Notifier<AppLanguage> {
     }
     state = language;
   }
+
+  /// The account's language ([code] `de`/`en`) wins after signing in; stays on "system" when
+  /// that already gives the same language.
+  Future<void> adopt(String code) async {
+    if (languageCodeOf(state) == code) return;
+    await set(code == 'en' ? AppLanguage.en : AppLanguage.de);
+  }
 }
+
+/// `de` or `en`: what [language] shows on this device.
+String languageCodeOf(AppLanguage language) => switch (language) {
+  AppLanguage.de => 'de',
+  AppLanguage.en => 'en',
+  AppLanguage.system => PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en',
+};
 
 final languageControllerProvider = NotifierProvider<LanguageController, AppLanguage>(LanguageController.new);
 
 /// The locale the app shows; also updates [AppIntl].
 final appLocaleProvider = Provider<Locale>((ref) {
-  final code = switch (ref.watch(languageControllerProvider)) {
-    AppLanguage.de => 'de',
-    AppLanguage.en => 'en',
-    AppLanguage.system => PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en',
-  };
+  final code = languageCodeOf(ref.watch(languageControllerProvider));
   AppIntl.languageCode = code;
   return code == 'en' ? englishLocale : appLocale;
 });

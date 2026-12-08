@@ -1351,11 +1351,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get incidentOpenBooking => 'Buchung öffnen';
 
   @override
-  String get reminderStartTitle => 'Gleich geht\'s los';
+  String get reminderStartTitle => '🎶 Gleich geht\'s los';
 
   @override
   String reminderStartBody(String studio, String start, String checkIn) {
-    return 'Deine Buchung im $studio beginnt um $start Uhr. Einchecken kannst du ab $checkIn Uhr.';
+    return 'Deine Session im $studio beginnt um $start Uhr. Check-in ab $checkIn Uhr. Viel Spaß beim Spielen!';
   }
 
   @override
@@ -1371,7 +1371,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reminderEndBody(String studio, String end) {
-    return 'Deine Buchung im $studio endet um $end Uhr. Denk ans Auschecken.';
+    return 'Deine Session im $studio endet um $end Uhr. Zeit für den letzten Take, dann bitte auschecken. 🎤';
   }
 
   @override
@@ -1791,4 +1791,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get myCubeSave => 'Speichern';
+
+  @override
+  String get offlineCheckInSaved =>
+      'Eingecheckt, auch ohne Netz. Dein Code ist da; der Bericht geht raus, sobald du wieder Empfang hast. Viel Spaß! 🎶';
+
+  @override
+  String get offlineCheckOutSaved =>
+      'Ausgecheckt, auch ohne Netz. Wir senden es, sobald du wieder Empfang hast. Danke und bis bald! 🎵';
+
+  @override
+  String get offlinePendingNote => 'Noch nicht gesendet: Das holen wir automatisch nach, sobald du wieder Netz hast.';
+
+  @override
+  String get offlinePassTitle => 'Kein Netz? Kein Problem.';
+
+  @override
+  String get offlinePassHint =>
+      'Deine Buchung ist auf dem Handy gespeichert. Einchecken und den Türcode sehen geht auch offline.';
+
+  @override
+  String offlineTodayBanner(String studio, String time) {
+    return '$studio, $time: dein Zutritt ist auf dem Handy, auch ohne Netz.';
+  }
 }

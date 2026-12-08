@@ -796,8 +796,8 @@
   "incidentSave": "Speichern",
   "incidentSaved": "Meldung gespeichert",
   "incidentOpenBooking": "Buchung öffnen",
-  "reminderStartTitle": "Gleich geht's los",
-  "reminderStartBody": "Deine Buchung im {studio} beginnt um {start} Uhr. Einchecken kannst du ab {checkIn} Uhr.",
+  "reminderStartTitle": "🎶 Gleich geht's los",
+  "reminderStartBody": "Deine Session im {studio} beginnt um {start} Uhr. Check-in ab {checkIn} Uhr. Viel Spaß beim Spielen!",
   "@reminderStartBody": {
     "placeholders": {
       "studio": {
@@ -819,7 +819,7 @@
       }
     }
   },
-  "reminderEndBody": "Deine Buchung im {studio} endet um {end} Uhr. Denk ans Auschecken.",
+  "reminderEndBody": "Deine Session im {studio} endet um {end} Uhr. Zeit für den letzten Take, dann bitte auschecken. 🎤",
   "@reminderEndBody": {
     "placeholders": {
       "studio": {
@@ -1079,5 +1079,21 @@
   "myCubeSceneOcean": "Ozean",
   "myCubeSceneForest": "Wald",
   "myCubeSceneCampfire": "Lagerfeuer",
-  "myCubeSave": "Speichern"
+  "myCubeSave": "Speichern",
+  "offlineCheckInSaved": "Eingecheckt, auch ohne Netz. Dein Code ist da; der Bericht geht raus, sobald du wieder Empfang hast. Viel Spaß! 🎶",
+  "offlineCheckOutSaved": "Ausgecheckt, auch ohne Netz. Wir senden es, sobald du wieder Empfang hast. Danke und bis bald! 🎵",
+  "offlinePendingNote": "Noch nicht gesendet: Das holen wir automatisch nach, sobald du wieder Netz hast.",
+  "offlinePassTitle": "Kein Netz? Kein Problem.",
+  "offlinePassHint": "Deine Buchung ist auf dem Handy gespeichert. Einchecken und den Türcode sehen geht auch offline.",
+  "offlineTodayBanner": "{studio}, {time}: dein Zutritt ist auf dem Handy, auch ohne Netz.",
+  "@offlineTodayBanner": {
+    "placeholders": {
+      "studio": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

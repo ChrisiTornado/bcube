@@ -47,10 +47,13 @@ void main() {
       expect([for (final r in reminders) r.id], [70, 71, 72, 73]);
       expect(
         reminders.first.body,
-        'Deine Buchung im bcube Hauptbahnhof beginnt um 12:00 Uhr. Einchecken kannst du ab 11:45 Uhr.',
+        'Deine Session im bcube Hauptbahnhof beginnt um 12:00 Uhr. Check-in ab 11:45 Uhr. Viel Spaß beim Spielen!',
       );
       expect(reminders[1].title, 'Noch 30 Minuten');
-      expect(reminders[1].body, 'Deine Buchung im bcube Hauptbahnhof endet um 14:00 Uhr. Denk ans Auschecken.');
+      expect(
+        reminders[1].body,
+        'Deine Session im bcube Hauptbahnhof endet um 14:00 Uhr. Zeit für den letzten Take, dann bitte auschecken. 🎤',
+      );
     });
 
     test('nothing in the past; no start reminder once checked in; none after check-out', () {

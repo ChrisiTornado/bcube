@@ -213,7 +213,17 @@ Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
       ),
     ),
   );
-  if (chosen != null) await ref.read(languageControllerProvider.notifier).set(chosen);
+  if (chosen == null) return;
+  await ref.read(languageControllerProvider.notifier).set(chosen);
+  // Signed in: stored on the account, so the web and the emails follow.
+  final user = ref.read(sessionControllerProvider).value?.user;
+  if (user == null) return;
+  try {
+    final updated = await ref.read(userRepositoryProvider).updateLanguage(languageCodeOf(chosen));
+    await ref.read(sessionControllerProvider.notifier).updateUser(user.copyWith(language: updated.language));
+  } on Exception catch (error) {
+    if (context.mounted) showAppMessage(ref, error.describe(AppLocalizations.of(context)));
+  }
 }
 
 /// Signing out ends the sessions on every device (user-service revokes all of them).

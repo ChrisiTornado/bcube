@@ -24,6 +24,7 @@ class BookingPolicy {
     required this.bookingLeadMinutes,
     required this.paymentHoldMinutes,
     required this.breakMinutes,
+    this.accessCodeOfflineHoursBefore = 12,
   });
 
   factory BookingPolicy.fromJson(Map<String, dynamic> json) => BookingPolicy(
@@ -41,6 +42,7 @@ class BookingPolicy {
     bookingLeadMinutes: json['bookingLeadMinutes'] as int,
     paymentHoldMinutes: json['paymentHoldMinutes'] as int,
     breakMinutes: json['breakMinutes'] as int,
+    accessCodeOfflineHoursBefore: json['accessCodeOfflineHoursBefore'] as int? ?? 12,
   );
 
   /// Start and end times are multiples of this (minutes after midnight).
@@ -79,6 +81,9 @@ class BookingPolicy {
   final int paymentHoldMinutes;
 
   /// Free time before and after every booking of a cube (cleaning, handover).
+  /// The app keeps the door code on the phone from this long before the start (no signal at the door).
+  final int accessCodeOfflineHoursBefore;
+
   final int breakMinutes;
 
   /// The earliest start a booking made at [now] may have.

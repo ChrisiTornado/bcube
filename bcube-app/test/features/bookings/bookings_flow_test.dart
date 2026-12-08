@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/features/bookings/application/offline_access.dart';
 import 'package:app/core/models/booking.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/models/studio.dart';
@@ -329,6 +331,44 @@ void main() {
       expect(find.text('482913'), findsOneWidget, reason: 'back on the details, now with the code');
       expect(find.bySemanticsLabel('Auschecken'), findsOneWidget);
       expect(find.bySemanticsLabel('Buchung stornieren'), findsNothing);
+    });
+
+    testWidgets('no signal at the door: checks in on the phone, shows the kept code, sends it later', (tester) async {
+      // The app got the code shortly before (offlineAccessCode) and keeps it.
+      final soon = Booking(
+        id: 77,
+        studio: _studio,
+        date: noCode.date,
+        start: noCode.start,
+        end: noCode.end,
+        status: BookingStatus.confirmed,
+        offlineAccessCode: '482913',
+      );
+      final bookings = FakeBookingRepository(existing: [soon]);
+      await openBookings(tester, bookings: bookings, at: CalendarDate(2026, 12, 10).atMinutes(11 * 60 + 50));
+      expect(find.textContaining('dein Zutritt ist auf dem Handy'), findsOneWidget, reason: 'kept by the sync');
+      await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
+      expect(find.text('482913'), findsNothing, reason: 'hidden until the check-in');
+
+      bookings.visitError = const ApiException(ApiErrorKind.network);
+      await tester.scrollUntilVisible(find.bySemanticsLabel('Einchecken'), 200, scrollable: _pageScroll);
+      await tapButton(tester, 'Einchecken');
+      await tester.tap(find.bySemanticsLabel(RegExp('^Alles in Ordnung')));
+      await tester.pumpAndSettle();
+      await submitOn(tester, 'Einchecken');
+
+      expect(find.textContaining('Eingecheckt, auch ohne Netz'), findsOneWidget);
+      expect(find.text('482913'), findsOneWidget, reason: 'the code from the phone');
+      expect(find.textContaining('Noch nicht gesendet'), findsOneWidget);
+
+      // Signal again: the check-in goes out with the time it happened.
+      bookings.visitError = null;
+      final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(await container.read(offlineAccessProvider.notifier).flush(), 1);
+      final sent = bookings.storedVisits.last; // earlier tries failed without signal
+      expect((sent.id, sent.checkOut, sent.report['condition']), (77, false, 'OK'));
+      expect(sent.report['reportedAt'], CalendarDate(2026, 12, 10).atMinutes(11 * 60 + 50).toUtc().toIso8601String());
+      expect(container.read(offlineAccessProvider).value!.pending, isEmpty);
     });
 
     testWidgets('check-out with everything fine', (tester) async {

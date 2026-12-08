@@ -84,6 +84,16 @@ class UserRepository {
     return envelope.message;
   }
 
+  /// The account's language (`de`/`en`): the web and the emails follow it.
+  Future<User> updateLanguage(String language) async {
+    final envelope = await _api.put(
+      '/api/users/me/language',
+      body: {'language': language},
+      decode: (data) => User.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
   /// `DELETE /api/users/me`. Refused (with the backend's reason) while bookings are open.
   Future<void> deleteOwnAccount() async {
     await _api.delete('/api/users/me', decode: ignoreData);

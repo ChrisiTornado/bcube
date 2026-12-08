@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../application/offline_access.dart';
+import '../../../core/time/clock.dart';
+import '../../../core/time/vienna_time.dart';
+import '../../../shared/widgets/bcube_card.dart';
+
 import '../../../app/routes.dart';
 import '../../../app/theme.dart';
 import '../../../core/admin/admin_user_repository.dart';
@@ -46,7 +51,7 @@ class BookingsScreen extends ConsumerWidget {
       title: l10n.tabBookings,
       child: Column(
         children: [
-          if (admin) const _AdminFilters() else const _StudioFilter(),
+          if (admin) const _AdminFilters() else ...[const _OfflinePasses(), const _StudioFilter()],
           Expanded(
             child: AsyncValueView(
               value: value,
@@ -261,6 +266,46 @@ class _UserPickerSheetState extends ConsumerState<_UserPickerSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Today's door passes on the phone: shown even when the list can't load (no signal), leading to
+/// the booking, where check-in and the code work offline.
+class _OfflinePasses extends ConsumerWidget {
+  const _OfflinePasses();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final now = ref.watch(clockProvider)();
+    final passes = [
+      for (final pass in ref.watch(offlineAccessProvider).value?.passes.values ?? const <DoorPass>[])
+        if (pass.checkedOutAt == null && now.isBefore(pass.end)) pass,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    if (passes.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, 0),
+      child: Column(
+        children: [
+          for (final pass in passes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: BcubeSpacing.xs),
+              child: BcubeCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  leading: const Icon(Icons.vpn_key_rounded, color: BcubeColors.accent),
+                  title: Text(
+                    l10n.offlineTodayBanner(pass.studioName, ViennaTime.formatTime(pass.start)),
+                    style: BcubeTextStyles.body,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.go(AppRoutes.bookingDetail(pass.bookingId)),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

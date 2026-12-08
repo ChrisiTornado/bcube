@@ -43,6 +43,9 @@ abstract class User with _$User {
     /// False: an e-mail sign-up that hasn't entered the code from the confirmation mail yet
     /// (booking is blocked by the server); null = not known.
     bool? emailVerified,
+
+    /// `de` or `en`: the account's language (set in the app or on the web; emails use it).
+    String? language,
   }) = _User;
 
   /// Some responses carry `role`, others only `isAdmin` (same fallback as the iOS model).

@@ -12,12 +12,14 @@ import '../../../core/rules/rules.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
-import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/bcube_card.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/headers.dart';
 import '../../../shared/widgets/screens.dart';
 import '../application/booking_providers.dart';
+import '../application/offline_access.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/time/clock.dart';
 
 /// Check-in ([checkOut] false) or check-out of a booking: "Alles in Ordnung" or "Problem melden"
 /// with a description and photos. booking-service turns a problem into an incident for the
@@ -33,11 +35,16 @@ class ConditionReportScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return DetailPage(
       title: checkOut ? l10n.visitCheckOutTitle : l10n.visitCheckInTitle,
-      child: AsyncValueView(
-        value: ref.watch(bookingPolicyProvider),
-        onRetry: () => ref.invalidate(bookingPolicyProvider),
-        data: (policy) => _ReportForm(bookingId: bookingId, checkOut: checkOut, maxPhotos: policy.incidentMaxImages),
-      ),
+      // Without signal the rules may not load: three photos, as booking-service allows by default.
+      child: switch (ref.watch(bookingPolicyProvider)) {
+        AsyncData(:final value) => _ReportForm(
+          bookingId: bookingId,
+          checkOut: checkOut,
+          maxPhotos: value.incidentMaxImages,
+        ),
+        AsyncError() => _ReportForm(bookingId: bookingId, checkOut: checkOut, maxPhotos: 3),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
     );
   }
 }
@@ -112,12 +119,23 @@ class _ReportFormState extends ConsumerState<_ReportForm> with SubmitState {
         ? ConditionReport.problem(description: _description.text, images: List.of(_photos))
         : const ConditionReport.fine();
     final repository = ref.read(bookingRepositoryProvider);
+    final l10n = AppLocalizations.of(context);
     String? message;
     final ok = await runSubmit(() async {
-      final result = widget.checkOut
-          ? await repository.checkOut(widget.bookingId, report)
-          : await repository.checkIn(widget.bookingId, report);
-      message = result.message;
+      try {
+        final result = widget.checkOut
+            ? await repository.checkOut(widget.bookingId, report)
+            : await repository.checkIn(widget.bookingId, report);
+        message = result.message;
+        if (!widget.checkOut) await ref.read(offlineAccessProvider.notifier).keep(result.booking);
+      } on ApiException catch (error) {
+        if (error.kind != ApiErrorKind.network) rethrow;
+        // No signal at the door: kept with its time and sent later; the code is on the phone.
+        await ref
+            .read(offlineAccessProvider.notifier)
+            .record(widget.bookingId, checkOut: widget.checkOut, report: report, at: ref.read(clockProvider)());
+        message = widget.checkOut ? l10n.offlineCheckOutSaved : l10n.offlineCheckInSaved;
+      }
     });
     if (!ok || !mounted) return;
     showAppMessage(ref, message!);

@@ -1347,11 +1347,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incidentOpenBooking => 'Open booking';
 
   @override
-  String get reminderStartTitle => 'Starting soon';
+  String get reminderStartTitle => '🎶 Almost time';
 
   @override
   String reminderStartBody(String studio, String start, String checkIn) {
-    return 'Your booking at $studio starts at $start. You can check in from $checkIn.';
+    return 'Your session at $studio starts at $start. Check-in from $checkIn. Have fun playing!';
   }
 
   @override
@@ -1367,7 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderEndBody(String studio, String end) {
-    return 'Your booking at $studio ends at $end. Remember to check out.';
+    return 'Your session at $studio ends at $end. Time for the last take, then please check out. 🎤';
   }
 
   @override
@@ -1784,4 +1784,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myCubeSave => 'Save';
+
+  @override
+  String get offlineCheckInSaved =>
+      'Checked in, even without signal. Your code is here; the report goes out once you have signal again. Have fun! 🎶';
+
+  @override
+  String get offlineCheckOutSaved =>
+      'Checked out, even without signal. We send it once you have signal again. Thanks and see you soon! 🎵';
+
+  @override
+  String get offlinePendingNote => 'Not sent yet: we do it automatically once you have signal again.';
+
+  @override
+  String get offlinePassTitle => 'No signal? No problem.';
+
+  @override
+  String get offlinePassHint =>
+      'Your booking is saved on your phone. Checking in and seeing the door code work offline too.';
+
+  @override
+  String offlineTodayBanner(String studio, String time) {
+    return '$studio, $time: your access is on your phone, even without signal.';
+  }
 }

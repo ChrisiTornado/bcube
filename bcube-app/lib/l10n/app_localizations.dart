@@ -2510,13 +2510,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderStartTitle.
   ///
   /// In de, this message translates to:
-  /// **'Gleich geht\'s los'**
+  /// **'🎶 Gleich geht\'s los'**
   String get reminderStartTitle;
 
   /// No description provided for @reminderStartBody.
   ///
   /// In de, this message translates to:
-  /// **'Deine Buchung im {studio} beginnt um {start} Uhr. Einchecken kannst du ab {checkIn} Uhr.'**
+  /// **'Deine Session im {studio} beginnt um {start} Uhr. Check-in ab {checkIn} Uhr. Viel Spaß beim Spielen!'**
   String reminderStartBody(String studio, String start, String checkIn);
 
   /// No description provided for @reminderEndTitle.
@@ -2528,7 +2528,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderEndBody.
   ///
   /// In de, this message translates to:
-  /// **'Deine Buchung im {studio} endet um {end} Uhr. Denk ans Auschecken.'**
+  /// **'Deine Session im {studio} endet um {end} Uhr. Zeit für den letzten Take, dann bitte auschecken. 🎤'**
   String reminderEndBody(String studio, String end);
 
   /// No description provided for @reminderStudioFallback.
@@ -3280,6 +3280,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Speichern'**
   String get myCubeSave;
+
+  /// No description provided for @offlineCheckInSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingecheckt, auch ohne Netz. Dein Code ist da; der Bericht geht raus, sobald du wieder Empfang hast. Viel Spaß! 🎶'**
+  String get offlineCheckInSaved;
+
+  /// No description provided for @offlineCheckOutSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgecheckt, auch ohne Netz. Wir senden es, sobald du wieder Empfang hast. Danke und bis bald! 🎵'**
+  String get offlineCheckOutSaved;
+
+  /// No description provided for @offlinePendingNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht gesendet: Das holen wir automatisch nach, sobald du wieder Netz hast.'**
+  String get offlinePendingNote;
+
+  /// No description provided for @offlinePassTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Netz? Kein Problem.'**
+  String get offlinePassTitle;
+
+  /// No description provided for @offlinePassHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Buchung ist auf dem Handy gespeichert. Einchecken und den Türcode sehen geht auch offline.'**
+  String get offlinePassHint;
+
+  /// No description provided for @offlineTodayBanner.
+  ///
+  /// In de, this message translates to:
+  /// **'{studio}, {time}: dein Zutritt ist auf dem Handy, auch ohne Netz.'**
+  String offlineTodayBanner(String studio, String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

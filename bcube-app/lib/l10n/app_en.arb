@@ -403,10 +403,10 @@
   "incidentSave": "Save",
   "incidentSaved": "Report saved",
   "incidentOpenBooking": "Open booking",
-  "reminderStartTitle": "Starting soon",
-  "reminderStartBody": "Your booking at {studio} starts at {start}. You can check in from {checkIn}.",
+  "reminderStartTitle": "🎶 Almost time",
+  "reminderStartBody": "Your session at {studio} starts at {start}. Check-in from {checkIn}. Have fun playing!",
   "reminderEndTitle": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
-  "reminderEndBody": "Your booking at {studio} ends at {end}. Remember to check out.",
+  "reminderEndBody": "Your session at {studio} ends at {end}. Time for the last take, then please check out. 🎤",
   "reminderStudioFallback": "Cube",
   "reminderChannelName": "Booking reminders",
   "reminderChannelDescription": "Before the start and before the end of your bookings",
@@ -531,5 +531,11 @@
   "myCubeSceneOcean": "Ocean",
   "myCubeSceneForest": "Forest",
   "myCubeSceneCampfire": "Campfire",
-  "myCubeSave": "Save"
+  "myCubeSave": "Save",
+  "offlineCheckInSaved": "Checked in, even without signal. Your code is here; the report goes out once you have signal again. Have fun! 🎶",
+  "offlineCheckOutSaved": "Checked out, even without signal. We send it once you have signal again. Thanks and see you soon! 🎵",
+  "offlinePendingNote": "Not sent yet: we do it automatically once you have signal again.",
+  "offlinePassTitle": "No signal? No problem.",
+  "offlinePassHint": "Your booking is saved on your phone. Checking in and seeing the door code work offline too.",
+  "offlineTodayBanner": "{studio}, {time}: your access is on your phone, even without signal."
 }
