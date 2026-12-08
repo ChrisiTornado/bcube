@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|
 | Keine „Exact alarm“-Berechtigung ohne Wecker-/Kalender-Zweck | ✅ | `SCHEDULE_EXACT_ALARM` entfernt. Erinnerungen laufen „ungefähr pünktlich“ (Android darf wenige Minuten schieben). |
 | Benachrichtigungen erst nach Nachfrage (Android 13+) | ✅ | Die App fragt beim ersten Einplanen. |
-| Konto löschen in der App **und** über eine Web-Adresse | ✅ | In der App und im Web (Einstellungen). Im Play-Formular die Web-Adresse angeben. |
+| Konto löschen in der App **und** über eine Web-Adresse | ✅ | In der App und im Web (Profil → Konto löschen). Im Play-Formular die Web-Adresse angeben. |
 | Data-Safety-Formular | ⬜ | E-Mail, Name, Telefon, Adresse, Fotos (freiwillig), Zahlungen über Stripe; verschlüsselt übertragen; löschbar. |
 | Google-Login: OAuth-Zustimmungsseite veröffentlicht | ⬜ | In der Google Cloud Console von „Testing“ auf „In production“ stellen, sonst nur Testnutzer:innen. |
 | Target-SDK aktuell | ✅ | Folgt Flutter (`flutter.targetSdkVersion`). |
@@ -42,7 +42,7 @@ flowchart LR
 
 ## Beide
 
-- **Datenschutzerklärung** und **AGB** sind öffentlich erreichbar (Web, `/datenschutz`, `/agb`) und in
+- **Datenschutzerklärung** und **AGB** sind öffentlich erreichbar (Web, `/legal`) und in
   der App verlinkt. Platzhalter (Adresse, UID, Firmenbuch) vor dem Einreichen füllen.
 - **Support-Adresse** im Store-Eintrag: dieselbe wie im Impressum.
 - **Screenshots** in Deutsch und Englisch, die App kann beides.
