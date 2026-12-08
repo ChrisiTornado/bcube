@@ -34,11 +34,13 @@ abstract final class AppRoutes {
   /// The same details, pushed inside the calendar tab.
   static String calendarBookingDetail(int id) => '$calendar/$id';
 
-  /// The own profile, below the settings tab of either shell.
+  /// The own profile (personal data, address, password), below the settings tab of either shell.
   static const profile = '$settings/profile';
   static const adminProfile = '$adminSettings/profile';
-  static const password = '$profile/password';
-  static const adminPassword = '$adminProfile/password';
+  static const address = '$settings/address';
+  static const adminAddress = '$adminSettings/address';
+  static const password = '$settings/password';
+  static const adminPassword = '$adminSettings/password';
 
   // Admin shell.
   static const adminPrefix = '/admin';

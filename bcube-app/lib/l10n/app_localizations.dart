@@ -1378,18 +1378,6 @@ abstract class AppLocalizations {
   /// **'Sobald ein Cube einen Standort hat, erscheint er hier.'**
   String get mapEmptyMessage;
 
-  /// No description provided for @settingsProfile.
-  ///
-  /// In de, this message translates to:
-  /// **'Profil bearbeiten'**
-  String get settingsProfile;
-
-  /// No description provided for @settingsProfileHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Name, Kontakt und Adresse'**
-  String get settingsProfileHint;
-
   /// No description provided for @settingsLegal.
   ///
   /// In de, this message translates to:
@@ -1431,12 +1419,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.'**
   String get profileEmailChanged;
-
-  /// No description provided for @profileDanger.
-  ///
-  /// In de, this message translates to:
-  /// **'Konto'**
-  String get profileDanger;
 
   /// No description provided for @profileDelete.
   ///
@@ -3016,12 +2998,6 @@ abstract class AppLocalizations {
   /// **'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.'**
   String get logoutConfirmMessage;
 
-  /// No description provided for @profileContact.
-  ///
-  /// In de, this message translates to:
-  /// **'Kontakt'**
-  String get profileContact;
-
   /// No description provided for @profileAddress.
   ///
   /// In de, this message translates to:
@@ -3081,6 +3057,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{1 Gerät} other{{count} Geräte}}'**
   String studioEquipmentCount(int count);
+
+  /// No description provided for @settingsPersonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Persönliche Daten'**
+  String get settingsPersonal;
+
+  /// No description provided for @settingsAddressMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Adresse hinterlegt'**
+  String get settingsAddressMissing;
+
+  /// No description provided for @settingsPasswordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Passwort mit Code per E-Mail'**
+  String get settingsPasswordHint;
+
+  /// No description provided for @profileAddressHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht auf deinen Rechnungen.'**
+  String get profileAddressHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

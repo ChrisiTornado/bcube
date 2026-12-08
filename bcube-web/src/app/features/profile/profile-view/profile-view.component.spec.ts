@@ -52,14 +52,15 @@ describe('ProfileViewComponent', () => {
     confirmationService = fixture.debugElement.injector.get(ConfirmationService);
   }
 
-  it('should create and pre-fill the form from the stored user', () => {
+  it('should create with the name and the summaries of the stored user', () => {
     setup();
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
     expect(component.displayName).toBe('Test User');
     expect(component.initials).toBe('TU');
-    expect(component.profileForm.value.email).toBe('test@example.com');
+    expect(component.personalSummary).toBe('Test User · +43123');
+    expect(component.addressSummary).toBe('Hauptstraße 1, 1100 Wien');
   });
 
   it('falls back to a generic display name and stops loading when there is no stored user', () => {
@@ -90,69 +91,6 @@ describe('ProfileViewComponent', () => {
 
       expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'warn' }));
       expect(component.loading).toBeFalse();
-    });
-  });
-
-  describe('saveProfile', () => {
-    beforeEach(() => {
-      setup();
-      fixture.detectChanges();
-    });
-
-    it('needs the address: the field is marked and the message shown below it', () => {
-      component.profileForm.patchValue({ street: '' });
-
-      component.saveProfile();
-      fixture.detectChanges();
-
-      expect(userService.updateUser).not.toHaveBeenCalled();
-      const input: HTMLInputElement = fixture.nativeElement.querySelector('#pf-street');
-      expect(input.classList).toContain('auth-invalid');
-      expect(fixture.nativeElement.textContent).toContain('Straße und Hausnummer sind erforderlich');
-    });
-
-    it('does nothing but warn when the form is invalid', () => {
-      component.profileForm.patchValue({ firstName: '' });
-      const addSpy = spyOn(messageService, 'add');
-
-      component.saveProfile();
-
-      expect(userService.updateUser).not.toHaveBeenCalled();
-      expect(addSpy).not.toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
-    });
-
-    it('shows an error and skips the request when the session has expired', () => {
-      authService.isAuthenticated.and.returnValue(false);
-      const addSpy = spyOn(messageService, 'add');
-
-      component.saveProfile();
-
-      expect(userService.updateUser).not.toHaveBeenCalled();
-      expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error' }));
-    });
-
-    it('updates the profile, persists the patch and shows a success toast', () => {
-      userService.updateUser.and.returnValue(of({ message: 'ok', data: storedUser } as any));
-      const addSpy = spyOn(messageService, 'add');
-
-      component.saveProfile();
-
-      expect(userService.updateUser).toHaveBeenCalledWith(jasmine.objectContaining({
-        street: 'Hauptstraße 1', plz: '1100', city: 'Wien', country: 'Österreich'
-      }));
-      expect(authService.persistUserUpdate).toHaveBeenCalled();
-      expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
-      expect(component.saving).toBeFalse();
-    });
-
-    it('shows an error toast when the update request fails', () => {
-      userService.updateUser.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
-      const addSpy = spyOn(messageService, 'add');
-
-      component.saveProfile();
-
-      expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error' }));
-      expect(component.saving).toBeFalse();
     });
   });
 
@@ -199,14 +137,23 @@ describe('ProfileViewComponent', () => {
     });
   });
 
-  describe('openNotifications', () => {
-    it('opens the notification options', () => {
+  describe('open', () => {
+    it('opens personal data, address and notifications as their own pages', () => {
       setup();
       fixture.detectChanges();
 
-      component.openNotifications();
+      component.open('personal');
+      component.open('address');
+      component.open('notifications');
 
+      expect(router.navigate).toHaveBeenCalledWith(['/profile/personal']);
+      expect(router.navigate).toHaveBeenCalledWith(['/profile/address']);
       expect(router.navigate).toHaveBeenCalledWith(['/profile/notifications']);
+    });
+
+    it('names a missing address', () => {
+      setup({ ...storedUser, street: undefined });
+      expect(component.addressSummary).toBe('Noch keine Adresse hinterlegt.');
     });
   });
 

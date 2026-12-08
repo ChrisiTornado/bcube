@@ -1,33 +1,27 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { PaymentService, SavedCard } from '@features/payments/payment.service';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@features/users/user.service';
 import { User } from '@models/user.model';
-import { UpdateUserRequest } from '@models/requests/user/update-user-request';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
-import { formErrorMessage } from '@shared/util/form-errors.util';
 
 @Component({
     selector: 'app-profile-view',
     imports: [
     RouterModule,
-    ReactiveFormsModule,
     ButtonModule,
     ToastModule,
     ConfirmDialogModule,
-    InputTextModule,
     DialogModule
 ],
     templateUrl: './profile-view.component.html',
@@ -39,9 +33,7 @@ export class ProfileViewComponent implements OnInit {
   user: User | null;
   displayName: string;
   initials: string;
-  readonly profileForm: FormGroup;
 
-  saving = false;
   deleting = false;
   loading = true;
 
@@ -51,9 +43,8 @@ export class ProfileViewComponent implements OnInit {
   savedCards: SavedCard[] = [];
   removingCardId: string | null = null;
 
-  submitted = false;
 
-  /** Google-supplied fields (name, email) aren't user-editable here - phone and address always are. */
+  /** Google accounts sign in without a password. */
   get isGoogleAccount(): boolean {
     return this.user?.authProvider === 'GOOGLE';
   }
@@ -62,7 +53,6 @@ export class ProfileViewComponent implements OnInit {
     private readonly authService: AuthService,
     private readonly userService: UserService,
     private readonly router: Router,
-    private readonly formBuilder: FormBuilder,
     private readonly messageService: MessageService,
     private readonly confirmationService: ConfirmationService,
     private readonly paymentService: PaymentService
@@ -71,16 +61,6 @@ export class ProfileViewComponent implements OnInit {
     this.displayName = this.buildDisplayName(this.user);
     this.initials = this.buildInitials(this.user);
 
-    this.profileForm = this.formBuilder.group({
-      firstName: [this.user?.firstName || '', Validators.required],
-      lastName: [this.user?.lastName || '', Validators.required],
-      email: [this.user?.email || '', [Validators.required, Validators.email]],
-      phone: [this.user?.phone || '', Validators.required],
-      street: [this.user?.street || '', [Validators.required, Validators.maxLength(100)]],
-      plz: [this.user?.plz || '', [Validators.required, Validators.maxLength(10)]],
-      city: [this.user?.city || '', [Validators.required, Validators.maxLength(60)]],
-      country: [this.user?.country || 'Österreich', [Validators.required, Validators.maxLength(60)]]
-    });
   }
 
   // ----- Saved cards -----
@@ -127,14 +107,6 @@ export class ProfileViewComponent implements OnInit {
     this.messageService.add({ severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
   }
 
-  /** Shown after saving was tried: orange border and the message below the field. */
-  invalid(name: string): boolean {
-    return this.submitted && this.profileForm.get(name)!.invalid;
-  }
-
-  errorOf(name: string): string {
-    return formErrorMessage(name, this.profileForm.get(name)!);
-  }
 
   ngOnInit(): void {
     this.loadProfile();
@@ -144,76 +116,6 @@ export class ProfileViewComponent implements OnInit {
     this.router.navigate(['/auth/email-reset'], {
       state: { returnUrl: this.router.url }
     });
-  }
-
-  saveProfile(): void {
-    if (!this.user?.id) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Nicht verfügbar',
-        detail: 'Das Profil konnte nicht eindeutig geladen werden.'
-      });
-      return;
-    }
-
-    this.submitted = true;
-    if (this.profileForm.invalid) {
-      return;
-    }
-
-    const payload: UpdateUserRequest = {
-      id: this.user.id,
-      email: this.profileForm.value.email,
-      firstName: this.profileForm.value.firstName,
-      lastName: this.profileForm.value.lastName,
-      phone: this.profileForm.value.phone,
-      street: this.profileForm.value.street.trim(),
-      plz: this.profileForm.value.plz.trim(),
-      city: this.profileForm.value.city.trim(),
-      country: this.profileForm.value.country.trim(),
-      isAdmin: this.authService.isAdmin(this.user)
-    };
-
-    if (!this.authService.isAuthenticated()) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Fehler',
-        detail: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'
-      });
-      return;
-    }
-
-    this.saving = true;
-    this.userService.updateUser(payload)
-      .pipe(finalize(() => this.saving = false))
-      .subscribe({
-        next: () => {
-          this.submitted = false;
-          this.applyUserPatch({
-            firstName: payload.firstName,
-            lastName: payload.lastName,
-            email: payload.email,
-            phone: payload.phone,
-            street: payload.street,
-            plz: payload.plz,
-            city: payload.city,
-            country: payload.country,
-            profileComplete: true
-          });
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Gespeichert',
-            detail: 'Deine Profildaten wurden aktualisiert.'
-          });
-        },
-        error: (error: HttpErrorResponse) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(error, 'Das Profil konnte nicht gespeichert werden.')
-          });
-        }
-      });
   }
 
   openDeleteAccountDialog(): void {
@@ -232,8 +134,18 @@ export class ProfileViewComponent implements OnInit {
   }
 
 
-  openNotifications(): void {
-    this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'profile', 'notifications')]);
+  /** profile/personal, profile/address, profile/notifications (in the area of the role). */
+  open(page: 'personal' | 'address' | 'notifications'): void {
+    this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'profile', page)]);
+  }
+
+  get personalSummary(): string {
+    return [this.displayName, this.user?.phone].filter(Boolean).join(' · ');
+  }
+
+  get addressSummary(): string {
+    const u = this.user;
+    return u?.street ? `${u.street}, ${u.plz} ${u.city}` : 'Noch keine Adresse hinterlegt.';
   }
 
   /** Signing out ends the sessions on every device (user-service revokes all of them). */
@@ -292,21 +204,15 @@ export class ProfileViewComponent implements OnInit {
           };
           this.displayName = this.buildDisplayName(this.user);
           this.initials = this.buildInitials(this.user);
-          this.profileForm.patchValue({
-            firstName: this.user.firstName || '',
-            lastName: this.user.lastName || '',
-            email: this.user.email || '',
-            phone: this.user.phone || '',
-            street: this.user.street || '',
-            plz: this.user.plz || '',
-            city: this.user.city || '',
-            country: this.user.country || 'Österreich'
-          });
           this.applyUserPatch({
             email: this.user.email,
             firstName: this.user.firstName || '',
             lastName: this.user.lastName || '',
             phone: this.user.phone || '',
+            street: this.user.street,
+            plz: this.user.plz,
+            city: this.user.city,
+            country: this.user.country,
             authProvider: this.user.authProvider
           });
         },

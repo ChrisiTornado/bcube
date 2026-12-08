@@ -177,13 +177,14 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.settings => [
-    GoRoute(
-      path: 'profile',
-      builder: (_, _) => const ProfileScreen(),
-      routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
-    ),
+    GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen()),
     GoRoute(path: 'payment-methods', builder: (_, _) => const PaymentMethodsScreen()),
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
+    GoRoute(
+      path: 'address',
+      builder: (_, _) => const ProfileScreen(section: ProfileSection.address),
+    ),
   ],
   AppTab.adminStudios => [
     // Before ':studioId', which would otherwise match "new".
@@ -206,13 +207,14 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.adminSettings => [
-    GoRoute(
-      path: 'profile',
-      builder: (_, _) => const ProfileScreen(),
-      routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
-    ),
+    GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen()),
     GoRoute(path: 'payment-methods', builder: (_, _) => const PaymentMethodsScreen()),
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
+    GoRoute(
+      path: 'address',
+      builder: (_, _) => const ProfileScreen(section: ProfileSection.address),
+    ),
     GoRoute(path: 'locks', builder: (_, _) => const AdminLocksScreen()),
     GoRoute(path: 'audit', builder: (_, _) => const AdminAuditScreen()),
     GoRoute(

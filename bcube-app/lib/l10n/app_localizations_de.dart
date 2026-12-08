@@ -709,12 +709,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mapEmptyMessage => 'Sobald ein Cube einen Standort hat, erscheint er hier.';
 
   @override
-  String get settingsProfile => 'Profil bearbeiten';
-
-  @override
-  String get settingsProfileHint => 'Name, Kontakt und Adresse';
-
-  @override
   String get settingsLegal => 'Rechtliches';
 
   @override
@@ -735,9 +729,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileEmailChanged => 'E-Mail geändert. Bitte melde dich mit der neuen Adresse wieder an.';
-
-  @override
-  String get profileDanger => 'Konto';
 
   @override
   String get profileDelete => 'Konto löschen';
@@ -1652,9 +1643,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logoutConfirmMessage => 'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.';
 
   @override
-  String get profileContact => 'Kontakt';
-
-  @override
   String get profileAddress => 'Adresse';
 
   @override
@@ -1686,4 +1674,16 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Geräte', one: '1 Gerät');
     return '$_temp0';
   }
+
+  @override
+  String get settingsPersonal => 'Persönliche Daten';
+
+  @override
+  String get settingsAddressMissing => 'Noch keine Adresse hinterlegt';
+
+  @override
+  String get settingsPasswordHint => 'Neues Passwort mit Code per E-Mail';
+
+  @override
+  String get profileAddressHint => 'Steht auf deinen Rechnungen.';
 }

@@ -10,128 +10,57 @@
 
   @if (!loading) {
     <div class="profile-shell">
-      <div class="profile-hero">
+      <header class="profile-hero">
         <div class="profile-avatar">
           <span>{{ initials }}</span>
         </div>
         <div class="profile-intro">
           <h1>{{ displayName }}</h1>
-          <p>Verwalte hier deine persönlichen Daten, Sicherheitseinstellungen und rechtlichen Informationen an einem Ort.</p>
+          <p>{{ user?.email }}</p>
         </div>
-      </div>
-      <article class="profile-card">
-        <div class="profile-card-header">
-          <h2>Persönliche Daten</h2>
-        </div>
-        @if (isGoogleAccount) {
-          <p class="profile-google-hint">
-            Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.
-          </p>
-        }
-        <form [formGroup]="profileForm" class="profile-form" (ngSubmit)="saveProfile()">
-          <div class="profile-fields">
-            <h3 class="profile-group-title">Kontakt</h3>
-            <div class="profile-field">
-              <label for="pf-firstName">Vorname</label>
-              <input id="pf-firstName" pInputText formControlName="firstName" autocomplete="given-name" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount"
-                class="profile-input" [class.auth-invalid]="invalid('firstName')" />
-              @if (invalid('firstName')) {
-                <small class="auth-error">{{ errorOf('firstName') }}</small>
-              }
-            </div>
-            <div class="profile-field">
-              <label for="pf-lastName">Nachname</label>
-              <input id="pf-lastName" pInputText formControlName="lastName" autocomplete="family-name" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount"
-                class="profile-input" [class.auth-invalid]="invalid('lastName')" />
-              @if (invalid('lastName')) {
-                <small class="auth-error">{{ errorOf('lastName') }}</small>
-              }
-            </div>
-            <div class="profile-field profile-field-wide">
-              <label for="pf-email">E-Mail</label>
-              <input id="pf-email" pInputText formControlName="email" autocomplete="email" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount"
-                class="profile-input" [class.auth-invalid]="invalid('email')" />
-              @if (invalid('email')) {
-                <small class="auth-error">{{ errorOf('email') }}</small>
-              }
-            </div>
-            <div class="profile-field profile-field-wide">
-              <label for="pf-phone">Telefonnummer</label>
-              <input id="pf-phone" pInputText formControlName="phone" autocomplete="tel"
-                class="profile-input" [class.auth-invalid]="invalid('phone')" />
-              @if (invalid('phone')) {
-                <small class="auth-error">{{ errorOf('phone') }}</small>
-              }
-            </div>
-          </div>
-          <div class="profile-fields profile-fields-address">
-            <h3 class="profile-group-title">Adresse</h3>
-            <div class="profile-field profile-field-wide">
-              <label for="pf-street">Straße und Hausnummer</label>
-              <input id="pf-street" pInputText formControlName="street" autocomplete="street-address"
-                class="profile-input" [class.auth-invalid]="invalid('street')" />
-              @if (invalid('street')) {
-                <small class="auth-error">{{ errorOf('street') }}</small>
-              }
-            </div>
-            <div class="profile-field">
-              <label for="pf-plz">PLZ</label>
-              <input id="pf-plz" pInputText formControlName="plz" autocomplete="postal-code"
-                class="profile-input" [class.auth-invalid]="invalid('plz')" />
-              @if (invalid('plz')) {
-                <small class="auth-error">{{ errorOf('plz') }}</small>
-              }
-            </div>
-            <div class="profile-field">
-              <label for="pf-city">Ort</label>
-              <input id="pf-city" pInputText formControlName="city" autocomplete="address-level2"
-                class="profile-input" [class.auth-invalid]="invalid('city')" />
-              @if (invalid('city')) {
-                <small class="auth-error">{{ errorOf('city') }}</small>
-              }
-            </div>
-            <div class="profile-field profile-field-wide">
-              <label for="pf-country">Land</label>
-              <input id="pf-country" pInputText formControlName="country" autocomplete="country-name"
-                class="profile-input" [class.auth-invalid]="invalid('country')" />
-              @if (invalid('country')) {
-                <small class="auth-error">{{ errorOf('country') }}</small>
-              }
-            </div>
-          </div>
-          <div class="profile-save-row">
-            <p-button
-              type="submit"
-              label="Speichern"
-              icon="pi pi-save"
-              [loading]="saving"
-              styleClass="profile-save-button">
-            </p-button>
-          </div>
-        </form>
-      </article>
+      </header>
 
-      <section class="settings-section" aria-labelledby="settings-title">
-        <h2 id="settings-title" class="settings-section-title">Einstellungen</h2>
+      <section class="settings-section" aria-labelledby="account-title">
+        <h2 id="account-title" class="settings-section-title">Konto</h2>
         <div class="settings-grid">
-          <button type="button" class="settings-tile" (click)="goToPasswordFlow()">
-            <span class="settings-tile-icon pi pi-lock"></span>
-            <span class="settings-tile-title">Passwort ändern</span>
-            <span class="settings-tile-text">Neues Passwort mit Code per E-Mail.</span>
+          <button type="button" class="settings-tile" (click)="open('personal')">
+            <span class="settings-tile-icon pi pi-user"></span>
+            <span class="settings-tile-title">Persönliche Daten</span>
+            <span class="settings-tile-text">{{ personalSummary }}</span>
           </button>
+          <button type="button" class="settings-tile" (click)="open('address')">
+            <span class="settings-tile-icon pi pi-map-marker"></span>
+            <span class="settings-tile-title">Adresse</span>
+            <span class="settings-tile-text">{{ addressSummary }}</span>
+          </button>
+          @if (!isGoogleAccount) {
+            <button type="button" class="settings-tile" (click)="goToPasswordFlow()">
+              <span class="settings-tile-icon pi pi-lock"></span>
+              <span class="settings-tile-title">Passwort ändern</span>
+              <span class="settings-tile-text">Neues Passwort mit Code per E-Mail.</span>
+            </button>
+          }
           <button type="button" class="settings-tile" (click)="openSavedCards()">
             <span class="settings-tile-icon pi pi-wallet"></span>
             <span class="settings-tile-title">Zahlungsmethoden</span>
             <span class="settings-tile-text">Gespeicherte Karten ansehen und entfernen.</span>
           </button>
-          <button type="button" class="settings-tile" (click)="openNotifications()">
+          <button type="button" class="settings-tile" (click)="open('notifications')">
             <span class="settings-tile-icon pi pi-bell"></span>
             <span class="settings-tile-title">Benachrichtigungen</span>
             <span class="settings-tile-text">Erinnerungen vor deinen Buchungen.</span>
           </button>
+          <button type="button" class="settings-tile" (click)="openLogoutDialog()">
+            <span class="settings-tile-icon pi pi-sign-out"></span>
+            <span class="settings-tile-title">Abmelden</span>
+            <span class="settings-tile-text">Beendet deine Sitzung auf allen Geräten.</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="info-title">
+        <h2 id="info-title" class="settings-section-title">Info</h2>
+        <div class="settings-grid">
           <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="settings-tile">
             <span class="settings-tile-icon pi pi-file-edit"></span>
             <span class="settings-tile-title">Rechtliches</span>
@@ -142,11 +71,6 @@
             <span class="settings-tile-title">Über BCube</span>
             <span class="settings-tile-text">Was hinter den Cubes steckt, Partner und Kontakt.</span>
           </a>
-          <button type="button" class="settings-tile" (click)="openLogoutDialog()">
-            <span class="settings-tile-icon pi pi-sign-out"></span>
-            <span class="settings-tile-title">Abmelden</span>
-            <span class="settings-tile-text">Beendet deine Sitzung auf allen Geräten.</span>
-          </button>
         </div>
       </section>
 

@@ -1,0 +1,89 @@
+<section class="profile-edit">
+  <app-back-button (back)="goBack()" />
+  <h1 class="edit-title">{{ title }}</h1>
+
+  <article class="edit-card">
+    <form [formGroup]="form" (ngSubmit)="save()">
+      @if (section === 'personal') {
+        @if (isGoogleAccount) {
+          <p class="edit-hint">Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
+        }
+        <div class="edit-fields">
+          <div class="edit-field">
+            <label for="pe-firstName">Vorname</label>
+            <input id="pe-firstName" pInputText formControlName="firstName" autocomplete="given-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
+              class="edit-input" [class.auth-invalid]="invalid('firstName')" />
+            @if (invalid('firstName')) {
+              <small class="auth-error">{{ errorOf('firstName') }}</small>
+            }
+          </div>
+          <div class="edit-field">
+            <label for="pe-lastName">Nachname</label>
+            <input id="pe-lastName" pInputText formControlName="lastName" autocomplete="family-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
+              class="edit-input" [class.auth-invalid]="invalid('lastName')" />
+            @if (invalid('lastName')) {
+              <small class="auth-error">{{ errorOf('lastName') }}</small>
+            }
+          </div>
+          <div class="edit-field edit-field-wide">
+            <label for="pe-email">E-Mail</label>
+            <input id="pe-email" pInputText formControlName="email" autocomplete="email" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
+              class="edit-input" [class.auth-invalid]="invalid('email')" />
+            @if (invalid('email')) {
+              <small class="auth-error">{{ errorOf('email') }}</small>
+            }
+          </div>
+          <div class="edit-field edit-field-wide">
+            <label for="pe-phone">Telefonnummer</label>
+            <input id="pe-phone" pInputText formControlName="phone" autocomplete="tel"
+              class="edit-input" [class.auth-invalid]="invalid('phone')" />
+            @if (invalid('phone')) {
+              <small class="auth-error">{{ errorOf('phone') }}</small>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="edit-hint">Steht auf deinen Rechnungen.</p>
+        <div class="edit-fields edit-fields-address">
+          <div class="edit-field edit-field-wide">
+            <label for="pe-street">Straße und Hausnummer</label>
+            <input id="pe-street" pInputText formControlName="street" autocomplete="street-address"
+              class="edit-input" [class.auth-invalid]="invalid('street')" />
+            @if (invalid('street')) {
+              <small class="auth-error">{{ errorOf('street') }}</small>
+            }
+          </div>
+          <div class="edit-field">
+            <label for="pe-plz">PLZ</label>
+            <input id="pe-plz" pInputText formControlName="plz" autocomplete="postal-code"
+              class="edit-input" [class.auth-invalid]="invalid('plz')" />
+            @if (invalid('plz')) {
+              <small class="auth-error">{{ errorOf('plz') }}</small>
+            }
+          </div>
+          <div class="edit-field">
+            <label for="pe-city">Ort</label>
+            <input id="pe-city" pInputText formControlName="city" autocomplete="address-level2"
+              class="edit-input" [class.auth-invalid]="invalid('city')" />
+            @if (invalid('city')) {
+              <small class="auth-error">{{ errorOf('city') }}</small>
+            }
+          </div>
+          <div class="edit-field edit-field-wide">
+            <label for="pe-country">Land</label>
+            <input id="pe-country" pInputText formControlName="country" autocomplete="country-name"
+              class="edit-input" [class.auth-invalid]="invalid('country')" />
+            @if (invalid('country')) {
+              <small class="auth-error">{{ errorOf('country') }}</small>
+            }
+          </div>
+        </div>
+      }
+      <div class="edit-actions">
+        <p-button label="Abbrechen" [text]="true" (onClick)="goBack()"></p-button>
+        <p-button type="submit" label="Speichern" icon="pi pi-check" [loading]="saving" [disabled]="loading"
+          styleClass="edit-save-button"></p-button>
+      </div>
+    </form>
+  </article>
+</section>

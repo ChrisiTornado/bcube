@@ -74,6 +74,16 @@ export const routes: Routes = [
                 loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
             },
             {
+                path: 'profile/personal',
+                data: { section: 'personal' },
+                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+            },
+            {
+                path: 'profile/address',
+                data: { section: 'address' },
+                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+            },
+            {
                 path: 'profile/notifications',
                 loadComponent: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent)
             },
@@ -165,6 +175,18 @@ export const routes: Routes = [
                 path: 'profile',
                 canActivate: [authGuard],
                 loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
+            },
+            {
+                path: 'profile/personal',
+                canActivate: [authGuard],
+                data: { section: 'personal' },
+                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+            },
+            {
+                path: 'profile/address',
+                canActivate: [authGuard],
+                data: { section: 'address' },
+                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
             },
             {
                 path: 'profile/notifications',

@@ -31,10 +31,10 @@
 /* ===== Hero (avatar + name) ===== */
 .profile-hero {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 1.4rem;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 1.2rem;
   align-items: center;
-  padding: 1.5rem;
+  padding: 1.1rem 1.4rem;
   border-radius: 28px;
   border: 1px solid rgba(var(--bcube-orange-rgb), 0.18);
   background:
@@ -44,9 +44,9 @@
 }
 
 .profile-avatar {
-  height: 128px;
-  width: 128px;
-  border-radius: 32px;
+  height: 88px;
+  width: 88px;
+  border-radius: 24px;
   display: grid;
   place-items: center;
   background:
@@ -60,14 +60,14 @@
 }
 
 .profile-avatar span {
-  font-size: 2.8rem;
+  font-size: 2rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #fff6e8;
 }
 
 .profile-intro h1 {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.3rem;
 }
 
 .profile-intro p {
@@ -77,132 +77,9 @@
   line-height: 1.55;
 }
 
-/* ===== Cards ===== */
-.profile-card {
-  padding: 1.4rem;
-  border-radius: 26px;
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.16);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
-    rgba(13, 13, 13, 0.92);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.18);
-}
-
-.profile-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.profile-card-header h2 {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--bcube-text);
-}
-
-.profile-card-header span {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.profile-google-hint {
-  margin: -0.5rem 0 1rem;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.profile-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 2rem;
-}
-
-.profile-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem 1rem;
-  align-content: start;
-}
-
-.profile-fields-address {
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-}
-
-.profile-group-title {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.profile-field {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.profile-field-wide {
-  grid-column: 1 / -1;
-}
-
-.profile-field label {
-  display: block;
-  font-size: 0.78rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
-  font-weight: 700;
-}
-
-:host ::ng-deep .profile-input.p-inputtext {
-  min-height: 54px;
-  width: 100%;
-  padding: 0 1rem;
-  border-radius: 18px;
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.18) !important;
-  background: rgba(41, 41, 41, 0.88) !important;
-  color: var(--bcube-text) !important;
-  font-size: 1rem;
-}
-
-:host ::ng-deep .profile-input.p-inputtext.field-locked {
-  background: rgba(255, 255, 255, 0.04) !important;
-  color: rgba(255, 255, 255, 0.55) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  cursor: default;
-}
-
-:host ::ng-deep .profile-input.p-inputtext.auth-invalid {
-  border-color: var(--bcube-orange) !important;
-  box-shadow: 0 0 0 3px rgba(var(--bcube-orange-rgb), 0.16);
-}
-
-.profile-save-row {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-}
-
-:host ::ng-deep .profile-save-button .p-button {
-  min-height: 52px;
-  border-radius: 18px;
-  padding: 0 1.2rem;
-  background: var(--bcube-orange) !important;
-  border-color: var(--bcube-orange) !important;
-  color: var(--bcube-on-orange) !important;
-}
-
 /* ===== Settings tiles ===== */
 .settings-section-title {
-  margin: 0 0 0.9rem;
+  margin: 0 0 0.75rem;
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--bcube-text);
@@ -260,6 +137,10 @@
 }
 
 .settings-tile-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
   color: rgba(255, 255, 255, 0.62);
   font-size: 0.88rem;
   line-height: 1.4;
@@ -301,18 +182,17 @@
 }
 
 @media (max-width: 960px) {
-  .profile-hero,
-  .profile-form {
-    grid-template-columns: 1fr;
-  }
-
   .profile-avatar {
-    height: 104px;
-    width: 104px;
+    height: 72px;
+    width: 72px;
   }
 
   .profile-avatar span {
-    font-size: 2.3rem;
+    font-size: 1.6rem;
+  }
+
+  .profile-hero {
+    grid-template-columns: 72px minmax(0, 1fr);
   }
 }
 

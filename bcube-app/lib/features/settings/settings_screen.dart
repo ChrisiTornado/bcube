@@ -18,6 +18,9 @@ import '../../shared/widgets/states.dart';
 import '../../shared/widgets/user_avatar.dart';
 import '../legal/legal_links.dart';
 import '../../shared/widgets/dialogs.dart';
+import '../../app/app_messenger.dart';
+import '../../core/network/api_error_text.dart';
+import '../../core/users/user_repository.dart';
 
 /// Account summary, profile, payment methods, notifications, the admin's tools, legal and
 /// logout, for both shells; guests get sign-in and registration instead.
@@ -41,10 +44,24 @@ class SettingsScreen extends ConsumerWidget {
               links: [
                 _Link(
                   icon: Icons.person_rounded,
-                  title: l10n.settingsProfile,
-                  subtitle: l10n.settingsProfileHint,
+                  title: l10n.settingsPersonal,
+                  subtitle: [user.displayName, if ((user.phone ?? '').isNotEmpty) user.phone].join(' · '),
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminProfile : AppRoutes.profile),
                 ),
+                _Link(
+                  icon: Icons.place_rounded,
+                  title: l10n.profileAddress,
+                  subtitle: user.hasAddress ? '${user.street}, ${user.plz} ${user.city}' : l10n.settingsAddressMissing,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminAddress : AppRoutes.address),
+                ),
+                // Google accounts sign in without a password.
+                if (!user.isGoogleAccount)
+                  _Link(
+                    icon: Icons.key_rounded,
+                    title: l10n.passwordChangeTitle,
+                    subtitle: l10n.settingsPasswordHint,
+                    onTap: () => context.go(user.isAdmin ? AppRoutes.adminPassword : AppRoutes.password),
+                  ),
                 _Link(
                   icon: Icons.credit_card_rounded,
                   title: l10n.settingsPaymentMethods,
@@ -127,6 +144,8 @@ class SettingsScreen extends ConsumerWidget {
               foreground: BcubeColors.danger,
               onPressed: () => _logout(context, ref),
             ),
+            const SizedBox(height: BcubeSpacing.sm),
+            const _DeleteAccountButton(),
           ],
           if (kDebugMode) ...[const SizedBox(height: BcubeSpacing.lg), const _ServerOverrideCard()],
         ],
@@ -149,6 +168,51 @@ Future<void> _logout(BuildContext context, WidgetRef ref) async {
   await ref.read(sessionControllerProvider.notifier).logout();
   // Guests could stay here; after logging out the login screen is the expected place.
   if (context.mounted) context.go(AppRoutes.login);
+}
+
+/// Deletes the account after confirming; refused (with the backend's reason) while bookings are open.
+class _DeleteAccountButton extends ConsumerStatefulWidget {
+  const _DeleteAccountButton();
+
+  @override
+  ConsumerState<_DeleteAccountButton> createState() => _DeleteAccountButtonState();
+}
+
+class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
+  bool _deleting = false;
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.profileDeleteTitle,
+      message: l10n.profileDeleteMessage,
+      confirmLabel: l10n.profileDeleteConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await ref.read(userRepositoryProvider).deleteOwnAccount();
+      showAppMessage(ref, l10n.profileDeleted);
+      await ref.read(sessionControllerProvider.notifier).logout();
+    } on Exception catch (error) {
+      showAppMessage(ref, error.describe(l10n));
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BcubeSecondaryButton(
+      label: l10n.profileDelete,
+      icon: Icons.delete_forever_rounded,
+      foreground: BcubeColors.danger,
+      loading: _deleting,
+      onPressed: _delete,
+    );
+  }
 }
 
 class _Link {

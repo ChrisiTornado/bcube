@@ -85,10 +85,27 @@
         }
       </div>
       <aside class="booking-sidebar">
+        <section #calendarCard class="clean-card calendar-card">
+          <div class="section-head">
+            <h2>Verfügbarkeit</h2>
+            <p>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
+          </div>
+          <div class="calendar-shell">
+            <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
+          </div>
+          @if (breakMinutes > 0) {
+            <p class="selected-date-note">Belegte Zeiten inklusive {{ breakMinutes }} Minuten Pause vor und nach jeder Buchung.</p>
+          }
+          @if (date) {
+            <div class="selected-date-note booking-date-note">
+              Gewähltes Datum: {{ formatSelectedDateLabel() }}
+            </div>
+          }
+        </section>
         <section class="clean-card sidebar-card">
           <h2>Buchungsdetails</h2>
           @if (!isGuest) {
-            <p class="sidebar-note">Wähle Datum und Zeit direkt hier aus und prüfe freie Slots im Kalender.</p>
+            <p class="sidebar-note">Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
           }
           @if (isUser) {
             @if (!pendingBookingTimes) {
@@ -133,23 +150,6 @@
             </div>
           }
         </section>
-          <section #calendarCard class="clean-card calendar-card">
-            <div class="section-head">
-              <h2>Verfügbarkeit</h2>
-              <p>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
-            </div>
-            <div class="calendar-shell">
-              <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
-            </div>
-            @if (breakMinutes > 0) {
-              <p class="selected-date-note">Belegte Zeiten inklusive {{ breakMinutes }} Minuten Pause vor und nach jeder Buchung.</p>
-            }
-            @if (date) {
-              <div class="selected-date-note booking-date-note">
-                Gewähltes Datum: {{ formatSelectedDateLabel() }}
-              </div>
-            }
-          </section>
       </aside>
     </div>
     @if (!isAdmin) {

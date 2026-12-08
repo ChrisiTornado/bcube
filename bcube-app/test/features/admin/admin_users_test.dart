@@ -106,6 +106,6 @@ void main() {
     expect(find.bySemanticsLabel('Nutzer löschen'), findsNothing);
 
     await tapButton(tester, 'Zum Profil');
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Persönliche Daten'), findsWidgets);
   });
 }
