@@ -18,6 +18,9 @@
     </div>
   }
 
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else {
   <div class="layout">
     <figure class="preview" [style.--light-color]="lightColor()">
       <app-studio-preview [color]="lightColor()" [level]="level()" [fadeMs]="fadeMs()" />
@@ -94,4 +97,5 @@
       }
     </form>
   </div>
+  }
 </div>

@@ -10,12 +10,14 @@ import {
   previewSequence, rgbToHex
 } from './light-profile';
 import { LightProfileService } from './light-profile.service';
+import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
+import { catchError, forkJoin, of } from 'rxjs';
 import { ColorSwatchesComponent } from './color-swatches.component';
 import { StudioPreviewComponent } from './studio-preview.component';
 
 @Component({
   selector: 'app-my-cube-view',
-  imports: [ButtonModule, RouterLink, ColorSwatchesComponent, StudioPreviewComponent],
+  imports: [ButtonModule, RouterLink, ColorSwatchesComponent, StudioPreviewComponent, LoadingSpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './my-cube-view.component.html',
   styleUrl: './my-cube-view.component.css'
@@ -43,6 +45,8 @@ export class MyCubeViewComponent implements OnInit {
   readonly suggestion = signal<LightProfile | null>(null);
   /** Guests may try the preview, but a profile belongs to an account. */
   isGuest = true;
+  /** Until the rules (and the own profile) are in: a spinner, not the default white for a moment. */
+  readonly loading = signal(true);
 
   readonly dirty = computed(() => JSON.stringify(this.profile()) !== JSON.stringify(this.saved()));
   readonly isOff = computed(() => this.profile().brightness === 0);
@@ -86,24 +90,24 @@ export class MyCubeViewComponent implements OnInit {
   ngOnInit(): void {
     this.isGuest = !this.auth.isAuthenticated();
 
-    this.profiles.rules().subscribe({
-      next: rules => {
+    forkJoin({
+      // Without the rules the built-in ranges stay.
+      rules: this.profiles.rules().pipe(catchError(() => of(null))),
+      profile: this.isGuest ? of(null) : this.profiles.load().pipe(catchError(() => {
+        this.messages.add({ key: 'main', severity: 'warn', summary: $localize`Nicht geladen`, detail: $localize`Dein Lichtprofil konnte nicht geladen werden.` });
+        return of(null);
+      }))
+    }).subscribe(({ rules, profile }) => {
+      if (rules) {
         this.limits = {
           brightness: { min: rules.brightnessMin, max: rules.brightnessMax, step: 1 },
           colorTem: { min: rules.colorTemMin, max: rules.colorTemMax, step: 1 }
         };
-        if (this.isGuest) {
-          this.apply(rules.defaults, true);
-        }
-      },
-      error: () => {} // the built-in ranges stay
+        if (this.isGuest) this.apply(rules.defaults, true);
+      }
+      if (profile) this.apply(profile, true);
+      this.loading.set(false);
     });
-    if (!this.isGuest) {
-      this.profiles.load().subscribe({
-        next: profile => this.apply(profile, true),
-        error: () => this.messages.add({ key: 'main', severity: 'warn', summary: $localize`Nicht geladen`, detail: $localize`Dein Lichtprofil konnte nicht geladen werden.` })
-      });
-    }
 
     if (this.route.snapshot.queryParamMap.has('suggestion')) {
       this.suggestion.set(this.profiles.mockSuggestion());

@@ -120,7 +120,8 @@
           </article>
         }
       </div>
-    } @else {
+    } @else if (!isInitialLoading) {
+      <!-- Not while loading: "no cubes" flashed for a moment behind the spinner. -->
       <div class="empty-state">
         <h2 i18n>Aktuell sind keine Cubes verfügbar.</h2>
         <p i18n>Sobald neue Standorte online sind, erscheinen sie hier direkt neben der Karte.</p>

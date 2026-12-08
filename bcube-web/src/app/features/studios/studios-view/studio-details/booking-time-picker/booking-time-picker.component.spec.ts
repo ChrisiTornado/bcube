@@ -1,5 +1,5 @@
 import { SimpleChange } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideTestRules, TEST_BOOKING_RULES } from '@core/services/rules.service.testing';
 import { Booking } from '@models/booking.model';
 import { BookingStatus } from '@models/booking-status.model';
@@ -30,10 +30,22 @@ describe('BookingTimePickerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('starts with the usual range from the rules: 12:00 to 15:00', () => {
-    expect(component.startMinutes).toBe(12 * 60);
-    expect(component.endMinutes).toBe(15 * 60);
+  it('nothing is preselected', () => {
+    expect(component.startTime).toBeNull();
+    expect(component.endTime).toBeNull();
   });
+
+  it('an open start list scrolls to 12:00 instead of 00:00', fakeAsync(() => {
+    const host = document.createElement('div');
+    host.innerHTML = '<div class="p-select-overlay"><div class="p-select-list-container" style="height:40px;overflow:auto">'
+      + Array.from({ length: 96 }, (_, i) => `<li style="height:20px" aria-label="${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}"></li>`).join('')
+      + '</div></div>';
+    document.body.appendChild(host);
+    component.scrollListTo('start');
+    tick();
+    expect(host.querySelector('.p-select-list-container')!.scrollTop).toBe(48 * 20);
+    host.remove();
+  }));
 
   describe('isEndTimeValid', () => {
     it('is valid when either time is unset', () => {
@@ -281,7 +293,7 @@ describe('BookingTimePickerComponent', () => {
       component.date = null;
       expect(free(component.startOptions).length).toBe(95, 'no day: every time is open');
       component.selectStart(at(14, 0));
-      expect(component.endMinutes).toBe(at(15, 0), 'the usual end still fits');
+      expect(component.endMinutes).toBe(at(17, 0), 'the usual length');
       expect(component.canBook()).toBeFalse();
 
       const emitted: ({ startTime: Date; endTime: Date } | null)[] = [];
@@ -299,14 +311,14 @@ describe('BookingTimePickerComponent', () => {
   });
 
   describe('reset', () => {
-    it('goes back to the usual range and clears the conflict flag', () => {
+    it('clears the picked times and the conflict flag', () => {
       component.selectStart(8 * 60);
       component.hasTimeConflict = true;
 
       component.reset();
 
-      expect(component.startMinutes).toBe(12 * 60);
-      expect(component.endMinutes).toBe(15 * 60);
+      expect(component.startTime).toBeNull();
+      expect(component.endTime).toBeNull();
       expect(component.hasTimeConflict).toBeFalse();
     });
   });

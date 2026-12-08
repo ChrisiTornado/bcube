@@ -40,15 +40,29 @@ export class BookingTimePickerComponent implements OnChanges {
   private readonly rulesService = inject(RulesService);
   readonly rules = this.rulesService.booking;
 
-  constructor() {
-    this.applyDefaultTimes();
+  /**
+   * Nothing is preselected, but an open list starts at the usual time (12:00, the end at 15:00 or
+   * the usual length after the start) instead of 00:00. With a choice, PrimeNG shows that one.
+   */
+  scrollListTo(which: 'start' | 'end'): void {
+    if (!this.rules || (which === 'start' ? this.startTime : this.endTime)) return;
+    const usualStart = this.parseTime(this.rules.defaultStart);
+    const target = which === 'start'
+      ? usualStart
+      : (this.startMinutes ?? usualStart) + this.defaultLength();
+    // The overlay (appended to body) is rendered right after onShow.
+    setTimeout(() => {
+      const item = document.querySelector<HTMLElement>(`.p-select-overlay li[aria-label="${this.label(target)}"]`);
+      const list = item?.closest<HTMLElement>('.p-select-list-container');
+      if (item && list) {
+        list.scrollTop += item.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      }
+    });
   }
 
-  /** The usual range from the rules (12:00 to 15:00): the lists open there, often only the day is left. */
-  private applyDefaultTimes(): void {
-    if (!this.rules) return;
-    const [hours, minutes] = this.rules.defaultStart.split(':').map(Number);
-    this.selectStart(hours * 60 + minutes);
+  private parseTime(value: string): number {
+    const [hours, minutes] = value.split(':').map(Number);
+    return hours * 60 + minutes;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -290,12 +304,11 @@ export class BookingTimePickerComponent implements OnChanges {
   }
 
   /** Resets the time selection after a successful booking */
-  /** After a booking: back to the usual range. */
+  /** After a booking: nothing chosen again. */
   reset(): void {
     this.startTime = null;
     this.endTime = null;
     this.hasTimeConflict = false;
-    this.applyDefaultTimes();
     this.rangeChange.emit(null);
   }
 

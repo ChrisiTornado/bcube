@@ -3,13 +3,13 @@
     <div class="time-field-row">
       <label for="startTime" class="time-field-label" i18n>Von</label>
       <p-select inputId="startTime" class="time-field-input" [options]="startOptions" optionLabel="label" optionValue="value"
-        optionDisabled="disabled" [ngModel]="startMinutes" (ngModelChange)="selectStart($event)" [disabled]="locked || !rules"
+        optionDisabled="disabled" (onShow)="scrollListTo('start')" [ngModel]="startMinutes" (ngModelChange)="selectStart($event)" [disabled]="locked || !rules"
         placeholder="Start" i18n-placeholder appendTo="body" scrollHeight="16rem" />
     </div>
     <div class="time-field-row">
       <label for="endTime" class="time-field-label" i18n>Bis</label>
       <p-select inputId="endTime" class="time-field-input" [options]="endOptions" optionLabel="label" optionValue="value"
-        optionDisabled="disabled" [ngModel]="endMinutes" (ngModelChange)="selectEnd($event)" [disabled]="locked || !startTime"
+        optionDisabled="disabled" (onShow)="scrollListTo('end')" [ngModel]="endMinutes" (ngModelChange)="selectEnd($event)" [disabled]="locked || !startTime"
         placeholder="Ende" i18n-placeholder appendTo="body" scrollHeight="16rem" />
     </div>
   </div>
