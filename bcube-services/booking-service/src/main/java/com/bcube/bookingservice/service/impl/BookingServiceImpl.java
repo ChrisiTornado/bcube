@@ -362,11 +362,15 @@ public class BookingServiceImpl implements BookingService {
                 abuseWarning = ipAbuseGuardService.recordCancellationAndEvaluate(ipAddress);
             }
             accessCodeClient.deleteAccessCode(bookingId);
-            refundIfPaid(booking, byAdmin ? 100 : bookingRules.refundPercent(booking.getStartTime(), Instant.now()));
+            int refundPercent = byAdmin ? 100 : bookingRules.refundPercent(booking.getStartTime(), Instant.now());
+            refundIfPaid(booking, refundPercent);
 
+            // The mail must not promise a full refund when only part goes back (AGB §4).
             String refundNote = byAdmin
                     ? "Die Buchung wurde von bcube storniert. Eine bereits erfolgte Zahlung wird vollständig rückerstattet."
-                    : "Eine bereits erfolgte Zahlung wird automatisch rückerstattet.";
+                    : refundPercent >= 100
+                    ? "Eine bereits erfolgte Zahlung wird automatisch rückerstattet."
+                    : "Wegen der kurzfristigen Stornierung wird eine bereits erfolgte Zahlung nur anteilig rückerstattet. Den Betrag findest du in der Rückerstattungs-Mail.";
             notificationClient.sendBookingCancelled(
                     user.getEmail(), user.getFirstName(), studio.getName(),
                     formatEmailDate(booking), formatEmailTime(booking), refundNote

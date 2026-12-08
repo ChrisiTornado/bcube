@@ -282,7 +282,6 @@
   "2194611439475396162": "3. Prices and payment",
   "533323728302489048": " The prices shown on the platform at the time of booking apply. Payments are due according to the payment terms shown during booking. ",
   "7593667575813737690": "4. Cancellation and rebooking",
-  "7444674279531259615": " Free cancellation is possible up to 48 hours before the start of the booked session. Later cancellation or no-show may incur a cancellation fee. ",
   "6121624308655240584": "5. Use of the cubes",
   "2327709116741960444": " The cubes may only be used during the agreed period and in line with the house rules. The user undertakes to treat the premises and inventory with care. ",
   "6199085617611140899": "6. Liability",
@@ -660,6 +659,7 @@
   "6790743823197942976": "Confirm your email address first",
   "4690349919046192031": "We sent you a code. As soon as you've entered it, you can book.",
   "8788810856588178891": "Enter code",
-  "1012205076383334831": "The language could not be saved."
+  "1012205076383334831": "The language could not be saved.",
+  "8748728847419812227": "A booking can be cancelled on the platform until it starts, as long as no check-in has taken place. If cancelled at least 24 hours before the start, the amount paid is refunded in full; if cancelled later, 50 % is refunded. After the start, after check-in or in case of no-show there is no refund. If the provider cancels a booking, the full amount is refunded. Refunds go to the original payment method. A booking is changed by cancelling it and booking again."
  }
 }

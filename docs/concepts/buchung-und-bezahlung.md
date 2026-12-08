@@ -51,7 +51,6 @@ stateDiagram-v2
 | Check-in | ab 15 min vor Beginn |
 | Check-out | bis 60 min nach Ende |
 
-> ⚠️ Offen: Die AGB nennen 48 h. Code und AGB müssen noch angeglichen werden.
 
 ## Gutscheine & Rechnungen
 
