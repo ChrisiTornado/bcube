@@ -16,4 +16,6 @@ export interface JwtResponse {
   termsAccepted?: boolean;
   /** False: the address still has to be confirmed with the mailed code. */
   emailVerified?: boolean;
+  /** The account's language: the page switches to it after signing in. */
+  language?: 'de' | 'en';
 }

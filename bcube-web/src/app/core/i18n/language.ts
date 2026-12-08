@@ -43,6 +43,24 @@ export function chooseLanguage(choice: LanguageChoice): void {
   if (resolveLanguage() !== active) window.location.reload();
 }
 
+/** Stores the choice only (the caller reloads later). */
+export function chooseLanguageWithoutReload(choice: LanguageChoice): void {
+  const storage = safeStorage();
+  if (choice === 'system') storage?.removeItem(STORAGE_KEY);
+  else storage?.setItem(STORAGE_KEY, choice);
+}
+
+/**
+ * After signing in or loading the profile: the account's language (chosen in the web profile or
+ * the app) wins. Stores it as the choice; true when the page has to reload to show it.
+ */
+export function adoptAccountLanguage(language: string | null | undefined): boolean {
+  if (language !== 'de' && language !== 'en') return false;
+  if (language === resolveLanguage() && language === active) return false;
+  safeStorage()?.setItem(STORAGE_KEY, language);
+  return language !== active;
+}
+
 function safeStorage(): Storage | null {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;

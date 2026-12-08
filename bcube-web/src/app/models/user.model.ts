@@ -21,4 +21,6 @@ export interface User {
   bookingReminders?: boolean;
   /** False: an e-mail sign-up that hasn't entered its code yet (booking is blocked). Undefined = not known. */
   emailVerified?: boolean;
+  /** The account's language ('de' | 'en'); web, app and emails use it. */
+  language?: 'de' | 'en';
 }

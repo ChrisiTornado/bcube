@@ -61,6 +61,7 @@ export class OauthCallbackComponent implements OnInit {
       profileComplete: params.get('profileComplete') === 'true',
       authProvider: params.get('authProvider') === 'GOOGLE' ? 'GOOGLE' : 'LOCAL',
       emailVerified: true,
+      language: params.get('language') === 'en' ? 'en' : params.get('language') === 'de' ? 'de' : undefined,
       termsAccepted: params.get('termsAccepted') === 'true'
     };
 

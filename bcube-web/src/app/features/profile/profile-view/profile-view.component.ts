@@ -1,4 +1,4 @@
-import { LanguageChoice, chooseLanguage, languageChoice } from '@core/i18n/language';
+import { LanguageChoice, adoptAccountLanguage, chooseLanguage, chooseLanguageWithoutReload, languageChoice, resolveLanguage } from '@core/i18n/language';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterModule } from '@angular/router';
@@ -151,7 +151,16 @@ export class ProfileViewComponent implements OnInit {
   /** Reloads the page in the chosen language (when it differs). */
   pickLanguage(choice: LanguageChoice): void {
     this.languageDialog = false;
-    chooseLanguage(choice);
+    const previous = languageChoice();
+    chooseLanguageWithoutReload(choice);
+    // Stored on the account first, so the app and the emails follow; then the page reloads.
+    this.userService.updateLanguage(resolveLanguage()).subscribe({
+      next: () => chooseLanguage(choice),
+      error: () => {
+        chooseLanguageWithoutReload(previous);
+        this.messageService.add({ severity: 'error', summary: $localize`Fehler`, detail: $localize`Die Sprache konnte nicht gespeichert werden.` });
+      }
+    });
   }
 
   verifyEmail(): void {
@@ -226,6 +235,11 @@ export class ProfileViewComponent implements OnInit {
             ...loadedUser,
             role: this.user?.role ?? loadedUser.role ?? 'USER'
           };
+          // Changed in the app meanwhile: show the page in the account's language.
+          if (adoptAccountLanguage(loadedUser.language)) {
+            window.location.reload();
+            return;
+          }
           this.displayName = this.buildDisplayName(this.user);
           this.initials = this.buildInitials(this.user);
           this.applyUserPatch({

@@ -15,4 +15,5 @@ export interface UserResponse {
     termsAccepted?: boolean;
     bookingReminders?: boolean;
     emailVerified?: boolean;
+    language?: 'de' | 'en';
 }

@@ -107,6 +107,11 @@ export class UserService extends CollectionStore<User> {
 
   /** All empty clears it. */
 
+  /** The account's language: web, app and emails follow it. */
+  updateLanguage(language: 'de' | 'en'): Observable<ApiResponse<UserResponse>> {
+    return this.http.put<ApiResponse<UserResponse>>(environment.userApiUrl + '/me/language', { language });
+  }
+
   updatePreferences(bookingReminders: boolean): Observable<ApiResponse<User>> {
     return this.http.put<ApiResponse<User>>(environment.userApiUrl + '/me/preferences', { bookingReminders });
   }

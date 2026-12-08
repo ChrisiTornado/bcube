@@ -1,4 +1,4 @@
-import { activateLanguage, appLocale, currentLanguage, languageChoice, resolveLanguage } from './language';
+import { activateLanguage, adoptAccountLanguage, appLocale, currentLanguage, languageChoice, resolveLanguage } from './language';
 
 describe('language', () => {
   afterEach(() => {
@@ -30,5 +30,17 @@ describe('language', () => {
     expect(appLocale()).toBe('en-GB');
     activateLanguage('de');
     expect(appLocale()).toBe('de-AT');
+  });
+
+  it('takes over the account language and says when the page must reload', () => {
+    activateLanguage('de');
+    localStorage.setItem('bcube.language', 'de');
+    expect(adoptAccountLanguage('en')).toBeTrue();
+    expect(languageChoice()).toBe('en');
+
+    activateLanguage('en');
+    expect(adoptAccountLanguage('en')).toBeFalse();
+    expect(adoptAccountLanguage(undefined)).toBeFalse();
+    activateLanguage('de');
   });
 });
