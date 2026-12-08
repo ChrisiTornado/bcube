@@ -26,7 +26,7 @@ Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
 | 5 | Bucket für Backups | Hetzner Console |
 | 6 | Images bauen lassen | GitHub |
 | 7 | Secrets anlegen und verschlüsseln | Mac |
-| 8 | Google, Stripe, E-Mail einrichten | Google / Stripe / Gmail |
+| 8 | Google, Apple, Stripe, E-Mail einrichten | Google / Apple / Stripe / Gmail |
 | 9 | Deployen | Mac |
 | 10 | Rauchtest | Browser + App |
 | 11 | Live schalten | Stripe, Nuki |
@@ -146,9 +146,9 @@ Füll jede Zeile aus. Über jeder Zeile steht, wie du den Wert erzeugst. Wichtig
 - `ACCESS_AES_KEY`: **nie wieder ändern**, sobald es Zutrittscodes gibt.
 - `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD`: legt beim Start den ersten Admin an.
   Nimm ein starkes Passwort und ändere es nach dem ersten Login.
-- `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD`: siehe Schritt 8c.
+- `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD`: siehe Schritt 8d.
 - `STRIPE_SECRET_KEY`: für den ersten Durchlauf `sk_test_…`.
-- `STRIPE_WEBHOOK_SECRET`: kommt aus Schritt 8b. Du kannst es zuerst leer lassen und nachtragen.
+- `STRIPE_WEBHOOK_SECRET`: kommt aus Schritt 8c. Du kannst es zuerst leer lassen und nachtragen.
 - `GHCR_USERNAME` / `GHCR_TOKEN`: dein GitHub-Benutzername und der Token aus Schritt 6.3.
 
 Dann verschlüsseln:
@@ -165,7 +165,7 @@ gehört in den Passwortmanager: Sie ist die einzige lesbare Kopie.
 - [ ] **Prüfung:** `grep -c "=$" infra/k8s/overlays/prod/secrets.env` zählt nur Zeilen, die
   absichtlich leer sind (z. B. `INCIDENT_NOTIFY_EMAILS`).
 
-## 8. Google, Stripe, E-Mail
+## 8. Google, Apple, Stripe, E-Mail
 
 ### 8a. Google-Login
 
@@ -174,7 +174,33 @@ URIs** → `https://bcube.at/login/oauth2/code/google` hinzufügen. Steht der OA
 noch auf „Testing“, können sich nur eingetragene Testnutzer anmelden: vor dem Livegang auf
 „In production“ stellen.
 
-### 8b. Stripe-Webhook
+### 8b. Apple-Login (optional, braucht den Apple Developer Account, 99 €/Jahr)
+
+Ohne diesen Schritt fehlt der Apple-Knopf im Web, und in der App antwortet der Server „nicht
+eingerichtet“. Alles andere läuft.
+
+1. [developer.apple.com](https://developer.apple.com/account) → **Certificates, Identifiers &
+   Profiles → Identifiers**:
+   - App-ID `at.bcube.app` öffnen → Capability **Sign in with Apple** anhaken → speichern.
+     (Das Entitlement liegt schon in `bcube-app/ios/Runner/Runner.entitlements`.)
+   - **+** → **Services IDs** → Identifier `at.bcube.web`, Beschreibung „bcube Web“ → anlegen.
+     Dann öffnen → **Sign in with Apple** → **Configure**: Primary App ID `at.bcube.app`,
+     Domain `bcube.at`, Return URL `https://bcube.at/auth/apple` → speichern.
+2. GitHub → Repository → **Settings → Secrets and variables → Actions → Variables**:
+   `APPLE_SERVICES_ID` = `at.bcube.web`. Erst danach (Schritt 6) zeigt das Web den Knopf.
+3. Der Server kennt beide IDs schon: `APPLE_CLIENT_IDS` in `infra/k8s/overlays/prod/config.yaml`.
+4. **Private Relay:** Wer bei Apple „E-Mail verbergen“ wählt, hat eine Adresse
+   `…@privaterelay.appleid.com`. Apple stellt Mails dorthin nur zu, wenn der Absender registriert
+   ist: **Services → Sign in with Apple for Email Communication → Configure** → die Absenderadresse
+   aus 8d (`SPRING_MAIL_USERNAME`) eintragen. Ohne das kommen Buchungsmails bei diesen Nutzern
+   nicht an.
+
+Lokal testen: Apple erlaubt kein `localhost`. Im Web geht es also erst auf `bcube.at`. Die App
+(Debug-Build `at.bcube.app.dev`) funktioniert gegen den lokalen Docker-Stack, wenn die App-ID
+`at.bcube.app.dev` ebenfalls „Sign in with Apple“ hat; `docker-compose.yml` setzt sie als
+Standard für `APPLE_CLIENT_IDS`.
+
+### 8c. Stripe-Webhook
 
 Stripe Dashboard (zuerst im **Testmodus**) → **Developers → Webhooks → Add endpoint**:
 - URL: `https://bcube.at/api/payments/webhook`
@@ -184,7 +210,7 @@ Stripe Dashboard (zuerst im **Testmodus**) → **Developers → Webhooks → Add
 Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.env`, dann Schritt 7
 (versiegeln) wiederholen.
 
-### 8c. E-Mail (Gmail)
+### 8d. E-Mail (Gmail)
 
 1. Ein eigenes Google-Konto für bcube (z. B. `noreply@…` oder ein Gmail-Konto), mit
    **2-Faktor-Anmeldung**.
@@ -194,7 +220,7 @@ Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.e
 Gmail erlaubt etwa 500 Mails pro Tag. Das reicht für ~100 Nutzer. Später kann ein Anbieter wie
 Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host, Port und Login.
 
-- [ ] **Prüfung:** Alle drei Punkte erledigt; nach einer Änderung an `secrets.env` neu
+- [ ] **Prüfung:** Google, Stripe und E-Mail erledigt (Apple optional); nach einer Änderung an `secrets.env` neu
   versiegelt.
 
 ## 9. Deployen 🚀
@@ -220,8 +246,10 @@ Mit Stripe noch im **Testmodus** einmal alles durchklicken:
 - [ ] Als Admin (Bootstrap-Konto) anmelden, **Passwort ändern**.
 - [ ] Admin: einen Cube anlegen (Bilder, Preis, Adresse, Smartlock-ID, *Zugang*). Er erscheint
   auf der Karte.
-- [ ] Mit einem zweiten Konto registrieren: Willkommensmail kommt an.
-- [ ] Mit **Google** anmelden.
+- [ ] Mit einem zweiten Konto registrieren: Die Mail mit dem **Bestätigungscode** kommt an.
+  Vor dem Bestätigen ist Buchen gesperrt; nach dem Code kommt die Willkommensmail.
+- [ ] Mit **Google** anmelden (und mit **Apple**, falls 8b eingerichtet ist).
+- [ ] **Mein Cube**: Lichtprofil speichern, in der App öffnen: gleiche Werte.
 - [ ] Einen Slot buchen und mit der Stripe-Testkarte `4242 4242 4242 4242` bezahlen: Buchung
   erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, Rechnung lässt sich herunterladen.
 - [ ] Buchung stornieren: Stornomail und Erstattung kommen an.
