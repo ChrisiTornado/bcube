@@ -93,11 +93,14 @@
           <div class="calendar-shell">
             <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
           </div>
-          @if (date) {
-            <div class="selected-date-note booking-date-note" i18n>
-              Gewähltes Datum: {{ formatSelectedDateLabel() }}
-            </div>
-          }
+          <!-- Always there (also without a day): choosing one doesn't push the times below down. -->
+          <div class="selected-date-note booking-date-note">
+            @if (date) {
+              <ng-container i18n>Gewähltes Datum: {{ formatSelectedDateLabel() }}</ng-container>
+            } @else {
+              <ng-container i18n>Noch kein Tag gewählt</ng-container>
+            }
+          </div>
         </section>
         <section class="clean-card sidebar-card">
           <div class="booking-head">

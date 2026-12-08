@@ -3,21 +3,26 @@
     <div class="time-field-row">
       <label for="startTime" class="time-field-label" i18n>Von</label>
       <p-select inputId="startTime" class="time-field-input" [options]="startOptions" optionLabel="label" optionValue="value"
-        [ngModel]="startMinutes" (ngModelChange)="selectStart($event)" [disabled]="locked || !date || !rules"
-        placeholder="Start" i18n-placeholder [emptyMessage]="noTimesMessage" appendTo="body" scrollHeight="16rem" />
+        optionDisabled="disabled" [ngModel]="startMinutes" (ngModelChange)="selectStart($event)" [disabled]="locked || !rules"
+        placeholder="Start" i18n-placeholder appendTo="body" scrollHeight="16rem" />
     </div>
     <div class="time-field-row">
       <label for="endTime" class="time-field-label" i18n>Bis</label>
       <p-select inputId="endTime" class="time-field-input" [options]="endOptions" optionLabel="label" optionValue="value"
-        [ngModel]="endMinutes" (ngModelChange)="selectEnd($event)" [disabled]="locked || !startTime"
+        optionDisabled="disabled" [ngModel]="endMinutes" (ngModelChange)="selectEnd($event)" [disabled]="locked || !startTime"
         placeholder="Ende" i18n-placeholder appendTo="body" scrollHeight="16rem" />
     </div>
   </div>
-  @if (!rules) {
-    <p class="booking-error" i18n>Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.</p>
-  } @else if (!date) {
-    <p class="time-hint" i18n>Wähle zuerst einen Tag im Kalender.</p>
-  } @else if (startOptions.length === 0) {
-    <p class="booking-error" i18n>An diesem Tag ist keine Zeit mehr frei.</p>
-  }
+  <!-- One line always reserved, so a message never moves anything. -->
+  <p class="time-message" [class.booking-error]="!rules || chosenTimeTaken || (date && !hasFreeStart)">
+    @if (!rules) {
+      <ng-container i18n>Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.</ng-container>
+    } @else if (date && !hasFreeStart) {
+      <ng-container i18n>An diesem Tag ist keine Zeit mehr frei.</ng-container>
+    } @else if (chosenTimeTaken) {
+      <ng-container i18n>Diese Zeit ist an dem Tag nicht frei. Wähle eine andere.</ng-container>
+    } @else if (!date) {
+      <ng-container i18n>Wähle noch einen Tag im Kalender.</ng-container>
+    }
+  </p>
 </div>

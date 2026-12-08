@@ -11,6 +11,8 @@ export interface TimeOption {
   label: string;
   /** Minutes since midnight. */
   value: number;
+  /** Taken (or too soon) on the chosen day. */
+  disabled?: boolean;
 }
 
 @Component({
@@ -41,40 +43,47 @@ export class BookingTimePickerComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date'] || changes['bookings']) {
       this.checkTimeConflict();
-      // A choice that is no longer free (other day, new booking): start over.
-      if (this.startTime && !this.startOptions.some(o => o.value === this.minutesOf(this.startTime!))) {
-        this.reset();
-      }
+      // The times stay (they may have been chosen before the day); taken ones show as an error.
       this.emitRange();
     }
   }
 
-  readonly noTimesMessage = $localize`Keine freie Zeit an diesem Tag`;
-
-  /** Free starts of the chosen day on the slot grid (not too soon, not in a booking or its break). */
+  /**
+   * Every start of the slot grid. Before a day is chosen all can be picked; with a day, those too
+   * soon or in a booking (with its break) are greyed out.
+   */
   get startOptions(): TimeOption[] {
-    if (!this.date || !this.rules) return [];
+    if (!this.rules) return [];
     const step = this.rules.slotMinutes;
     const options: TimeOption[] = [];
     for (let m = 0; m + step < DAY_MINUTES; m += step) {
-      const start = this.at(m);
-      if (this.tooSoonAt(start) || this.blocked(start, this.at(m + step))) continue;
-      options.push({ label: this.label(m), value: m });
+      const taken = !!this.date && (this.tooSoonAt(this.at(m)) || this.blocked(this.at(m), this.at(m + step)));
+      options.push({ label: this.label(m), value: m, disabled: taken });
     }
     return options;
   }
 
-  /** Ends after the chosen start, up to the next booking (with its break) or the end of the day. */
+  /** Ends after the chosen start; with a day, those past the next booking (with its break) are greyed out. */
   get endOptions(): TimeOption[] {
-    if (!this.date || !this.rules || !this.startTime) return [];
+    if (!this.rules || !this.startTime) return [];
     const step = this.rules.slotMinutes;
     const start = this.minutesOf(this.startTime);
     const options: TimeOption[] = [];
+    let free = true;
     for (let m = start + step; m < DAY_MINUTES; m += step) {
-      if (this.blocked(this.at(start), this.at(m))) break;
-      options.push({ label: this.label(m), value: m });
+      free = free && !(this.date && this.blocked(this.at(start), this.at(m)));
+      options.push({ label: this.label(m), value: m, disabled: !free });
     }
     return options;
+  }
+
+  get hasFreeStart(): boolean {
+    return this.startOptions.some(o => !o.disabled);
+  }
+
+  /** The chosen times are taken or too soon on the chosen day. */
+  get chosenTimeTaken(): boolean {
+    return !!this.date && !!this.startTime && !!this.endTime && (this.hasTimeConflict || this.isTooSoon());
   }
 
   get startMinutes(): number | null {
@@ -88,7 +97,7 @@ export class BookingTimePickerComponent implements OnChanges {
   /** A start picks the usual length right away (as far as it is free); the end can then be changed. */
   selectStart(minutes: number | null): void {
     this.startTime = minutes == null ? null : this.at(minutes);
-    const ends = this.endOptions;
+    const ends = this.endOptions.filter(o => !o.disabled);
     const end = this.endMinutes;
     if (this.startTime && (end == null || !ends.some(o => o.value === end))) {
       const wanted = this.minutesOf(this.startTime) + this.defaultLength();
@@ -118,8 +127,9 @@ export class BookingTimePickerComponent implements OnChanges {
     return Math.max(rules.slotMinutes, (eh * 60 + em) - (sh * 60 + sm));
   }
 
+  /** That time on the chosen day (today while none is chosen: only the time of day counts then). */
   private at(minutes: number): Date {
-    const d = new Date(this.date!);
+    const d = this.date ? new Date(this.date) : new Date();
     d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
     return d;
   }

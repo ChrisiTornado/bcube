@@ -31,13 +31,10 @@
   width: 100%;
 }
 
-.time-hint,
-.booking-error {
+.time-message {
   margin: 0;
+  min-height: 1.3em;
   font-size: 0.82rem;
-}
-
-.time-hint {
   color: var(--bcube-text-soft, rgba(255, 255, 255, 0.72));
 }
 

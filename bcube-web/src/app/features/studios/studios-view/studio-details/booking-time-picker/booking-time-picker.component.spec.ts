@@ -1,3 +1,4 @@
+import { SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTestRules, TEST_BOOKING_RULES } from '@core/services/rules.service.testing';
 import { Booking } from '@models/booking.model';
@@ -227,20 +228,24 @@ describe('BookingTimePickerComponent', () => {
       component.bookings = [makeBooking('2099-01-01', new Date(2099, 0, 1, 14, 0).toISOString(), new Date(2099, 0, 1, 16, 0).toISOString())];
     });
 
-    it('offers only starts that are free, including the break around a booking', () => {
-      const starts = component.startOptions.map(o => o.value);
+    const free = (options: { value: number; disabled?: boolean }[]) => options.filter(o => !o.disabled).map(o => o.value);
+
+    it('greys out starts that are taken, including the break around a booking', () => {
+      const starts = free(component.startOptions);
       expect(starts).toContain(at(13, 30));
       expect(starts).not.toContain(at(13, 45));
       expect(starts).not.toContain(at(15, 0));
       expect(starts).toContain(at(16, 15));
       expect(component.startOptions[0].label).toBe('00:00');
+      expect(component.startOptions.length).toBe(95, 'every slot is listed, taken ones greyed out');
     });
 
-    it('ends stop before the next booking', () => {
+    it('ends after the next booking are greyed out', () => {
       component.selectStart(at(12, 0));
-      const ends = component.endOptions.map(o => o.value);
+      const ends = free(component.endOptions);
       expect(ends[0]).toBe(at(12, 15));
       expect(ends[ends.length - 1]).toBe(at(13, 45));
+      expect(component.endOptions.find(o => o.value === at(17, 0))!.disabled).toBeTrue();
     });
 
     it('a start picks the usual length right away, shortened to what is free', () => {
@@ -267,9 +272,24 @@ describe('BookingTimePickerComponent', () => {
       expect(emitted[emitted.length - 1]).toBeNull();
     });
 
-    it('nothing to choose without a day', () => {
+    it('times can be chosen before the day; taken ones then show as such', () => {
       component.date = null;
-      expect(component.startOptions).toEqual([]);
+      expect(free(component.startOptions).length).toBe(95, 'no day: every time is open');
+      component.selectStart(at(14, 0));
+      expect(component.endMinutes).toBe(at(17, 0));
+      expect(component.canBook()).toBeFalse();
+
+      const emitted: ({ startTime: Date; endTime: Date } | null)[] = [];
+      component.rangeChange.subscribe(value => emitted.push(value));
+      component.date = day;
+      component.ngOnChanges({ date: new SimpleChange(null, day, false) });
+      expect(component.startMinutes).toBe(at(14, 0), 'kept');
+      expect(component.chosenTimeTaken).toBeTrue();
+      expect(emitted[emitted.length - 1]).toBeNull();
+
+      component.selectStart(at(9, 0));
+      expect(component.chosenTimeTaken).toBeFalse();
+      expect(emitted[emitted.length - 1]).not.toBeNull();
     });
   });
 
