@@ -1,0 +1,273 @@
+# Erstes Deployment auf Hetzner – Schritt für Schritt
+
+Diese Anleitung bringt bcube zum ersten Mal auf **https://bcube.at**. Arbeite sie von oben nach
+unten ab und hake jeden Schritt ab. Am Ende jedes Schritts steht eine **Prüfung**: Mach erst
+weiter, wenn sie klappt.
+
+Hintergrund und Begriffe (Kubernetes, Traefik, Sealed Secrets, …) erklärt
+[`infra/README.md`](../infra/README.md). Dort stehen auch die Befehle für den Alltag nach dem
+ersten Deployment (neue Version, Rollback, Logs).
+
+**Zeitbedarf:** 2–3 Stunden beim ersten Mal, davon viel Warten (DNS, Images bauen).
+**Kosten:** ein Server `cpx32` (4 vCPU, 8 GB), ein Load Balancer `lb11` und Object Storage für
+Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
+
+---
+
+## Überblick
+
+| # | Schritt | Wo |
+|---|---|---|
+| 0 | Werkzeuge installieren | Mac |
+| 1 | Hetzner-Projekt und API-Token | Hetzner Console |
+| 2 | Platzhalter ausfüllen | Repo |
+| 3 | Cluster anlegen | Mac → Hetzner |
+| 4 | DNS auf den Load Balancer zeigen lassen | Domain-Anbieter |
+| 5 | Bucket für Backups | Hetzner Console |
+| 6 | Images bauen lassen | GitHub |
+| 7 | Secrets anlegen und verschlüsseln | Mac |
+| 8 | Google, Stripe, E-Mail einrichten | Google / Stripe / Gmail |
+| 9 | Deployen | Mac |
+| 10 | Rauchtest | Browser + App |
+| 11 | Live schalten | Stripe, Nuki |
+| 12 | Nachher: Backups, Updates, Notfall | – |
+
+---
+
+## 0. Werkzeuge installieren
+
+```bash
+brew install vitobotta/tap/hetzner_k3s kubectl helm kubeseal k9s
+ssh-keygen -t ed25519          # nur wenn ~/.ssh/id_ed25519 noch nicht existiert
+```
+
+- [ ] **Prüfung:** `hetzner-k3s --version`, `kubectl version --client`, `kubeseal --version`
+  geben je eine Version aus.
+
+## 1. Hetzner-Projekt und API-Token
+
+1. [Hetzner Cloud Console](https://console.hetzner.cloud) → **Neues Projekt** `bcube`.
+2. Im Projekt: **Sicherheit → API-Tokens → Token generieren**, Rechte **Lesen & Schreiben**.
+3. Lege die Datei `infra/k8s/cluster/.env` an (ist git-ignoriert):
+   ```
+   HCLOUD_TOKEN=hier-den-token-einfügen
+   ```
+
+> Der Token kann alles im Projekt anlegen und löschen. Nicht committen, nicht teilen.
+
+- [ ] **Prüfung:** `git status` zeigt `infra/k8s/cluster/.env` **nicht** an.
+
+## 2. Platzhalter ausfüllen
+
+```bash
+grep -rn CHANGE_ME infra/
+curl -4 ifconfig.me            # deine öffentliche IP
+```
+
+- `infra/k8s/cluster/hetzner-k3s.yaml`: deine IP an beiden Stellen (`CHANGE_ME/32`). Nur von
+  dieser IP aus erreichst du später SSH und die Kubernetes-API.
+- `infra/k8s/cluster/cluster-issuer.yaml`: deine E-Mail-Adresse für Let's Encrypt (Hinweise vor
+  Ablauf von Zertifikaten).
+
+- [ ] **Prüfung:** `grep -rn CHANGE_ME infra/` findet nichts mehr.
+
+> Wechselt deine IP (anderes WLAN, neuer Router), trag die neue ein und führe den
+> `hetzner-k3s create`-Befehl aus Schritt 3 noch einmal aus. Er ändert dann nur die Firewall.
+
+## 3. Cluster anlegen
+
+```bash
+cd infra/k8s/cluster
+hetzner-k3s create --config hetzner-k3s.yaml     # ~5 Min.: Server, Netzwerk, Firewall, k3s
+export KUBECONFIG=$PWD/kubeconfig
+kubectl get nodes                                # 1 Node, STATUS Ready
+./install-addons.sh                              # Traefik + Load Balancer, cert-manager, CloudNativePG, Sealed Secrets
+```
+
+Die letzte Zeile von `install-addons.sh` gibt die **IP des Load Balancers** aus. Notier sie dir.
+
+- [ ] **Prüfung:** `kubectl get nodes` zeigt `Ready`.
+- [ ] **Prüfung:** `kubectl -n traefik get svc traefik` zeigt unter `EXTERNAL-IP` die
+  Load-Balancer-IP.
+
+> `kubeconfig` ist ein Admin-Schlüssel für den ganzen Cluster. Die Datei ist git-ignoriert.
+> Leg eine Kopie in deinen Passwortmanager.
+
+## 4. DNS
+
+Beim Anbieter, bei dem `bcube.at` registriert ist:
+
+| Typ | Name | Wert |
+|---|---|---|
+| A | `@` (also `bcube.at`) | Load-Balancer-IP |
+| A | `www` | Load-Balancer-IP |
+
+MX-Einträge nicht anfassen, sonst geht E-Mail auf der Domain kaputt. Läuft unter bcube.at noch
+eine andere Website, ist sie ab jetzt nicht mehr erreichbar.
+
+- [ ] **Prüfung:** `dig +short bcube.at` und `dig +short www.bcube.at` geben die
+  Load-Balancer-IP aus. Das kann bis zu ein paar Stunden dauern; Schritte 5–8 gehen parallel.
+
+## 5. Bucket für Backups
+
+1. Hetzner Console → **Object Storage → Bucket erstellen**: Name `bcube-backups`, Standort
+   **Falkenstein (fsn1)**, Sichtbarkeit **privat**.
+   Ist der Name vergeben, nimm einen anderen und trag ihn in
+   `infra/k8s/overlays/prod/backup.yaml` ein.
+2. **Zugangsdaten erstellen** (S3-Credentials). Access Key und Secret Key kommen in Schritt 7 in
+   die Secrets. Der Secret Key wird nur einmal angezeigt.
+
+- [ ] **Prüfung:** Der Bucket steht in der Liste, die Zugangsdaten liegen im Passwortmanager.
+
+## 6. Images bauen lassen (GitHub Actions)
+
+1. GitHub-Repo → **Settings → Secrets and variables → Actions → Variables**:
+   - `MAPBOX_TOKEN`: der öffentliche Mapbox-Token (`pk.ey…`)
+   - `STRIPE_PUBLISHABLE_KEY`: für den ersten Durchlauf **`pk_test_…`** (siehe Schritt 11)
+2. **Actions → Images → Run workflow** (oder einfach auf `main` pushen). Der Lauf baut 6 Images
+   und taggt sie mit `sha-xxxxxxx`. Den Tag findest du im Log des Laufs.
+3. Damit der Cluster die privaten Images laden darf: GitHub → Profil → **Settings → Developer
+   settings → Personal access tokens (classic) → Generate new token**, nur Scope
+   **`read:packages`**, Ablaufdatum z. B. 1 Jahr. Den Token brauchst du in Schritt 7.
+
+- [ ] **Prüfung:** Der Lauf ist grün; unter **Packages** im Repo stehen 6 Images mit dem Tag.
+
+## 7. Secrets anlegen und verschlüsseln
+
+```bash
+cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env
+```
+
+Füll jede Zeile aus. Über jeder Zeile steht, wie du den Wert erzeugst. Wichtig:
+
+- **Neue Werte für Produktion.** Nimm nichts aus deinen lokalen `.env`-Dateien (neuer JWT-Key,
+  neuer Internal Key, neue DB-Passwörter, neuer AES-Key).
+- `JWT_KEY_ID`: z. B. `bcube-2026-12`.
+- `ACCESS_AES_KEY`: **nie wieder ändern**, sobald es Zutrittscodes gibt.
+- `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD`: legt beim Start den ersten Admin an.
+  Nimm ein starkes Passwort und ändere es nach dem ersten Login.
+- `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD`: siehe Schritt 8c.
+- `STRIPE_SECRET_KEY`: für den ersten Durchlauf `sk_test_…`.
+- `STRIPE_WEBHOOK_SECRET`: kommt aus Schritt 8b. Du kannst es zuerst leer lassen und nachtragen.
+- `GHCR_USERNAME` / `GHCR_TOKEN`: dein GitHub-Benutzername und der Token aus Schritt 6.3.
+
+Dann verschlüsseln:
+
+```bash
+./infra/k8s/make-secrets.sh --seal infra/k8s/overlays/prod/secrets.env \
+  > infra/k8s/overlays/prod/sealed-secrets.yaml
+```
+
+`sealed-secrets.yaml` ist verschlüsselt und darf ins Repo. Die Klartext-Datei `secrets.env`
+gehört in den Passwortmanager: Sie ist die einzige lesbare Kopie.
+
+- [ ] **Prüfung:** `git status` zeigt `sealed-secrets.yaml`, aber **nicht** `secrets.env`.
+- [ ] **Prüfung:** `grep -c "=$" infra/k8s/overlays/prod/secrets.env` zählt nur Zeilen, die
+  absichtlich leer sind (z. B. `INCIDENT_NOTIFY_EMAILS`).
+
+## 8. Google, Stripe, E-Mail
+
+### 8a. Google-Login
+
+Google Cloud Console → **APIs & Services → Credentials** → OAuth-Client → **Authorized redirect
+URIs** → `https://bcube.at/login/oauth2/code/google` hinzufügen. Steht der OAuth-Consent-Screen
+noch auf „Testing“, können sich nur eingetragene Testnutzer anmelden: vor dem Livegang auf
+„In production“ stellen.
+
+### 8b. Stripe-Webhook
+
+Stripe Dashboard (zuerst im **Testmodus**) → **Developers → Webhooks → Add endpoint**:
+- URL: `https://bcube.at/api/payments/webhook`
+- Events: `payment_intent.succeeded` und `payment_intent.payment_failed` (mehr verarbeitet der
+  payment-service nicht)
+
+Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.env`, dann Schritt 7
+(versiegeln) wiederholen.
+
+### 8c. E-Mail (Gmail)
+
+1. Ein eigenes Google-Konto für bcube (z. B. `noreply@…` oder ein Gmail-Konto), mit
+   **2-Faktor-Anmeldung**.
+2. Google-Konto → **Sicherheit → App-Passwörter** → neues App-Passwort „bcube“.
+3. `SPRING_MAIL_USERNAME` = die Adresse, `SPRING_MAIL_PASSWORD` = das App-Passwort.
+
+Gmail erlaubt etwa 500 Mails pro Tag. Das reicht für ~100 Nutzer. Später kann ein Anbieter wie
+Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host, Port und Login.
+
+- [ ] **Prüfung:** Alle drei Punkte erledigt; nach einer Änderung an `secrets.env` neu
+  versiegelt.
+
+## 9. Deployen 🚀
+
+```bash
+./infra/k8s/deploy.sh sha-xxxxxxx       # der Tag aus Schritt 6
+```
+
+Das Skript wartet, bis alle 6 Deployments laufen. Beim allerersten Mal sind ein paar Neustarts
+normal: Die Services warten auf die Datenbank.
+
+- [ ] **Prüfung:** `kubectl -n bcube get pods`: alles `Running`, `READY 1/1`.
+- [ ] **Prüfung:** `kubectl -n bcube get certificate`: `READY True` (kann nach dem ersten Deploy
+  1–2 Minuten dauern; DNS aus Schritt 4 muss schon stimmen).
+- [ ] **Prüfung:** https://bcube.at lädt mit Schloss-Symbol, https://www.bcube.at leitet weiter.
+
+Klappt etwas nicht: Tabelle „When something goes wrong“ in `infra/README.md`, Abschnitt 7.
+
+## 10. Rauchtest
+
+Mit Stripe noch im **Testmodus** einmal alles durchklicken:
+
+- [ ] Als Admin (Bootstrap-Konto) anmelden, **Passwort ändern**.
+- [ ] Admin: einen Cube anlegen (Bilder, Preis, Adresse, Smartlock-ID, *Zugang*). Er erscheint
+  auf der Karte.
+- [ ] Mit einem zweiten Konto registrieren: Willkommensmail kommt an.
+- [ ] Mit **Google** anmelden.
+- [ ] Einen Slot buchen und mit der Stripe-Testkarte `4242 4242 4242 4242` bezahlen: Buchung
+  erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, Rechnung lässt sich herunterladen.
+- [ ] Buchung stornieren: Stornomail und Erstattung kommen an.
+- [ ] Sprache auf **English** stellen (Profil → Sprache): Seite, Fehlermeldungen und die nächste
+  Mail sind Englisch.
+- [ ] **App:** `bcube-app/env/prod.json` aus `prod.example.json` anlegen (zuerst mit `pk_test_…`),
+  App bauen, anmelden, buchen, einchecken.
+- [ ] Backups: `kubectl -n bcube get backups` zeigt am nächsten Morgen ein `completed`.
+
+## 11. Live schalten
+
+Erst wenn der Rauchtest durch ist:
+
+1. **Stripe live:** Konto im Stripe Dashboard vollständig verifizieren (Firma, Bankkonto).
+   Dann im **Live-Modus**:
+   - Webhook wie in 8b noch einmal anlegen (Live hat eigene Webhooks und ein eigenes `whsec_…`).
+   - `STRIPE_SECRET_KEY=sk_live_…`, `STRIPE_WEBHOOK_SECRET=whsec_…` (live) in `secrets.env`,
+     neu versiegeln, `kubectl apply -f infra/k8s/overlays/prod/sealed-secrets.yaml`,
+     `kubectl -n bcube rollout restart deploy/payment-service`.
+   - GitHub-Variable `STRIPE_PUBLISHABLE_KEY=pk_live_…`, Images neu bauen, mit dem neuen Tag
+     deployen.
+   - **Apple Pay (Web):** Settings → Payment methods → Apple Pay → Domain `bcube.at` hinzufügen.
+   - In der App `prod.json` auf `pk_live_…` umstellen, neu bauen.
+2. **Nuki:** In `infra/k8s/overlays/prod/config.yaml` unter `data:` die Zeile
+   `NUKI_MOCK_ENABLED: "false"` ergänzen (die Basis steht auf `"true"`), den echten
+   `NUKI_API_TOKEN` in `secrets.env` eintragen und versiegeln, dann mit dem aktuellen Tag
+   `./infra/k8s/deploy.sh sha-…` ausführen. Admin → **Schlösser** zeigt danach keine
+   Testmodus-Warnung mehr und listet jedes Schloss mit Status und Batterie.
+3. **Rechtliches:** Impressum, Datenschutz und AGB mit den echten Firmendaten füllen (die Seite
+   enthält noch Platzhalter wie `FN 123456a`).
+4. Eine echte Buchung mit einer echten Karte machen und sie danach als Admin erstatten.
+
+- [ ] **Prüfung:** Echte Zahlung kommt im Stripe-Live-Dashboard an, die Erstattung auch;
+  der Zutrittscode öffnet das echte Schloss.
+
+## 12. Nach dem Livegang
+
+| Was | Wann | Wie |
+|---|---|---|
+| Backups prüfen | wöchentlich | `kubectl -n bcube get backups` |
+| Neue Version | bei Bedarf | Merge auf `main` → Tag aus Actions → `./infra/k8s/deploy.sh sha-…` |
+| Rollback | im Fehlerfall | `./infra/k8s/deploy.sh <vorheriger Tag>` |
+| GHCR-Token erneuern | vor Ablauf (Schritt 6.3) | neuer Token → `secrets.env` → versiegeln → apply |
+| Server-Updates | alle paar Monate | `hetzner-k3s` „upgrade“-Doku; Add-ons in `install-addons.sh` |
+| Restore üben | einmal vor dem Livegang, dann jährlich | CloudNativePG „Recovery“ in einen Test-Cluster |
+
+Liste der Geheimnisse, die du sicher aufbewahren musst: Hetzner-API-Token, `kubeconfig`,
+`overlays/prod/secrets.env`, die Object-Storage-Zugangsdaten, das Gmail-App-Passwort und der
+GHCR-Token. Ohne `secrets.env` und `kubeconfig` lässt sich der Cluster nicht mehr verwalten.
