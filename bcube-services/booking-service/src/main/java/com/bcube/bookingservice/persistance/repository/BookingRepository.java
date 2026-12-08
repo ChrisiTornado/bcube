@@ -68,6 +68,27 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query(value = "select 1 from (select pg_advisory_xact_lock(:studioId)) locked", nativeQuery = true)
     Integer lockStudioForBooking(@Param("studioId") long studioId);
 
+    /**
+     * Storno as compare-and-set: only if the booking is still in [from] and not checked in. A
+     * check-in or a payment that came in meanwhile wins (0 rows), instead of being overwritten.
+     */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("update Booking b set b.status = :to where b.id = :id and b.status = :from and b.checkedInAt is null")
+    int changeStatusIfUnchanged(@Param("id") Long id, @Param("from") com.bcube.bookingservice.persistance.entity.BookingStatus from,
+                                @Param("to") com.bcube.bookingservice.persistance.entity.BookingStatus to);
+
+    /** The door code is on the lock now (only these columns: nothing else of the booking is overwritten). */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("update Booking b set b.accessPendingSince = null, b.accessAlertSentAt = null where b.id = :id")
+    int clearAccessPending(@Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("update Booking b set b.accessAlertSentAt = :at where b.id = :id")
+    int markAccessAlertSent(@Param("id") Long id, @Param("at") java.time.Instant at);
+
     /** For check-in/out: one change at a time per booking. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Booking b where b.id = :id")

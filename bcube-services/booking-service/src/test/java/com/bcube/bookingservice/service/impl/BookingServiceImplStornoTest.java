@@ -38,6 +38,17 @@ class BookingServiceImplStornoTest {
 
     private static final RequestingUser OWNER = new RequestingUser(2L, false);
 
+    {
+        // The targeted updates act on the booking findById returns, as the database would.
+        when(bookingRepository.changeStatusIfUnchanged(anyLong(), any(), any())).thenAnswer(call -> bookingRepository.findById(call.getArgument(0))
+                .filter(b -> b.getStatus() == call.getArgument(1) && b.getCheckedInAt() == null)
+                .map(b -> { b.setStatus(call.getArgument(2)); return 1; }).orElse(0));
+        when(bookingRepository.clearAccessPending(anyLong())).thenAnswer(call -> bookingRepository.findById(call.getArgument(0))
+                .map(b -> { b.setAccessPendingSince(null); b.setAccessAlertSentAt(null); return 1; }).orElse(0));
+        when(bookingRepository.markAccessAlertSent(anyLong(), any())).thenAnswer(call -> bookingRepository.findById(call.getArgument(0))
+                .map(b -> { b.setAccessAlertSentAt(call.getArgument(1)); return 1; }).orElse(0));
+    }
+
     private Booking confirmedBooking(Instant startTime) {
         Booking booking = Booking.builder()
                 .id(1L)
@@ -102,7 +113,7 @@ class BookingServiceImplStornoTest {
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
-        verify(bookingRepository).save(argThat(b -> b.getStatus() == BookingStatus.CANCELLED));
+        verify(bookingRepository).changeStatusIfUnchanged(1L, BookingStatus.CONFIRMED, BookingStatus.CANCELLED);
     }
 
     @Test
@@ -218,6 +229,35 @@ class BookingServiceImplStornoTest {
         org.assertj.core.api.Assertions.assertThat(bookingService.retryAccessCode(booking, Instant.now())).isFalse();
         org.assertj.core.api.Assertions.assertThat(booking.getAccessPendingSince()).isNull();
         verifyNoInteractions(accessCodeClient);
+    }
+
+    @Test
+    void aBookingCancelledWhileItsCodeIsMadeLosesTheCodeAgain() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        booking.setAccessPendingSince(Instant.now());
+        // Nuki answers, but meanwhile the customer cancelled (their storno found no code to remove).
+        when(accessCodeClient.generateAccessCode(any())).thenAnswer(call -> {
+            booking.setStatus(BookingStatus.CANCELLED);
+            return mock(com.bcube.bookingservice.service.dto.response.AccessCodeResponse.class);
+        });
+
+        org.assertj.core.api.Assertions.assertThat(bookingService.retryAccessCode(booking, Instant.now())).isFalse();
+        verify(accessCodeClient).deleteAccessCode(1L);
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    void aStornoNeverOverwritesACheckInThatCameFirst() {
+        Booking booking = confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        // Read before the check-in, written after it: the database refuses the stale storno.
+        doReturn(0).when(bookingRepository).changeStatusIfUnchanged(1L, BookingStatus.CONFIRMED, BookingStatus.CANCELLED);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("gerade geändert");
+        verify(paymentClient, never()).refund(anyLong(), anyInt());
+        verifyNoInteractions(accessCodeClient);
+        org.assertj.core.api.Assertions.assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
     }
 
     @Test

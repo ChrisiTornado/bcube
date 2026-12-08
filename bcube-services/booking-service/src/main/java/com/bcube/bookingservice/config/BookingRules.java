@@ -61,7 +61,8 @@ public record BookingRules(
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
             throw new IllegalArgumentException("bcube.booking.rules.slot-minutes must divide 60");
         }
-        if (checkInOpensMinutesBefore < 0 || checkInOpensMinutesBefore >= breakMinutes) {
+        // Inside the break, so the previous session is never still on the lock; no break: from the start.
+        if (checkInOpensMinutesBefore < 0 || (checkInOpensMinutesBefore > 0 && checkInOpensMinutesBefore >= breakMinutes)) {
             throw new IllegalArgumentException(
                     "bcube.booking.rules.check-in-opens-minutes-before must be shorter than break-minutes (handover time)");
         }

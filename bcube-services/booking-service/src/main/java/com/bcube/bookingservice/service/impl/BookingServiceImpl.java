@@ -116,6 +116,12 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRules bookingRules;
     private final AuditLog auditLog;
 
+    /**
+     * Bookings whose missing code is being made right now (the job and a page view could try at
+     * once; each new code replaces the previous one on the lock). One replica, so in-process is enough.
+     */
+    private final java.util.Set<Long> retryingAccess = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private String formatEmailDate(Booking booking) {
         return EMAIL_DATE_FMT.format(booking.getStartTime());
     }
@@ -271,9 +277,13 @@ public class BookingServiceImpl implements BookingService {
         Instant codeValidFrom = null;
         Instant codeValidUntil = null;
         boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
-        if (booking.getAccessPendingSince() != null && (codeVisible || booking.getStatus() == BookingStatus.CONFIRMED)) {
-            // Someone is waiting for the code (maybe at the door): try once more right now.
-            retryAccessCode(booking, Instant.now());
+        boolean accessPending = booking.getAccessPendingSince() != null;
+        boolean codeNeededSoon = codeVisible || (booking.getStatus() == BookingStatus.CONFIRMED
+                && !Instant.now().isBefore(bookingRules.accessCodeOfflineFrom(booking.getStartTime())));
+        if (accessPending && codeNeededSoon) {
+            // The code is needed soon (maybe someone is at the door): try once more right now.
+            // Earlier, the job's tries every two minutes are enough; no page view waits for Nuki.
+            accessPending = !retryAccessCode(booking, Instant.now()) && booking.getStatus() == BookingStatus.CONFIRMED;
         }
         boolean offlineCopy = !codeVisible && booking.getStatus() == BookingStatus.CONFIRMED
                 && !Instant.now().isBefore(bookingRules.accessCodeOfflineFrom(booking.getStartTime()));
@@ -312,7 +322,7 @@ public class BookingServiceImpl implements BookingService {
                 booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE
                         ? studioClient.getAccessInstructions(booking.getStudioId()) : null,
                 offlineAccessCode,
-                booking.getAccessPendingSince() != null
+                accessPending
         );
     }
 
@@ -353,8 +363,12 @@ public class BookingServiceImpl implements BookingService {
 
         BookingStatus previousStatus = booking.getStatus();
 
+        // Only if nothing happened meanwhile (a check-in, the payment arriving): never overwrite it.
+        if (bookingRepository.changeStatusIfUnchanged(bookingId, previousStatus, BookingStatus.CANCELLED) == 0) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Die Buchung hat sich gerade geändert. Bitte lade sie neu und versuche es noch einmal.");
+        }
         booking.setStatus(BookingStatus.CANCELLED);
-        bookingRepository.save(booking);
 
         UserDto user = userClient.getUserById(booking.getUserId(), token);
         StudioDto studio = studioClient.getStudioById(booking.getStudioId());
@@ -677,14 +691,27 @@ public class BookingServiceImpl implements BookingService {
      * @return whether the code is on the lock now
      */
     @Override
-    @Transactional
-    public boolean retryAccessCode(Booking booking, Instant now) {
-        if (booking.getAccessPendingSince() == null) {
+    public boolean retryAccessCode(Booking given, Instant now) {
+        if (!retryingAccess.add(given.getId())) {
+            return false; // already being made
+        }
+        try {
+            return retryAccessCodeNow(given, now);
+        } finally {
+            retryingAccess.remove(given.getId());
+        }
+    }
+
+    private boolean retryAccessCodeNow(Booking given, Instant now) {
+        // Fresh from the database: the caller's copy may be minutes old (the job) and a storno or
+        // check-in may have happened since. Only the access columns are written, never the whole
+        // booking, so such a change is never overwritten.
+        Booking booking = bookingRepository.findById(given.getId()).orElse(null);
+        if (booking == null || booking.getAccessPendingSince() == null) {
             return true;
         }
         if (booking.getStatus() != BookingStatus.CONFIRMED || !now.isBefore(booking.getEndTime())) {
-            booking.setAccessPendingSince(null);
-            bookingRepository.save(booking);
+            bookingRepository.clearAccessPending(booking.getId());
             return false;
         }
         try {
@@ -694,11 +721,6 @@ public class BookingServiceImpl implements BookingService {
             if (response == null) {
                 throw new AccessCodeNotReceivedException("Zutrittscode konnte nicht erstellt werden");
             }
-            log.info("Buchung {}: Zutrittscode nachgeholt", booking.getId());
-            booking.setAccessPendingSince(null);
-            booking.setAccessAlertSentAt(null);
-            bookingRepository.save(booking);
-            return true;
         } catch (RuntimeException e) {
             boolean longMissing = !now.isBefore(booking.getAccessPendingSince().plus(ACCESS_ALERT_AFTER));
             boolean startNear = !now.isBefore(booking.getStartTime().minus(ACCESS_ALERT_BEFORE_START));
@@ -707,12 +729,22 @@ public class BookingServiceImpl implements BookingService {
                 notificationClient.sendOpsAlert("ACCESS_CODE_MISSING", booking.getId(),
                         studio == null ? null : studio.getName(),
                         formatEmailDate(booking) + ", " + formatEmailTime(booking), e.getMessage());
-                booking.setAccessAlertSentAt(now);
-                bookingRepository.save(booking);
+                bookingRepository.markAccessAlertSent(booking.getId(), now);
             }
             log.warn("Buchung {}: Zutrittscode weiter nicht erstellt: {}", booking.getId(), e.getMessage());
             return false;
         }
+        bookingRepository.clearAccessPending(booking.getId());
+        // Cancelled while the code was being made: its storno found no code to remove, so remove it here.
+        boolean stillConfirmed = bookingRepository.findById(booking.getId())
+                .map(current -> current.getStatus() == BookingStatus.CONFIRMED).orElse(false);
+        if (!stillConfirmed) {
+            accessCodeClient.deleteAccessCode(booking.getId());
+            log.info("Buchung {}: während des Nachholens storniert, Code wieder entfernt", booking.getId());
+            return false;
+        }
+        log.info("Buchung {}: Zutrittscode nachgeholt", booking.getId());
+        return true;
     }
 
     /**
