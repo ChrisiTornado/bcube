@@ -22,15 +22,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
-/** Consent at sign-up and after a terms change, invoice address, reminder setting, sign-out everywhere, audit log, export. */
+/** Consent and address at sign-up, terms change, the address in the profile, reminder setting, sign-out on every device, audit log. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
@@ -63,17 +61,20 @@ class AccountSettingsTest {
     void registrationNeedsTheTermsAndTheAgeAndRecordsThem() throws Exception {
         String email = "new-" + UUID.randomUUID() + "@example.com";
         String base = "\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"firstName\":\"Max\",\"lastName\":\"Muster\",\"phone\":\"+4366012345678\"";
+        String address = ",\"street\":\"Hauptstraße 1\",\"plz\":\"1100\",\"city\":\"Wien\",\"country\":\"Österreich\"";
 
-        assertThat(send("POST", "/api/auth/register", "{" + base + ",\"acceptTerms\":true}", null).statusCode()).isEqualTo(400);
+        assertThat(send("POST", "/api/auth/register", "{" + base + ",\"acceptTerms\":true,\"confirmAdult\":true}", null).statusCode()).isEqualTo(400);
+        assertThat(send("POST", "/api/auth/register", "{" + base + address + ",\"acceptTerms\":true}", null).statusCode()).isEqualTo(400);
         assertThat(users.findByEmailIgnoreCase(email)).isEmpty();
 
-        HttpResponse<String> registered = send("POST", "/api/auth/register", "{" + base + ",\"acceptTerms\":true,\"confirmAdult\":true}", null);
+        HttpResponse<String> registered = send("POST", "/api/auth/register", "{" + base + address + ",\"acceptTerms\":true,\"confirmAdult\":true}", null);
         assertThat(registered.statusCode()).isEqualTo(200);
-        assertThat(registered.body()).contains("\"termsAccepted\":true");
+        assertThat(registered.body()).contains("\"termsAccepted\":true").contains("\"profileComplete\":true");
         User user = users.findByEmailIgnoreCase(email).orElseThrow();
         assertThat(user.getTermsVersion()).isEqualTo(termsVersion);
         assertThat(user.getTermsAcceptedAt()).isNotNull();
         assertThat(user.getAdultConfirmedAt()).isNotNull();
+        assertThat(user.getCity()).isEqualTo("Wien");
     }
 
     @Test
@@ -95,21 +96,21 @@ class AccountSettingsTest {
     }
 
     @Test
-    void theInvoiceAddressIsCompleteOrEmptyAndACompanyNeedsIt() throws Exception {
+    void theAddressIsPartOfTheProfileAndCompletesIt() throws Exception {
         User user = newUser(Role.USER);
+        user.setStreet(null);
+        users.save(user);
         String token = tokenOf(user);
+        assertThat(login(user.getEmail()).body()).contains("\"profileComplete\":false");
 
-        assertThat(send("PUT", "/api/users/me/billing", "{\"company\":\"Muster GmbH\"}", token).statusCode()).isEqualTo(400);
-        assertThat(send("PUT", "/api/users/me/billing", "{\"street\":\"Hauptstraße 1\",\"plz\":\"1100\"}", token).statusCode()).isEqualTo(400);
+        String profile = "\"id\":" + user.getId() + ",\"email\":\"" + user.getEmail() + "\",\"firstName\":\"Test\",\"lastName\":\"Person\",\"phone\":\"+4366012345678\"";
+        assertThat(send("PUT", "/api/users/me", "{" + profile + ",\"plz\":\"1100\",\"city\":\"Wien\",\"country\":\"Österreich\"}", token).statusCode()).isEqualTo(400);
 
-        HttpResponse<String> saved = send("PUT", "/api/users/me/billing",
-                "{\"company\":\"Muster GmbH\",\"vatId\":\"atu 1234 5678\",\"street\":\"Hauptstraße 1\",\"plz\":\"1100\",\"city\":\"Wien\",\"country\":\"Österreich\"}", token);
+        HttpResponse<String> saved = send("PUT", "/api/users/me",
+                "{" + profile + ",\"street\":\" Neugasse 9 \",\"plz\":\"8010\",\"city\":\"Graz\",\"country\":\"Österreich\"}", token);
         assertThat(saved.statusCode()).isEqualTo(200);
-        assertThat(saved.body()).contains("\"vatId\":\"ATU12345678\"");
-
-        HttpResponse<String> cleared = send("PUT", "/api/users/me/billing", "{}", token);
-        assertThat(cleared.statusCode()).isEqualTo(200);
-        assertThat(users.findById(user.getId()).orElseThrow().getBillingStreet()).isNull();
+        assertThat(saved.body()).contains("\"street\":\"Neugasse 9\"").contains("\"profileComplete\":true");
+        assertThat(login(user.getEmail()).body()).contains("\"profileComplete\":true");
     }
 
     @Test
@@ -122,16 +123,15 @@ class AccountSettingsTest {
     }
 
     @Test
-    void signingOutEverywhereEndsEverySession() throws Exception {
+    void signingOutEndsEverySessionOfTheAccount() throws Exception {
         User user = newUser(Role.USER);
         String phone = field(login(user.getEmail()).body(), "refreshToken");
-        HttpResponse<String> laptop = login(user.getEmail());
+        String laptop = field(login(user.getEmail()).body(), "refreshToken");
 
-        assertThat(send("POST", "/api/auth/logout-all", null, field(laptop.body(), "token")).statusCode()).isEqualTo(200);
+        assertThat(send("POST", "/api/auth/logout", "{\"refreshToken\":\"" + laptop + "\"}", null).statusCode()).isEqualTo(200);
 
         assertThat(send("POST", "/api/auth/refresh", "{\"refreshToken\":\"" + phone + "\"}", null).statusCode()).isEqualTo(401);
-        assertThat(send("POST", "/api/auth/refresh", "{\"refreshToken\":\"" + field(laptop.body(), "refreshToken") + "\"}", null).statusCode()).isEqualTo(401);
-        assertThat(send("POST", "/api/auth/logout-all", null, null).statusCode()).isEqualTo(401);
+        assertThat(send("POST", "/api/auth/refresh", "{\"refreshToken\":\"" + laptop + "\"}", null).statusCode()).isEqualTo(401);
     }
 
     @Test
@@ -151,24 +151,11 @@ class AccountSettingsTest {
         assertThat(log.body()).contains(summary).contains("\"actorName\":\"Test Person\"");
     }
 
-    @Test
-    void theExportHasTheProfileBookingsAndPaymentsButNoPassword() throws Exception {
-        User user = newUser(Role.USER);
-        when(bookingClient.exportFor(user.getId())).thenReturn(List.of(Map.of("id", 7, "studioName", "bcube Hauptbahnhof")));
-        when(paymentClient.exportFor(user.getId())).thenReturn(Map.of("payments", List.of(Map.of("invoiceNumber", "RE-2026-000001"))));
-
-        HttpResponse<String> export = send("GET", "/api/users/me/export", null, tokenOf(user));
-
-        assertThat(export.statusCode()).isEqualTo(200);
-        assertThat(export.headers().firstValue("Content-Disposition").orElse("")).contains("bcube-daten.json");
-        assertThat(export.body()).contains(user.getEmail()).contains("bcube Hauptbahnhof").contains("RE-2026-000001");
-        assertThat(export.body()).doesNotContain(user.getPassword());
-    }
-
     private User newUser(Role role) {
         String email = "settings-" + UUID.randomUUID() + "@example.com";
         return users.save(User.builder().email(email).password(encoder.encode(PASSWORD))
                 .firstName("Test").lastName("Person").phone("+4366012345678").role(role)
+                .street("Hauptstraße 1").plz("1100").city("Wien").country("Österreich")
                 .termsVersion(termsVersion).termsAcceptedAt(Instant.now()).adultConfirmedAt(Instant.now()).build());
     }
 

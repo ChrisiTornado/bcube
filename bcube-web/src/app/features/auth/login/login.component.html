@@ -8,26 +8,22 @@
     <h1 class="auth-screen-title m-0">Anmelden</h1>
   </div>
   @if (!loading) {
-    <form [formGroup]="loginForm" class="login-form">
-      <div class="mb-4 auth-field">
-        <label for="email" class="block text-900 font-medium mb-2 login-label">Benutzer</label>
-        <input id="email" formControlName="email" type="text" placeholder="E-Mail-Adresse" pInputText pAutoFocus
-          class="w-full mb-3 login-input" />
-        <div class="auth-error-wrap">
-          @if (email.hasError('required') && submitted) {
-            <small class="auth-error">E-Mail-Adresse
-            ist erforderlich</small>
+    <form [formGroup]="loginForm" class="login-form" (ngSubmit)="login()">
+      <div class="auth-fields mb-3">
+        <div class="auth-field">
+          <label for="email" class="login-label">Benutzer</label>
+          <input id="email" formControlName="email" type="text" placeholder="E-Mail-Adresse" pInputText pAutoFocus
+            autocomplete="username" class="w-full login-input" [class.auth-invalid]="invalid('email')" />
+          @if (invalid('email')) {
+            <small class="auth-error">E-Mail-Adresse ist erforderlich</small>
           }
         </div>
-      </div>
-      <div class="mb-4 auth-field">
-        <label for="password" class="block text-900 font-medium mb-2 login-label">Passwort</label>
-        <input id="password" formControlName="password" type="password" placeholder="Passwort" pInputText
-          class="w-full mb-3 login-input" />
-        <div class="auth-error-wrap">
-          @if (password.hasError('required') && submitted) {
-            <small class="auth-error">Passwort
-            ist erforderlich</small>
+        <div class="auth-field">
+          <label for="password" class="login-label">Passwort</label>
+          <input id="password" formControlName="password" type="password" placeholder="Passwort" pInputText
+            autocomplete="current-password" class="w-full login-input" [class.auth-invalid]="invalid('password')" />
+          @if (invalid('password')) {
+            <small class="auth-error">Passwort ist erforderlich</small>
           }
         </div>
       </div>

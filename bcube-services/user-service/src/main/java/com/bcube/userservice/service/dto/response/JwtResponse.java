@@ -24,4 +24,6 @@ public class JwtResponse {
     private String refreshToken;
     /** False: the apps ask for the current terms (and the age) before anything else. */
     private boolean termsAccepted;
+    /** False: the apps ask for the missing name, phone or address first. */
+    private boolean profileComplete;
 }

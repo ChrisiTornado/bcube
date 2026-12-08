@@ -48,7 +48,8 @@ export class AuthService {
     const hadSession = this.hasRefreshToken();
     const body = this.legacyRefreshBody();
     this.clearSession();
-    // Ends the session on the server and removes the cookie; best effort (the local one is gone either way).
+    // Ends every session of the account on the server (all devices) and removes the cookie; best
+    // effort (the local one is gone either way).
     if (hadSession) {
       this.http.post(environment.authUrl + '/logout', body).subscribe({ error: () => {} });
     }
@@ -56,15 +57,6 @@ export class AuthService {
     this.router.navigate(['/studios']);
   }
 
-  /** Ends every session of this account (all devices), this one too, then back to the start. */
-  logoutEverywhere(): Observable<unknown> {
-    return this.http.post(environment.authUrl + '/logout-all', null).pipe(
-      finalize(() => {
-        this.clearSession();
-        this.router.navigate(['/studios']);
-      })
-    );
-  }
 
   clearSession(): void {
     localStorage.removeItem(this.tokenKey);
@@ -118,7 +110,10 @@ export class AuthService {
       localStorage.setItem(this.tokenKey, jwt.token);
       localStorage.setItem(this.refreshKey, 'cookie');
       // termsAccepted turns false when the terms changed: the guards then ask for them.
-      this.persistUserUpdate({ email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN', termsAccepted: jwt.termsAccepted });
+      this.persistUserUpdate({
+        email: jwt.email, role: jwt.role, isAdmin: jwt.role === 'ADMIN',
+        termsAccepted: jwt.termsAccepted, profileComplete: jwt.profileComplete
+      });
       return jwt.token;
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 401) {

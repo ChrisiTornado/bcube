@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
-import '../../core/rules/rules.dart';
-import '../bookings/application/booking_reminder_sync.dart';
 import '../admin/incidents/application/admin_incident_providers.dart';
 import '../../app/theme.dart';
 import '../../core/config/api_base_url.dart';
@@ -19,14 +17,10 @@ import '../../shared/widgets/screens.dart';
 import '../../shared/widgets/states.dart';
 import '../../shared/widgets/user_avatar.dart';
 import '../legal/legal_links.dart';
-import '../payments/application/invoice_sharer.dart';
-import '../../app/app_messenger.dart';
-import '../../core/network/api_error_text.dart';
-import '../../core/users/user_repository.dart';
 import '../../shared/widgets/dialogs.dart';
 
-/// Account summary, profile, payment history, vouchers (admins), legal and logout, for both
-/// shells; guests get sign-in and registration instead.
+/// Account summary, profile, payment methods, notifications, the admin's tools, legal and
+/// logout, for both shells; guests get sign-in and registration instead.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -51,13 +45,6 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: l10n.settingsProfileHint,
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminProfile : AppRoutes.profile),
                 ),
-                // Admins have their own payment history too (web: admin payment-history).
-                _Link(
-                  icon: Icons.receipt_long_rounded,
-                  title: l10n.settingsPayments,
-                  subtitle: l10n.settingsPaymentsHint,
-                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminPayments : AppRoutes.payments),
-                ),
                 _Link(
                   icon: Icons.credit_card_rounded,
                   title: l10n.settingsPaymentMethods,
@@ -65,19 +52,25 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => context.go(user.isAdmin ? AppRoutes.adminPaymentMethods : AppRoutes.paymentMethods),
                 ),
                 _Link(
-                  icon: Icons.business_rounded,
-                  title: l10n.settingsBilling,
-                  subtitle: user.billingAddress?.summary ?? l10n.settingsBillingHint,
-                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminBilling : AppRoutes.billing),
+                  icon: Icons.notifications_rounded,
+                  title: l10n.settingsNotifications,
+                  subtitle: l10n.settingsNotificationsHint,
+                  onTap: () => context.go(user.isAdmin ? AppRoutes.adminNotifications : AppRoutes.notifications),
                 ),
-                if (user.isAdmin)
+              ],
+            ),
+            if (user.isAdmin) ...[
+              const SizedBox(height: BcubeSpacing.md),
+              SectionEyebrow(title: l10n.settingsSectionAdmin),
+              const SizedBox(height: BcubeSpacing.sm),
+              _LinkCard(
+                links: [
                   _Link(
                     icon: Icons.local_offer_rounded,
                     title: l10n.settingsVouchers,
                     subtitle: l10n.settingsVouchersHint,
                     onTap: () => context.go(AppRoutes.adminVouchers),
                   ),
-                if (user.isAdmin)
                   _Link(
                     icon: Icons.report_rounded,
                     title: l10n.settingsIncidents,
@@ -87,36 +80,21 @@ class SettingsScreen extends ConsumerWidget {
                     },
                     onTap: () => context.go(AppRoutes.adminIncidents),
                   ),
-                if (user.isAdmin)
                   _Link(
                     icon: Icons.lock_rounded,
                     title: l10n.settingsLocks,
                     subtitle: l10n.settingsLocksHint,
                     onTap: () => context.go(AppRoutes.adminLocks),
                   ),
-                if (user.isAdmin)
                   _Link(
                     icon: Icons.history_rounded,
                     title: l10n.settingsAudit,
                     subtitle: l10n.settingsAuditHint,
                     onTap: () => context.go(AppRoutes.adminAudit),
                   ),
-              ],
-            ),
-            const SizedBox(height: BcubeSpacing.md),
-            if (!user.isAdmin) ...[const _RemindersCard(), const SizedBox(height: BcubeSpacing.sm)],
-            _EmailRemindersCard(user: user),
-            const SizedBox(height: BcubeSpacing.md),
-            _LinkCard(
-              links: [
-                _Link(
-                  icon: Icons.download_rounded,
-                  title: l10n.settingsExport,
-                  subtitle: l10n.settingsExportHint,
-                  onTap: () => _exportData(context, ref),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
             const SizedBox(height: BcubeSpacing.md),
           ] else ...[
             EmptyStateCard(
@@ -147,18 +125,7 @@ class SettingsScreen extends ConsumerWidget {
               label: l10n.logout,
               icon: Icons.logout_rounded,
               foreground: BcubeColors.danger,
-              onPressed: () async {
-                await ref.read(sessionControllerProvider.notifier).logout();
-                // Guests could stay here; after logging out the login screen is the expected place.
-                if (context.mounted) context.go(AppRoutes.login);
-              },
-            ),
-            const SizedBox(height: BcubeSpacing.sm),
-            BcubeSecondaryButton(
-              label: l10n.settingsLogoutEverywhere,
-              icon: Icons.power_settings_new_rounded,
-              foreground: BcubeColors.danger,
-              onPressed: () => _logoutEverywhere(context, ref),
+              onPressed: () => _logout(context, ref),
             ),
           ],
           if (kDebugMode) ...[const SizedBox(height: BcubeSpacing.lg), const _ServerOverrideCard()],
@@ -168,78 +135,20 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Everything stored about the user, as a JSON file in the share sheet.
-Future<void> _exportData(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context);
-  try {
-    final bytes = await ref.read(userRepositoryProvider).exportData();
-    await ref.read(invoiceSharerProvider).share(bytes, fileName: 'bcube-daten.json', mimeType: 'application/json');
-  } on Exception catch (error) {
-    showAppMessage(ref, error.describe(l10n));
-  }
-}
-
-Future<void> _logoutEverywhere(BuildContext context, WidgetRef ref) async {
+/// Signing out ends the sessions on every device (user-service revokes all of them).
+Future<void> _logout(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final confirmed = await showConfirmDialog(
     context,
-    title: l10n.settingsLogoutEverywhere,
-    message: l10n.settingsLogoutEverywhereMessage,
+    title: l10n.logout,
+    message: l10n.logoutConfirmMessage,
     confirmLabel: l10n.logout,
     destructive: true,
   );
   if (!confirmed) return;
-  try {
-    await ref.read(sessionControllerProvider.notifier).logoutEverywhere();
-    if (context.mounted) context.go(AppRoutes.login);
-  } on Exception catch (error) {
-    showAppMessage(ref, error.describe(l10n));
-  }
-}
-
-/// The reminder email the day before a booking (user-service preference; confirmations,
-/// invoices and cancellations always come).
-class _EmailRemindersCard extends ConsumerStatefulWidget {
-  const _EmailRemindersCard({required this.user});
-
-  final User user;
-
-  @override
-  ConsumerState<_EmailRemindersCard> createState() => _EmailRemindersCardState();
-}
-
-class _EmailRemindersCardState extends ConsumerState<_EmailRemindersCard> {
-  bool _saving = false;
-
-  Future<void> _set(bool enabled) async {
-    final l10n = AppLocalizations.of(context);
-    setState(() => _saving = true);
-    try {
-      final updated = await ref.read(userRepositoryProvider).updatePreferences(bookingReminders: enabled);
-      await ref
-          .read(sessionControllerProvider.notifier)
-          .updateUser(widget.user.copyWith(bookingReminders: updated.bookingReminders));
-    } on Exception catch (error) {
-      showAppMessage(ref, error.describe(l10n));
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return BcubeCard(
-      padding: EdgeInsets.zero,
-      child: SwitchListTile(
-        secondary: const Icon(Icons.mail_rounded, color: BcubeColors.accent),
-        title: Text(l10n.settingsEmailReminders, style: BcubeTextStyles.body),
-        subtitle: Text(l10n.settingsEmailRemindersHint, style: BcubeTextStyles.caption),
-        value: widget.user.bookingReminders,
-        onChanged: _saving ? null : _set,
-      ),
-    );
-  }
+  await ref.read(sessionControllerProvider.notifier).logout();
+  // Guests could stay here; after logging out the login screen is the expected place.
+  if (context.mounted) context.go(AppRoutes.login);
 }
 
 class _Link {
@@ -385,38 +294,6 @@ class _ServerOverrideCardState extends ConsumerState<_ServerOverrideCard> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Phone reminders before the start and the end of a booking; the minutes come from the backend.
-class _RemindersCard extends ConsumerWidget {
-  const _RemindersCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final policy = ref.watch(bookingPolicyProvider).value;
-    final denied = ref.watch(remindersPermissionDeniedProvider);
-    return BcubeCard(
-      padding: EdgeInsets.zero,
-      child: SwitchListTile(
-        secondary: const Icon(Icons.notifications_rounded, color: BcubeColors.accent),
-        title: Text(l10n.settingsReminders, style: BcubeTextStyles.body),
-        subtitle: Text(
-          denied
-              ? l10n.settingsRemindersDenied
-              : policy == null
-              ? ''
-              : l10n.settingsRemindersHint(
-                  policy.reminderMinutesBeforeStart,
-                  policy.reminderMinutesBeforeEnd.join(', '),
-                ),
-          style: BcubeTextStyles.caption,
-        ),
-        value: ref.watch(remindersEnabledProvider),
-        onChanged: (enabled) => ref.read(remindersEnabledProvider.notifier).set(enabled),
       ),
     );
   }

@@ -74,16 +74,16 @@ export const routes: Routes = [
                 loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
             },
             {
+                path: 'profile/notifications',
+                loadComponent: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent)
+            },
+            {
                 path: 'studio-details/:id',
                 loadComponent: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent)
             },
             {
                 path: 'booking-details/:id',
                 loadComponent: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent)
-            },
-            {
-                path: 'payment-history',
-                loadComponent: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent)
             },
             {
                 // A customer's payments (from the users list), like the app's admin user details.
@@ -167,6 +167,11 @@ export const routes: Routes = [
                 loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
             },
             {
+                path: 'profile/notifications',
+                canActivate: [authGuard],
+                loadComponent: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent)
+            },
+            {
                 path: 'studio-details/:id',
                 loadComponent: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent)
             },
@@ -174,11 +179,6 @@ export const routes: Routes = [
                 path: 'booking-details/:id',
                 canActivate: [authGuard],
                 loadComponent: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent)
-            },
-            {
-                path: 'payment-history',
-                canActivate: [authGuard],
-                loadComponent: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent)
             }
         ]
     },

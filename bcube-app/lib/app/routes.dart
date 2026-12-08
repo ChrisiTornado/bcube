@@ -34,10 +34,6 @@ abstract final class AppRoutes {
   /// The same details, pushed inside the calendar tab.
   static String calendarBookingDetail(int id) => '$calendar/$id';
 
-  /// The own payment history, below the settings tab of either shell.
-  static const payments = '$settings/payments';
-  static const adminPayments = '$adminSettings/payments';
-
   /// The own profile, below the settings tab of either shell.
   static const profile = '$settings/profile';
   static const adminProfile = '$adminSettings/profile';
@@ -66,8 +62,8 @@ abstract final class AppRoutes {
   /// Saved cards and the invoice address, in both shells' settings.
   static const paymentMethods = '$settings/payment-methods';
   static const adminPaymentMethods = '$adminSettings/payment-methods';
-  static const billing = '$settings/billing';
-  static const adminBilling = '$adminSettings/billing';
+  static const notifications = '$settings/notifications';
+  static const adminNotifications = '$adminSettings/notifications';
   static String adminIncidentDetail(int id) => '$adminIncidents/$id';
   static String adminCalendarBookingDetail(int id) => '$adminCalendar/$id';
 

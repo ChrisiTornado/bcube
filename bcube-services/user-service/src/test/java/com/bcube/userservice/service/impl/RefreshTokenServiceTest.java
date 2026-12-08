@@ -63,9 +63,9 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void logoutRevokesTheToken() {
+    void logoutEndsEverySessionOfTheOwner() {
         String token = service.issue(1L);
-        service.revoke(token);
-        assertThatThrownBy(() -> service.rotate(token)).isInstanceOf(ResponseStatusException.class);
+        service.revokeAllOfOwner(token);
+        verify(repository).revokeAllOfUser(eq(1L), any());
     }
 }

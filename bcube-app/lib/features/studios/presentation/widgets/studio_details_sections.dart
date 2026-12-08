@@ -39,6 +39,7 @@ class StudioDetailsSections extends ConsumerWidget {
     final facts = [
       if (studio.capacity != null) (Icons.groups_outlined, l10n.studioCapacity(studio.capacity!)),
       if (studio.sizeSqm != null) (Icons.square_foot, l10n.studioSize(studio.sizeSqm!)),
+      if (equipment.isNotEmpty) (Icons.mic_none_rounded, l10n.studioEquipmentCount(equipment.length)),
     ];
 
     Widget section(String title, Widget child) => Padding(

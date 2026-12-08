@@ -17,6 +17,7 @@ import { User } from '@models/user.model';
 import { UpdateUserRequest } from '@models/requests/user/update-user-request';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
+import { formErrorMessage } from '@shared/util/form-errors.util';
 
 @Component({
     selector: 'app-profile-view',
@@ -50,16 +51,9 @@ export class ProfileViewComponent implements OnInit {
   savedCards: SavedCard[] = [];
   removingCardId: string | null = null;
 
-  // Billing address
-  billingDialog = false;
-  savingBilling = false;
-  billingSubmitted = false;
-  readonly billingForm: FormGroup;
+  submitted = false;
 
-  savingReminders = false;
-  exporting = false;
-
-  /** Google-supplied fields (name, email) aren't user-editable here - only phone always is. */
+  /** Google-supplied fields (name, email) aren't user-editable here - phone and address always are. */
   get isGoogleAccount(): boolean {
     return this.user?.authProvider === 'GOOGLE';
   }
@@ -81,15 +75,11 @@ export class ProfileViewComponent implements OnInit {
       firstName: [this.user?.firstName || '', Validators.required],
       lastName: [this.user?.lastName || '', Validators.required],
       email: [this.user?.email || '', [Validators.required, Validators.email]],
-      phone: [this.user?.phone || '', Validators.required]
-    });
-    this.billingForm = this.formBuilder.group({
-      company: ['', Validators.maxLength(100)],
-      vatId: ['', Validators.maxLength(20)],
-      street: ['', Validators.maxLength(100)],
-      plz: ['', Validators.maxLength(10)],
-      city: ['', Validators.maxLength(60)],
-      country: ['', Validators.maxLength(60)]
+      phone: [this.user?.phone || '', Validators.required],
+      street: [this.user?.street || '', [Validators.required, Validators.maxLength(100)]],
+      plz: [this.user?.plz || '', [Validators.required, Validators.maxLength(10)]],
+      city: [this.user?.city || '', [Validators.required, Validators.maxLength(60)]],
+      country: [this.user?.country || 'Österreich', [Validators.required, Validators.maxLength(60)]]
     });
   }
 
@@ -133,106 +123,17 @@ export class ProfileViewComponent implements OnInit {
     return `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}`;
   }
 
-  // ----- Billing address -----
-
-  get billingSummary(): string {
-    const billing = this.user?.billingAddress;
-    if (!billing) return 'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen.';
-    return [billing.company, billing.street && `${billing.street}, ${billing.plz} ${billing.city}`].filter(Boolean).join(' · ');
-  }
-
-  openBilling(): void {
-    const billing = this.user?.billingAddress;
-    this.billingSubmitted = false;
-    this.billingForm.reset({
-      company: billing?.company ?? '', vatId: billing?.vatId ?? '', street: billing?.street ?? '',
-      plz: billing?.plz ?? '', city: billing?.city ?? '', country: billing?.country ?? 'Österreich'
-    });
-    this.billingDialog = true;
-  }
-
-  /** Street, postcode, city and country together or not at all; company/VAT ID need them. */
-  get billingIncomplete(): boolean {
-    const v = this.billingForm.value;
-    const parts = [v.street, v.plz, v.city, v.country].filter((part: string) => part?.trim()).length;
-    const business = !!(v.company?.trim() || v.vatId?.trim());
-    return (parts > 0 && parts < 4) || (business && parts < 4);
-  }
-
-  saveBilling(clear = false): void {
-    this.billingSubmitted = true;
-    if (!clear && (this.billingForm.invalid || this.billingIncomplete)) return;
-    const v = this.billingForm.value;
-    const payload = clear ? {} : {
-      company: v.company?.trim() || null, vatId: v.vatId?.trim() || null, street: v.street?.trim() || null,
-      plz: v.plz?.trim() || null, city: v.city?.trim() || null, country: v.country?.trim() || null
-    };
-    // Only a country (the default) is no address.
-    if (!clear && ![payload.company, payload.vatId, payload.street, payload.plz, payload.city].some(Boolean)) {
-      return this.saveBilling(true);
-    }
-    this.savingBilling = true;
-    this.userService.updateBilling(payload)
-      .pipe(finalize(() => this.savingBilling = false))
-      .subscribe({
-        next: res => {
-          this.user = { ...this.user!, billingAddress: res.data.billingAddress ?? null };
-          this.billingDialog = false;
-          this.messageService.add({ severity: 'success', summary: 'Gespeichert', detail: res.message });
-        },
-        error: (e: HttpErrorResponse) => this.showError(e, 'Rechnungsadresse konnte nicht gespeichert werden.')
-      });
-  }
-
-  // ----- Email reminder -----
-
-  toggleReminders(event: Event): void {
-    const enabled = (event.target as HTMLInputElement).checked;
-    this.savingReminders = true;
-    this.userService.updatePreferences(enabled)
-      .pipe(finalize(() => this.savingReminders = false))
-      .subscribe({
-        next: res => this.user = { ...this.user!, bookingReminders: res.data.bookingReminders },
-        error: (e: HttpErrorResponse) => {
-          (event.target as HTMLInputElement).checked = !enabled;
-          this.showError(e, 'Einstellung konnte nicht gespeichert werden.');
-        }
-      });
-  }
-
-  // ----- Data export -----
-
-  exportData(): void {
-    this.exporting = true;
-    this.userService.exportData()
-      .pipe(finalize(() => this.exporting = false))
-      .subscribe({
-        next: blob => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = 'bcube-daten.json';
-          link.click();
-          URL.revokeObjectURL(url);
-        },
-        error: (e: HttpErrorResponse) => this.showError(e, 'Deine Daten konnten nicht exportiert werden.')
-      });
-  }
-
-  // ----- Sign out everywhere -----
-
-  openLogoutEverywhereDialog(): void {
-    this.confirmationService.confirm({
-      header: 'Auf allen Geräten abmelden',
-      message: 'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.',
-      acceptLabel: 'Abmelden',
-      rejectLabel: 'Abbrechen',
-      accept: () => this.authService.logoutEverywhere().subscribe({ error: () => {} })
-    });
-  }
-
   private showError(e: HttpErrorResponse, fallback: string): void {
     this.messageService.add({ severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
+  }
+
+  /** Shown after saving was tried: orange border and the message below the field. */
+  invalid(name: string): boolean {
+    return this.submitted && this.profileForm.get(name)!.invalid;
+  }
+
+  errorOf(name: string): string {
+    return formErrorMessage(name, this.profileForm.get(name)!);
   }
 
   ngOnInit(): void {
@@ -255,8 +156,8 @@ export class ProfileViewComponent implements OnInit {
       return;
     }
 
+    this.submitted = true;
     if (this.profileForm.invalid) {
-      this.profileForm.markAllAsTouched();
       return;
     }
 
@@ -266,6 +167,10 @@ export class ProfileViewComponent implements OnInit {
       firstName: this.profileForm.value.firstName,
       lastName: this.profileForm.value.lastName,
       phone: this.profileForm.value.phone,
+      street: this.profileForm.value.street.trim(),
+      plz: this.profileForm.value.plz.trim(),
+      city: this.profileForm.value.city.trim(),
+      country: this.profileForm.value.country.trim(),
       isAdmin: this.authService.isAdmin(this.user)
     };
 
@@ -283,11 +188,17 @@ export class ProfileViewComponent implements OnInit {
       .pipe(finalize(() => this.saving = false))
       .subscribe({
         next: () => {
+          this.submitted = false;
           this.applyUserPatch({
             firstName: payload.firstName,
             lastName: payload.lastName,
             email: payload.email,
-            phone: payload.phone
+            phone: payload.phone,
+            street: payload.street,
+            plz: payload.plz,
+            city: payload.city,
+            country: payload.country,
+            profileComplete: true
           });
           this.messageService.add({
             severity: 'success',
@@ -320,16 +231,18 @@ export class ProfileViewComponent implements OnInit {
     });
   }
 
-  openPaymentInfo(): void {
-    this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'payment-history')]);
+
+  openNotifications(): void {
+    this.router.navigate([getDashboardPath(this.authService.isAdmin(this.user), 'profile', 'notifications')]);
   }
 
+  /** Signing out ends the sessions on every device (user-service revokes all of them). */
   openLogoutDialog(): void {
     this.confirmationService.confirm({
-      message: 'Möchtest du dich wirklich ausloggen?',
-      header: 'Logout bestätigen',
+      message: 'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.',
+      header: 'Abmelden',
       icon: 'pi pi-sign-out',
-      acceptLabel: 'Ja, ausloggen',
+      acceptLabel: 'Abmelden',
       rejectLabel: 'Abbrechen',
       accept: () => this.authService.logout()
     });
@@ -383,7 +296,11 @@ export class ProfileViewComponent implements OnInit {
             firstName: this.user.firstName || '',
             lastName: this.user.lastName || '',
             email: this.user.email || '',
-            phone: this.user.phone || ''
+            phone: this.user.phone || '',
+            street: this.user.street || '',
+            plz: this.user.plz || '',
+            city: this.user.city || '',
+            country: this.user.country || 'Österreich'
           });
           this.applyUserPatch({
             email: this.user.email,

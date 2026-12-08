@@ -94,13 +94,7 @@ public class Payment {
     @Column(name = "buyer_email")
     private String buyerEmail;
 
-    /** The buyer's billing details as of the invoice (all null for a private customer). */
-    @Column(name = "buyer_company", length = 100)
-    private String buyerCompany;
-
-    @Column(name = "buyer_vat_id", length = 20)
-    private String buyerVatId;
-
+    /** The buyer's address as of the invoice (null when the profile had none). */
     @Column(name = "buyer_street", length = 100)
     private String buyerStreet;
 

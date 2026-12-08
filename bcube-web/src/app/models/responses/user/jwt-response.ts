@@ -7,7 +7,7 @@ export interface JwtResponse {
   firstName?: string;
   lastName?: string;
   phone?: string;
-  /** Only meaningful for social-login (Google may not return every required field). */
+  /** False: name, phone or address are missing (Google sign-in, or an account from before the address). */
   profileComplete?: boolean;
   authProvider?: 'LOCAL' | 'GOOGLE';
   /** Only for the app: the web gets it as HttpOnly cookie instead (see AuthService). */

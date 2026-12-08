@@ -49,29 +49,83 @@
 }
 
 // ----- Fields -----
-.auth-field {
-  // !important: has to beat PrimeFlex's `.mb-4 { margin-bottom: 1.5rem !important }` on the same element.
-  margin-bottom: 12px !important;
+// One pattern for every auth form: label, input, and when invalid (after submitting) an orange
+// border plus the message right below the field.
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.auth-error-wrap {
-  min-height: 18px;
-  position: relative;
+.auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-row-plz {
+  grid-template-columns: 0.42fr 1fr;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  > label {
+    color: var(--bcube-white, #fff);
+    font-weight: 500;
+  }
 }
 
 .auth-error {
-  position: absolute;
-  left: 0;
-  top: 0;
   color: var(--bcube-orange);
   font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.p-inputtext.ng-invalid.ng-dirty,
-.p-inputtext.ng-invalid.ng-touched {
-  border-color: rgba(255, 209, 140, 0.92);
-  box-shadow: 0 0 0 3px rgba(var(--bcube-orange-rgb), 0.14);
+.p-inputtext.auth-invalid,
+.p-inputtext.auth-invalid:hover,
+.p-inputtext.auth-invalid:focus {
+  border-color: var(--bcube-orange) !important;
+  box-shadow: 0 0 0 3px rgba(var(--bcube-orange-rgb), 0.16) !important;
+}
+
+.auth-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.45;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--bcube-orange);
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  &.auth-invalid input {
+    outline: 2px solid var(--bcube-orange);
+    outline-offset: 1px;
+  }
+
+  a {
+    color: var(--bcube-orange);
+    text-decoration: none;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-row:not(.auth-row-plz) {
+    grid-template-columns: 1fr;
+  }
 }
 
 // ----- Buttons (colours of the secondary button differ per page) -----

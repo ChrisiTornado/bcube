@@ -28,16 +28,8 @@
       <div class="content-column">
         <app-studio-gallery [studio]="studio"></app-studio-gallery>
         <section class="clean-card">
-          <h2>Cubeübersicht</h2>
-          <p class="address-line">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}, {{ studio.country }}</p>
-          @if (isAdmin) {
-            <div>
-              Smartlock ID: {{ studio.smartlockId }}
-            </div>
-          }
-          <div class="studio-description-content" [innerHTML]="studio.description | markdown">
-          </div>
-          @if (studio.capacity || studio.sizeSqm) {
+          <h2>Über diesen Cube</h2>
+          @if (studio.capacity || studio.sizeSqm || equipmentCount || isAdmin) {
             <div class="studio-facts">
               @if (studio.capacity) {
                 <span class="studio-fact"><i class="pi pi-users"></i> bis {{ studio.capacity }} {{ studio.capacity === 1 ? 'Person' : 'Personen' }}</span>
@@ -45,8 +37,16 @@
               @if (studio.sizeSqm) {
                 <span class="studio-fact"><i class="pi pi-th-large"></i> {{ studio.sizeSqm }} m²</span>
               }
+              @if (equipmentCount) {
+                <span class="studio-fact"><i class="pi pi-microphone"></i> {{ equipmentCount }} {{ equipmentCount === 1 ? 'Gerät' : 'Geräte' }}</span>
+              }
+              @if (isAdmin) {
+                <span class="studio-fact studio-fact-muted"><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
+              }
             </div>
           }
+          <div class="studio-description-content" [innerHTML]="studio.description | markdown">
+          </div>
         </section>
         @if (equipmentGroups.length) {
           <section class="clean-card">
@@ -71,31 +71,18 @@
             <p class="studio-text-block">{{ studio.houseRules }}</p>
           </section>
         }
+        @if (isAdmin && missingDetails.length) {
+          <section class="clean-card admin-missing">
+            <i class="pi pi-info-circle"></i>
+            <p>Noch nicht eingetragen: {{ missingDetails.join(', ') }}. Über „Bearbeiten“ ergänzen, damit Kund:innen es hier sehen.</p>
+          </section>
+        }
         @if (isAdmin && studio.accessInstructions) {
           <section class="clean-card">
             <h2>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
             <p class="studio-text-block">{{ studio.accessInstructions }}</p>
           </section>
         }
-        <section #calendarCard class="clean-card calendar-card">
-          <div class="section-head">
-            <div>
-              <h2>Kalender</h2>
-              <p>Verfügbare und belegte Zeiten direkt im Überblick.</p>
-            </div>
-          </div>
-          <div class="calendar-shell">
-            <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
-          </div>
-          @if (breakMinutes > 0) {
-            <p class="selected-date-note">Belegte Zeiten inklusive {{ breakMinutes }} Minuten Pause vor und nach jeder Buchung.</p>
-          }
-          @if (date) {
-            <div class="selected-date-note booking-date-note">
-              Gewähltes Datum: {{ formatSelectedDateLabel() }}
-            </div>
-          }
-        </section>
       </div>
       <aside class="booking-sidebar">
         <section class="clean-card sidebar-card">
@@ -146,6 +133,23 @@
             </div>
           }
         </section>
+          <section #calendarCard class="clean-card calendar-card">
+            <div class="section-head">
+              <h2>Verfügbarkeit</h2>
+              <p>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
+            </div>
+            <div class="calendar-shell">
+              <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
+            </div>
+            @if (breakMinutes > 0) {
+              <p class="selected-date-note">Belegte Zeiten inklusive {{ breakMinutes }} Minuten Pause vor und nach jeder Buchung.</p>
+            }
+            @if (date) {
+              <div class="selected-date-note booking-date-note">
+                Gewähltes Datum: {{ formatSelectedDateLabel() }}
+              </div>
+            }
+          </section>
       </aside>
     </div>
     @if (!isAdmin) {

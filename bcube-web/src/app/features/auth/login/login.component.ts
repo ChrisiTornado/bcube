@@ -99,6 +99,10 @@ export class LoginComponent implements OnInit {
     window.location.href = environment.oauthGoogleUrl;
   }
 
+  invalid(name: string): boolean {
+    return this.submitted && this.loginForm.get(name)!.invalid;
+  }
+
   get email(): AbstractControl {
     return this.loginForm.get('email')!;
   }

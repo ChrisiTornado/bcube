@@ -13,13 +13,17 @@ public class UserDto {
     private String phone;
     private String firstName;
     private String lastName;
-    /** Optional (user-service's settings); null for a private customer without one. */
-    private BillingAddress billingAddress;
+    /** The address from the profile (null for accounts from before it was asked for). */
+    private String street;
+    private String plz;
+    private String city;
+    private String country;
 
     public UserDto(Long id, String email, String phone, String firstName, String lastName) {
-        this(id, email, phone, firstName, lastName, null);
+        this(id, email, phone, firstName, lastName, null, null, null, null);
     }
 
-    public record BillingAddress(String company, String vatId, String street, String plz, String city, String country) {
+    public boolean hasAddress() {
+        return street != null && plz != null && city != null && country != null;
     }
 }

@@ -62,6 +62,10 @@ const testUser = User(
   firstName: 'Max',
   lastName: 'Muster',
   phone: '+43 660 1234567',
+  street: 'Hauptstraße 1',
+  plz: '1100',
+  city: 'Wien',
+  country: 'Österreich',
 );
 const testAdmin = User(
   id: 2,
@@ -70,6 +74,10 @@ const testAdmin = User(
   firstName: 'Ada',
   lastName: 'Admin',
   phone: '+43 1 234567',
+  street: 'Ringstraße 2',
+  plz: '1010',
+  city: 'Wien',
+  country: 'Österreich',
 );
 
 /// What a first Google sign-in typically gives: no phone.
@@ -499,12 +507,8 @@ class FakeInvoiceSharer implements InvoiceSharer {
   final List<({String fileName, Uint8List pdf})> shared = [];
 
   @override
-  Future<void> share(
-    Uint8List pdf, {
-    required String fileName,
-    Rect? origin,
-    String mimeType = 'application/pdf',
-  }) async => shared.add((fileName: fileName, pdf: pdf));
+  Future<void> share(Uint8List pdf, {required String fileName, Rect? origin}) async =>
+      shared.add((fileName: fileName, pdf: pdf));
 }
 
 /// `/api/admin/users`: users in a list, [pageSize] per page; updates and deletions are applied

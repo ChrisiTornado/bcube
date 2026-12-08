@@ -21,13 +21,15 @@ export function handleAuthSuccess(res: ApiResponse<JwtResponse>, auth: AuthServi
     lastName: jwt.lastName,
     phone: jwt.phone,
     authProvider: jwt.authProvider,
-    termsAccepted: jwt.termsAccepted
+    termsAccepted: jwt.termsAccepted,
+    profileComplete: jwt.profileComplete
   };
 
   auth.storeAuth(jwt.token, user);
   sessionStorage.setItem('loginSuccessMessage', res.message);
-  // Terms not (yet) accepted: the completion step first; the guards keep sending there anyway.
-  router.navigateByUrl(user.termsAccepted === false ? '/auth/complete-profile' : getPostLoginUrl(auth, user));
+  // Terms not (yet) accepted or data missing: the completion step first; the guards keep sending there anyway.
+  const incomplete = user.termsAccepted === false || user.profileComplete === false;
+  router.navigateByUrl(incomplete ? '/auth/complete-profile' : getPostLoginUrl(auth, user));
 }
 
 /**

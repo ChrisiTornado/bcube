@@ -98,6 +98,10 @@ void main() {
         firstName: ' Max',
         lastName: 'Muster ',
         phone: ' 0660 1 ',
+        street: ' Hauptstraße 1',
+        plz: '1100 ',
+        city: 'Wien',
+        country: 'Österreich',
         acceptTerms: true,
         confirmAdult: true,
       );
@@ -107,6 +111,10 @@ void main() {
         'firstName': 'Max',
         'lastName': 'Muster',
         'phone': '0660 1',
+        'street': 'Hauptstraße 1',
+        'plz': '1100',
+        'city': 'Wien',
+        'country': 'Österreich',
         'acceptTerms': true,
         'confirmAdult': true,
       });

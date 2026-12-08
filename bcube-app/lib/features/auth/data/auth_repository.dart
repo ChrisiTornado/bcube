@@ -28,6 +28,10 @@ class AuthRepository {
     required String firstName,
     required String lastName,
     required String phone,
+    required String street,
+    required String plz,
+    required String city,
+    required String country,
     required bool acceptTerms,
     required bool confirmAdult,
   }) => _signIn('/api/auth/register', {
@@ -36,6 +40,10 @@ class AuthRepository {
     'firstName': firstName.trim(),
     'lastName': lastName.trim(),
     'phone': phone.trim(),
+    'street': street.trim(),
+    'plz': plz.trim(),
+    'city': city.trim(),
+    'country': country.trim(),
     'acceptTerms': acceptTerms,
     'confirmAdult': confirmAdult,
   });

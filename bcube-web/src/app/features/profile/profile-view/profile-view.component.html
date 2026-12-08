@@ -19,153 +19,145 @@
           <p>Verwalte hier deine persönlichen Daten, Sicherheitseinstellungen und rechtlichen Informationen an einem Ort.</p>
         </div>
       </div>
-      <div class="profile-grid">
-        <article class="profile-card">
-          <div class="profile-card-header">
-            <h2>Persönliche Daten</h2>
-            <span>Profil</span>
-          </div>
-          @if (isGoogleAccount) {
-            <p class="profile-google-hint">
-              Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.
-            </p>
-          }
-          <form [formGroup]="profileForm" class="profile-fields">
+      <article class="profile-card">
+        <div class="profile-card-header">
+          <h2>Persönliche Daten</h2>
+        </div>
+        @if (isGoogleAccount) {
+          <p class="profile-google-hint">
+            Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.
+          </p>
+        }
+        <form [formGroup]="profileForm" class="profile-form" (ngSubmit)="saveProfile()">
+          <div class="profile-fields">
+            <h3 class="profile-group-title">Kontakt</h3>
             <div class="profile-field">
-              <label>Vorname</label>
-              <input pInputText formControlName="firstName" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount" class="profile-input" />
+              <label for="pf-firstName">Vorname</label>
+              <input id="pf-firstName" pInputText formControlName="firstName" autocomplete="given-name" [readonly]="isGoogleAccount"
+                [class.field-locked]="isGoogleAccount"
+                class="profile-input" [class.auth-invalid]="invalid('firstName')" />
+              @if (invalid('firstName')) {
+                <small class="auth-error">{{ errorOf('firstName') }}</small>
+              }
             </div>
             <div class="profile-field">
-              <label>Nachname</label>
-              <input pInputText formControlName="lastName" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount" class="profile-input" />
+              <label for="pf-lastName">Nachname</label>
+              <input id="pf-lastName" pInputText formControlName="lastName" autocomplete="family-name" [readonly]="isGoogleAccount"
+                [class.field-locked]="isGoogleAccount"
+                class="profile-input" [class.auth-invalid]="invalid('lastName')" />
+              @if (invalid('lastName')) {
+                <small class="auth-error">{{ errorOf('lastName') }}</small>
+              }
             </div>
             <div class="profile-field profile-field-wide">
-              <label>E-Mail</label>
-              <input pInputText formControlName="email" [readonly]="isGoogleAccount"
-                [class.field-locked]="isGoogleAccount" class="profile-input" />
+              <label for="pf-email">E-Mail</label>
+              <input id="pf-email" pInputText formControlName="email" autocomplete="email" [readonly]="isGoogleAccount"
+                [class.field-locked]="isGoogleAccount"
+                class="profile-input" [class.auth-invalid]="invalid('email')" />
+              @if (invalid('email')) {
+                <small class="auth-error">{{ errorOf('email') }}</small>
+              }
             </div>
             <div class="profile-field profile-field-wide">
-              <label>Telefonnummer</label>
-              <input pInputText formControlName="phone" class="profile-input" />
+              <label for="pf-phone">Telefonnummer</label>
+              <input id="pf-phone" pInputText formControlName="phone" autocomplete="tel"
+                class="profile-input" [class.auth-invalid]="invalid('phone')" />
+              @if (invalid('phone')) {
+                <small class="auth-error">{{ errorOf('phone') }}</small>
+              }
             </div>
-            <div class="profile-save-row profile-field-wide">
-              <p-button
-                label="Speichern"
-                icon="pi pi-save"
-                [loading]="saving"
-                styleClass="profile-save-button"
-                (onClick)="saveProfile()">
-              </p-button>
-            </div>
-          </form>
-        </article>
-        <aside class="profile-card profile-side-card">
-          <div class="profile-card-header">
-            <h2>Einstellungen</h2>
           </div>
-          <button type="button" class="settings-item" (click)="goToPasswordFlow()">
-            <span class="settings-item-icon pi pi-lock"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Passwort ändern</span>
-              <span class="settings-item-text">Starte den sicheren Passwort-Reset mit Code per E-Mail.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <div class="profile-fields profile-fields-address">
+            <h3 class="profile-group-title">Adresse</h3>
+            <div class="profile-field profile-field-wide">
+              <label for="pf-street">Straße und Hausnummer</label>
+              <input id="pf-street" pInputText formControlName="street" autocomplete="street-address"
+                class="profile-input" [class.auth-invalid]="invalid('street')" />
+              @if (invalid('street')) {
+                <small class="auth-error">{{ errorOf('street') }}</small>
+              }
+            </div>
+            <div class="profile-field">
+              <label for="pf-plz">PLZ</label>
+              <input id="pf-plz" pInputText formControlName="plz" autocomplete="postal-code"
+                class="profile-input" [class.auth-invalid]="invalid('plz')" />
+              @if (invalid('plz')) {
+                <small class="auth-error">{{ errorOf('plz') }}</small>
+              }
+            </div>
+            <div class="profile-field">
+              <label for="pf-city">Ort</label>
+              <input id="pf-city" pInputText formControlName="city" autocomplete="address-level2"
+                class="profile-input" [class.auth-invalid]="invalid('city')" />
+              @if (invalid('city')) {
+                <small class="auth-error">{{ errorOf('city') }}</small>
+              }
+            </div>
+            <div class="profile-field profile-field-wide">
+              <label for="pf-country">Land</label>
+              <input id="pf-country" pInputText formControlName="country" autocomplete="country-name"
+                class="profile-input" [class.auth-invalid]="invalid('country')" />
+              @if (invalid('country')) {
+                <small class="auth-error">{{ errorOf('country') }}</small>
+              }
+            </div>
+          </div>
+          <div class="profile-save-row">
+            <p-button
+              type="submit"
+              label="Speichern"
+              icon="pi pi-save"
+              [loading]="saving"
+              styleClass="profile-save-button">
+            </p-button>
+          </div>
+        </form>
+      </article>
+
+      <section class="settings-section" aria-labelledby="settings-title">
+        <h2 id="settings-title" class="settings-section-title">Einstellungen</h2>
+        <div class="settings-grid">
+          <button type="button" class="settings-tile" (click)="goToPasswordFlow()">
+            <span class="settings-tile-icon pi pi-lock"></span>
+            <span class="settings-tile-title">Passwort ändern</span>
+            <span class="settings-tile-text">Neues Passwort mit Code per E-Mail.</span>
           </button>
-          <button type="button" class="settings-item" (click)="openPaymentInfo()">
-            <span class="settings-item-icon pi pi-credit-card"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Zahlungsverlauf</span>
-              <span class="settings-item-text">Sieh dir deine bisherigen Zahlungen und Rückerstattungen an.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <button type="button" class="settings-tile" (click)="openSavedCards()">
+            <span class="settings-tile-icon pi pi-wallet"></span>
+            <span class="settings-tile-title">Zahlungsmethoden</span>
+            <span class="settings-tile-text">Gespeicherte Karten ansehen und entfernen.</span>
           </button>
-          <button type="button" class="settings-item" (click)="openSavedCards()">
-            <span class="settings-item-icon pi pi-wallet"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Zahlungsmethoden</span>
-              <span class="settings-item-text">Gespeicherte Karten ansehen und entfernen.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <button type="button" class="settings-tile" (click)="openNotifications()">
+            <span class="settings-tile-icon pi pi-bell"></span>
+            <span class="settings-tile-title">Benachrichtigungen</span>
+            <span class="settings-tile-text">Erinnerungen vor deinen Buchungen.</span>
           </button>
-          <button type="button" class="settings-item" (click)="openBilling()">
-            <span class="settings-item-icon pi pi-building"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Rechnungsadresse</span>
-              <span class="settings-item-text">{{ billingSummary }}</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
-          </button>
-          <label class="settings-item settings-item-toggle">
-            <span class="settings-item-icon pi pi-bell"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Erinnerung vor der Buchung</span>
-              <span class="settings-item-text">E-Mail am Vortag. Bestätigungen, Rechnungen und Stornos kommen immer.</span>
-            </span>
-            <input type="checkbox" class="settings-switch" [checked]="user?.bookingReminders !== false"
-              [disabled]="savingReminders" (change)="toggleReminders($event)" aria-label="Erinnerung vor der Buchung">
-          </label>
-          <button type="button" class="settings-item" (click)="exportData()" [disabled]="exporting">
-            <span class="settings-item-icon pi pi-download"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Meine Daten herunterladen</span>
-              <span class="settings-item-text">Profil, Buchungen und Zahlungen als Datei (JSON).</span>
-            </span>
-            @if (exporting) {
-              <span class="settings-item-loading pi pi-spin pi-spinner"></span>
-            } @else {
-              <span class="settings-item-arrow pi pi-chevron-right"></span>
-            }
-          </button>
-          <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="settings-item">
-            <span class="settings-item-icon pi pi-file-edit"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Rechtliches</span>
-              <span class="settings-item-text">Impressum, Datenschutzerklärung und AGB gesammelt aufrufen.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="settings-tile">
+            <span class="settings-tile-icon pi pi-file-edit"></span>
+            <span class="settings-tile-title">Rechtliches</span>
+            <span class="settings-tile-text">Impressum, Datenschutzerklärung und AGB.</span>
           </a>
-          <a routerLink="/about" class="settings-item">
-            <span class="settings-item-icon pi pi-info-circle"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Über BCube</span>
-              <span class="settings-item-text">Was hinter den Cubes steckt, unsere Partner und Kontakt.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <a routerLink="/about" class="settings-tile">
+            <span class="settings-tile-icon pi pi-info-circle"></span>
+            <span class="settings-tile-title">Über BCube</span>
+            <span class="settings-tile-text">Was hinter den Cubes steckt, Partner und Kontakt.</span>
           </a>
-          <button type="button" class="settings-item" (click)="openLogoutDialog()">
-            <span class="settings-item-icon pi pi-sign-out"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Logout</span>
-              <span class="settings-item-text">Beende deine aktuelle Sitzung sicher direkt aus den Einstellungen.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
+          <button type="button" class="settings-tile" (click)="openLogoutDialog()">
+            <span class="settings-tile-icon pi pi-sign-out"></span>
+            <span class="settings-tile-title">Abmelden</span>
+            <span class="settings-tile-text">Beendet deine Sitzung auf allen Geräten.</span>
           </button>
-          <button type="button" class="settings-item" (click)="openLogoutEverywhereDialog()">
-            <span class="settings-item-icon pi pi-power-off"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Auf allen Geräten abmelden</span>
-              <span class="settings-item-text">Beendet jede Sitzung dieses Kontos, z. B. nach einem verlorenen Handy.</span>
-            </span>
-            <span class="settings-item-arrow pi pi-chevron-right"></span>
-          </button>
-          <button type="button" class="settings-item settings-item-danger" (click)="openDeleteAccountDialog()">
-            <span class="settings-item-icon pi pi-trash"></span>
-            <span class="settings-item-copy">
-              <span class="settings-item-title">Account löschen</span>
-              <span class="settings-item-text">Diese Aktion ist dauerhaft und kann nicht rückgängig gemacht werden.</span>
-            </span>
-            @if (!deleting) {
-              <span class="settings-item-arrow">
-                <span class="pi pi-chevron-right"></span>
-              </span>
-            } @else {
-              <span class="settings-item-loading pi pi-spin pi-spinner"></span>
-            }
-          </button>
-        </aside>
-      </div>
+        </div>
+      </section>
+
+      <section class="danger-row">
+        <div class="danger-copy">
+          <strong>Account löschen</strong>
+          <span>Dauerhaft und nicht rückgängig zu machen. Offene Buchungen müssen vorher abgeschlossen sein.</span>
+        </div>
+        <p-button label="Account löschen" icon="pi pi-trash" severity="danger" [outlined]="true"
+          [loading]="deleting" (onClick)="openDeleteAccountDialog()"></p-button>
+      </section>
     </div>
   }
 </section>
@@ -192,38 +184,4 @@
     </ul>
   }
   <p class="dialog-hint">Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
-</p-dialog>
-
-<p-dialog header="Rechnungsadresse" [(visible)]="billingDialog" [modal]="true" [style]="{ width: '480px' }"
-  [draggable]="false" [resizable]="false" appendTo="body">
-  <form [formGroup]="billingForm" class="billing-form" (ngSubmit)="saveBilling()">
-    <p class="dialog-note">Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.</p>
-    <label for="billing-company">Firma</label>
-    <input id="billing-company" pInputText formControlName="company" maxlength="100">
-    <label for="billing-vat">UID-Nummer</label>
-    <input id="billing-vat" pInputText formControlName="vatId" maxlength="20" placeholder="z. B. ATU12345678">
-    <label for="billing-street">Straße und Hausnummer</label>
-    <input id="billing-street" pInputText formControlName="street" maxlength="100">
-    <div class="billing-row">
-      <div>
-        <label for="billing-plz">PLZ</label>
-        <input id="billing-plz" pInputText formControlName="plz" maxlength="10">
-      </div>
-      <div>
-        <label for="billing-city">Ort</label>
-        <input id="billing-city" pInputText formControlName="city" maxlength="60">
-      </div>
-    </div>
-    <label for="billing-country">Land</label>
-    <input id="billing-country" pInputText formControlName="country" maxlength="60">
-    @if (billingSubmitted && billingIncomplete) {
-      <small class="p-error">Bitte Straße, PLZ, Ort und Land vollständig angeben (für eine Firmenrechnung erforderlich).</small>
-    }
-    <div class="billing-actions">
-      @if (user?.billingAddress) {
-        <p-button label="Entfernen" [text]="true" severity="danger" (click)="saveBilling(true)" [disabled]="savingBilling"></p-button>
-      }
-      <p-button type="submit" label="Speichern" icon="pi pi-check" [loading]="savingBilling"></p-button>
-    </div>
-  </form>
 </p-dialog>

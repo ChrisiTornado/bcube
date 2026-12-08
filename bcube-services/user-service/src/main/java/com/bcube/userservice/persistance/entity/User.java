@@ -79,28 +79,29 @@ public class User {
     @Column(name = "adult_confirmed_at")
     private Instant adultConfirmedAt;
 
-    @Column(name = "billing_company", length = 100)
-    private String billingCompany;
+    /** The address (asked at registration, printed on invoices). */
+    @Column(name = "street", length = 100)
+    private String street;
 
-    @Column(name = "billing_vat_id", length = 20)
-    private String billingVatId;
+    @Column(name = "plz", length = 10)
+    private String plz;
 
-    @Column(name = "billing_street", length = 100)
-    private String billingStreet;
+    @Column(name = "city", length = 60)
+    private String city;
 
-    @Column(name = "billing_plz", length = 10)
-    private String billingPlz;
-
-    @Column(name = "billing_city", length = 60)
-    private String billingCity;
-
-    @Column(name = "billing_country", length = 60)
-    private String billingCountry;
+    @Column(name = "country", length = 60)
+    private String country;
 
     /** The reminder email before a booking (on by default). */
     @Column(name = "booking_reminders", nullable = false)
     @Builder.Default
     private boolean bookingReminders = true;
+
+    /** Name, phone and address are there (Google leaves out the phone and the address). */
+    public boolean hasCompleteProfile() {
+        return java.util.stream.Stream.of(firstName, lastName, phone, street, plz, city, country)
+                .allMatch(value -> value != null && !value.isBlank());
+    }
 
     @PrePersist
     public void prePersist() {

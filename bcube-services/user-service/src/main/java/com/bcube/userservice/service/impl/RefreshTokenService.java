@@ -73,18 +73,16 @@ public class RefreshTokenService {
         return new Rotation(stored.getUserId(), issue(stored.getUserId()));
     }
 
-    /** Logout of one session; an unknown token is fine. */
+    /** Logout: ends every session of the token's owner (all devices); an unknown token is fine. */
     @Transactional
-    public void revoke(String token) {
+    public void revokeAllOfOwner(String token) {
         if (token == null) {
             return;
         }
-        repository.findForUpdateByTokenHash(sha256(token)).ifPresent(stored -> {
-            if (stored.getRevokedAt() == null) {
-                stored.setRevokedAt(Instant.now());
-                repository.save(stored);
-            }
-        });
+        // Only a live token counts: an old, already used one must not sign anybody out.
+        repository.findForUpdateByTokenHash(sha256(token))
+                .filter(stored -> stored.getRevokedAt() == null)
+                .ifPresent(stored -> repository.revokeAllOfUser(stored.getUserId(), Instant.now()));
     }
 
     @Transactional

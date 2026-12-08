@@ -62,7 +62,10 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>("Sitzung verlängert", deliverRefreshToken(renewed, request, response)));
     }
 
-    /** Ends this session (its refresh token); the short-lived access token simply runs out. */
+    /**
+     * Signs out on every device: ends all sessions of the refresh token's owner. Access tokens
+     * already issued run out within minutes.
+     */
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody(required = false) RefreshTokenRequest body,
                                                     HttpServletRequest request, HttpServletResponse response) {
@@ -71,20 +74,6 @@ public class AuthController {
             refreshTokenCookie.clear(request, response);
         }
         return ResponseEntity.ok(new ApiResponse<>("Abgemeldet", null));
-    }
-
-    /**
-     * "Auf allen Geräten abmelden": ends every session of the signed-in user, this one too (the
-     * apps then go to the login). Access tokens already issued stay valid for their last minutes.
-     */
-    @PostMapping("/logout-all")
-    public ResponseEntity<ApiResponse<Void>> logoutEverywhere(@AuthenticationPrincipal Jwt jwt,
-                                                              HttpServletRequest request, HttpServletResponse response) {
-        authService.logoutEverywhere(RequestingUser.from(jwt).userId());
-        if (refreshTokenCookie.requested(request)) {
-            refreshTokenCookie.clear(request, response);
-        }
-        return ResponseEntity.ok(new ApiResponse<>("Auf allen Geräten abgemeldet", null));
     }
 
     /** From the body (app) or the HttpOnly cookie (web). */

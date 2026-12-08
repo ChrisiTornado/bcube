@@ -18,7 +18,8 @@ describe('ProfileViewComponent', () => {
   let confirmationService: ConfirmationService;
 
   const storedUser: User = {
-    id: 1, firstName: 'Test', lastName: 'User', email: 'test@example.com', phone: '+43123', role: 'USER'
+    id: 1, firstName: 'Test', lastName: 'User', email: 'test@example.com', phone: '+43123', role: 'USER',
+    street: 'Hauptstraße 1', plz: '1100', city: 'Wien', country: 'Österreich'
   };
 
   function setup(user: User | null = storedUser): void {
@@ -98,6 +99,18 @@ describe('ProfileViewComponent', () => {
       fixture.detectChanges();
     });
 
+    it('needs the address: the field is marked and the message shown below it', () => {
+      component.profileForm.patchValue({ street: '' });
+
+      component.saveProfile();
+      fixture.detectChanges();
+
+      expect(userService.updateUser).not.toHaveBeenCalled();
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('#pf-street');
+      expect(input.classList).toContain('auth-invalid');
+      expect(fixture.nativeElement.textContent).toContain('Straße und Hausnummer sind erforderlich');
+    });
+
     it('does nothing but warn when the form is invalid', () => {
       component.profileForm.patchValue({ firstName: '' });
       const addSpy = spyOn(messageService, 'add');
@@ -124,7 +137,9 @@ describe('ProfileViewComponent', () => {
 
       component.saveProfile();
 
-      expect(userService.updateUser).toHaveBeenCalled();
+      expect(userService.updateUser).toHaveBeenCalledWith(jasmine.objectContaining({
+        street: 'Hauptstraße 1', plz: '1100', city: 'Wien', country: 'Österreich'
+      }));
       expect(authService.persistUserUpdate).toHaveBeenCalled();
       expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'success' }));
       expect(component.saving).toBeFalse();
@@ -184,6 +199,17 @@ describe('ProfileViewComponent', () => {
     });
   });
 
+  describe('openNotifications', () => {
+    it('opens the notification options', () => {
+      setup();
+      fixture.detectChanges();
+
+      component.openNotifications();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/profile/notifications']);
+    });
+  });
+
   describe('openLogoutDialog', () => {
     it('logs out once the user confirms', () => {
       setup();
@@ -196,14 +222,4 @@ describe('ProfileViewComponent', () => {
     });
   });
 
-  describe('openPaymentInfo', () => {
-    it('navigates to the payment history view', () => {
-      setup();
-      fixture.detectChanges();
-
-      component.openPaymentInfo();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/payment-history']);
-    });
-  });
 });

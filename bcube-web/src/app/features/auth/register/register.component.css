@@ -9,7 +9,7 @@
 }
 
 .register-local-title-wrap {
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   text-align: left;
 }
 
@@ -74,63 +74,14 @@
   transform: translateY(-1px);
 }
 
-/* ===== Layout helpers (name row, field spacing, errors, terms) ===== */
-.name-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.name-field {
-  min-width: 0;
-}
-
-.register-phone-field {
-  margin-bottom: 18px !important;
-}
-
-.register-terms-row {
+/* ===== Consent ===== */
+.register-consent {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
+  margin-top: 4px;
 }
 
-.register-terms-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: rgba(255, 255, 255, 0.82);
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.register-terms-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--bcube-orange);
-  cursor: pointer;
-  flex: 0 0 auto;
-}
-
-.register-terms-check a {
-  color: var(--bcube-orange);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-.register-terms-check a:hover {
-  color: #ffc56d;
-}
-
-.register-terms-error {
-  color: var(--bcube-orange);
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 640px) {
-
-  .name-row {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
+.register-actions {
+  margin-top: 8px;
 }

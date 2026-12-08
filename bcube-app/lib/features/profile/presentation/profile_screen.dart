@@ -10,6 +10,7 @@ import '../../../core/network/api_error_text.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/users/user_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/forms/address_fields.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
@@ -19,7 +20,7 @@ import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/headers.dart';
 import '../../../shared/widgets/screens.dart';
 
-/// Edit name, email and phone; delete the account (web: profile view). Google accounts can only
+/// Edit name, email, phone and address; delete the account (web: profile view). Google accounts can only
 /// change the phone number, as the backend ignores the rest for them.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -51,7 +52,36 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
   late final _lastName = TextEditingController(text: widget.user.lastName);
   late final _email = TextEditingController(text: widget.user.email);
   late final _phone = TextEditingController(text: widget.user.phone);
+  late final _address = AddressControllers(widget.user);
   bool _deleting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The session from the login has no address: load it.
+    if (!widget.user.hasAddress) _loadAddress();
+  }
+
+  Future<void> _loadAddress() async {
+    try {
+      final loaded = await ref.read(userRepositoryProvider).getUser(widget.user.id);
+      if (!mounted) return;
+      _address.fill(loaded);
+      await ref
+          .read(sessionControllerProvider.notifier)
+          .updateUser(
+            widget.user.copyWith(
+              street: loaded.street,
+              plz: loaded.plz,
+              city: loaded.city,
+              country: loaded.country,
+              bookingReminders: loaded.bookingReminders,
+            ),
+          );
+    } on Exception {
+      // Typed in by hand then; saving checks it anyway.
+    }
+  }
 
   @override
   void dispose() {
@@ -59,6 +89,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
     _lastName.dispose();
     _email.dispose();
     _phone.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -76,6 +107,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
             firstName: _firstName.text,
             lastName: _lastName.text,
             phone: _phone.text,
+            street: _address.street.text,
+            plz: _address.plz.text,
+            city: _address.city.text,
+            country: _address.country.text,
             email: _email.text,
           );
       final session = ref.read(sessionControllerProvider.notifier);
@@ -125,6 +160,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  SectionEyebrow(title: l10n.profileContact),
+                  const SizedBox(height: BcubeSpacing.sm),
                   if (google) ...[
                     Text(l10n.profileGoogleHint, style: BcubeTextStyles.caption),
                     const SizedBox(height: BcubeSpacing.md),
@@ -161,10 +198,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
                     label: l10n.phoneLabel,
                     keyboardType: TextInputType.phone,
                     autofillHints: const [AutofillHints.telephoneNumber],
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _save(),
                     validator: Validators.phone(l10n),
                   ),
+                  const SizedBox(height: BcubeSpacing.lg),
+                  SectionEyebrow(title: l10n.profileAddress),
+                  const SizedBox(height: BcubeSpacing.sm),
+                  AddressFields(controllers: _address, onSubmitted: (_) => _save()),
                   FormErrorText(submitError),
                   const SizedBox(height: BcubeSpacing.lg),
                   BcubePrimaryButton(label: l10n.save, loading: submitting, onPressed: _save),

@@ -54,7 +54,8 @@ describe('AuthService', () => {
 
   describe('register', () => {
     it('posts the registration payload to the auth register endpoint', () => {
-      const payload = { email: 'new@example.com', password: 'secret', firstName: 'A', lastName: 'B', phone: '123', acceptTerms: true, confirmAdult: true };
+      const payload = { email: 'new@example.com', password: 'secret', firstName: 'A', lastName: 'B', phone: '123',
+        street: 'Hauptstraße 1', plz: '1100', city: 'Wien', country: 'Österreich', acceptTerms: true, confirmAdult: true };
       service.register(payload).subscribe();
 
       const req = httpMock.expectOne(environment.authUrl + '/register');
@@ -82,7 +83,7 @@ describe('AuthService', () => {
       expect(localStorage.getItem('auth_user')).toBeNull();
       expect(localStorage.getItem('auth_refresh')).toBeNull();
       expect(navigateSpy).toHaveBeenCalledWith(['/studios']);
-      // ...and ends the session on the server (which removes the HttpOnly cookie).
+      // ...and ends the sessions on the server, on every device (which removes the HttpOnly cookie).
       httpMock.expectOne(`${environment.authUrl}/logout`).flush({ message: 'Abgemeldet', data: null });
     });
   });

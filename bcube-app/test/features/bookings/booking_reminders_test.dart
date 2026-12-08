@@ -112,14 +112,15 @@ void main() {
       expect(find.text('Buchung #7'), findsOneWidget);
     });
 
-    testWidgets('settings: turning reminders off clears them; a refusal is explained', (tester) async {
+    testWidgets('notifications: turning reminders off clears them; a refusal is explained', (tester) async {
       final notifications = await signIn(tester, [booking()], grant: false);
       await tester.tap(find.text('Einstellungen').last);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Benachrichtigungen'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Mitteilungen sind für bcube ausgeschaltet'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.byType(SwitchListTile), 200, scrollable: find.byType(Scrollable).last);
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(SwitchListTile).first);
       await tester.pumpAndSettle();
       expect(notifications.scheduled, isEmpty);
     });

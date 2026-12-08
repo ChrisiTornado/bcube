@@ -13,10 +13,13 @@ import { UpdateUserRequest } from '@models/requests/user/update-user-request';
 import { UserService } from '@features/users/user.service';
 import { AuthService } from '@core/services/auth.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { formErrorMessage } from '@shared/util/form-errors.util';
+import { hasAddress } from '@shared/util/profile-complete.util';
 
 /**
- * Shown right after a Google sign-in that came back missing required fields (Google never
- * hands over a phone number, and occasionally no given/family name). Mandatory and
+ * Shown when required fields are missing: after a Google sign-in (Google never hands over a
+ * phone number or an address, occasionally no name) or for an account from before the address
+ * was asked for. Mandatory and
  * non-dismissible - the account isn't usable app-wide without these - pre-filled with
  * whatever Google did provide so the user only has to fill the gaps.
  */
@@ -38,11 +41,12 @@ export class CompleteProfileDialogComponent implements OnInit {
   needsFirstName = false;
   needsLastName = false;
   needsPhone = false;
+  needsAddress = false;
   /** The current terms (and the age) are not accepted yet. */
   needsTerms = false;
 
   get needsProfile(): boolean {
-    return this.needsFirstName || this.needsLastName || this.needsPhone;
+    return this.needsFirstName || this.needsLastName || this.needsPhone || this.needsAddress;
   }
 
   constructor(
@@ -56,6 +60,8 @@ export class CompleteProfileDialogComponent implements OnInit {
     this.needsFirstName = !this.user.firstName;
     this.needsLastName = !this.user.lastName;
     this.needsPhone = !this.user.phone;
+    // Not in the session (login only says whether the profile is complete): asked when incomplete.
+    this.needsAddress = this.user.profileComplete === false && !hasAddress(this.user);
     this.needsTerms = this.user.termsAccepted === false;
 
     this.form = this.fb.group({
@@ -63,6 +69,10 @@ export class CompleteProfileDialogComponent implements OnInit {
       firstName: [this.user.firstName ?? null, this.needsFirstName ? [Validators.required] : []],
       lastName: [this.user.lastName ?? null, this.needsLastName ? [Validators.required] : []],
       phone: [this.user.phone ?? null, this.needsPhone ? [Validators.required] : []],
+      street: [this.user.street ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(100)] : []],
+      plz: [this.user.plz ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(10)] : []],
+      city: [this.user.city ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
+      country: [this.user.country ?? 'Österreich', this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
       acceptTerms: [false, this.needsTerms ? [Validators.requiredTrue] : []],
       confirmAdult: [false, this.needsTerms ? [Validators.requiredTrue] : []]
     });
@@ -84,7 +94,11 @@ export class CompleteProfileDialogComponent implements OnInit {
       isAdmin: this.authService.isAdmin(this.user),
       firstName: this.firstName.value,
       lastName: this.lastName.value,
-      phone: this.phone.value
+      phone: this.phone.value,
+      street: (this.form.value.street ?? '').trim(),
+      plz: (this.form.value.plz ?? '').trim(),
+      city: (this.form.value.city ?? '').trim(),
+      country: (this.form.value.country ?? '').trim()
     };
 
     this.userService.updateUser(payload)
@@ -94,7 +108,12 @@ export class CompleteProfileDialogComponent implements OnInit {
           const updated = this.authService.persistUserUpdate({
             firstName: res.data.firstName,
             lastName: res.data.lastName,
-            phone: res.data.phone
+            phone: res.data.phone,
+            street: res.data.street,
+            plz: res.data.plz,
+            city: res.data.city,
+            country: res.data.country,
+            profileComplete: true
           });
           if (this.needsTerms) {
             this.loading = true;
@@ -128,6 +147,14 @@ export class CompleteProfileDialogComponent implements OnInit {
           detail: extractErrorMessage(e, 'Die Zustimmung konnte nicht gespeichert werden.')
         })
       });
+  }
+
+  invalid(name: string): boolean {
+    return this.submitted && this.form.get(name)!.invalid;
+  }
+
+  errorOf(name: string): string {
+    return formErrorMessage(name, this.form.get(name)!);
   }
 
   get acceptTerms(): AbstractControl {

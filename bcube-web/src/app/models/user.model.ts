@@ -10,17 +10,13 @@ export interface User {
   authProvider?: 'LOCAL' | 'GOOGLE';
   /** False: the current terms (and the age) still have to be accepted; undefined = not known yet. */
   termsAccepted?: boolean;
-  /** Optional, for the invoice. */
-  billingAddress?: BillingAddress | null;
-  /** The reminder email before a booking. */
-  bookingReminders?: boolean;
-}
-
-export interface BillingAddress {
-  company?: string | null;
-  vatId?: string | null;
+  /** The address (asked at registration, printed on invoices). */
   street?: string | null;
   plz?: string | null;
   city?: string | null;
   country?: string | null;
+  /** From user-service: name, phone and address are there. Undefined = not known yet. */
+  profileComplete?: boolean;
+  /** The reminder email before a booking. */
+  bookingReminders?: boolean;
 }

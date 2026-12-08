@@ -48,6 +48,10 @@ void main() {
           firstName: any(named: 'firstName'),
           lastName: any(named: 'lastName'),
           phone: any(named: 'phone'),
+          street: any(named: 'street'),
+          plz: any(named: 'plz'),
+          city: any(named: 'city'),
+          country: any(named: 'country'),
           acceptTerms: any(named: 'acceptTerms'),
           confirmAdult: any(named: 'confirmAdult'),
         ),
@@ -66,6 +70,12 @@ void main() {
       await tester.enterText(field('Passwort'), 'kurz');
       await tapButton(tester, 'Konto erstellen');
 
+      expect(find.text('Straße und Hausnummer sind erforderlich.'), findsOneWidget);
+      await tester.enterText(field('Straße und Hausnummer'), 'Hauptstraße 1');
+      await tester.enterText(field('PLZ'), '1100');
+      await tester.enterText(field('Ort'), 'Wien');
+      await tapButton(tester, 'Konto erstellen');
+
       expect(find.text('Das Passwort muss mindestens 8 Zeichen lang sein.'), findsOneWidget);
       expect(find.text('Bitte stimme den AGB und der Datenschutzerklärung zu.'), findsOneWidget);
       expect(find.text('Bitte bestätige, dass du mindestens 18 Jahre alt bist.'), findsOneWidget);
@@ -76,6 +86,10 @@ void main() {
           firstName: any(named: 'firstName'),
           lastName: any(named: 'lastName'),
           phone: any(named: 'phone'),
+          street: any(named: 'street'),
+          plz: any(named: 'plz'),
+          city: any(named: 'city'),
+          country: any(named: 'country'),
           acceptTerms: any(named: 'acceptTerms'),
           confirmAdult: any(named: 'confirmAdult'),
         ),
@@ -97,6 +111,10 @@ void main() {
           firstName: 'Max',
           lastName: 'Muster',
           phone: '+43 660 1234567',
+          street: 'Hauptstraße 1',
+          plz: '1100',
+          city: 'Wien',
+          country: 'Österreich',
           acceptTerms: true,
           confirmAdult: true,
         ),
@@ -178,6 +196,10 @@ void main() {
           firstName: any(named: 'firstName'),
           lastName: any(named: 'lastName'),
           phone: any(named: 'phone'),
+          street: any(named: 'street'),
+          plz: any(named: 'plz'),
+          city: any(named: 'city'),
+          country: any(named: 'country'),
         ),
       ).thenAnswer((_) async => googleUser.copyWith(phone: '+43 664 7654321'));
 
@@ -194,10 +216,22 @@ void main() {
       expect(find.text('Bitte gib eine gültige Telefonnummer ein.'), findsOneWidget);
 
       await tester.enterText(field('Telefonnummer'), '+43 664 7654321');
+      await tester.enterText(field('Straße und Hausnummer'), 'Hauptstraße 1');
+      await tester.enterText(field('PLZ'), '1100');
+      await tester.enterText(field('Ort'), 'Wien');
       await tapButton(tester, 'Speichern und weiter');
 
       verify(
-        () => users.updateOwnProfile(user: googleUser, firstName: 'Gina', lastName: 'Google', phone: '+43 664 7654321'),
+        () => users.updateOwnProfile(
+          user: googleUser,
+          firstName: 'Gina',
+          lastName: 'Google',
+          phone: '+43 664 7654321',
+          street: 'Hauptstraße 1',
+          plz: '1100',
+          city: 'Wien',
+          country: 'Österreich',
+        ),
       ).called(1);
       expect(find.text('Cubes'), findsWidgets);
       expect(storage.session?.user.phone, '+43 664 7654321');
@@ -257,6 +291,8 @@ void main() {
     await pumpApp(tester, await overrides());
     expect(find.text('Profil vervollständigen'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Abmelden'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Abmelden'));
     await tester.pumpAndSettle();
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);

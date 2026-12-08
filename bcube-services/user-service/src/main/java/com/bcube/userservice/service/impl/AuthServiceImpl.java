@@ -75,6 +75,10 @@ public class AuthServiceImpl implements AuthService {
                 .firstName(registerRequest.getFirstName())
                 .lastName(registerRequest.getLastName())
                 .phone(registerRequest.getPhone())
+                .street(registerRequest.getStreet().strip())
+                .plz(registerRequest.getPlz().strip())
+                .city(registerRequest.getCity().strip())
+                .country(registerRequest.getCountry().strip())
                 .role(Role.USER)
                 .termsVersion(legalTerms.termsVersion())
                 .termsAcceptedAt(Instant.now())
@@ -208,7 +212,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout(String refreshToken) {
-        refreshTokenService.revoke(refreshToken);
+        // Signing out ends every session of the account (all devices), as the apps promise.
+        refreshTokenService.revokeAllOfOwner(refreshToken);
     }
 
     private static String sha256(String value) {
@@ -262,6 +267,7 @@ public class AuthServiceImpl implements AuthService {
                 .toList();
 
         String jwt = jwtTokenProvider.generateToken(userDetails.getUsername(), userDetails.getId(), roles);
+        java.util.Optional<User> user = userRepository.findById(userDetails.getId());
 
         return new JwtResponse(jwt,
                 "Bearer",
@@ -273,13 +279,7 @@ public class AuthServiceImpl implements AuthService {
                 userDetails.getPhone(),
                 userDetails.getAuthProvider(),
                 refreshToken,
-                userRepository.findById(userDetails.getId())
-                        .map(user -> UserResponse.hasAccepted(user, legalTerms.termsVersion()))
-                        .orElse(false));
-    }
-
-    @Override
-    public void logoutEverywhere(Long userId) {
-        refreshTokenService.revokeAll(userId);
+                user.map(found -> UserResponse.hasAccepted(found, legalTerms.termsVersion())).orElse(false),
+                user.map(User::hasCompleteProfile).orElse(false));
     }
 }

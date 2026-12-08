@@ -18,6 +18,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
 import { rememberReturnUrl } from '@shared/util/auth-return-url.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { formErrorMessage } from '@shared/util/form-errors.util';
 
 @Component({
     selector: 'app-register',
@@ -40,10 +41,14 @@ export class RegisterComponent implements OnInit {
 
     this.registerForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
-      password: [null, Validators.required],
+      password: [null, [Validators.required, Validators.minLength(8)]],
       firstName: [null, Validators.required],
       lastName: [null, Validators.required],
       phone: [null, Validators.required],
+      street: [null, [Validators.required, Validators.maxLength(100)]],
+      plz: [null, [Validators.required, Validators.maxLength(10)]],
+      city: [null, [Validators.required, Validators.maxLength(60)]],
+      country: ['Österreich', [Validators.required, Validators.maxLength(60)]],
       acceptTerms: [false, Validators.requiredTrue],
       confirmAdult: [false, Validators.requiredTrue]
     })
@@ -62,6 +67,10 @@ export class RegisterComponent implements OnInit {
       firstName: this.firstName.value,
       lastName: this.lastName.value,
       phone: this.phone.value,
+      street: this.registerForm.value.street.trim(),
+      plz: this.registerForm.value.plz.trim(),
+      city: this.registerForm.value.city.trim(),
+      country: this.registerForm.value.country.trim(),
       acceptTerms: true,
       confirmAdult: true
     };
@@ -84,6 +93,15 @@ export class RegisterComponent implements OnInit {
           });
         }
       });
+  }
+
+  /** Shown after the first submit: the field gets an orange border and the message below it. */
+  invalid(name: string): boolean {
+    return this.submitted && this.registerForm.get(name)!.invalid;
+  }
+
+  errorOf(name: string): string {
+    return formErrorMessage(name, this.registerForm.get(name)!);
   }
 
   get email(): AbstractControl {

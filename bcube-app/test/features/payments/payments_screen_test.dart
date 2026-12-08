@@ -1,10 +1,12 @@
 import 'package:app/core/models/payment.dart';
-import 'package:app/core/models/user.dart';
+import 'package:app/app/routes.dart';
 import 'package:app/core/network/api_exception.dart';
 import 'package:app/core/session/session.dart';
 import 'package:app/core/time/calendar_date.dart';
 import 'package:app/shared/format/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fakes.dart';
@@ -35,31 +37,26 @@ final _refunded = Payment(
 void main() {
   setUpAll(initAppForTests);
 
-  Future<void> openPayments(
-    WidgetTester tester, {
-    User user = testUser,
-    FakePaymentRepository? payments,
-    FakeInvoiceSharer? sharer,
-  }) async {
+  /// A customer's payments, as an admin sees them from the user's details (customers find their
+  /// invoices on the bookings).
+  Future<void> openPayments(WidgetTester tester, {FakePaymentRepository? payments, FakeInvoiceSharer? sharer}) async {
     final users = MockUserRepository();
-    when(() => users.getUser(user.id, token: 't')).thenAnswer((_) async => user);
+    when(() => users.getUser(testAdmin.id, token: 't')).thenAnswer((_) async => testAdmin);
     await pumpApp(
       tester,
       await testOverrides(
-        storage: InMemorySessionStorage(Session(token: 't', user: user)),
+        storage: InMemorySessionStorage(const Session(token: 't', user: testAdmin)),
         users: users,
         payments: payments,
         invoiceSharer: sharer,
       ),
     );
-    await tester.tap(find.text('Einstellungen').last);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(AppRoutes.adminUserPayments(testUser.id));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('settings -> history: amounts, statuses, voucher and refund', (tester) async {
+  testWidgets('history: amounts, statuses, voucher and refund', (tester) async {
     await openPayments(tester, payments: FakePaymentRepository(payments: [_paid, _refunded]));
-    await tester.tap(find.text('Zahlungen'));
-    await tester.pumpAndSettle();
 
     expect(find.text('Zahlungsverlauf'), findsOneWidget);
     expect(find.text('bcube Hauptbahnhof'), findsOneWidget);
@@ -76,8 +73,6 @@ void main() {
     final payments = FakePaymentRepository(payments: [_paid]);
     final sharer = FakeInvoiceSharer();
     await openPayments(tester, payments: payments, sharer: sharer);
-    await tester.tap(find.text('Zahlungen'));
-    await tester.pumpAndSettle();
 
     await tapButton(tester, 'Rechnung');
     expect(payments.invoices, [10]);
@@ -100,8 +95,6 @@ void main() {
     final payments = FakePaymentRepository(payments: [refundedInvoiced]);
     final sharer = FakeInvoiceSharer();
     await openPayments(tester, payments: payments, sharer: sharer);
-    await tester.tap(find.text('Zahlungen'));
-    await tester.pumpAndSettle();
 
     await tapButton(tester, 'Gutschrift ${formatEuro(2250)}');
     expect(payments.creditNotes, [(12, 3)]);
@@ -117,8 +110,6 @@ void main() {
       ),
     );
     await openPayments(tester, payments: payments);
-    await tester.tap(find.text('Zahlungen'));
-    await tester.pumpAndSettle();
 
     await tapButton(tester, 'Rechnung');
     expect(find.text('Für diese Zahlung liegt noch keine Rechnung vor'), findsOneWidget);
@@ -126,14 +117,6 @@ void main() {
 
   testWidgets('no payments yet: empty state', (tester) async {
     await openPayments(tester);
-    await tester.tap(find.text('Zahlungen'));
-    await tester.pumpAndSettle();
     expect(find.text('Noch keine Zahlungen'), findsOneWidget);
-  });
-
-  testWidgets('admins have their own payment history too (as on the web)', (tester) async {
-    await openPayments(tester, user: testAdmin);
-    expect(find.text('Zahlungen'), findsOneWidget);
-    expect(find.text('Profil bearbeiten'), findsOneWidget);
   });
 }

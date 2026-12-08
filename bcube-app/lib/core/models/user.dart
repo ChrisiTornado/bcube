@@ -27,7 +27,15 @@ abstract class User with _$User {
 
     /// False: the current terms (and the age) still have to be accepted; null = not known.
     bool? termsAccepted,
-    BillingAddress? billingAddress,
+
+    /// The address (asked at registration, printed on invoices).
+    String? street,
+    String? plz,
+    String? city,
+    String? country,
+
+    /// From user-service: name, phone and address are there; null = not known (older session).
+    bool? profileComplete,
 
     /// The reminder email before a booking.
     @Default(true) bool bookingReminders,
@@ -41,13 +49,18 @@ abstract class User with _$User {
 
   bool get isGoogleAccount => authProvider == 'GOOGLE';
 
-  /// Google sign-in never provides a phone number (and sometimes no name). Until these are set
-  /// the app only allows the complete-profile screen, as the web app's profileCompleteGuard does:
-  /// bookings and payments rely on them.
+  /// Google sign-in never provides a phone number or an address (and sometimes no name), and
+  /// accounts from before the address was asked for have none. Until these are set the app only
+  /// allows the complete-profile screen, as the web app's profileCompleteGuard does.
   bool get isProfileComplete => hasProfileFields && termsAccepted != false;
 
-  /// Name and phone are there (the terms are a separate part of the same screen).
-  bool get hasProfileFields => [firstName, lastName, phone].every((value) => (value?.trim() ?? '').isNotEmpty);
+  /// Name, phone and address are there (user-service says so; the terms are a separate part of
+  /// the same screen).
+  bool get hasProfileFields =>
+      profileComplete ?? [firstName, lastName, phone].every((value) => (value?.trim() ?? '').isNotEmpty);
+
+  /// Street, postcode, city and country are all there.
+  bool get hasAddress => [street, plz, city, country].every((value) => (value?.trim() ?? '').isNotEmpty);
 
   String get displayName {
     final name = [
@@ -67,27 +80,4 @@ abstract class User with _$User {
     }
     return email.substring(0, email.length < 2 ? email.length : 2).toUpperCase();
   }
-}
-
-/// Optional, printed on invoices (company, VAT ID, address).
-@freezed
-abstract class BillingAddress with _$BillingAddress {
-  const BillingAddress._();
-
-  const factory BillingAddress({
-    String? company,
-    String? vatId,
-    String? street,
-    String? plz,
-    String? city,
-    String? country,
-  }) = _BillingAddress;
-
-  factory BillingAddress.fromJson(Map<String, dynamic> json) => _$BillingAddressFromJson(json);
-
-  /// `Firma GmbH · Straße 1, 1100 Wien`
-  String get summary => [
-    company,
-    if ((street ?? '').isNotEmpty) '$street, $plz $city',
-  ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 }

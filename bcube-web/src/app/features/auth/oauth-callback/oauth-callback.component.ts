@@ -81,7 +81,8 @@ export class OauthCallbackComponent implements OnInit {
       lastName: jwt.lastName,
       phone: jwt.phone,
       authProvider: jwt.authProvider,
-      termsAccepted: jwt.termsAccepted
+      termsAccepted: jwt.termsAccepted,
+      profileComplete: jwt.profileComplete
     });
     sessionStorage.setItem('loginSuccessMessage', res.message);
     this.router.navigate(['/auth/complete-profile']);

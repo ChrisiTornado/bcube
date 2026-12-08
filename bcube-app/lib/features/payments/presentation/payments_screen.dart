@@ -16,8 +16,8 @@ import 'invoice_button.dart';
 import 'payment_status_text.dart';
 
 /// A user's payments with status, voucher discount, refunds and invoice download (web: payment
-/// history view). The signed-in user's from the settings tab; admins open anyone's ([userId],
-/// [title]) from the user screen.
+/// history view for a customer). Admins open it from the user screen ([userId], [title]);
+/// customers find their invoices on the bookings.
 class PaymentsScreen extends ConsumerWidget {
   const PaymentsScreen({super.key, this.userId, this.title});
 

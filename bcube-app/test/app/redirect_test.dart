@@ -39,7 +39,7 @@ void main() {
     // What needs an account goes through the login and comes back.
     expect(go(signedOut, AppRoutes.studioCheckout(3)), '/login?from=%2Fstudios%2F3%2Fbook');
     expect(go(signedOut, AppRoutes.bookingDetail(7)), '/login?from=%2Fbookings%2F7');
-    expect(go(signedOut, AppRoutes.payments), '/login?from=%2Fsettings%2Fpayments');
+    expect(go(signedOut, AppRoutes.notifications), '/login?from=%2Fsettings%2Fnotifications');
     expect(go(signedOut, AppRoutes.adminUsers), AppRoutes.login);
     expect(go(signedOut, AppRoutes.completeProfile), AppRoutes.login);
   });

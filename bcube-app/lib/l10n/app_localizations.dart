@@ -532,18 +532,6 @@ abstract class AppLocalizations {
   /// **'Konto'**
   String get settingsAccount;
 
-  /// No description provided for @settingsPayments.
-  ///
-  /// In de, this message translates to:
-  /// **'Zahlungen'**
-  String get settingsPayments;
-
-  /// No description provided for @settingsPaymentsHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Zahlungsverlauf und Rechnungen'**
-  String get settingsPaymentsHint;
-
   /// No description provided for @roleUser.
   ///
   /// In de, this message translates to:
@@ -1399,7 +1387,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProfileHint.
   ///
   /// In de, this message translates to:
-  /// **'Name, E-Mail und Telefonnummer'**
+  /// **'Name, Kontakt und Adresse'**
   String get settingsProfileHint;
 
   /// No description provided for @settingsLegal.
@@ -2776,18 +2764,6 @@ abstract class AppLocalizations {
   /// **'Gespeicherte Karten ansehen und entfernen'**
   String get settingsPaymentMethodsHint;
 
-  /// No description provided for @settingsBilling.
-  ///
-  /// In de, this message translates to:
-  /// **'Rechnungsadresse'**
-  String get settingsBilling;
-
-  /// No description provided for @settingsBillingHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen'**
-  String get settingsBillingHint;
-
   /// No description provided for @settingsLocks.
   ///
   /// In de, this message translates to:
@@ -2812,30 +2788,6 @@ abstract class AppLocalizations {
   /// **'Was Admins geändert haben'**
   String get settingsAuditHint;
 
-  /// No description provided for @settingsExport.
-  ///
-  /// In de, this message translates to:
-  /// **'Meine Daten herunterladen'**
-  String get settingsExport;
-
-  /// No description provided for @settingsExportHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Profil, Buchungen und Zahlungen als Datei (JSON)'**
-  String get settingsExportHint;
-
-  /// No description provided for @settingsLogoutEverywhere.
-  ///
-  /// In de, this message translates to:
-  /// **'Auf allen Geräten abmelden'**
-  String get settingsLogoutEverywhere;
-
-  /// No description provided for @settingsLogoutEverywhereMessage.
-  ///
-  /// In de, this message translates to:
-  /// **'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.'**
-  String get settingsLogoutEverywhereMessage;
-
   /// No description provided for @settingsEmailReminders.
   ///
   /// In de, this message translates to:
@@ -2845,7 +2797,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEmailRemindersHint.
   ///
   /// In de, this message translates to:
-  /// **'Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.'**
+  /// **'Eine E-Mail am Tag vor deiner Buchung.'**
   String get settingsEmailRemindersHint;
 
   /// No description provided for @paymentMethodsLoading.
@@ -2889,36 +2841,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{card} wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.'**
   String paymentMethodsRemoveMessage(String card);
-
-  /// No description provided for @billingHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.'**
-  String get billingHint;
-
-  /// No description provided for @billingCompany.
-  ///
-  /// In de, this message translates to:
-  /// **'Firma'**
-  String get billingCompany;
-
-  /// No description provided for @billingVatId.
-  ///
-  /// In de, this message translates to:
-  /// **'UID-Nummer'**
-  String get billingVatId;
-
-  /// No description provided for @billingStreet.
-  ///
-  /// In de, this message translates to:
-  /// **'Straße und Hausnummer'**
-  String get billingStreet;
-
-  /// No description provided for @billingRemove.
-  ///
-  /// In de, this message translates to:
-  /// **'Rechnungsadresse entfernen'**
-  String get billingRemove;
 
   /// No description provided for @locksLoading.
   ///
@@ -3063,6 +2985,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'System'**
   String get auditSystem;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnerungen vor deinen Buchungen'**
+  String get settingsNotificationsHint;
+
+  /// No description provided for @notificationsInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.'**
+  String get notificationsInfo;
+
+  /// No description provided for @settingsSectionAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwaltung'**
+  String get settingsSectionAdmin;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @profileContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakt'**
+  String get profileContact;
+
+  /// No description provided for @profileAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse'**
+  String get profileAddress;
+
+  /// No description provided for @addressStreet.
+  ///
+  /// In de, this message translates to:
+  /// **'Straße und Hausnummer'**
+  String get addressStreet;
+
+  /// No description provided for @addressPlz.
+  ///
+  /// In de, this message translates to:
+  /// **'PLZ'**
+  String get addressPlz;
+
+  /// No description provided for @addressCity.
+  ///
+  /// In de, this message translates to:
+  /// **'Ort'**
+  String get addressCity;
+
+  /// No description provided for @addressCountry.
+  ///
+  /// In de, this message translates to:
+  /// **'Land'**
+  String get addressCountry;
+
+  /// No description provided for @validationStreet.
+  ///
+  /// In de, this message translates to:
+  /// **'Straße und Hausnummer sind erforderlich.'**
+  String get validationStreet;
+
+  /// No description provided for @validationPlzRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'PLZ ist erforderlich.'**
+  String get validationPlzRequired;
+
+  /// No description provided for @validationCity.
+  ///
+  /// In de, this message translates to:
+  /// **'Ort ist erforderlich.'**
+  String get validationCity;
+
+  /// No description provided for @validationCountry.
+  ///
+  /// In de, this message translates to:
+  /// **'Land ist erforderlich.'**
+  String get validationCountry;
+
+  /// No description provided for @studioEquipmentCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Gerät} other{{count} Geräte}}'**
+  String studioEquipmentCount(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

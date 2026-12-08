@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:app/core/admin/admin_ops_repository.dart';
 import 'package:app/core/models/payment.dart';
 import 'package:app/core/models/user.dart';
@@ -13,11 +11,10 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
-/// Saved cards, invoice address, email reminder, data export, and the admin's locks and audit log.
+/// Saved cards, the notification options, signing out, and the admin's locks and audit log.
 void main() {
   setUpAll(() {
     initAppForTests();
-    registerFallbackValue(const BillingAddress());
   });
 
   late MockUserRepository users;
@@ -78,56 +75,34 @@ void main() {
     expect(find.text('Visa •••• 4242'), findsNothing);
   });
 
-  testWidgets('invoice address: a company needs the address; saved and shown in the settings', (tester) async {
+  testWidgets('notifications: own screen; the email reminder switched off', (tester) async {
     await openSettings(tester);
-    when(() => users.updateBilling(any())).thenAnswer(
-      (call) async => (
-        user: testUser.copyWith(billingAddress: call.positionalArguments.first as BillingAddress),
-        message: 'Rechnungsadresse gespeichert',
-      ),
-    );
-    await open(tester, 'Rechnungsadresse');
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Firma'), 'Muster GmbH');
-    await tapButton(tester, 'Speichern');
-    expect(find.text('Bitte ausfüllen.'), findsWidgets);
-    verifyNever(() => users.updateBilling(any()));
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Straße und Hausnummer'), 'Hauptstraße 1');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Postleitzahl'), '1100');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Stadt'), 'Wien');
-    await tapButton(tester, 'Speichern');
-
-    final sent = verify(() => users.updateBilling(captureAny())).captured.single as BillingAddress;
-    expect(
-      sent,
-      const BillingAddress(
-        company: 'Muster GmbH',
-        street: 'Hauptstraße 1',
-        plz: '1100',
-        city: 'Wien',
-        country: 'Österreich',
-      ),
-    );
-    expect(find.text('Muster GmbH · Hauptstraße 1, 1100 Wien'), findsOneWidget);
-    expect(storage.session?.user.billingAddress?.company, 'Muster GmbH');
-  });
-
-  testWidgets('email reminder switched off; data export shared as JSON', (tester) async {
-    final sharer = FakeInvoiceSharer();
-    await openSettings(tester, sharer: sharer);
     when(() => users.updatePreferences(bookingReminders: false))
         .thenAnswer((_) async => testUser.copyWith(bookingReminders: false));
-    when(() => users.exportData()).thenAnswer((_) async => Uint8List.fromList('{}'.codeUnits));
 
-    await reveal(tester, 'Erinnerung per E-Mail');
+    await open(tester, 'Benachrichtigungen');
+    expect(find.text('Erinnerungen'), findsOneWidget);
     await tester.tap(find.text('Erinnerung per E-Mail'));
     await tester.pumpAndSettle();
+
     verify(() => users.updatePreferences(bookingReminders: false)).called(1);
     expect(storage.session?.user.bookingReminders, isFalse);
+  });
 
-    await open(tester, 'Meine Daten herunterladen');
-    expect(sharer.shared.single.fileName, 'bcube-daten.json');
+  testWidgets('settings: no payment history, invoice address or data export; logout after confirming', (tester) async {
+    await openSettings(tester);
+    for (final gone in ['Zahlungen', 'Rechnungsadresse', 'Meine Daten herunterladen', 'Auf allen Geräten abmelden']) {
+      expect(find.text(gone), findsNothing);
+    }
+
+    await reveal(tester, 'Abmelden');
+    await tester.tap(find.text('Abmelden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.'), findsOneWidget);
+    await tester.tap(find.text('Abmelden').last);
+    await tester.pumpAndSettle();
+
+    expect(await storage.read(), isNull);
   });
 
   testWidgets('admin: locks with their warnings, and the audit log', (tester) async {

@@ -1,52 +1,86 @@
 <p-dialog [header]="needsProfile ? 'Profil vervollständigen' : 'Nutzungsbedingungen'" [visible]="true" [modal]="true" [closable]="false" [draggable]="false"
-  [resizable]="false" appendTo="body" [style]="{ width: '440px' }" styleClass="complete-profile-dialog">
+  [resizable]="false" appendTo="body" [style]="{ width: '460px' }" styleClass="complete-profile-dialog">
   @if (needsProfile) {
     <p class="complete-profile-subtitle">
-      Fast geschafft! Diese Angaben stammen von deinem Google-Konto und können hier nicht geändert werden - bitte ergänze nur die fehlenden Felder.
+      Fast geschafft! Bitte ergänze die fehlenden Angaben.
     </p>
   } @else {
     <p class="complete-profile-subtitle">
       Bitte stimme unseren aktuellen AGB und der Datenschutzerklärung zu, um bcube weiter zu nutzen.
     </p>
   }
-  <form [formGroup]="form" class="complete-profile-form">
+  <form [formGroup]="form" class="complete-profile-form auth-fields">
     @if (needsProfile) {
-    <div class="mb-3 complete-profile-field">
-      <label for="cp-email" class="block text-900 font-medium mb-2">E-Mail-Adresse</label>
-      <input id="cp-email" formControlName="email" type="text" pInputText readonly class="w-full field-locked" />
+      <div class="auth-field">
+        <label for="cp-email">E-Mail-Adresse</label>
+        <input id="cp-email" formControlName="email" type="text" pInputText readonly class="w-full field-locked" />
+      </div>
+      <div class="auth-row">
+        <div class="auth-field">
+          <label for="cp-firstName">Vorname</label>
+          <input id="cp-firstName" formControlName="firstName" type="text" pInputText autocomplete="given-name"
+            [readonly]="!needsFirstName" [class.field-locked]="!needsFirstName" class="w-full" [class.auth-invalid]="invalid('firstName')" />
+          @if (invalid('firstName')) {
+            <small class="auth-error">{{ errorOf('firstName') }}</small>
+          }
+        </div>
+        <div class="auth-field">
+          <label for="cp-lastName">Nachname</label>
+          <input id="cp-lastName" formControlName="lastName" type="text" pInputText autocomplete="family-name"
+            [readonly]="!needsLastName" [class.field-locked]="!needsLastName" class="w-full" [class.auth-invalid]="invalid('lastName')" />
+          @if (invalid('lastName')) {
+            <small class="auth-error">{{ errorOf('lastName') }}</small>
+          }
+        </div>
     </div>
-
-    <div class="mb-3 complete-profile-field">
-      <label for="cp-firstName" class="block text-900 font-medium mb-2">Vorname</label>
-      <input id="cp-firstName" formControlName="firstName" type="text" pInputText
-        [readonly]="!needsFirstName" [class.field-locked]="!needsFirstName" class="w-full" />
-      @if (submitted && firstName.hasError('required')) {
-        <small class="p-error">Vorname ist erforderlich</small>
+      <div class="auth-field">
+        <label for="cp-phone">Telefonnummer</label>
+        <input id="cp-phone" formControlName="phone" type="text" pInputText autocomplete="tel"
+          [readonly]="!needsPhone" [class.field-locked]="!needsPhone" class="w-full" [class.auth-invalid]="invalid('phone')" />
+        @if (invalid('phone')) {
+          <small class="auth-error">{{ errorOf('phone') }}</small>
+        }
+      </div>
+      @if (needsAddress) {
+      <div class="auth-field">
+        <label for="cp-street">Straße und Hausnummer</label>
+        <input id="cp-street" formControlName="street" type="text" pInputText autocomplete="street-address"
+          [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('street')" />
+        @if (invalid('street')) {
+          <small class="auth-error">{{ errorOf('street') }}</small>
+        }
+      </div>
+        <div class="auth-row auth-row-plz">
+        <div class="auth-field">
+          <label for="cp-plz">PLZ</label>
+          <input id="cp-plz" formControlName="plz" type="text" pInputText autocomplete="postal-code"
+            [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('plz')" />
+          @if (invalid('plz')) {
+            <small class="auth-error">{{ errorOf('plz') }}</small>
+          }
+        </div>
+        <div class="auth-field">
+          <label for="cp-city">Ort</label>
+          <input id="cp-city" formControlName="city" type="text" pInputText autocomplete="address-level2"
+            [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('city')" />
+          @if (invalid('city')) {
+            <small class="auth-error">{{ errorOf('city') }}</small>
+          }
+        </div>
+    </div>
+      <div class="auth-field">
+        <label for="cp-country">Land</label>
+        <input id="cp-country" formControlName="country" type="text" pInputText autocomplete="country-name"
+          [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('country')" />
+        @if (invalid('country')) {
+          <small class="auth-error">{{ errorOf('country') }}</small>
+        }
+      </div>
       }
-    </div>
-
-    <div class="mb-3 complete-profile-field">
-      <label for="cp-lastName" class="block text-900 font-medium mb-2">Nachname</label>
-      <input id="cp-lastName" formControlName="lastName" type="text" pInputText
-        [readonly]="!needsLastName" [class.field-locked]="!needsLastName" class="w-full" />
-      @if (submitted && lastName.hasError('required')) {
-        <small class="p-error">Nachname ist erforderlich</small>
-      }
-    </div>
-
-    <div class="mb-3 complete-profile-field">
-      <label for="cp-phone" class="block text-900 font-medium mb-2">Telefonnummer</label>
-      <input id="cp-phone" formControlName="phone" type="text" pInputText
-        [readonly]="!needsPhone" [class.field-locked]="!needsPhone" class="w-full" />
-      @if (submitted && phone.hasError('required')) {
-        <small class="p-error">Telefonnummer ist erforderlich</small>
-      }
-    </div>
-
     }
 
     @if (needsTerms) {
-      <label class="complete-profile-check">
+      <label class="auth-check" [class.auth-invalid]="invalid('acceptTerms')">
         <input type="checkbox" formControlName="acceptTerms">
         <span>
           Ich stimme den
@@ -54,19 +88,19 @@
           <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" target="_blank">Datenschutzerklärung</a> zu.
         </span>
       </label>
-      @if (submitted && acceptTerms.invalid) {
-        <small class="p-error">Bitte stimme den AGB und der Datenschutzerklärung zu.</small>
+      @if (invalid('acceptTerms')) {
+        <small class="auth-error">{{ errorOf('acceptTerms') }}</small>
       }
-      <label class="complete-profile-check">
+      <label class="auth-check" [class.auth-invalid]="invalid('confirmAdult')">
         <input type="checkbox" formControlName="confirmAdult">
         <span>Ich bin mindestens 18 Jahre alt.</span>
       </label>
-      @if (submitted && confirmAdult.invalid) {
-        <small class="p-error">Bitte bestätige, dass du mindestens 18 Jahre alt bist.</small>
+      @if (invalid('confirmAdult')) {
+        <small class="auth-error">{{ errorOf('confirmAdult') }}</small>
       }
     }
 
-    <div class="flex justify-content-end mt-3">
+    <div class="flex justify-content-end mt-2">
       <p-button pRipple [label]="needsProfile ? 'Profil vervollständigen' : 'Zustimmen'" icon="pi pi-check" [loading]="loading" (click)="submit()"></p-button>
     </div>
   </form>

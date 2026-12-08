@@ -115,6 +115,24 @@ export class StudioDetailsComponent implements OnInit {
     private rulesService: RulesService
   ) { }
 
+  /** Number of equipment items (shown as a fact next to capacity and size). */
+  get equipmentCount(): number {
+    return this.studio?.equipment?.length ?? 0;
+  }
+
+  /** For admins: which of the details customers see are still empty. */
+  get missingDetails(): string[] {
+    const s = this.studio;
+    if (!s) return [];
+    return [
+      !s.equipment?.length && 'Ausstattung',
+      !s.capacity && 'Kapazität',
+      !s.sizeSqm && 'Größe',
+      !s.houseRules && 'Hausregeln',
+      !s.accessInstructions && 'Zugang'
+    ].filter((label): label is string => !!label);
+  }
+
   get currentUserId(): number {
     return this.authService.getUser()!.id;
   }
@@ -210,11 +228,15 @@ export class StudioDetailsComponent implements OnInit {
   private buildCalendarOptions(events: EventInput[], validRangeStart?: { start: string; end?: string }): CalendarOptions {
     return {
       ...buildBaseCalendarOptions(this.calendarPlugins, events),
+      // Compact: sits in the sidebar next to the booking form.
+      dayMaxEvents: 1,
+      aspectRatio: 1.05,
       dayCellClass: (arg: any) => this.date && toIsoDate(this.date) === toIsoDate(arg.date) ? 'fc-day-selected' : '',
       moreLinkClass: () => 'bcube-more-link',
       popoverClass: 'bcube-popover',
       buttonClass: () => 'bcube-nav-btn',
       buttonGroupClass: () => 'bcube-nav-group',
+      moreLinkContent: (arg: any) => ({ html: `+${arg.num}` }),
       moreLinkClick: 'popover',
       dateClick: this.handleDateClick.bind(this),
       ...(validRangeStart && { validRange: validRangeStart })
@@ -228,8 +250,8 @@ export class StudioDetailsComponent implements OnInit {
 
     this.calendarOptions = {
       ...this.calendarOptions,
-      dayMaxEvents: 2,
-      moreLinkContent: (arg: any) => ({ html: `+${arg.num} Mehr` }),
+      dayMaxEvents: 1,
+      moreLinkContent: (arg: any) => ({ html: `+${arg.num}` }),
       moreLinkClick: 'popover',
       dayCellClass: (cellArg: any) => this.date && toIsoDate(this.date) === toIsoDate(cellArg.date) ? 'fc-day-selected' : ''
     };

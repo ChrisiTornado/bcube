@@ -48,6 +48,10 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Abmelden'), 200, scrollable: find.byType(Scrollable).last);
     await tapButton(tester, 'Abmelden');
+    // Signing out ends every session of the account: confirmed first.
+    expect(find.text('Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.'), findsOneWidget);
+    await tester.tap(find.text('Abmelden').last);
+    await tester.pumpAndSettle();
     expect(find.text('Melde dich mit deinem bcube-Konto an.'), findsOneWidget);
   });
 

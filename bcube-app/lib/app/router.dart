@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/session/session_controller.dart';
-import '../features/account/presentation/billing_address_screen.dart';
 import '../features/account/presentation/payment_methods_screen.dart';
 import '../features/admin/audit/presentation/admin_audit_screen.dart';
 import '../features/admin/locks/presentation/admin_locks_screen.dart';
@@ -27,7 +26,7 @@ import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/map/presentation/map_screen.dart';
 import '../features/profile/presentation/change_password_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
-import '../features/payments/presentation/payments_screen.dart';
+import '../features/settings/notifications_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studios/presentation/booking_checkout_screen.dart';
 import '../features/studios/presentation/studio_detail_screen.dart';
@@ -183,9 +182,8 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       builder: (_, _) => const ProfileScreen(),
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
-    GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
     GoRoute(path: 'payment-methods', builder: (_, _) => const PaymentMethodsScreen()),
-    GoRoute(path: 'billing', builder: (_, _) => const BillingAddressScreen()),
+    GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
   ],
   AppTab.adminStudios => [
     // Before ':studioId', which would otherwise match "new".
@@ -213,9 +211,8 @@ List<RouteBase> _childRoutesFor(AppTab tab) => switch (tab) {
       builder: (_, _) => const ProfileScreen(),
       routes: [GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen())],
     ),
-    GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
     GoRoute(path: 'payment-methods', builder: (_, _) => const PaymentMethodsScreen()),
-    GoRoute(path: 'billing', builder: (_, _) => const BillingAddressScreen()),
+    GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
     GoRoute(path: 'locks', builder: (_, _) => const AdminLocksScreen()),
     GoRoute(path: 'audit', builder: (_, _) => const AdminAuditScreen()),
     GoRoute(

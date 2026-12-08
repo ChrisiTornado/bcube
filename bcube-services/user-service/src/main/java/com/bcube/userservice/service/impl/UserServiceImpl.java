@@ -1,12 +1,7 @@
 package com.bcube.userservice.service.impl;
 
 import com.bcube.userservice.config.LegalTerms;
-import com.bcube.userservice.service.dto.BillingAddress;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import com.bcube.userservice.util.Emails;
 
 import com.bcube.userservice.exception.EmailAlreadyTakenException;
@@ -72,6 +67,10 @@ public class UserServiceImpl implements UserService {
             user.setEmail(email);
         }
         user.setPhone(request.getPhone());
+        user.setStreet(request.getStreet().strip());
+        user.setPlz(request.getPlz().strip());
+        user.setCity(request.getCity().strip());
+        user.setCountry(request.getCountry().strip());
         userRepository.save(user);
 
         // Google accounts give their phone number only here (completing the profile): this is
@@ -109,30 +108,6 @@ public class UserServiceImpl implements UserService {
         return UserResponse.of(userRepository.save(user), legalTerms.termsVersion());
     }
 
-    @Override
-    public UserResponse updateBilling(long userId, BillingAddress billing) {
-        User user = find(userId);
-        String street = clean(billing.street());
-        String plz = clean(billing.plz());
-        String city = clean(billing.city());
-        String country = clean(billing.country());
-        int addressParts = (street == null ? 0 : 1) + (plz == null ? 0 : 1) + (city == null ? 0 : 1) + (country == null ? 0 : 1);
-        if (addressParts != 0 && addressParts != 4) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bitte Straße, PLZ, Ort und Land vollständig angeben");
-        }
-        String company = clean(billing.company());
-        String vatId = clean(billing.vatId());
-        if ((company != null || vatId != null) && addressParts == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Für eine Firmenrechnung wird die Adresse benötigt");
-        }
-        user.setBillingCompany(company);
-        user.setBillingVatId(vatId == null ? null : vatId.replace(" ", "").toUpperCase());
-        user.setBillingStreet(street);
-        user.setBillingPlz(plz);
-        user.setBillingCity(city);
-        user.setBillingCountry(country);
-        return UserResponse.of(userRepository.save(user), legalTerms.termsVersion());
-    }
 
     @Override
     public UserResponse updatePreferences(long userId, boolean bookingReminders) {
@@ -141,30 +116,6 @@ public class UserServiceImpl implements UserService {
         return UserResponse.of(userRepository.save(user), legalTerms.termsVersion());
     }
 
-    @Override
-    public Map<String, Object> exportData(long userId) {
-        User user = find(userId);
-        Map<String, Object> profile = new LinkedHashMap<>();
-        profile.put("id", user.getId());
-        profile.put("email", user.getEmail());
-        profile.put("firstName", user.getFirstName());
-        profile.put("lastName", user.getLastName());
-        profile.put("phone", user.getPhone());
-        profile.put("signIn", user.getAuthProvider());
-        profile.put("createdAt", user.getCreatedAt());
-        profile.put("termsVersion", user.getTermsVersion());
-        profile.put("termsAcceptedAt", user.getTermsAcceptedAt());
-        profile.put("adultConfirmedAt", user.getAdultConfirmedAt());
-        profile.put("bookingReminders", user.isBookingReminders());
-        profile.put("billingAddress", UserResponse.of(user, legalTerms.termsVersion()).getBillingAddress());
-
-        Map<String, Object> export = new LinkedHashMap<>();
-        export.put("exportedAt", Instant.now());
-        export.put("profile", profile);
-        export.put("bookings", bookingClient.exportFor(userId));
-        export.put("payments", paymentClient.exportFor(userId));
-        return export;
-    }
 
     private User find(long userId) {
         return userRepository.findById(userId)

@@ -81,8 +81,6 @@
   "completeProfileSave": "Speichern und weiter",
   "profileSaved": "Profil gespeichert.",
   "settingsAccount": "Konto",
-  "settingsPayments": "Zahlungen",
-  "settingsPaymentsHint": "Zahlungsverlauf und Rechnungen",
   "roleUser": "Nutzer",
   "roleAdmin": "Administrator",
   "logout": "Abmelden",
@@ -400,7 +398,7 @@
   "mapEmptyTitle": "Noch keine Cubes auf der Karte",
   "mapEmptyMessage": "Sobald ein Cube einen Standort hat, erscheint er hier.",
   "settingsProfile": "Profil bearbeiten",
-  "settingsProfileHint": "Name, E-Mail und Telefonnummer",
+  "settingsProfileHint": "Name, Kontakt und Adresse",
   "settingsLegal": "Rechtliches",
   "legalImprint": "Impressum",
   "legalPrivacy": "Datenschutz",
@@ -919,18 +917,12 @@
   },
   "settingsPaymentMethods": "Zahlungsmethoden",
   "settingsPaymentMethodsHint": "Gespeicherte Karten ansehen und entfernen",
-  "settingsBilling": "Rechnungsadresse",
-  "settingsBillingHint": "Optional: Firma, UID-Nummer und Adresse für deine Rechnungen",
   "settingsLocks": "Schlösser",
   "settingsLocksHint": "Status, Batterie und Codes der Nuki-Schlösser",
   "settingsAudit": "Protokoll",
   "settingsAuditHint": "Was Admins geändert haben",
-  "settingsExport": "Meine Daten herunterladen",
-  "settingsExportHint": "Profil, Buchungen und Zahlungen als Datei (JSON)",
-  "settingsLogoutEverywhere": "Auf allen Geräten abmelden",
-  "settingsLogoutEverywhereMessage": "Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.",
   "settingsEmailReminders": "Erinnerung per E-Mail",
-  "settingsEmailRemindersHint": "Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.",
+  "settingsEmailRemindersHint": "Eine E-Mail am Tag vor deiner Buchung.",
   "paymentMethodsLoading": "Karten werden geladen…",
   "paymentMethodsEmpty": "Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.",
   "paymentMethodsValidUntil": "Gültig bis {expiry}",
@@ -952,11 +944,6 @@
       }
     }
   },
-  "billingHint": "Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.",
-  "billingCompany": "Firma",
-  "billingVatId": "UID-Nummer",
-  "billingStreet": "Straße und Hausnummer",
-  "billingRemove": "Rechnungsadresse entfernen",
   "locksLoading": "Schlösser werden geladen…",
   "locksMockMode": "Nuki-Testmodus aktiv: Es werden keine echten Codes gesendet, Status und Batterie sind unbekannt. Vor dem Start abschalten (NUKI_MOCK_ENABLED=false).",
   "locksNukiUnreachable": "Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.",
@@ -1022,5 +1009,28 @@
       }
     }
   },
-  "auditSystem": "System"
+  "auditSystem": "System",
+  "settingsNotifications": "Benachrichtigungen",
+  "settingsNotificationsHint": "Erinnerungen vor deinen Buchungen",
+  "notificationsInfo": "Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.",
+  "settingsSectionAdmin": "Verwaltung",
+  "logoutConfirmMessage": "Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.",
+  "profileContact": "Kontakt",
+  "profileAddress": "Adresse",
+  "addressStreet": "Straße und Hausnummer",
+  "addressPlz": "PLZ",
+  "addressCity": "Ort",
+  "addressCountry": "Land",
+  "validationStreet": "Straße und Hausnummer sind erforderlich.",
+  "validationPlzRequired": "PLZ ist erforderlich.",
+  "validationCity": "Ort ist erforderlich.",
+  "validationCountry": "Land ist erforderlich.",
+  "studioEquipmentCount": "{count, plural, =1{1 Gerät} other{{count} Geräte}}",
+  "@studioEquipmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

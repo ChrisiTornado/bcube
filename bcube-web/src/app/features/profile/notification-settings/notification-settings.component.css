@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+.notifications-view {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 720px;
+}
+
+.notifications-title {
+  margin: 0.25rem 0 0.25rem;
+}
+
+.notifications-card {
+  width: 100%;
+  padding: 0.4rem 1.3rem;
+  border-radius: 24px;
+  border: 1px solid rgba(var(--bcube-orange-rgb), 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    rgba(13, 13, 13, 0.92);
+}
+
+.notification-option {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.notification-option + .notification-option {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.notification-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--bcube-orange);
+  background: rgba(var(--bcube-orange-rgb), 0.1);
+}
+
+.notification-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  cursor: pointer;
+}
+
+.notification-title {
+  color: #fff6e8;
+  font-weight: 700;
+}
+
+.notification-text,
+.notifications-hint {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.notifications-hint {
+  margin: 0;
+}
+
+:host ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider,
+:host ::ng-deep .p-toggleswitch.p-toggleswitch-checked:not(.p-disabled):hover .p-toggleswitch-slider {
+  background: var(--bcube-orange);
+}
+
+:host ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-handle {
+  background: var(--bcube-on-orange, #111);
+}

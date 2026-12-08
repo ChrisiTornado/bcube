@@ -4,15 +4,9 @@
   margin: 0 0 1.25rem;
 }
 
-.complete-profile-field label {
-  color: var(--bcube-text) !important;
-}
-
 :host ::ng-deep .complete-profile-form .p-inputtext.field-locked {
   background: rgba(255, 255, 255, 0.06) !important;
   color: rgba(255, 255, 255, 0.62) !important;
   cursor: default;
 }
 
-.complete-profile-check { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.8rem; cursor: pointer; }
-.complete-profile-check input { margin-top: 0.25rem; }

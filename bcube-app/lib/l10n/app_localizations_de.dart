@@ -237,12 +237,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAccount => 'Konto';
 
   @override
-  String get settingsPayments => 'Zahlungen';
-
-  @override
-  String get settingsPaymentsHint => 'Zahlungsverlauf und Rechnungen';
-
-  @override
   String get roleUser => 'Nutzer';
 
   @override
@@ -718,7 +712,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsProfile => 'Profil bearbeiten';
 
   @override
-  String get settingsProfileHint => 'Name, E-Mail und Telefonnummer';
+  String get settingsProfileHint => 'Name, Kontakt und Adresse';
 
   @override
   String get settingsLegal => 'Rechtliches';
@@ -1514,12 +1508,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPaymentMethodsHint => 'Gespeicherte Karten ansehen und entfernen';
 
   @override
-  String get settingsBilling => 'Rechnungsadresse';
-
-  @override
-  String get settingsBillingHint => 'Optional: Firma, UID-Nummer und Adresse für deine Rechnungen';
-
-  @override
   String get settingsLocks => 'Schlösser';
 
   @override
@@ -1532,24 +1520,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAuditHint => 'Was Admins geändert haben';
 
   @override
-  String get settingsExport => 'Meine Daten herunterladen';
-
-  @override
-  String get settingsExportHint => 'Profil, Buchungen und Zahlungen als Datei (JSON)';
-
-  @override
-  String get settingsLogoutEverywhere => 'Auf allen Geräten abmelden';
-
-  @override
-  String get settingsLogoutEverywhereMessage =>
-      'Du wirst auf allen Geräten abgemeldet, auch hier. Bereits geöffnete Sitzungen enden spätestens nach 15 Minuten.';
-
-  @override
   String get settingsEmailReminders => 'Erinnerung per E-Mail';
 
   @override
-  String get settingsEmailRemindersHint =>
-      'Am Vortag deiner Buchung. Bestätigungen, Rechnungen und Stornos kommen immer.';
+  String get settingsEmailRemindersHint => 'Eine E-Mail am Tag vor deiner Buchung.';
 
   @override
   String get paymentMethodsLoading => 'Karten werden geladen…';
@@ -1576,21 +1550,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String paymentMethodsRemoveMessage(String card) {
     return '$card wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.';
   }
-
-  @override
-  String get billingHint => 'Optional. Erscheint auf künftigen Rechnungen, z. B. für eine Firmenrechnung.';
-
-  @override
-  String get billingCompany => 'Firma';
-
-  @override
-  String get billingVatId => 'UID-Nummer';
-
-  @override
-  String get billingStreet => 'Straße und Hausnummer';
-
-  @override
-  String get billingRemove => 'Rechnungsadresse entfernen';
 
   @override
   String get locksLoading => 'Schlösser werden geladen…';
@@ -1676,4 +1635,55 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get auditSystem => 'System';
+
+  @override
+  String get settingsNotifications => 'Benachrichtigungen';
+
+  @override
+  String get settingsNotificationsHint => 'Erinnerungen vor deinen Buchungen';
+
+  @override
+  String get notificationsInfo => 'Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.';
+
+  @override
+  String get settingsSectionAdmin => 'Verwaltung';
+
+  @override
+  String get logoutConfirmMessage => 'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.';
+
+  @override
+  String get profileContact => 'Kontakt';
+
+  @override
+  String get profileAddress => 'Adresse';
+
+  @override
+  String get addressStreet => 'Straße und Hausnummer';
+
+  @override
+  String get addressPlz => 'PLZ';
+
+  @override
+  String get addressCity => 'Ort';
+
+  @override
+  String get addressCountry => 'Land';
+
+  @override
+  String get validationStreet => 'Straße und Hausnummer sind erforderlich.';
+
+  @override
+  String get validationPlzRequired => 'PLZ ist erforderlich.';
+
+  @override
+  String get validationCity => 'Ort ist erforderlich.';
+
+  @override
+  String get validationCountry => 'Land ist erforderlich.';
+
+  @override
+  String studioEquipmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Geräte', one: '1 Gerät');
+    return '$_temp0';
+  }
 }

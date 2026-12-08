@@ -1,7 +1,7 @@
 const RETURN_URL_KEY = 'authReturnUrl';
 
 // First path segments of the user area (see the root shell in app.routes.ts).
-const USER_AREA_PATH = /^\/(studios|studio-details|my-cube|calendar|bookings|booking-details|profile|payment-history)(?:[/?#]|$)/;
+const USER_AREA_PATH = /^\/(studios|studio-details|my-cube|calendar|bookings|booking-details|profile)(?:[/?#]|$)/;
 
 /**
  * Only in-app user-area paths are accepted - anything else (absolute URLs, protocol-relative

@@ -2,7 +2,6 @@ package com.bcube.bookingservice.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
-import com.bcube.bookingservice.service.BookingExportService;
 import java.util.Map;
 
 import com.bcube.bookingservice.service.BookingService;
@@ -26,13 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class InternalBookingController {
 
     private final BookingService bookingService;
-    private final BookingExportService bookingExportService;
 
-    /** user-service's data export: the user's bookings with check-in/out and incidents. */
-    @GetMapping("/users/{userId}/export")
-    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> exportFor(@PathVariable Long userId) {
-        return ResponseEntity.ok(new ApiResponse<>("Buchungen für den Export", bookingExportService.exportFor(userId)));
-    }
 
     /**
      * Called by payment-service's Stripe webhook handler, which has no user JWT to forward.

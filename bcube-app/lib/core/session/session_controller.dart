@@ -91,12 +91,16 @@ class SessionController extends AsyncNotifier<Session?> {
       final token = envelope.data['token'];
       final next = envelope.data['refreshToken'];
       if (token is! String || next is! String) return null;
-      // The token answer has no settings (billing address, reminders): keep the known ones.
+      // The token answer has no address or settings: keep the known ones.
       final fromToken = User.fromJson(envelope.data);
       final user = fromToken.copyWith(
-        billingAddress: session.user.billingAddress,
+        street: session.user.street,
+        plz: session.user.plz,
+        city: session.user.city,
+        country: session.user.country,
         bookingReminders: session.user.bookingReminders,
         termsAccepted: fromToken.termsAccepted ?? session.user.termsAccepted,
+        profileComplete: fromToken.profileComplete ?? session.user.profileComplete,
       );
       final renewed = session.copyWith(token: token, refreshToken: next, user: user);
       await _storage.write(renewed);
@@ -108,17 +112,12 @@ class SessionController extends AsyncNotifier<Session?> {
   }
 
   /// Ends every session of this account (all devices), then this one locally.
-  Future<void> logoutEverywhere() async {
-    await ref.read(apiClientProvider).post('/api/auth/logout-all', decode: ignoreData);
-    await _storage.clear();
-    state = const AsyncData(null);
-  }
-
   Future<void> logout() async {
     final refresh = state.value?.refreshToken;
     await _storage.clear();
     state = const AsyncData(null);
-    // Ends the session on the server too; best effort (the local session is gone either way).
+    // Ends every session of the account on the server (all devices); best effort (the local
+    // session is gone either way).
     if (refresh != null) {
       try {
         await ref

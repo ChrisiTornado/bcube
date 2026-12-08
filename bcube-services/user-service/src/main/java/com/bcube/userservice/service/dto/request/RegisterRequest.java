@@ -20,6 +20,18 @@ public class RegisterRequest {
     private String lastName;
     @NotBlank(message = "Telefonnummer ist erforderlich")
     private String phone;
+    @NotBlank(message = "Straße und Hausnummer sind erforderlich")
+    @Size(max = 100, message = "Straße und Hausnummer: höchstens 100 Zeichen")
+    private String street;
+    @NotBlank(message = "PLZ ist erforderlich")
+    @Size(max = 10, message = "PLZ: höchstens 10 Zeichen")
+    private String plz;
+    @NotBlank(message = "Ort ist erforderlich")
+    @Size(max = 60, message = "Ort: höchstens 60 Zeichen")
+    private String city;
+    @NotBlank(message = "Land ist erforderlich")
+    @Size(max = 60, message = "Land: höchstens 60 Zeichen")
+    private String country;
     /** AGB and privacy policy; the version accepted is the current one (LegalTerms). */
     @AssertTrue(message = "Bitte stimme den AGB und der Datenschutzerklärung zu")
     private boolean acceptTerms;

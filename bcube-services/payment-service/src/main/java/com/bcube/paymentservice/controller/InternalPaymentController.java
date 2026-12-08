@@ -4,7 +4,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import java.util.Map;
 import com.bcube.paymentservice.service.SavedCardService;
-import com.bcube.paymentservice.service.PaymentExportService;
 import com.bcube.paymentservice.service.dto.request.CreatePaymentIntentRequest;
 
 import com.bcube.paymentservice.service.PaymentService;
@@ -25,14 +24,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/internal/payments")
 public class InternalPaymentController {
     private final PaymentService paymentService;
-    private final PaymentExportService paymentExportService;
     private final SavedCardService savedCardService;
 
-    /** user-service's data export. */
-    @GetMapping("/users/{userId}/export")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> exportFor(@PathVariable Long userId) {
-        return ResponseEntity.ok(new ApiResponse<>("Zahlungen für den Export", paymentExportService.exportFor(userId)));
-    }
 
     /** user-service, before an account is deleted: the saved cards go with it. */
     @DeleteMapping("/users/{userId}/customer")

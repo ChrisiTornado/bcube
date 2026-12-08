@@ -7,4 +7,11 @@ export interface UserResponse {
     firstName: string;
     lastName: string;
     authProvider: 'LOCAL' | 'GOOGLE';
+    street?: string | null;
+    plz?: string | null;
+    city?: string | null;
+    country?: string | null;
+    profileComplete?: boolean;
+    termsAccepted?: boolean;
+    bookingReminders?: boolean;
 }

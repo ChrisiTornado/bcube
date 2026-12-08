@@ -97,7 +97,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         List<String> roles = userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         String jwt = jwtTokenProvider.generateToken(userDetails.getUsername(), userDetails.getId(), roles);
 
-        boolean profileComplete = isNotBlank(user.getPhone()) && isNotBlank(user.getFirstName()) && isNotBlank(user.getLastName());
+        boolean profileComplete = user.hasCompleteProfile();
 
         // The app gets the refresh token in the fragment; the web as HttpOnly cookie only.
         String refreshToken = refreshTokenService.issue(user.getId());
@@ -128,7 +128,4 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         response.sendRedirect(redirectUrl);
     }
 
-    private boolean isNotBlank(String value) {
-        return value != null && !value.isBlank();
-    }
 }

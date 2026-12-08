@@ -36,6 +36,10 @@ void main() {
       firstName: any(named: 'firstName'),
       lastName: any(named: 'lastName'),
       phone: any(named: 'phone'),
+      street: any(named: 'street'),
+      plz: any(named: 'plz'),
+      city: any(named: 'city'),
+      country: any(named: 'country'),
       email: any(named: 'email'),
     ),
   ).thenAnswer((invocation) async => answer(invocation));
@@ -65,6 +69,10 @@ void main() {
         firstName: any(named: 'firstName'),
         lastName: any(named: 'lastName'),
         phone: any(named: 'phone'),
+        street: any(named: 'street'),
+        plz: any(named: 'plz'),
+        city: any(named: 'city'),
+        country: any(named: 'country'),
         email: any(named: 'email'),
       ),
     );
@@ -94,7 +102,11 @@ void main() {
     when(() => users.deleteOwnAccount())
         .thenThrow(const ApiException(ApiErrorKind.conflict, serverMessage: 'Es gibt noch offene Buchungen'));
 
-    await tester.scrollUntilVisible(find.text('Konto löschen'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Konto löschen'),
+      200,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+    );
     await tapButton(tester, 'Konto löschen');
     await tester.tap(find.text('Endgültig löschen'));
     await tester.pumpAndSettle();
@@ -105,7 +117,11 @@ void main() {
   testWidgets('delete confirmed: account gone, signed out; cancel keeps it', (tester) async {
     await openProfile(tester);
     when(() => users.deleteOwnAccount()).thenAnswer((_) async {});
-    await tester.scrollUntilVisible(find.text('Konto löschen'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('Konto löschen'),
+      200,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+    );
 
     await tapButton(tester, 'Konto löschen');
     await tester.tap(find.text('Abbrechen'));

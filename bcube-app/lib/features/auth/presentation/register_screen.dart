@@ -6,6 +6,7 @@ import '../../../app/app_messenger.dart';
 import '../../../app/theme.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/forms/address_fields.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
@@ -29,6 +30,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
   final _phone = TextEditingController();
+  final _address = AddressControllers();
   bool _acceptTerms = false;
   bool _confirmAdult = false;
   bool _showConsentErrors = false;
@@ -38,6 +40,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
     for (final controller in [_email, _password, _firstName, _lastName, _phone]) {
       controller.dispose();
     }
+    _address.dispose();
     super.dispose();
   }
 
@@ -56,6 +59,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
             firstName: _firstName.text,
             lastName: _lastName.text,
             phone: _phone.text,
+            street: _address.street.text,
+            plz: _address.plz.text,
+            city: _address.city.text,
+            country: _address.country.text,
             acceptTerms: _acceptTerms,
             confirmAdult: _confirmAdult,
           );
@@ -77,20 +84,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BcubeTextField(
-                controller: _firstName,
-                label: l10n.firstNameLabel,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.givenName],
-                validator: Validators.required(l10n.validationFirstName),
-              ),
-              formGap,
-              BcubeTextField(
-                controller: _lastName,
-                label: l10n.lastNameLabel,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.familyName],
-                validator: Validators.required(l10n.validationLastName),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: BcubeTextField(
+                      controller: _firstName,
+                      label: l10n.firstNameLabel,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.givenName],
+                      validator: Validators.required(l10n.validationFirstName),
+                    ),
+                  ),
+                  const SizedBox(width: BcubeSpacing.sm),
+                  Expanded(
+                    child: BcubeTextField(
+                      controller: _lastName,
+                      label: l10n.lastNameLabel,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.familyName],
+                      validator: Validators.required(l10n.validationLastName),
+                    ),
+                  ),
+                ],
               ),
               formGap,
               BcubeTextField(
@@ -115,6 +131,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SubmitStat
                 newPassword: true,
                 validator: Validators.newPassword(l10n),
               ),
+              formGap,
+              AddressFields(controllers: _address),
               const SizedBox(height: BcubeSpacing.sm),
               ConsentCheckboxes(
                 acceptTerms: _acceptTerms,

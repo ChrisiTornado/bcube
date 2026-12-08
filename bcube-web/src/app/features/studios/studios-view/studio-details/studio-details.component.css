@@ -147,15 +147,40 @@
 }
 
 .calendar-shell {
-  padding: 1rem;
-  border-radius: 1.5rem;
+  margin-top: 0.75rem;
+  border-radius: 1rem;
   overflow: hidden;
-  max-width: 980px;
+}
+
+/* Compact month view for the sidebar. */
+:host ::ng-deep .calendar-card .fc {
+  font-size: 0.82rem;
+}
+
+:host ::ng-deep .calendar-card .fc .fc-toolbar-title {
+  font-size: 1.05rem;
+}
+
+:host ::ng-deep .calendar-card .fc .fc-toolbar.fc-header-toolbar {
+  margin-bottom: 0.6rem;
+}
+
+:host ::ng-deep .calendar-card .fc .fc-daygrid-day-number {
+  padding: 2px 4px;
+}
+
+:host ::ng-deep .calendar-card .fc .fc-daygrid-event {
+  font-size: 0.7rem;
+}
+
+.calendar-card .section-head h2 {
+  margin-bottom: 0.3rem;
 }
 
 .selected-date-note {
-  margin-top: 1rem;
-  color: rgba(255, 255, 255, 0.72);
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .calendar-card .section-head p {
@@ -331,7 +356,11 @@
   }
 }
 
-.studio-facts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.studio-facts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 0.25rem; }
+.studio-fact-muted { opacity: 0.7; }
+.admin-missing { display: flex; gap: 0.8rem; align-items: flex-start; border-style: dashed; padding: 1rem 1.2rem; }
+.admin-missing i { color: var(--bcube-orange); margin-top: 0.2rem; }
+.admin-missing p { margin: 0; color: rgba(255, 255, 255, 0.72); line-height: 1.5; }
 .studio-fact {
   display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem;
   border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.9rem;

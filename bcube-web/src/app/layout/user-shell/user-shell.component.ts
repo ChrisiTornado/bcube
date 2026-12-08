@@ -67,7 +67,7 @@ export class UserShellComponent implements OnInit {
       { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
       // On phones the header avatar is replaced by this tab.
       ...(this.isLoggedIn
-        ? [{ label: 'Profil', icon: 'pi pi-user', path: '/profile', match: ['profile', 'payment-history'], mobileOnly: true }]
+        ? [{ label: 'Profil', icon: 'pi pi-user', path: '/profile', match: ['profile'], mobileOnly: true }]
         : [])
     ];
   }

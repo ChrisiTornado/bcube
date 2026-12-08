@@ -6,6 +6,7 @@ import '../../../app/theme.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/users/user_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/forms/address_fields.dart';
 import '../../../shared/forms/form_widgets.dart';
 import '../../../shared/forms/submit_state.dart';
 import '../../../shared/validation/validators.dart';
@@ -13,7 +14,8 @@ import '../../../shared/widgets/buttons.dart';
 import 'widgets/auth_form_layout.dart';
 import 'widgets/consent_checkboxes.dart';
 
-/// After a Google sign-in that came back without phone (or name), and whenever the current terms
+/// After a Google sign-in that came back without phone or address (or name), for an account from
+/// before the address was asked for, and whenever the current terms
 /// are not accepted yet (new Google account, or the terms changed). Mandatory: the router allows
 /// no other screen until both are done (same rule as the web app). Pre-filled with what Google
 /// provided.
@@ -30,6 +32,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
   late final _firstName = TextEditingController(text: _user?.firstName);
   late final _lastName = TextEditingController(text: _user?.lastName);
   late final _phone = TextEditingController(text: _user?.phone);
+  late final _address = AddressControllers(_user);
   late final _needsProfile = !(_user?.hasProfileFields ?? false);
   late final _needsTerms = _user?.termsAccepted == false;
   bool _acceptTerms = false;
@@ -41,6 +44,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
     _firstName.dispose();
     _lastName.dispose();
     _phone.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -60,6 +64,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
           firstName: _firstName.text,
           lastName: _lastName.text,
           phone: _phone.text,
+          street: _address.street.text,
+          plz: _address.plz.text,
+          city: _address.city.text,
+          country: _address.country.text,
         );
       }
       if (_needsTerms) updated = await users.acceptTerms();
@@ -110,10 +118,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> w
                   label: l10n.phoneLabel,
                   keyboardType: TextInputType.phone,
                   autofillHints: const [AutofillHints.telephoneNumber],
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _save(),
                   validator: Validators.phone(l10n),
                 ),
+                formGap,
+                AddressFields(controllers: _address, onSubmitted: (_) => _save()),
               ],
               if (_needsTerms) ...[
                 const SizedBox(height: BcubeSpacing.sm),
