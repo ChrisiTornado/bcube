@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
+@lombok.extern.slf4j.Slf4j
 @Service
 public class StripeService {
 
@@ -100,6 +101,45 @@ public class StripeService {
         } catch (StripeException e) {
             throw new StripeOperationException("Kartenprüfung fehlgeschlagen: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * How a PaymentIntent was paid, for the invoice: "Apple Pay (Visa •••• 4242)", "Visa •••• 4242",
+     * or the method type for anything else. Null when Stripe cannot say (only cosmetic, never fails).
+     */
+    public String describePaymentMethod(String paymentIntentId) {
+        try {
+            PaymentIntent intent = PaymentIntent.retrieve(paymentIntentId);
+            if (intent.getPaymentMethod() == null) {
+                return null;
+            }
+            return paymentMethodLabel(PaymentMethod.retrieve(intent.getPaymentMethod()));
+        } catch (StripeException | RuntimeException e) {
+            log.warn("Zahlungsart für {} nicht abrufbar: {}", paymentIntentId, e.getMessage());
+            return null;
+        }
+    }
+
+    static String paymentMethodLabel(PaymentMethod method) {
+        PaymentMethod.Card card = method.getCard();
+        if (card == null) {
+            return method.getType() == null ? null : method.getType().toUpperCase(java.util.Locale.ROOT);
+        }
+        String brand = switch (card.getBrand() == null ? "" : card.getBrand()) {
+            case "visa" -> "Visa";
+            case "mastercard" -> "Mastercard";
+            case "amex" -> "American Express";
+            case "maestro" -> "Maestro";
+            case "" -> "Karte";
+            default -> card.getBrand().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + card.getBrand().substring(1);
+        };
+        String cardText = card.getLast4() == null ? brand : brand + " •••• " + card.getLast4();
+        String wallet = card.getWallet() == null ? null : switch (card.getWallet().getType()) {
+            case "apple_pay" -> "Apple Pay";
+            case "google_pay" -> "Google Pay";
+            default -> null;
+        };
+        return wallet == null ? cardText : wallet + " (" + cardText + ")";
     }
 
     /**

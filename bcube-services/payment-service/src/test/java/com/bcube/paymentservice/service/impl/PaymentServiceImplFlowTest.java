@@ -224,4 +224,32 @@ class PaymentServiceImplFlowTest {
         assertThat(payment.getBuyerLastName()).isEqualTo("Muster");
         verify(userClient, times(1)).findUser(2L);
     }
+
+    @Test
+    void beforeAnAccountIsDeletedTheInvoicesKeepTheBuyer() {
+        Payment billed = payment(PaymentStatus.SUCCEEDED);
+        billed.setInvoiceNumber("BC-2027-0001");
+        Payment unbilled = Payment.builder().id(11L).userId(2L).status(PaymentStatus.CANCELLED).build();
+        when(paymentRepository.findAllByUserIdOrderByCreatedAtAsc(2L)).thenReturn(java.util.List.of(billed, unbilled));
+        when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(
+                2L, "anna@example.com", null, "Anna", "Muster", "Gasse 1", "1100", "Wien", "Österreich"));
+
+        service.keepBuyerForInvoices(2L);
+
+        org.assertj.core.api.Assertions.assertThat(billed.getBuyerLastName()).isEqualTo("Muster");
+        org.assertj.core.api.Assertions.assertThat(billed.getBuyerStreet()).isEqualTo("Gasse 1");
+        org.assertj.core.api.Assertions.assertThat(unbilled.getBuyerLastName()).as("no invoice, nothing to keep").isNull();
+    }
+
+    @Test
+    void theInvoiceRemembersHowItWasPaid() {
+        Payment payment = payment(PaymentStatus.REQUIRES_PAYMENT);
+        redemption();
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        when(stripeService.describePaymentMethod("pi_1")).thenReturn("Google Pay (Mastercard •••• 4444)");
+
+        webhook("payment_intent.succeeded");
+
+        org.assertj.core.api.Assertions.assertThat(payment.getPaymentMethodLabel()).isEqualTo("Google Pay (Mastercard •••• 4444)");
+    }
 }

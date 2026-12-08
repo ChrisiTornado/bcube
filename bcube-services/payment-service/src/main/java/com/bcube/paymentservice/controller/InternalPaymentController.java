@@ -27,9 +27,14 @@ public class InternalPaymentController {
     private final SavedCardService savedCardService;
 
 
-    /** user-service, before an account is deleted: the saved cards go with it. */
+    /**
+     * user-service, before an account is deleted: the saved cards go with it. The invoices stay (kept
+     * 7 years by law), so the buyer's name and address are saved on every billable payment first:
+     * after the deletion nobody can read them from the account any more.
+     */
     @DeleteMapping("/users/{userId}/customer")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long userId) {
+        paymentService.keepBuyerForInvoices(userId);
         savedCardService.deleteCustomer(userId);
         return ResponseEntity.noContent().build();
     }

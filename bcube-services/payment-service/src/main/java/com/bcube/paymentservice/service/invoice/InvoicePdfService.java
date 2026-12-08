@@ -30,11 +30,17 @@ import java.util.Locale;
 /**
  * Renders a Payment as an Austrian-compliant invoice PDF (§ 11 UStG): seller name/address/UID,
  * buyer name, sequential invoice number, issue + service date, description/quantity, net amount,
- * VAT rate/amount and gross total are all present. See InvoiceConstants for the (placeholder)
+ * VAT rate/amount and gross total are all present. See InvoiceSeller for the
  * seller identity.
  */
 @Service
 public class InvoicePdfService {
+
+    private final InvoiceSeller seller;
+
+    public InvoicePdfService(InvoiceSeller seller) {
+        this.seller = seller;
+    }
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final Color BRAND_ORANGE = new Color(0xff, 0xa7, 0x22);
@@ -67,7 +73,7 @@ public class InvoicePdfService {
             document.add(metaTable(payment, buyer));
             document.add(Chunk.NEWLINE);
 
-            Amounts amounts = Amounts.from(payment);
+            Amounts amounts = Amounts.from(payment, seller.vatRate());
             document.add(itemsTable(payment, amounts));
             document.add(Chunk.NEWLINE);
 
@@ -75,7 +81,7 @@ public class InvoicePdfService {
             document.add(Chunk.NEWLINE);
             document.add(Chunk.NEWLINE);
 
-            document.add(footerBlock());
+            document.add(footerBlock(payment));
             document.close();
         } catch (DocumentException e) {
             throw new RuntimeException("Rechnung konnte nicht erstellt werden", e);
@@ -120,7 +126,7 @@ public class InvoicePdfService {
             document.add(Chunk.NEWLINE);
 
             BigDecimal gross = Amounts.centsToEuros(refund.getAmountCents());
-            BigDecimal net = Amounts.toNet(gross);
+            BigDecimal net = Amounts.toNet(gross, seller.vatRate());
             BigDecimal vat = gross.subtract(net);
 
             PdfPTable items = new PdfPTable(new float[]{5.2f, 1.6f});
@@ -136,8 +142,10 @@ public class InvoicePdfService {
             PdfPTable summary = new PdfPTable(2);
             summary.setWidthPercentage(45);
             summary.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            addSummaryRow(summary, "Nettobetrag", "-" + formatEuro(net), normalFont);
-            addSummaryRow(summary, "20% USt", "-" + formatEuro(vat), normalFont);
+            if (!seller.smallBusiness()) {
+                addSummaryRow(summary, "Nettobetrag", "-" + formatEuro(net), normalFont);
+                addSummaryRow(summary, seller.vatPercent() + "% USt", "-" + formatEuro(vat), normalFont);
+            }
             addSummaryRow(summary, "Gutschriftbetrag", "-" + formatEuro(gross), boldFont);
             document.add(summary);
             document.add(Chunk.NEWLINE);
@@ -146,7 +154,7 @@ public class InvoicePdfService {
             Paragraph footer = new Paragraph();
             footer.add(new Chunk("Der Betrag wird auf die bei der Zahlung verwendete Karte erstattet.\n", smallFont));
             footer.add(new Chunk("Diese Gutschrift wurde elektronisch erstellt und ist auch ohne Unterschrift gültig.\n", smallFont));
-            footer.add(new Chunk(InvoiceConstants.SELLER_NAME + " · " + InvoiceConstants.SELLER_EMAIL + " · " + InvoiceConstants.SELLER_PHONE, smallFont));
+            footer.add(new Chunk(seller.contactLine(), smallFont));
             document.add(footer);
             document.close();
         } catch (DocumentException e) {
@@ -158,10 +166,8 @@ public class InvoicePdfService {
 
     private Paragraph sellerBlock() {
         Paragraph p = new Paragraph();
-        p.add(new Chunk(InvoiceConstants.SELLER_NAME + "\n", headFont));
-        p.add(new Chunk(InvoiceConstants.SELLER_STREET + "\n", smallFont));
-        p.add(new Chunk(InvoiceConstants.SELLER_ZIP_CITY + ", " + InvoiceConstants.SELLER_COUNTRY + "\n", smallFont));
-        p.add(new Chunk("UID-Nummer: " + InvoiceConstants.SELLER_UID, smallFont));
+        p.add(new Chunk(seller.name() + "\n", headFont));
+        p.add(new Chunk(String.join("\n", seller.addressLines()), smallFont));
         return p;
     }
 
@@ -239,8 +245,10 @@ public class InvoicePdfService {
         table.setWidthPercentage(45);
         table.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
-        addSummaryRow(table, "Nettobetrag", formatEuro(amounts.netTotal()), normalFont);
-        addSummaryRow(table, "zzgl. 20% USt", formatEuro(amounts.vatTotal()), normalFont);
+        if (!seller.smallBusiness()) {
+            addSummaryRow(table, "Nettobetrag", formatEuro(amounts.netTotal()), normalFont);
+            addSummaryRow(table, "zzgl. " + seller.vatPercent() + "% USt", formatEuro(amounts.vatTotal()), normalFont);
+        }
         addSummaryRow(table, "Gesamtbetrag", formatEuro(amounts.grossTotal()), boldFont);
         return table;
     }
@@ -254,11 +262,23 @@ public class InvoicePdfService {
         table.addCell(v);
     }
 
-    private Paragraph footerBlock() {
+    /** As Stripe reported it (e.g. "Apple Pay (Visa •••• 4242)"); a voucher covering everything: "Gutschein". */
+    static String paymentMethodText(Payment payment) {
+        if (payment.getStatus() == com.bcube.paymentservice.persistance.entity.PaymentStatus.FREE) {
+            return "Gutschein";
+        }
+        String label = payment.getPaymentMethodLabel();
+        return label == null || label.isBlank() ? "Online-Zahlung (Stripe)" : label + " (über Stripe)";
+    }
+
+    private Paragraph footerBlock(Payment payment) {
         Paragraph p = new Paragraph();
-        p.add(new Chunk("Zahlungsart: Kreditkarte (Stripe) – Betrag wurde bereits beglichen.\n", smallFont));
+        if (seller.smallBusiness()) {
+            p.add(new Chunk("Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG).\n", smallFont));
+        }
+        p.add(new Chunk("Zahlungsart: " + paymentMethodText(payment) + " – Betrag wurde bereits beglichen.\n", smallFont));
         p.add(new Chunk("Diese Rechnung wurde elektronisch erstellt und ist auch ohne Unterschrift gültig.\n", smallFont));
-        p.add(new Chunk(InvoiceConstants.SELLER_NAME + " · " + InvoiceConstants.SELLER_EMAIL + " · " + InvoiceConstants.SELLER_PHONE, smallFont));
+        p.add(new Chunk(seller.contactLine(), smallFont));
         return p;
     }
 
@@ -290,14 +310,14 @@ public class InvoicePdfService {
      *  independently per figure, so summary net + VAT always reconciles exactly to the gross total. */
     private record Amounts(BigDecimal netBase, BigDecimal netDiscount, BigDecimal netTotal,
                             BigDecimal vatTotal, BigDecimal grossTotal) {
-        static Amounts from(Payment payment) {
+        static Amounts from(Payment payment, BigDecimal vatRate) {
             BigDecimal grossBase = centsToEuros(payment.getBaseAmountCents());
             BigDecimal grossDiscount = centsToEuros(payment.getDiscountAmountCents());
             BigDecimal grossTotal = centsToEuros(payment.getFinalAmountCents());
 
-            BigDecimal netBase = toNet(grossBase);
-            BigDecimal netDiscount = toNet(grossDiscount);
-            BigDecimal netTotal = toNet(grossTotal);
+            BigDecimal netBase = toNet(grossBase, vatRate);
+            BigDecimal netDiscount = toNet(grossDiscount, vatRate);
+            BigDecimal netTotal = toNet(grossTotal, vatRate);
             BigDecimal vatTotal = grossTotal.subtract(netTotal);
 
             return new Amounts(netBase, netDiscount, netTotal, vatTotal, grossTotal);
@@ -307,8 +327,8 @@ public class InvoicePdfService {
             return BigDecimal.valueOf(cents == null ? 0 : cents).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         }
 
-        private static BigDecimal toNet(BigDecimal gross) {
-            return gross.divide(BigDecimal.ONE.add(InvoiceConstants.VAT_RATE), 2, RoundingMode.HALF_UP);
+        private static BigDecimal toNet(BigDecimal gross, BigDecimal vatRate) {
+            return gross.divide(BigDecimal.ONE.add(vatRate), 2, RoundingMode.HALF_UP);
         }
     }
 }

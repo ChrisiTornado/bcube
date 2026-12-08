@@ -335,6 +335,7 @@ public class PaymentServiceImpl implements PaymentService {
         String date = payment.getBookingDate() != null ? EMAIL_DATE_FMT.format(payment.getBookingDate()) : "";
         if (bookingClient.updatePaymentStatus(payment.getBookingId(), "SUCCEEDED")) {
             payment.setStatus(PaymentStatus.SUCCEEDED);
+            payment.setPaymentMethodLabel(stripeService.describePaymentMethod(paymentIntentId));
             assignInvoiceNumberIfNeeded(payment);
             paymentRepository.save(payment);
             notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()));
@@ -415,6 +416,16 @@ public class PaymentServiceImpl implements PaymentService {
      * user-service was unreachable) get it now, once; without any data the PDF shows the customer
      * number only.
      */
+    @Override
+    @Transactional
+    public void keepBuyerForInvoices(Long userId) {
+        for (Payment payment : paymentRepository.findAllByUserIdOrderByCreatedAtAsc(userId)) {
+            if (payment.getInvoiceNumber() != null && !hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
+                paymentRepository.save(payment);
+            }
+        }
+    }
+
     private UserDto buyerOf(Payment payment) {
         if (!hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
             paymentRepository.save(payment);

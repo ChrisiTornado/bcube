@@ -233,7 +233,6 @@
   "2265312859009678758": " Terms ",
   "5620983822916092940": " Template for a company website in Austria. Please replace the placeholders with your real company details. ",
   "7010205875788583557": "Media owner and publisher",
-  "2276226724173738287": " BCube GmbH{$LINE_BREAK} Musterstraße 1{$LINE_BREAK} 1010 Vienna{$LINE_BREAK} Austria ",
   "397497450705980813": "Contact",
   "5276673884100823317": " Email: office@bcube.at{$LINE_BREAK} Phone: +43 1 0000000 ",
   "5684401210229656097": "Company details",
@@ -249,7 +248,6 @@
   "7623135239551445678": "Privacy policy",
   "4461328019982864830": " This template covers the typical data processing of a booking portal. Please check it against your actual processes later. ",
   "6828891228330188398": "Controller",
-  "5150080048358977804": " BCube GmbH, Musterstraße 1, 1010 Vienna, Austria{$LINE_BREAK} Email: datenschutz@bcube.at ",
   "6165698989430119036": "What data we process",
   "869031520697499989": "Master data such as name, email address and phone number",
   "8876203857801122932": "Booking data such as the booked cube, date, time and status",
@@ -667,6 +665,8 @@
   "6639447810881616602": "Co-founder · Managing director",
   "5784589072857047904": "Co-founder",
   "8640015641756531800": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Your door code is being created",
-  "2187289185257015639": "The door lock was briefly unreachable. We keep trying automatically and our team knows about it. Reload the page in a few minutes. If you cannot get in on site, call the number on the sign at the door."
+  "2187289185257015639": "The door lock was briefly unreachable. We keep trying automatically and our team knows about it. Reload the page in a few minutes. If you cannot get in on site, call the number on the sign at the door.",
+  "9178457897938099319": " BCUBE GmbH{$LINE_BREAK} Musterstraße 1{$LINE_BREAK} 1010 Vienna{$LINE_BREAK} Austria ",
+  "6477789626584690823": " BCUBE GmbH, Musterstraße 1, 1010 Vienna, Austria{$LINE_BREAK} Email: datenschutz@bcube.at "
  }
 }

@@ -8,3 +8,14 @@ data:
   OAUTH_REDIRECT_URI: https://bcube.at/login/oauth2/code/google
   # Sign in with Apple: the iOS bundle id and the web Services ID (Apple Developer -> Identifiers).
   APPLE_CLIENT_IDS: at.bcube.app,at.bcube.web
+  # The company on every invoice: must match the Impressum (§ 11 UStG). Fill in before going live;
+  # payment-service logs what is missing at startup. INVOICE_VAT_PERCENT "0" = Kleinunternehmer.
+  INVOICE_NAME: BCUBE GmbH
+  INVOICE_STREET: ""
+  INVOICE_ZIP_CITY: ""
+  INVOICE_UID: ""
+  INVOICE_COMPANY_REGISTER: ""
+  INVOICE_PHONE: ""
+  INVOICE_VAT_PERCENT: "20"
+  # Who gets alerts that need a person (no door code, failed refund, lock battery) is a secret:
+  # ALERT_NOTIFY_EMAILS in secrets.env.

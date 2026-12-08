@@ -24,4 +24,7 @@ public interface PaymentService {
     void handleWebhookEvent(String payload, String sigHeader);
     byte[] generateCreditNotePdf(Long paymentId, Long creditNoteId, RequestingUser requester, String bearerToken);
     byte[] generateInvoicePdf(Long id, RequestingUser requester, String bearerToken);
+
+    /** Saves the buyer on every billable payment of this user that lacks it (before the account is deleted). */
+    void keepBuyerForInvoices(Long userId);
 }

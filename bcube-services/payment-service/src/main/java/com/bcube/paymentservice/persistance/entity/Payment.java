@@ -107,6 +107,10 @@ public class Payment {
     @Column(name = "buyer_country", length = 60)
     private String buyerCountry;
 
+    // How it was paid, for the invoice: "Apple Pay (Visa •••• 4242)", "Mastercard •••• 4444".
+    @Column(name = "payment_method_label", length = 80)
+    private String paymentMethodLabel;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

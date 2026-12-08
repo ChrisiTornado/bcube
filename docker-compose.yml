@@ -153,6 +153,14 @@ services:
       SHOW_SQL: ${SHOW_SQL:-false}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      # The company on the invoices (see .env.example).
+      INVOICE_NAME: ${INVOICE_NAME:-BCUBE GmbH}
+      INVOICE_STREET: ${INVOICE_STREET:-}
+      INVOICE_ZIP_CITY: ${INVOICE_ZIP_CITY:-}
+      INVOICE_UID: ${INVOICE_UID:-}
+      INVOICE_COMPANY_REGISTER: ${INVOICE_COMPANY_REGISTER:-}
+      INVOICE_PHONE: ${INVOICE_PHONE:-}
+      INVOICE_VAT_PERCENT: ${INVOICE_VAT_PERCENT:-20}
       USER_SERVICE_INTERNAL_URL: http://user-service:8081/internal/users
       BOOKING_SERVICE_BASE_URL: http://booking-service:8083/internal/bookings
       NOTIFICATION_SERVICE_BASE_URL: http://user-service:8081/internal/notifications
