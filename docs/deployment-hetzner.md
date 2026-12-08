@@ -174,7 +174,12 @@ URIs** → `https://bcube.at/login/oauth2/code/google` hinzufügen. Steht der OA
 noch auf „Testing“, können sich nur eingetragene Testnutzer anmelden: vor dem Livegang auf
 „In production“ stellen.
 
-### 8b. Apple-Login (optional, braucht den Apple Developer Account, 99 €/Jahr)
+### 8b. Apple-Login
+
+Braucht den Apple Developer Account (99 €/Jahr). Den brauchst du ohnehin für App Store und
+TestFlight; Sign in with Apple kostet nichts extra. Für die iOS-App ist es praktisch Pflicht:
+Wer Google-Login anbietet, muss laut App-Store-Richtlinie 4.8 auch eine datensparsame
+Alternative anbieten, sonst droht die Ablehnung im Review.
 
 Ohne diesen Schritt fehlt der Apple-Knopf im Web, und in der App antwortet der Server „nicht
 eingerichtet“. Alles andere läuft.
@@ -220,7 +225,7 @@ Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.e
 Gmail erlaubt etwa 500 Mails pro Tag. Das reicht für ~100 Nutzer. Später kann ein Anbieter wie
 Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host, Port und Login.
 
-- [ ] **Prüfung:** Google, Stripe und E-Mail erledigt (Apple optional); nach einer Änderung an `secrets.env` neu
+- [ ] **Prüfung:** Google, Stripe und E-Mail erledigt (Apple spätestens vor dem App-Store-Upload); nach einer Änderung an `secrets.env` neu
   versiegelt.
 
 ## 9. Deployen 🚀
