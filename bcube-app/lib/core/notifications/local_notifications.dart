@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../app/localization.dart';
+import '../../app/language.dart';
 import '../../l10n/app_localizations.dart';
 import '../time/vienna_time.dart';
 
@@ -101,7 +102,7 @@ class DeviceLocalNotifications implements LocalNotifications {
     await _initialized;
     await _plugin.cancelAll();
     if (reminders.isEmpty) return;
-    final l10n = lookupAppLocalizations(appLocale);
+    final l10n = lookupAppLocalizations(AppIntl.isEnglish ? englishLocale : appLocale);
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     // Exact alarms only when Android allows them (Android 14+ asks the user); else a few minutes late.
     final exact = await android?.canScheduleExactNotifications() ?? true;

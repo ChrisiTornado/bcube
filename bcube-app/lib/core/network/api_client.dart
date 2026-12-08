@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../app/language.dart';
+
 import 'package:dio/dio.dart';
 
 import 'api_envelope.dart';
@@ -77,7 +79,8 @@ class ApiClient {
         options: Options(
           method: method,
           // An explicit token wins over the session's (used while restoring the session).
-          headers: token == null ? null : {'Authorization': 'Bearer $token'},
+          // The backend answers (messages, emails) in the app's language.
+          headers: {'Accept-Language': AppIntl.languageCode, if (token != null) 'Authorization': 'Bearer $token'},
           extra: {authenticatedKey: authenticated},
         ),
       );

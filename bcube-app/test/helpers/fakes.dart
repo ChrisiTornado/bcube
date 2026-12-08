@@ -107,8 +107,10 @@ Future<List<Override>> testOverrides({
   BookingPolicy? bookingPolicy,
   StudioPolicy? studioPolicy,
   bool installed = true,
+  String language = 'de',
 }) async {
-  SharedPreferences.setMockInitialValues({if (installed) 'bcube.installed': true});
+  // Tests run in German unless they pick another language (the test device itself is English).
+  SharedPreferences.setMockInitialValues({if (installed) 'bcube.installed': true, 'bcube.language': language});
   final prefs = await SharedPreferences.getInstance();
   return [
     sharedPreferencesProvider.overrideWithValue(prefs),

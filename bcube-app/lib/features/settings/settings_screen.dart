@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/language.dart';
 import '../../app/routes.dart';
 import '../admin/incidents/application/admin_incident_providers.dart';
 import '../../app/theme.dart';
@@ -124,6 +125,17 @@ class SettingsScreen extends ConsumerWidget {
             BcubeSecondaryButton(label: l10n.registerTitle, onPressed: () => context.go(AppRoutes.register)),
             const SizedBox(height: BcubeSpacing.md),
           ],
+          _LinkCard(
+            links: [
+              _Link(
+                icon: Icons.language_rounded,
+                title: l10n.settingsLanguage,
+                subtitle: languageLabel(l10n, ref.watch(languageControllerProvider)),
+                onTap: () => pickLanguage(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: BcubeSpacing.md),
           SectionEyebrow(title: l10n.settingsLegal),
           const SizedBox(height: BcubeSpacing.sm),
           _LinkCard(
@@ -152,6 +164,36 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+String languageLabel(AppLocalizations l10n, AppLanguage language) => switch (language) {
+  AppLanguage.system => l10n.languageSystem,
+  AppLanguage.de => l10n.languageGerman,
+  AppLanguage.en => l10n.languageEnglish,
+};
+
+/// Deutsch, English or the device's language; the whole app switches at once.
+Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final current = ref.read(languageControllerProvider);
+  final chosen = await showModalBottomSheet<AppLanguage>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final language in AppLanguage.values)
+            ListTile(
+              title: Text(languageLabel(l10n, language)),
+              trailing: language == current ? const Icon(Icons.check_rounded, color: BcubeColors.accent) : null,
+              onTap: () => Navigator.of(context).pop(language),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (chosen != null) await ref.read(languageControllerProvider.notifier).set(chosen);
 }
 
 /// Signing out ends the sessions on every device (user-service revokes all of them).

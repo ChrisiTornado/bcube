@@ -5,6 +5,7 @@ import '../features/bookings/application/booking_reminder_sync.dart';
 
 import '../l10n/app_localizations.dart';
 import 'app_messenger.dart';
+import 'language.dart';
 import 'localization.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -15,12 +16,13 @@ class BcubeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(bookingReminderSyncProvider);
+    final locale = ref.watch(appLocaleProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildBcubeTheme(),
       themeMode: ThemeMode.dark,
-      locale: appLocale,
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       scaffoldMessengerKey: ref.watch(scaffoldMessengerKeyProvider),

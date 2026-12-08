@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// German only for now. To add a language: add `lib/l10n/app_<lang>.arb` and its locale here.
+/// The default (German) locale, e.g. for tests. The app follows [appLocaleProvider] (language.dart);
+/// a new language needs `lib/l10n/app_<lang>.arb` and an entry in [AppLanguage].
 const appLocale = Locale('de', 'AT');
+
+const englishLocale = Locale('en');
 
 /// Use this list for every MaterialApp (app and widget tests), not
 /// `AppLocalizations.localizationsDelegates`: the generated list still points at the

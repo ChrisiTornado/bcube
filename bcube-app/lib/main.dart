@@ -11,6 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ViennaTime.init();
   await initializeDateFormatting('de_AT');
+  await initializeDateFormatting('en_GB');
   final prefs = await SharedPreferences.getInstance();
 
   runApp(ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)], child: const BcubeApp()));

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/localization.dart';
+import '../../../app/language.dart';
 import '../../../app/router.dart';
 import '../../../app/routes.dart';
 import '../../../core/config/api_base_url.dart';
@@ -57,7 +57,12 @@ final bookingReminderSyncProvider = Provider<void>((ref) {
   final bookings = ref.watch(calendarBookingsProvider).value;
   final policy = ref.watch(bookingPolicyProvider).value;
   if (bookings == null || policy == null) return; // keep what is scheduled until both are loaded
-  final reminders = plannedReminders(bookings, policy, ref.read(clockProvider)(), lookupAppLocalizations(appLocale));
+  final reminders = plannedReminders(
+    bookings,
+    policy,
+    ref.read(clockProvider)(),
+    lookupAppLocalizations(ref.watch(appLocaleProvider)),
+  );
   unawaited(_apply(ref, notifications, reminders));
 });
 

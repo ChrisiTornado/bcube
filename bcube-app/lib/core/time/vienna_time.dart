@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart';
+
+import '../../app/language.dart';
+
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -24,7 +27,8 @@ abstract final class ViennaTime {
     return location;
   }
 
-  static const _locale = 'de_AT';
+  static String get _locale => AppIntl.intlLocale;
+  static bool get _en => AppIntl.isEnglish;
 
   static tz.TZDateTime now() => tz.TZDateTime.now(location);
 
@@ -79,21 +83,23 @@ abstract final class ViennaTime {
 
   static bool isSameDay(DateTime a, DateTime b) => dayKey(a) == dayKey(b);
 
-  // Formatting (de_AT). Requires initializeDateFormatting('de_AT') - done in main().
+  // Formatting in the app's language. Requires initializeDateFormatting for de_AT and en_GB (main()).
   static String formatTime(DateTime instant) => DateFormat('HH:mm', _locale).format(_vienna(instant));
 
   /// 05.12.2026
-  static String formatBookingDate(DateTime instant) => DateFormat('dd.MM.yyyy', _locale).format(_vienna(instant));
+  static String formatBookingDate(DateTime instant) =>
+      DateFormat(_en ? 'dd/MM/yyyy' : 'dd.MM.yyyy', _locale).format(_vienna(instant));
 
   /// 05. Dezember, 2026
-  static String formatDate(DateTime instant) => DateFormat('dd. MMMM, yyyy', _locale).format(_vienna(instant));
+  static String formatDate(DateTime instant) =>
+      DateFormat(_en ? 'd MMMM yyyy' : 'dd. MMMM, yyyy', _locale).format(_vienna(instant));
 
   /// Dezember 2026
   static String formatMonthTitle(DateTime instant) => DateFormat('LLLL yyyy', _locale).format(_vienna(instant));
 
   /// Samstag, 05. Dezember 2026
   static String formatLongWeekdayDate(DateTime instant) =>
-      DateFormat('EEEE, dd. MMMM yyyy', _locale).format(_vienna(instant));
+      DateFormat(_en ? 'EEEE, d MMMM yyyy' : 'EEEE, dd. MMMM yyyy', _locale).format(_vienna(instant));
 
   /// Sa.
   static String formatWeekday(DateTime instant) => DateFormat('EEE', _locale).format(_vienna(instant));

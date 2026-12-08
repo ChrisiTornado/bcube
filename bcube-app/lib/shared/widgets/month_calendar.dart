@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart';
+
+import '../../app/language.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -79,7 +82,7 @@ class MonthCalendar extends StatelessWidget {
               Expanded(
                 child: ExcludeSemantics(
                   child: Text(
-                    DateFormat.E('de_AT').format(monday.addDays(i).noon).replaceAll('.', ''),
+                    DateFormat.E(AppIntl.intlLocale).format(monday.addDays(i).noon).replaceAll('.', ''),
                     textAlign: TextAlign.center,
                     style: BcubeTextStyles.caption,
                   ),

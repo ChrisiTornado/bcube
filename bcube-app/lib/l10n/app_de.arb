@@ -1025,5 +1025,9 @@
   "settingsAddressMissing": "Noch keine Adresse hinterlegt",
   "settingsPasswordHint": "Neues Passwort mit Code per E-Mail",
   "profileAddressHint": "Steht auf deinen Rechnungen.",
-  "logoutDone": "Erfolgreich abgemeldet."
+  "logoutDone": "Erfolgreich abgemeldet.",
+  "settingsLanguage": "Sprache",
+  "languageSystem": "Systemsprache",
+  "languageGerman": "Deutsch",
+  "languageEnglish": "English"
 }

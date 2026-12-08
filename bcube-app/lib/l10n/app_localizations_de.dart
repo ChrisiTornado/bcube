@@ -1684,4 +1684,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logoutDone => 'Erfolgreich abgemeldet.';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get languageSystem => 'Systemsprache';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageEnglish => 'English';
 }
