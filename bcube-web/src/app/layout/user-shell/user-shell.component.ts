@@ -22,7 +22,7 @@ import { StudioService } from '@features/studios/studio.service';
 })
 export class UserShellComponent implements OnInit {
   items: NavItem[] = [];
-  // "Mein Cube" only makes sense while there's exactly one studio to refer to - with several
+  // "My Cube" only makes sense while there's exactly one studio to refer to - with several
   // studios "my cube" would be ambiguous, so the tab just doesn't appear.
   private showMyCubeTab = false;
   isLoggedIn = false;
@@ -62,7 +62,7 @@ export class UserShellComponent implements OnInit {
     this.items = [
       { label: 'Cubes', icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
       ...(this.showMyCubeTab
-        ? [{ label: 'Mein Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
+        ? [{ label: 'My Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
         : []),
       { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
       // On phones the header avatar is replaced by this tab.

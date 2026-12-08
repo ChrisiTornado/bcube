@@ -91,14 +91,14 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /** Wird ausgelöst, sobald die Mapbox-Karte vollständig geladen ist */
+  /** Called once the Mapbox map has fully loaded */
   handleMapReady(): void {
     this.studioMap?.renderMarkers(this.studios, this.selectedStudio?.id ?? null);
     this.studioMap?.fitToStudios(this.studios);
     this.studioMap?.updateMarkerStyles(this.selectedStudio?.id ?? null);
   }
 
-  /** Wird ausgelöst, wenn ein Marker auf der Karte angeklickt wird */
+  /** Called when a marker on the map is clicked */
   handleMarkerSelected(studioId: number): void {
     const studio = this.studios.find(s => s.id === studioId);
     if (studio) {
@@ -321,7 +321,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
         },
         error: err => {
           if (isDevMode()) {
-            console.error('Fehler beim Laden der Studios', err);
+            console.error('Failed to load studios', err);
           }
           this.isInitialLoading = false;
           this.loadingMore = false;

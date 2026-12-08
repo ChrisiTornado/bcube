@@ -26,7 +26,7 @@
         <ng-template let-user pTemplate="item">
           <div>{{ user.lastName }}, {{ user.firstName }}</div>
         </ng-template>
-        <!-- FOOTER MIT PLUS -->
+        <!-- Footer with plus button -->
         <ng-template pTemplate="footer">
           @if (userFilterTotal > loadMoreThreshold) {
             <div class="p-2 text-center">
@@ -47,7 +47,7 @@
       <ng-template let-studio pTemplate="item">
         <div>{{ studio.name }}</div>
       </ng-template>
-      <!-- FOOTER MIT PLUS -->
+      <!-- Footer with plus button -->
       <ng-template pTemplate="footer">
         @if (studioFilterTotal > loadMoreThreshold) {
           <div class="p-2 text-center">
@@ -124,7 +124,7 @@
       </p-table>
     </div>
   }
-  <!-- Pagination unten -->
+  <!-- Bottom pagination -->
   @if (totalPages > 1) {
     <app-pager [page]="bookingService.page" [totalPages]="totalPages"
       (pageChange)="isAdmin ? loadAdminPage($event) : loadUserPage($safeNavigationMigration(authService.getUser()?.id)!, $event)" />

@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.room {
+  filter: brightness(0.38);
+}
+
+.strip-light {
+  mix-blend-mode: screen;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.tinted {
+  isolation: isolate;
+}
+
+.tint {
+  mix-blend-mode: multiply;
+  transition: fill var(--fade) linear;
+}
+
+.leds {
+  transition: stroke var(--fade) linear;
+}

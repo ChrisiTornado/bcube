@@ -139,7 +139,7 @@ export class StudioDetailsComponent implements OnInit {
 
   // === Lifecycle ===
 
-  /** Initialisiert Studio-Details, Kalender und Buchungen */
+  /** Initialises studio details, calendar and bookings */
   ngOnInit(): void {
     this.isUser = this.authService.isUser();
     this.isAdmin = this.authService.isAdmin();
@@ -153,7 +153,7 @@ export class StudioDetailsComponent implements OnInit {
     }
   }
 
-  /** Lädt die Studio-Detaildaten; setzt bei Fehlschlag einen Fehlerzustand statt einer leeren Seite */
+  /** Loads the studio details; on failure shows an error state instead of an empty page */
   loadStudio(studioId: number): void {
     this.loadError = false;
     this.studioService.getStudioById(studioId).subscribe({
@@ -170,7 +170,7 @@ export class StudioDetailsComponent implements OnInit {
     });
   }
 
-  /** Erneuter Ladeversuch nach einem Fehler */
+  /** Retries loading after an error */
   retryLoadStudio(): void {
     const studioId = this.route.snapshot.paramMap.get('id');
     if (studioId) {
@@ -180,7 +180,7 @@ export class StudioDetailsComponent implements OnInit {
 
   // === Data loading ===
 
-  /** Lädt die belegten Zeiten (öffentlich, ohne Nutzerdaten) für das aktuelle Studio und baut den Kalender */
+  /** Loads the booked slots (public, no user data) for this studio and builds the calendar */
   private loadBookings(studioId: number): void {
     this.bookingService.getBookedSlotsByStudioId(studioId).subscribe({
       next: (bookings) => {
@@ -209,8 +209,8 @@ export class StudioDetailsComponent implements OnInit {
               }
         );
       },
-      // Bestehende Buchungen sind hier sicherheitsrelevant (Konfliktprüfung im Zeit-Picker) -
-      // bei einem Ladefehler muss das sichtbar sein, statt stillschweigend mit leeren Daten weiterzulaufen.
+      // Existing bookings are critical here (conflict check in the time picker) -
+      // a load error must be visible instead of silently carrying on with empty data.
       error: (err: HttpErrorResponse) => {
         this.messageService.add({
           key: 'main',
@@ -243,7 +243,7 @@ export class StudioDetailsComponent implements OnInit {
     };
   }
 
-  /** Wird ausgelöst, wenn ein Datum im Kalender angeklickt wird */
+  /** Called when a date in the calendar is clicked */
   handleDateClick(arg: DateClickArg): void {
     const clickedDate = new Date(arg.dateStr);
     this.date = clickedDate;
@@ -257,7 +257,7 @@ export class StudioDetailsComponent implements OnInit {
     };
   }
 
-  /** Markiert Tage im Kalender, die bereits voll oder teilweise gebucht sind */
+  /** Marks the calendar days that are fully or partly booked */
   private markCalendarDates(): void {
     const bookingsByDate = new Map<string, BookedSlot[]>();
 
@@ -320,13 +320,13 @@ export class StudioDetailsComponent implements OnInit {
 
   // === Booking actions ===
 
-  /** Zeigt den Zahlungsschritt anstelle des Zeit-Pickers - der Zahlungsschritt selbst ist die Bestätigung */
+  /** Shows the payment step instead of the time picker - the payment step itself is the confirmation */
   startPaymentFlow(times: { startTime: Date; endTime: Date }): void {
     this.pendingBookingTimes = times;
     this.pendingBooking = null;
   }
 
-  /** Erstellt die Buchung; bei sofortiger Bestätigung (kein clientSecret) direkt abschließen, sonst Kartenschritt zeigen */
+  /** Creates the booking; finishes right away if confirmed instantly (no clientSecret), otherwise shows the card step */
   createPendingBooking(voucherCode?: string): void {
     if (!this.date || !this.pendingBookingTimes) return;
 
@@ -364,12 +364,12 @@ export class StudioDetailsComponent implements OnInit {
       });
   }
 
-  /** Zahlung von Stripe bestätigt und per Poll als CONFIRMED erkannt */
+  /** Payment confirmed by Stripe and seen as CONFIRMED by polling */
   onPaymentConfirmed(bookingId: number): void {
     this.finishBooking(bookingId, 'Buchung erfolgreich bestätigt');
   }
 
-  /** Zahlung abgelehnt oder Bestätigung fehlgeschlagen - Kartenschritt bleibt sichtbar, damit der Nutzer erneut versuchen kann */
+  /** Payment declined or confirmation failed - the card step stays visible so the user can try again */
   onPaymentFailed(message: string): void {
     this.messageService.add({
       key: 'main',
@@ -379,13 +379,13 @@ export class StudioDetailsComponent implements OnInit {
     });
   }
 
-  /** Bricht den Zahlungsschritt ab und kehrt zum Zeit-Picker zurück */
+  /** Cancels the payment step and returns to the time picker */
   cancelPaymentFlow(): void {
     this.pendingBookingTimes = null;
     this.pendingBooking = null;
   }
 
-  /** Gemeinsamer Abschluss für den sofortigen und den kartenbasierten Buchungspfad */
+  /** Shared completion of the instant and the card-based booking path */
   private finishBooking(bookingId: number, message: string): void {
     this.refreshCalendar();
     this.picker?.reset();
@@ -405,7 +405,7 @@ export class StudioDetailsComponent implements OnInit {
     );
   }
 
-  /** Lädt den Kalender nach erfolgreicher Buchung neu */
+  /** Reloads the calendar after a successful booking */
   private refreshCalendar(): void {
     const studioId = this.route.snapshot.paramMap.get('id');
     if (studioId) this.loadBookings(+studioId);
@@ -413,12 +413,12 @@ export class StudioDetailsComponent implements OnInit {
 
   // === Navigation & UI ===
 
-  /** Zur Anmeldung bzw. Registrierung - danach geht es zurück auf genau diese Detailseite */
+  /** Goes to sign-in or registration - afterwards back to exactly this details page */
   goToAuth(page: 'login' | 'register'): void {
     this.router.navigate([`/${page}`], { queryParams: { returnUrl: this.router.url } });
   }
 
-  /** Navigiert zurück zur vorherigen Seite */
+  /** Navigates back to the previous page */
   goBack(): void {
     if (this.returnUrl) {
       this.router.navigateByUrl(this.returnUrl);

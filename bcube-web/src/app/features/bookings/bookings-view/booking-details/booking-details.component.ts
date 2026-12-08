@@ -185,7 +185,7 @@ export class BookingDetailsComponent implements OnInit {
       });
   }
 
-  /** Lädt die Auftragsdetails; setzt bei Fehlschlag einen Fehlerzustand statt einer leeren Seite */
+  /** Loads the booking details; on failure shows an error state instead of an empty page */
   loadBooking(): void {
     if (!this.bookingId) {
       return;
@@ -206,7 +206,7 @@ export class BookingDetailsComponent implements OnInit {
     });
   }
 
-  /** Erneuter Ladeversuch nach einem Fehler */
+  /** Retries loading after an error */
   retryLoadBooking(): void {
     this.loadBooking();
   }

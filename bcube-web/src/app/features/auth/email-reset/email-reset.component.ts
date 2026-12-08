@@ -47,7 +47,7 @@ export class EmailResetComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Captures where this flow was entered from (e.g. login) so "Zurück" can restore it later.
+    // Captures where this flow was entered from (e.g. login) so the back button can restore it later.
     const returnUrl = history.state?.returnUrl as string | undefined;
     this.passwordResetService.setReturnUrl(returnUrl);
 

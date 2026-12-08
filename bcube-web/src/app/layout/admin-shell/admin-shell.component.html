@@ -1,15 +1,15 @@
 <p-toast key="main" position="top-right"></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<!-- Titelzeile -->
+<!-- Title bar -->
 <div class="app-shell">
 <header class="admin-header">
   <h2 class="dashboard-title">Admin Dashboard</h2>
 </header>
 
-<!-- Hauptbereich -->
+<!-- Main area -->
 <div class="admin-layout">
-  <!-- Linkes Menü -->
+  <!-- Left menu -->
   <app-main-nav variant="side" [items]="items">
     <button type="button" class="nav-entry" (click)="confirmLogout()">
       <i class="pi pi-sign-out" aria-hidden="true"></i>
@@ -17,7 +17,7 @@
     </button>
   </app-main-nav>
 
-  <!-- Rechter Inhaltsbereich -->
+  <!-- Right content area -->
   <div class="page-content">
     <router-outlet></router-outlet>
   </div>
