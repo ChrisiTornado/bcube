@@ -19,7 +19,9 @@ import java.util.List;
  * @param bookingHorizonMonths  how far ahead a cube can be booked
  * @param fullRefundHoursBefore a storno at least this many hours before the start is refunded in full
  * @param lateRefundPercent     the refund for a later storno
- * @param checkInOpensMinutesBefore     check-in (which reveals the door code) opens this long before the start
+ * @param checkInOpensMinutesBefore     check-in (which reveals the door code) opens this long before the start; the door
+ *                                      code works from then too. Must be shorter than breakMinutes, so the previous
+ *                                      session has a few minutes to leave before the next one can open the door
  * @param checkOutGraceMinutes          check-out stays possible this long after the end
  * @param incidentMaxImages             photos per incident report
  * @param reminderMinutesBeforeStart    app notification before the start (0 = none)
@@ -40,7 +42,7 @@ public record BookingRules(
         @DefaultValue("12") int bookingHorizonMonths,
         @DefaultValue("24") int fullRefundHoursBefore,
         @DefaultValue("50") int lateRefundPercent,
-        @DefaultValue("15") int checkInOpensMinutesBefore,
+        @DefaultValue("10") int checkInOpensMinutesBefore,
         @DefaultValue("60") int checkOutGraceMinutes,
         @DefaultValue("3") int incidentMaxImages,
         @DefaultValue("60") int reminderMinutesBeforeStart,
@@ -53,11 +55,15 @@ public record BookingRules(
         @DefaultValue("24") int offlineReportHours
 ) {
     public static final BookingRules DEFAULTS =
-            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 15, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24);
+            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 10, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24);
 
     public BookingRules {
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
             throw new IllegalArgumentException("bcube.booking.rules.slot-minutes must divide 60");
+        }
+        if (checkInOpensMinutesBefore < 0 || checkInOpensMinutesBefore >= breakMinutes) {
+            throw new IllegalArgumentException(
+                    "bcube.booking.rules.check-in-opens-minutes-before must be shorter than break-minutes (handover time)");
         }
         reminderMinutesBeforeEnd = reminderMinutesBeforeEnd == null ? List.of() : List.copyOf(reminderMinutesBeforeEnd);
     }
@@ -80,6 +86,14 @@ public record BookingRules(
     /** From when a booking starting at {@code start} can be checked in. */
     public Instant checkInOpensAt(Instant start) {
         return start.minus(Duration.ofMinutes(checkInOpensMinutesBefore));
+    }
+
+    /**
+     * From when the door code of a booking starting at {@code start} opens the lock: together with
+     * the check-in, so whoever checks in early can go in. The break keeps it clear of the previous session.
+     */
+    public Instant accessValidFrom(Instant start) {
+        return checkInOpensAt(start);
     }
 
     /** From when the app may keep the door code of a booking starting at {@code start} on the phone. */

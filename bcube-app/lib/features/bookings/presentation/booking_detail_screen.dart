@@ -168,7 +168,8 @@ class _OfflinePass extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
-    final checkInOpen = !now.isBefore(pass.start.subtract(const Duration(minutes: 15))) && now.isBefore(pass.end);
+    // The time the server's rules gave when the pass was kept; without it, from the start.
+    final checkInOpen = !now.isBefore(pass.checkInOpensAt ?? pass.start) && now.isBefore(pass.end);
     final path = GoRouterState.of(context).uri.path;
     return ListView(
       padding: const EdgeInsets.fromLTRB(BcubeSpacing.md, BcubeSpacing.xs, BcubeSpacing.md, BcubeSpacing.xl),

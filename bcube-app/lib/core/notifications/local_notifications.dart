@@ -103,9 +103,6 @@ class DeviceLocalNotifications implements LocalNotifications {
     await _plugin.cancelAll();
     if (reminders.isEmpty) return;
     final l10n = lookupAppLocalizations(AppIntl.isEnglish ? englishLocale : appLocale);
-    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    // Exact alarms only when Android allows them (Android 14+ asks the user); else a few minutes late.
-    final exact = await android?.canScheduleExactNotifications() ?? true;
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -121,9 +118,9 @@ class DeviceLocalNotifications implements LocalNotifications {
         id: reminder.id,
         scheduledDate: tz.TZDateTime.from(reminder.at, ViennaTime.location),
         notificationDetails: details,
-        androidScheduleMode: exact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
+        // Inexact on purpose: Google Play allows exact alarms only for alarm and calendar apps,
+        // and a reminder a few minutes off is fine (they come well before start and end).
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: reminder.title,
         body: reminder.body,
         payload: '${reminder.bookingId}',

@@ -21,7 +21,7 @@ sequenceDiagram
     Note over K: Ab jetzt kein Internet mehr nötig
 ```
 
-- Der Code gilt **nur im Zeitfenster der Buchung**.
+- Der Code gilt **ab dem Check-in (10 min vor Beginn) bis zum Ende** der Buchung.
 - Nach einem Storno wird er gelöscht, nach dem Ende räumt ein Job ihn auf.
 - Admins sehen alle Codes. Kund:innen sehen ihren erst **nach dem Check-in**, vorher wird der Zustand
   des Cubes kurz bestätigt („Alles in Ordnung?“).
@@ -37,7 +37,7 @@ timeline
     title Ein Buchungstag
     12 h vorher : App lädt den Code und speichert ihn (noch versteckt)
     1 h vorher  : Erinnerung 🎶 „Gleich geht's los“
-    15 min vorher : Check-in öffnet
+    10 min vorher : Check-in öffnet, der Code öffnet ab jetzt die Tür
     An der Tür (ohne Netz) : Check-in auf dem Handy → Code erscheint sofort
     Wieder Netz : App schickt den Check-in mit der echten Uhrzeit nach
 ```
@@ -57,7 +57,7 @@ timeline
 | Regel (vom Server) | Wert |
 |---|---|
 | Code aufs Handy ab | 12 h vor Beginn (`accessCodeOfflineHoursBefore`) |
-| Check-in öffnet | 15 min vor Beginn |
+| Check-in öffnet (Code gilt ab dann) | 10 min vor Beginn |
 | Offline-Bericht nachsenden bis | 24 h danach (`offlineReportHours`) |
 
 ## Und WLAN vor der Tür?

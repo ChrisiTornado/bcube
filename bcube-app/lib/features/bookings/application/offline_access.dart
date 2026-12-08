@@ -26,6 +26,7 @@ class DoorPass {
     required this.code,
     this.validFrom,
     this.validUntil,
+    this.checkInOpensAt,
     this.checkedInAt,
     this.checkedOutAt,
   });
@@ -37,6 +38,9 @@ class DoorPass {
   final String code;
   final DateTime? validFrom;
   final DateTime? validUntil;
+
+  /// When check-in opens, as the server's rules said when the pass was kept (no signal later).
+  final DateTime? checkInOpensAt;
 
   /// Checked in/out on this phone (also without signal); the server may not know yet.
   final DateTime? checkedInAt;
@@ -50,6 +54,7 @@ class DoorPass {
     code: code ?? this.code,
     validFrom: validFrom,
     validUntil: validUntil,
+    checkInOpensAt: checkInOpensAt,
     checkedInAt: checkedInAt ?? this.checkedInAt,
     checkedOutAt: checkedOutAt ?? this.checkedOutAt,
   );
@@ -62,6 +67,7 @@ class DoorPass {
     'code': code,
     'validFrom': validFrom?.toUtc().toIso8601String(),
     'validUntil': validUntil?.toUtc().toIso8601String(),
+    'checkInOpensAt': checkInOpensAt?.toUtc().toIso8601String(),
     'checkedInAt': checkedInAt?.toUtc().toIso8601String(),
     'checkedOutAt': checkedOutAt?.toUtc().toIso8601String(),
   };
@@ -76,6 +82,7 @@ class DoorPass {
       code: json['code'] as String,
       validFrom: time('validFrom'),
       validUntil: time('validUntil'),
+      checkInOpensAt: time('checkInOpensAt'),
       checkedInAt: time('checkedInAt'),
       checkedOutAt: time('checkedOutAt'),
     );
@@ -197,6 +204,10 @@ class OfflineAccessController extends AsyncNotifier<OfflineAccess> {
       code: code,
       validFrom: booking.accessCodeValidFrom,
       validUntil: booking.accessCodeValidUntil,
+      checkInOpensAt:
+          booking.checkInOpensAt ??
+          ref.read(bookingPolicyProvider).value?.checkInOpensAt(booking.start) ??
+          old?.checkInOpensAt,
       checkedInAt: booking.checkedInAt ?? old?.checkedInAt,
       checkedOutAt: booking.checkedOutAt ?? old?.checkedOutAt,
     );

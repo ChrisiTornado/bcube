@@ -56,11 +56,11 @@ class BookingVisitServiceTest {
     }
 
     @Test
-    void checkInOpensFifteenMinutesBeforeTheStartAndClosesAtTheEnd() {
+    void checkInOpensTenMinutesBeforeTheStartAndClosesAtTheEnd() {
         booking(BookingStatus.CONFIRMED);
-        assertThatThrownBy(() -> at(START.minusSeconds(16 * 60)).checkIn(1L, ok(), OWNER))
+        assertThatThrownBy(() -> at(START.minusSeconds(11 * 60)).checkIn(1L, ok(), OWNER))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Einchecken ist ab 11:45 Uhr möglich");
+                .hasMessage("Einchecken ist ab 11:50 Uhr möglich");
 
         assertThatThrownBy(() -> at(END).checkIn(1L, ok(), OWNER))
                 .hasMessage("Diese Buchung ist bereits vorbei");

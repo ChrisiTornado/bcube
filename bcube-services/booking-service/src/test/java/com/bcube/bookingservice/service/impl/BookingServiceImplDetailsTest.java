@@ -60,7 +60,7 @@ class BookingServiceImplDetailsTest {
         BookingDetailsResponse details = bookingService.getBookingById(1L, "t", new RequestingUser(2L, false));
 
         assertThat(details.getAccessCode()).isNull();
-        assertThat(details.getCheckInOpensAt()).isEqualTo(START.minusSeconds(15 * 60));
+        assertThat(details.getCheckInOpensAt()).isEqualTo(START.minusSeconds(10 * 60));
         verify(accessCodeClient, never()).getAccessCode(anyLong());
     }
 

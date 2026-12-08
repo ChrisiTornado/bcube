@@ -1,9 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Booking reminders (flutter_local_notifications): reschedule after a reboot; exact timing
-         when the user allows it (Android 14+ asks), otherwise Android's inexact alarms. -->
+    <!-- Booking reminders (flutter_local_notifications): reschedule after a reboot. Inexact alarms
+         only: Google Play reserves SCHEDULE_EXACT_ALARM for alarm and calendar apps. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <application
         android:label="${appName}"

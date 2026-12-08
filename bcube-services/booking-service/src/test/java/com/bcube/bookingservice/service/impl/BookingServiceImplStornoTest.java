@@ -180,4 +180,19 @@ class BookingServiceImplStornoTest {
         org.assertj.core.api.Assertions.assertThat(bookingService.updatePaymentStatus(1L, "SUCCEEDED")).isTrue();
         verifyNoInteractions(accessCodeClient);
     }
+
+    @Test
+    void theDoorCodeWorksFromTheCheckInOnSoAnEarlyCheckInCanGoIn() {
+        Booking booking = pendingBooking();
+        when(bookingRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(booking));
+        when(accessCodeClient.generateAccessCode(any())).thenReturn(new com.bcube.bookingservice.service.dto.response.AccessCodeResponse());
+        when(userClient.getUserByIdAsService(anyLong())).thenReturn(mock(UserDto.class));
+
+        bookingService.updatePaymentStatus(1L, "SUCCEEDED");
+
+        var request = org.mockito.ArgumentCaptor.forClass(com.bcube.bookingservice.service.dto.request.AccessRequest.class);
+        verify(accessCodeClient).generateAccessCode(request.capture());
+        org.assertj.core.api.Assertions.assertThat(Instant.parse(request.getValue().getValidFrom()))
+                .isCloseTo(BookingRules.DEFAULTS.checkInOpensAt(booking.getStartTime()), org.assertj.core.api.Assertions.within(1, java.time.temporal.ChronoUnit.SECONDS));
+    }
 }

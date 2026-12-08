@@ -44,13 +44,33 @@ stateDiagram-v2
 | Zeitraster | 15 min |
 | Frühestens buchbar | 60 min vor Beginn |
 | Wie weit im Voraus | 12 Monate |
-| Pause zwischen zwei Buchungen | 15 min (Reinigung, Übergabe) |
+| Pause zwischen zwei Buchungen | 15 min (im öffentlichen Kalender geblockt, in „Meine Buchungen“ steht die echte Zeit) |
 | Unbezahlt reserviert | 15 min |
 | Storno ≥ 24 h vorher | 100 % zurück |
 | Storno später | 50 % zurück |
-| Check-in | ab 15 min vor Beginn |
+| Check-in und Türcode | ab 10 min vor Beginn |
 | Check-out | bis 60 min nach Ende |
 
+
+## Übergabe zwischen zwei Sessions
+
+```mermaid
+gantt
+    dateFormat HH:mm
+    axisFormat %H:%M
+    section Buchung A
+    Session 12:00–16:00      :a1, 12:00, 4h
+    section Pause
+    geblockt                 :crit, 16:00, 15m
+    section Buchung B
+    Check-in + Code          :active, 16:05, 10m
+    Session ab 16:15         :16:15, 2h
+```
+
+- Nach Buchung A bleiben **5 Minuten**, in denen niemand Neues hineinkommt (16:00–16:05).
+- Ab 16:05 kann B einchecken, und der Code öffnet die Tür.
+- Eine längere Pause (z. B. 30 min) kostet bei jeder Buchung verkaufbare Zeit. Für einen Proberaum
+  ist das nicht nötig. Der Server prüft beim Start, dass der Check-in-Vorlauf kürzer als die Pause ist.
 
 ## Gutscheine & Rechnungen
 

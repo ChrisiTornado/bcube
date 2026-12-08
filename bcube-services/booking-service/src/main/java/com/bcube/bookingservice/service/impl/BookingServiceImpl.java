@@ -481,7 +481,7 @@ public class BookingServiceImpl implements BookingService {
             }
             // A new code on the new lock (access-service revokes the old one); a booking already
             // running gets it from now on.
-            Instant validFrom = booking.getStartTime().isAfter(now.plusSeconds(60)) ? booking.getStartTime() : now.plusSeconds(60);
+            Instant validFrom = accessValidFrom(booking, now);
             try {
                 accessCodeClient.generateAccessCode(new AccessRequest(
                         booking.getId(), smartlockId, ISO_UTC_FMT.format(validFrom), ISO_UTC_FMT.format(booking.getEndTime())));
@@ -605,11 +605,17 @@ public class BookingServiceImpl implements BookingService {
      * FREE (voucher-covered) path and the async webhook-driven SUCCEEDED path. Fixes the
      * previous bug where the status change was set but never persisted.
      */
+    /** The door code works from the check-in on (never in the past: Nuki needs a future start). */
+    private Instant accessValidFrom(Booking booking, Instant now) {
+        Instant from = bookingRules.accessValidFrom(booking.getStartTime());
+        return from.isAfter(now.plusSeconds(60)) ? from : now.plusSeconds(60);
+    }
+
     private String grantAccessAndConfirm(Booking booking) {
         AccessRequest request = new AccessRequest(
                 booking.getId(),
                 booking.getSmartlockId(),
-                ISO_UTC_FMT.format(booking.getStartTime()),
+                ISO_UTC_FMT.format(accessValidFrom(booking, Instant.now())),
                 ISO_UTC_FMT.format(booking.getEndTime())
         );
 
