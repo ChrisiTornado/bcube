@@ -1,9 +1,9 @@
 package com.bcube.userservice.controller;
 
 import com.bcube.userservice.service.dto.request.ConfirmEmailRequest;
+import com.bcube.userservice.service.dto.request.LanguageRequest;
 import com.bcube.userservice.service.impl.EmailVerificationService;
 
-import com.bcube.userservice.i18n.RequestLanguage;
 import com.bcube.userservice.service.dto.request.AcceptTermsRequest;
 import com.bcube.userservice.service.dto.request.PreferencesRequest;
 import java.util.Map;
@@ -36,10 +36,6 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Kein Zugriff auf dieses Profil");
         }
         UserResponse user = userService.getUserById(id);
-        // The client loads its own profile at start: that keeps the email language in step with it.
-        if (requester.userId() == id) {
-            RequestLanguage.current().ifPresent(language -> userService.rememberLanguage(id, language));
-        }
 
         return ResponseEntity.ok(new ApiResponse<>("User erfolgreich geladen", user));
     }
@@ -85,6 +81,14 @@ public class UserController {
                                                                  @Valid @RequestBody ConfirmEmailRequest request) {
         return ResponseEntity.ok(new ApiResponse<>("E-Mail-Adresse bestätigt", emailVerification.confirm(
                 RequestingUser.from(jwt).userId(), request.code(), authorizationHeader.replace("Bearer ", ""))));
+    }
+
+    /** The account's language, chosen in the web profile or the app settings; emails follow it. */
+    @PutMapping("/me/language")
+    public ResponseEntity<ApiResponse<UserResponse>> updateLanguage(@AuthenticationPrincipal Jwt jwt,
+                                                                    @Valid @RequestBody LanguageRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Sprache gespeichert",
+                userService.updateLanguage(RequestingUser.from(jwt).userId(), request.language())));
     }
 
     @PutMapping("/me/preferences")

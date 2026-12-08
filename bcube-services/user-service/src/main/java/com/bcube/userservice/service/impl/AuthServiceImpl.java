@@ -104,7 +104,6 @@ public class AuthServiceImpl implements AuthService {
         rateLimiter.check("login", loginRequest.getEmail(), MAX_LOGIN_ATTEMPTS);
         JwtResponse response = authenticateAndCreateJwt(loginRequest.getEmail(), loginRequest.getPassword());
         rateLimiter.reset("login", loginRequest.getEmail());
-        rememberLanguage(loginRequest.getEmail());
         return response;
     }
 
@@ -287,7 +286,8 @@ public class AuthServiceImpl implements AuthService {
                 refreshToken,
                 user.map(found -> UserResponse.hasAccepted(found, legalTerms.termsVersion())).orElse(false),
                 user.map(User::hasCompleteProfile).orElse(false),
-                user.map(User::isEmailVerified).orElse(false));
+                user.map(User::isEmailVerified).orElse(false),
+                user.map(User::getLanguage).orElse(Messages.GERMAN));
     }
 
     /**
@@ -331,7 +331,6 @@ public class AuthServiceImpl implements AuthService {
             userRepository.save(user);
             refreshTokenService.revokeAll(user.getId());
         }
-        rememberLanguage(email);
         return toResponse(UserDetailsImpl.build(user), refreshTokenService.issue(user.getId()));
     }
 
@@ -339,13 +338,4 @@ public class AuthServiceImpl implements AuthService {
         return value == null || value.isBlank() ? null : value.strip();
     }
 
-    /** Later emails (reminders, receipts) go out in the language the user signs in with. */
-    private void rememberLanguage(String email) {
-        RequestLanguage.current().ifPresent(language -> userRepository.findByEmailIgnoreCase(email)
-                .filter(user -> !language.equals(user.getLanguage()))
-                .ifPresent(user -> {
-                    user.setLanguage(language);
-                    userRepository.save(user);
-                }));
-    }
 }

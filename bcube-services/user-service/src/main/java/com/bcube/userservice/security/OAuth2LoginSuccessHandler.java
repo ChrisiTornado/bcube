@@ -114,7 +114,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         String redirectUrl = UriComponentsBuilder.fromUriString(redirects.successUrl(request))
-                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}&termsAccepted={termsAccepted}&emailVerified=true")
+                .fragment("token={token}&refreshToken={refreshToken}&id={id}&email={email}&role={role}&firstName={firstName}&lastName={lastName}&phone={phone}&profileComplete={profileComplete}&authProvider={authProvider}&termsAccepted={termsAccepted}&emailVerified=true&language={language}")
                 .buildAndExpand(
                         jwt,
                         refreshToken,
@@ -127,7 +127,8 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                         profileComplete,
                         user.getAuthProvider().name(),
                         // A Google sign-up accepts the terms in the app's completion step.
-                        UserResponse.hasAccepted(user, legalTerms.termsVersion())
+                        UserResponse.hasAccepted(user, legalTerms.termsVersion()),
+                        user.getLanguage()
                 )
                 .encode()
                 .toUriString();

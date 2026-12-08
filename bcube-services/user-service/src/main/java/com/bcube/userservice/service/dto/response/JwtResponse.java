@@ -28,4 +28,6 @@ public class JwtResponse {
     private boolean profileComplete;
     /** false = an e-mail sign-up that still has to enter the code from the confirmation mail. */
     private boolean emailVerified;
+    /** "de" or "en": the account's language; web and app switch to it after signing in. */
+    private String language;
 }

@@ -29,6 +29,8 @@ public class UserResponse {
     private boolean bookingReminders;
     /** false = booking is blocked until the code from the confirmation mail is entered. */
     private boolean emailVerified;
+    /** "de" or "en": the account's language (web, app and emails). */
+    private String language;
 
     public static UserResponse of(User user, String currentTermsVersion) {
         return new UserResponse(
@@ -46,7 +48,8 @@ public class UserResponse {
                 user.getCountry(),
                 user.hasCompleteProfile(),
                 user.isBookingReminders(),
-                user.isEmailVerified()
+                user.isEmailVerified(),
+                user.getLanguage()
         );
     }
 

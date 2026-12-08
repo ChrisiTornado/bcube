@@ -1,0 +1,11 @@
+package com.bcube.userservice.service.dto.request;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
+/** The account's language: "de" or "en". */
+public record LanguageRequest(
+        @NotNull(message = "Sprache fehlt")
+        @Pattern(regexp = "de|en", message = "Sprache muss de oder en sein")
+        String language) {
+}

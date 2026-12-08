@@ -15,6 +15,6 @@ public interface UserService {
 
     UserResponse updatePreferences(long userId, boolean bookingReminders);
 
-    /** Stores "de"/"en" as the user's language when it changed (emails use it). */
-    void rememberLanguage(long userId, String language);
+    /** Sets the account's language ("de" or "en"), chosen by the user. */
+    UserResponse updateLanguage(long userId, String language);
 }

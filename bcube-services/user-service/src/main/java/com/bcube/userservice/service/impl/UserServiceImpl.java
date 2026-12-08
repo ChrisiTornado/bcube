@@ -124,14 +124,12 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public void rememberLanguage(long userId, String language) {
-        userRepository.findById(userId)
-                .filter(user -> !language.equals(user.getLanguage()))
-                .ifPresent(user -> {
-                    user.setLanguage(language);
-                    userRepository.save(user);
-                });
+    public UserResponse updateLanguage(long userId, String language) {
+        User user = find(userId);
+        user.setLanguage(com.bcube.security.i18n.Messages.language(language));
+        return UserResponse.of(userRepository.save(user), legalTerms.termsVersion());
     }
+
 
     private User find(long userId) {
         return userRepository.findById(userId)

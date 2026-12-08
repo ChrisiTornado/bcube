@@ -159,6 +159,29 @@ class NewAccountFeaturesTest {
         assertThat(send("GET", "/api/users/me/light-profile", null, null).statusCode()).isEqualTo(401);
     }
 
+    // --- Language ----------------------------------------------------------------------------
+
+    @Test
+    void theLanguageBelongsToTheAccountAndSigningInDoesNotChangeIt() throws Exception {
+        String email = "lang-" + UUID.randomUUID() + "@example.com";
+        HttpResponse<String> registered = register(email);
+        String token = field(registered.body(), "token");
+        long id = Long.parseLong(number(registered.body(), "id"));
+
+        HttpResponse<String> chosen = send("PUT", "/api/users/me/language", "{\"language\":\"en\"}", token);
+        assertThat(chosen.statusCode()).isEqualTo(200);
+        assertThat(chosen.body()).contains("\"language\":\"en\"");
+
+        // Signing in with a German client keeps the chosen language and tells the client about it.
+        HttpRequest login = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/auth/login"))
+                .header("Content-Type", "application/json").header("Accept-Language", "de")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!123\"}")).build();
+        assertThat(client.send(login, HttpResponse.BodyHandlers.ofString()).body()).contains("\"language\":\"en\"");
+        assertThat(send("GET", "/api/users/" + id, null, token).body()).contains("\"language\":\"en\"");
+
+        assertThat(send("PUT", "/api/users/me/language", "{\"language\":\"fr\"}", token).statusCode()).isEqualTo(400);
+    }
+
     // --- helpers --------------------------------------------------------------------------
 
     private HttpResponse<String> register(String email) throws Exception {
