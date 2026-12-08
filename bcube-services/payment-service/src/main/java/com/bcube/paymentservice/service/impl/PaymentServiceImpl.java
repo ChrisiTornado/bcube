@@ -338,7 +338,8 @@ public class PaymentServiceImpl implements PaymentService {
             payment.setPaymentMethodLabel(stripeService.describePaymentMethod(paymentIntentId));
             assignInvoiceNumberIfNeeded(payment);
             paymentRepository.save(payment);
-            notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()));
+            notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()),
+                    payment.getInvoiceNumber(), invoiceForMail(payment));
             return;
         }
 
@@ -423,6 +424,19 @@ public class PaymentServiceImpl implements PaymentService {
             if (payment.getInvoiceNumber() != null && !hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
                 paymentRepository.save(payment);
             }
+        }
+    }
+
+    /** The invoice PDF for the receipt mail; null if it cannot be made (the mail goes out anyway). */
+    private byte[] invoiceForMail(Payment payment) {
+        if (payment.getInvoiceNumber() == null) {
+            return null;
+        }
+        try {
+            return invoicePdfService.generate(payment, buyerOf(payment));
+        } catch (RuntimeException e) {
+            log.warn("Rechnung {} nicht an die Mail gehängt: {}", payment.getInvoiceNumber(), e.getMessage());
+            return null;
         }
     }
 

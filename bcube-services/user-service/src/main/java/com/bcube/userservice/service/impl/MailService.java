@@ -168,15 +168,26 @@ public class MailService {
         }
     }
 
-    public void sendPaymentSucceededEmail(String to, String firstName, String studioName, String date, String amount) {
+    /** A file attached to a mail. */
+    public record Attachment(String filename, byte[] content, String contentType) {
+    }
+
+    /** The receipt; [invoice], when there is one, is attached as PDF. */
+    public void sendPaymentSucceededEmail(String to, String firstName, String studioName, String date, String amount, Attachment invoice) {
         String lang = languageOf(to);
-        sendHtmlEmailSafely(to, subject(lang, "Zahlungsbeleg: " + amount(lang, amount) + " für " + studioName,
-                "Receipt: " + amount(lang, amount) + " for " + studioName), template(lang, "payment-succeeded"), Map.of(
-                "firstName", firstName,
-                "studioName", studioName,
-                "date", date(lang, date),
-                "amount", amount(lang, amount)
-        ));
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("firstName", firstName);
+        variables.put("studioName", studioName);
+        variables.put("date", date(lang, date));
+        variables.put("amount", amount(lang, amount));
+        variables.put("invoiceAttached", invoice != null);
+        String subject = subject(lang, "Zahlungsbeleg: " + amount(lang, amount) + " für " + studioName,
+                "Receipt: " + amount(lang, amount) + " for " + studioName);
+        try {
+            sendHtmlEmail(to, subject, template(lang, "payment-succeeded"), variables, invoice == null ? List.of() : List.of(invoice));
+        } catch (Exception e) {
+            log.error("E-Mail 'payment-succeeded' an {} konnte nicht gesendet werden: {}", to, e.getMessage(), e);
+        }
     }
 
     public void sendPaymentFailedEmail(String to, String firstName, String studioName, String date) {
@@ -248,6 +259,10 @@ public class MailService {
     }
 
     private void sendHtmlEmail(String to, String subject, String template, Map<String, Object> variables) {
+        sendHtmlEmail(to, subject, template, variables, List.of());
+    }
+
+    private void sendHtmlEmail(String to, String subject, String template, Map<String, Object> variables, List<Attachment> attachments) {
         Context context = new Context(template.startsWith("email/en/") ? Locale.ENGLISH : Locale.GERMAN);
         context.setVariables(variables);
         context.setVariable("frontendUrl", frontendUrl);
@@ -263,6 +278,9 @@ public class MailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(EmailText.plain(html), html);
+            for (Attachment attachment : attachments) {
+                helper.addAttachment(attachment.filename(), new org.springframework.core.io.ByteArrayResource(attachment.content()), attachment.contentType());
+            }
             mailSender.send(message);
         } catch (MessagingException | java.io.UnsupportedEncodingException e) {
             throw new RuntimeException("E-Mail konnte nicht erstellt werden", e);

@@ -110,7 +110,7 @@ class PaymentServiceImplFlowTest {
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REFUNDED);
         assertThat(payment.getRefundedAmountCents()).isEqualTo(4000);
         verify(voucherService).release(redemption);
-        verify(notificationClient, never()).sendPaymentSucceeded(any(), any(), any(), any());
+        verify(notificationClient, never()).sendPaymentSucceeded(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -186,7 +186,7 @@ class PaymentServiceImplFlowTest {
         service.generateInvoicePdf(10L, OWNER, "jwt");
 
         var buyer = org.mockito.ArgumentCaptor.forClass(com.bcube.paymentservice.client.UserDto.class);
-        verify(invoicePdfService).generate(eq(payment), buyer.capture());
+        verify(invoicePdfService, atLeastOnce()).generate(eq(payment), buyer.capture()); // the receipt mail made one too
         assertThat(buyer.getValue().getFirstName()).isEqualTo("Max");
         assertThat(buyer.getValue().getEmail()).isEqualTo("max@bcube.at");
     }
@@ -206,7 +206,7 @@ class PaymentServiceImplFlowTest {
         service.generateInvoicePdf(10L, OWNER, "jwt");
 
         var buyer = org.mockito.ArgumentCaptor.forClass(com.bcube.paymentservice.client.UserDto.class);
-        verify(invoicePdfService).generate(eq(payment), buyer.capture());
+        verify(invoicePdfService, atLeastOnce()).generate(eq(payment), buyer.capture()); // the receipt mail made one too
         assertThat(buyer.getValue().getStreet()).isEqualTo("Hauptstraße 1");
         assertThat(buyer.getValue().getCity()).isEqualTo("Wien");
     }
@@ -251,5 +251,28 @@ class PaymentServiceImplFlowTest {
         webhook("payment_intent.succeeded");
 
         org.assertj.core.api.Assertions.assertThat(payment.getPaymentMethodLabel()).isEqualTo("Google Pay (Mastercard •••• 4444)");
+    }
+
+    @Test
+    void theReceiptMailCarriesTheInvoice() {
+        payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        byte[] pdf = "%PDF-1.4".getBytes();
+        when(invoicePdfService.generate(any(), any())).thenReturn(pdf);
+
+        webhook("payment_intent.succeeded");
+
+        verify(notificationClient).sendPaymentSucceeded(eq(2L), any(), any(), any(), org.mockito.ArgumentMatchers.startsWith("RE-"), eq(pdf));
+    }
+
+    @Test
+    void withoutThePdfTheReceiptStillGoesOut() {
+        payment(PaymentStatus.REQUIRES_PAYMENT);
+        when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
+        when(invoicePdfService.generate(any(), any())).thenThrow(new IllegalStateException("font missing"));
+
+        webhook("payment_intent.succeeded");
+
+        verify(notificationClient).sendPaymentSucceeded(eq(2L), any(), any(), any(), any(), org.mockito.ArgumentMatchers.isNull());
     }
 }

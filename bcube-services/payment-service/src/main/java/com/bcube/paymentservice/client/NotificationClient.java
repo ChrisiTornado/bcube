@@ -29,12 +29,17 @@ public class NotificationClient {
 
     private final RestClient.Builder restClientBuilder;
 
-    public void sendPaymentSucceeded(Long userId, String studioName, String date, String amount) {
+    /** The receipt mail; [invoicePdf] (may be null) is attached as the invoice. */
+    public void sendPaymentSucceeded(Long userId, String studioName, String date, String amount, String invoiceNumber, byte[] invoicePdf) {
         Map<String, Object> body = new HashMap<>();
         body.put("userId", userId);
         body.put("studioName", studioName);
         body.put("date", date);
         body.put("amount", amount);
+        if (invoicePdf != null) {
+            body.put("invoiceNumber", invoiceNumber);
+            body.put("invoicePdf", java.util.Base64.getEncoder().encodeToString(invoicePdf));
+        }
         post("/payment-succeeded", body);
     }
 

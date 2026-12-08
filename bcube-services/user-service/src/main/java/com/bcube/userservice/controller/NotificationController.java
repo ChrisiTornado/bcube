@@ -89,7 +89,8 @@ public class NotificationController {
             @Valid @RequestBody PaymentNotificationRequest request
     ) {
         User user = resolveUser(request.getUserId());
-        mailService.sendPaymentSucceededEmail(user.getEmail(), user.getFirstName(), request.getStudioName(), request.getDate(), request.getAmount());
+        mailService.sendPaymentSucceededEmail(user.getEmail(), user.getFirstName(), request.getStudioName(), request.getDate(), request.getAmount(),
+                invoiceAttachment(request));
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
     }
 
@@ -116,5 +117,23 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Void>> opsAlert(@Valid @RequestBody OpsAlertRequest request) {
         opsAlertService.raise(request);
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
+    }
+
+    /** The invoice PDF from payment-service, or null when none came along or it is not a PDF. */
+    public static MailService.Attachment invoiceAttachment(PaymentNotificationRequest request) {
+        if (request.getInvoicePdf() == null || request.getInvoicePdf().isBlank()) {
+            return null;
+        }
+        byte[] pdf;
+        try {
+            pdf = java.util.Base64.getDecoder().decode(request.getInvoicePdf());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (pdf.length < 5 || !new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII).equals("%PDF-")) {
+            return null;
+        }
+        String number = request.getInvoiceNumber() == null || request.getInvoiceNumber().isBlank() ? "bcube" : request.getInvoiceNumber();
+        return new MailService.Attachment("Rechnung-" + number + ".pdf", pdf, "application/pdf");
     }
 }

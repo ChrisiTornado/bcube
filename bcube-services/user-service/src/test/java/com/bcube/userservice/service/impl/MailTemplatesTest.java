@@ -63,7 +63,8 @@ class MailTemplatesTest {
         mail.sendBookingConfirmedEmail(to, "Anna", "Cube Neubau", date, time);
         mail.sendBookingReminderEmail(to, "Anna", "Cube Neubau", date, time);
         mail.sendBookingCancelledEmail(to, "Anna", "Cube Neubau", date, time, "Eine bereits erfolgte Zahlung wird automatisch rückerstattet.");
-        mail.sendPaymentSucceededEmail(to, "Anna", "Cube Neubau", date, "€ 36,00");
+        mail.sendPaymentSucceededEmail(to, "Anna", "Cube Neubau", date, "€ 36,00",
+                new MailService.Attachment("Rechnung-BC-2027-0001.pdf", "%PDF-1.4 test".getBytes(), "application/pdf"));
         mail.sendPaymentFailedEmail(to, "Anna", "Cube Neubau", date);
         mail.sendRefundProcessedEmail(to, "Anna", "Cube Neubau", "€ 36,00");
         IncidentNotificationRequest incident = new IncidentNotificationRequest();
@@ -110,5 +111,46 @@ class MailTemplatesTest {
                 Files.writeString(dir.resolve(String.format("%02d.txt", i)), message.getSubject() + "\n\n" + text);
             }
         }
+    }
+
+    @org.junit.jupiter.api.Test
+    void theReceiptCarriesTheInvoiceAsPdf() throws Exception {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        UserRepository users = mock(UserRepository.class);
+        when(sender.createMimeMessage()).thenAnswer(invocation -> new MimeMessage(Session.getInstance(new Properties())));
+        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
+        resolver.setPrefix("templates/");
+        resolver.setSuffix(".html");
+        resolver.setCharacterEncoding("UTF-8");
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+        MailService mail = new MailService(sender, engine, users);
+        ReflectionTestUtils.setField(mail, "frontendUrl", "https://bcube.at");
+
+        var request = new com.bcube.userservice.service.dto.request.PaymentNotificationRequest();
+        request.setInvoiceNumber("BC-2027-0001");
+        request.setInvoicePdf(java.util.Base64.getEncoder().encodeToString("%PDF-1.4 invoice".getBytes()));
+        mail.sendPaymentSucceededEmail("anna@example.com", "Anna", "Cube Neubau", "05. März 2027", "€ 36,00",
+                com.bcube.userservice.controller.NotificationController.invoiceAttachment(request));
+
+        ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(sender).send(sent.capture());
+        // As the recipient gets it: written out and read back (sets the parts' content types).
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        sent.getValue().writeTo(out);
+        MimeMessage received = new MimeMessage(Session.getInstance(new Properties()), new java.io.ByteArrayInputStream(out.toByteArray()));
+        var multipart = (jakarta.mail.Multipart) received.getContent();
+        boolean attached = false;
+        for (int part = 0; part < multipart.getCount(); part++) {
+            var body = multipart.getBodyPart(part);
+            if ("Rechnung-BC-2027-0001.pdf".equals(body.getFileName())) {
+                attached = body.isMimeType("application/pdf");
+            }
+        }
+        assertThat(attached).isTrue();
+        assertThat(MailServiceLanguageTest.html(sent.getValue())).contains("hängt als PDF an");
+
+        request.setInvoicePdf(java.util.Base64.getEncoder().encodeToString("<html>not a pdf".getBytes()));
+        assertThat(com.bcube.userservice.controller.NotificationController.invoiceAttachment(request)).as("only PDFs are attached").isNull();
     }
 }

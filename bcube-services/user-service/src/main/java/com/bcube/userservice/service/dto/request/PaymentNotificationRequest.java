@@ -21,4 +21,13 @@ public class PaymentNotificationRequest {
     private String date;
 
     private String amount;
+
+    /** The invoice of a successful payment, attached to the receipt mail (null: no attachment). */
+    @jakarta.validation.constraints.Size(max = 40)
+    @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z0-9-]*")
+    private String invoiceNumber;
+
+    /** The invoice PDF, base64; at most ~3 MB. */
+    @jakarta.validation.constraints.Size(max = 4_000_000)
+    private String invoicePdf;
 }
