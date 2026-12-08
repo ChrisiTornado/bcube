@@ -92,6 +92,10 @@ export const BcubePreset = definePreset(Aura, {
         .p-dialog { background: ${panelGradient}; }
         .p-dialog-header { border-bottom: 1px solid ${dividerLine}; }
         .p-dialog-footer { border-top: 1px solid ${dividerLine}; }
+        /* Aura leaves no space next to the dividers (it has none): keep the content off them. */
+        .p-dialog-header + .p-dialog-content { padding-top: 1.25rem; }
+        .p-dialog-content:has(+ .p-dialog-footer) { padding-bottom: 1.25rem; }
+        .p-dialog-footer { padding-top: 1rem; }
       `,
     },
     datatable: {
