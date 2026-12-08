@@ -95,7 +95,7 @@ public class UserServiceImpl implements UserService {
         // Saved cards live at Stripe under the user's customer: they go with the account.
         paymentClient.deleteCustomer(user.getId());
         userRepository.delete(user);
-        mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName());
+        mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName(), user.getLanguage());
     }
 
     @Override
@@ -116,6 +116,16 @@ public class UserServiceImpl implements UserService {
         return UserResponse.of(userRepository.save(user), legalTerms.termsVersion());
     }
 
+
+    @Override
+    public void rememberLanguage(long userId, String language) {
+        userRepository.findById(userId)
+                .filter(user -> !language.equals(user.getLanguage()))
+                .ifPresent(user -> {
+                    user.setLanguage(language);
+                    userRepository.save(user);
+                });
+    }
 
     private User find(long userId) {
         return userRepository.findById(userId)

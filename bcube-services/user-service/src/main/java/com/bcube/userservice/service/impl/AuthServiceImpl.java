@@ -1,5 +1,7 @@
 package com.bcube.userservice.service.impl;
 
+import com.bcube.security.i18n.Messages;
+import com.bcube.userservice.i18n.RequestLanguage;
 import com.bcube.userservice.config.LegalTerms;
 import com.bcube.userservice.service.dto.response.UserResponse;
 import org.springframework.web.server.ResponseStatusException;
@@ -83,6 +85,7 @@ public class AuthServiceImpl implements AuthService {
                 .termsVersion(legalTerms.termsVersion())
                 .termsAcceptedAt(Instant.now())
                 .adultConfirmedAt(Instant.now())
+                .language(RequestLanguage.current().orElse(Messages.GERMAN))
                 .build();
 
         userRepository.save(user);
@@ -99,6 +102,7 @@ public class AuthServiceImpl implements AuthService {
         rateLimiter.check("login", loginRequest.getEmail(), MAX_LOGIN_ATTEMPTS);
         JwtResponse response = authenticateAndCreateJwt(loginRequest.getEmail(), loginRequest.getPassword());
         rateLimiter.reset("login", loginRequest.getEmail());
+        rememberLanguage(loginRequest.getEmail());
         return response;
     }
 
@@ -281,5 +285,15 @@ public class AuthServiceImpl implements AuthService {
                 refreshToken,
                 user.map(found -> UserResponse.hasAccepted(found, legalTerms.termsVersion())).orElse(false),
                 user.map(User::hasCompleteProfile).orElse(false));
+    }
+
+    /** Later emails (reminders, receipts) go out in the language the user signs in with. */
+    private void rememberLanguage(String email) {
+        RequestLanguage.current().ifPresent(language -> userRepository.findByEmailIgnoreCase(email)
+                .filter(user -> !language.equals(user.getLanguage()))
+                .ifPresent(user -> {
+                    user.setLanguage(language);
+                    userRepository.save(user);
+                }));
     }
 }

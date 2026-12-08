@@ -56,7 +56,7 @@ public class AdminServiceImpl implements AdminService {
 
         paymentClient.deleteCustomer(user.getId());
         userRepository.delete(user);
-        mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName());
+        mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName(), user.getLanguage());
         auditLog.record("USER_DELETED", "USER", id, "Konto " + user.getEmail() + " gelöscht");
     }
 

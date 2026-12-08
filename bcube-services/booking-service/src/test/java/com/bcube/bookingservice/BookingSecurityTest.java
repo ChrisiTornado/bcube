@@ -45,6 +45,24 @@ class BookingSecurityTest {
         return client.send(request.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
     }
 
+    private String body(String path, String bearerToken, String acceptLanguage) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Authorization", "Bearer " + bearerToken);
+        if (acceptLanguage != null) {
+            request.header("Accept-Language", acceptLanguage);
+        }
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofString()).body();
+    }
+
+    /** The shared MessageLanguageFilter: English for Accept-Language en, German otherwise. */
+    @Test
+    void messagesFollowTheAcceptLanguage() throws Exception {
+        String token = TestTokens.user(1L, "USER");
+        assertThat(body("/api/bookings/987654", token, null)).contains("Buchung mit ID 987654 nicht gefunden");
+        assertThat(body("/api/bookings/987654", token, "de-AT,de;q=0.9")).contains("Buchung mit ID 987654 nicht gefunden");
+        assertThat(body("/api/bookings/987654", token, "en")).contains("Booking with ID 987654 not found");
+    }
+
     @Test
     void paymentStatusCallbackNeedsTheInternalKey() throws Exception {
         String path = "/internal/bookings/999/payment-status";

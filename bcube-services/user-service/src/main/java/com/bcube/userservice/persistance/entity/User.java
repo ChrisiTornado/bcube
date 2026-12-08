@@ -97,6 +97,11 @@ public class User {
     @Builder.Default
     private boolean bookingReminders = true;
 
+    /** "de" or "en": the language bcube last ran in for this user; emails use it. */
+    @Column(name = "language", length = 2, nullable = false)
+    @Builder.Default
+    private String language = "de";
+
     /** Name, phone and address are there (Google leaves out the phone and the address). */
     public boolean hasCompleteProfile() {
         return java.util.stream.Stream.of(firstName, lastName, phone, street, plz, city, country)

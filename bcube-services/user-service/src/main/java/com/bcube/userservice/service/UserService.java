@@ -14,4 +14,7 @@ public interface UserService {
     /** All empty clears it; an address is complete or absent; company / VAT ID need the address. */
 
     UserResponse updatePreferences(long userId, boolean bookingReminders);
+
+    /** Stores "de"/"en" as the user's language when it changed (emails use it). */
+    void rememberLanguage(long userId, String language);
 }

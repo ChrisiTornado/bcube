@@ -1,5 +1,7 @@
 package com.bcube.userservice.security;
 
+import com.bcube.security.i18n.Messages;
+import com.bcube.userservice.i18n.RequestLanguage;
 import com.bcube.userservice.config.LegalTerms;
 import com.bcube.userservice.service.dto.response.UserResponse;
 import com.bcube.userservice.service.impl.RefreshTokenService;
@@ -77,6 +79,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                     .role(Role.USER)
                     .authProvider(AuthProvider.GOOGLE)
                     .providerId(sub)
+                    .language(RequestLanguage.current().orElse(Messages.GERMAN))
                     .build();
             userRepository.save(user);
             mailService.sendWelcomeEmail(user.getEmail(), user.getFirstName() != null ? user.getFirstName() : "");

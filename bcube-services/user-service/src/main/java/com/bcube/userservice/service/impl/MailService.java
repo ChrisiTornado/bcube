@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.bcube.security.i18n.Messages;
+import com.bcube.userservice.i18n.EmailText;
+import com.bcube.userservice.i18n.RequestLanguage;
+import com.bcube.userservice.persistance.entity.User;
+import com.bcube.userservice.persistance.repository.UserRepository;
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.List;
@@ -31,109 +36,162 @@ import java.util.Map;
 public class MailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private final UserRepository userRepository;
 
     @Value("${frontend.url}")
     private String frontendUrl;
 
     public void sendPasswordResetCode(String to, String firstName, String code) {
-        sendHtmlEmail(to, "Dein Passwort-Zurücksetzen-Code", "email/password-reset", Map.of(
+        String lang = ownRequestLanguage(to);
+        sendHtmlEmail(to, subject(lang, "Dein Passwort-Zurücksetzen-Code", "Your password reset code"), template(lang, "password-reset"), Map.of(
                 "firstName", firstName,
                 "code", code
         ));
     }
 
     public void sendPasswordChangedConfirmation(String to, String firstName) {
-        sendHtmlEmailSafely(to, "Dein Passwort wurde geändert", "email/password-changed", Map.of(
+        String lang = ownRequestLanguage(to);
+        sendHtmlEmailSafely(to, subject(lang, "Dein Passwort wurde geändert", "Your password has been changed"), template(lang, "password-changed"), Map.of(
                 "firstName", firstName
         ));
     }
 
     public void sendWelcomeEmail(String to, String firstName) {
-        sendHtmlEmailSafely(to, "Willkommen bei bcube!", "email/welcome", Map.of(
+        String lang = ownRequestLanguage(to);
+        sendHtmlEmailSafely(to, subject(lang, "Willkommen bei bcube!", "Welcome to bcube!"), template(lang, "welcome"), Map.of(
                 "firstName", firstName,
                 "appUrl", frontendUrl + "/studios"
         ));
     }
 
-    public void sendAccountDeletedEmail(String to, String firstName) {
-        sendHtmlEmailSafely(to, "Dein bcube-Account wurde gelöscht", "email/account-deleted", Map.of(
+    /** The account is gone by now, so the language comes with the call. */
+    public void sendAccountDeletedEmail(String to, String firstName, String language) {
+        String lang = Messages.language(language);
+        sendHtmlEmailSafely(to, subject(lang, "Dein bcube-Account wurde gelöscht", "Your bcube account has been deleted"), template(lang, "account-deleted"), Map.of(
                 "firstName", firstName
         ));
     }
 
     public void sendBookingConfirmedEmail(String to, String firstName, String studioName, String date, String time) {
-        sendHtmlEmailSafely(to, "Deine Buchung ist bestätigt", "email/booking-confirmed", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Deine Buchung ist bestätigt", "Your booking is confirmed"), template(lang, "booking-confirmed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "date", date,
-                "time", time,
+                "date", date(lang, date),
+                "time", time(lang, time),
                 "appUrl", frontendUrl + "/bookings"
         ));
     }
 
     public void sendBookingCancelledEmail(String to, String firstName, String studioName, String date, String time, String refundNote) {
-        sendHtmlEmailSafely(to, "Deine Buchung wurde storniert", "email/booking-cancelled", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Deine Buchung wurde storniert", "Your booking has been cancelled"), template(lang, "booking-cancelled"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "date", date,
-                "time", time,
-                "refundNote", refundNote == null ? "" : refundNote,
+                "date", date(lang, date),
+                "time", time(lang, time),
+                "refundNote", refundNote == null ? "" : Messages.translate(refundNote, lang),
                 "appUrl", frontendUrl + "/studios"
         ));
     }
 
     public void sendBookingReminderEmail(String to, String firstName, String studioName, String date, String time) {
-        sendHtmlEmailSafely(to, "Dein Termin steht bald an", "email/booking-reminder", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Dein Termin steht bald an", "Your session is coming up soon"), template(lang, "booking-reminder"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "date", date,
-                "time", time,
+                "date", date(lang, date),
+                "time", time(lang, time),
                 "appUrl", frontendUrl + "/bookings"
         ));
     }
 
     /** One mail per recipient, so the admins do not see each other's addresses. */
     public void sendIncidentReportedEmails(List<String> recipients, IncidentNotificationRequest incident) {
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("studioName", incident.getStudioName());
-        variables.put("customerName", incident.getCustomerName());
-        variables.put("customerEmail", incident.getCustomerEmail() == null ? "" : incident.getCustomerEmail());
-        variables.put("date", incident.getDate());
-        variables.put("time", incident.getTime());
-        variables.put("phase", incident.getPhase());
-        variables.put("description", incident.getDescription());
-        variables.put("imageCount", incident.getImageCount());
-        variables.put("appUrl", frontendUrl + "/admin-dashboard/incidents/" + incident.getIncidentId());
-        String subject = "Neue Meldung: " + incident.getStudioName();
         for (String recipient : recipients) {
-            sendHtmlEmailSafely(recipient, subject, "email/incident-reported", variables);
+            String lang = languageOf(recipient);
+            Map<String, Object> variables = new HashMap<>();
+            variables.put("studioName", incident.getStudioName());
+            variables.put("customerName", incident.getCustomerName());
+            variables.put("customerEmail", incident.getCustomerEmail() == null ? "" : incident.getCustomerEmail());
+            variables.put("date", date(lang, incident.getDate()));
+            variables.put("time", time(lang, incident.getTime()));
+            variables.put("phase", isEnglish(lang) ? englishPhase(incident.getPhase()) : incident.getPhase());
+            variables.put("description", incident.getDescription());
+            variables.put("imageCount", incident.getImageCount());
+            variables.put("appUrl", frontendUrl + "/admin-dashboard/incidents/" + incident.getIncidentId());
+            String subject = subject(lang, "Neue Meldung: ", "New report: ") + incident.getStudioName();
+            sendHtmlEmailSafely(recipient, subject, template(lang, "incident-reported"), variables);
         }
     }
 
     public void sendPaymentSucceededEmail(String to, String firstName, String studioName, String date, String amount) {
-        sendHtmlEmailSafely(to, "Dein Zahlungsbeleg", "email/payment-succeeded", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Dein Zahlungsbeleg", "Your payment receipt"), template(lang, "payment-succeeded"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "date", date,
-                "amount", amount
+                "date", date(lang, date),
+                "amount", amount(lang, amount)
         ));
     }
 
     public void sendPaymentFailedEmail(String to, String firstName, String studioName, String date) {
-        sendHtmlEmailSafely(to, "Deine Zahlung konnte nicht verarbeitet werden", "email/payment-failed", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Deine Zahlung konnte nicht verarbeitet werden", "Your payment couldn't be processed"), template(lang, "payment-failed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "date", date,
+                "date", date(lang, date),
                 "appUrl", frontendUrl + "/studios"
         ));
     }
 
     public void sendRefundProcessedEmail(String to, String firstName, String studioName, String amount) {
-        sendHtmlEmailSafely(to, "Deine Rückerstattung wurde veranlasst", "email/refund-processed", Map.of(
+        String lang = languageOf(to);
+        sendHtmlEmailSafely(to, subject(lang, "Deine Rückerstattung wurde veranlasst", "Your refund is on its way"), template(lang, "refund-processed"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
-                "amount", amount
+                "amount", amount(lang, amount)
         ));
+    }
+
+    /** The recipient's stored language; German for an address without an account. */
+    String languageOf(String email) {
+        if (email == null) return Messages.GERMAN;
+        return userRepository.findByEmailIgnoreCase(email).map(User::getLanguage).map(Messages::language).orElse(Messages.GERMAN);
+    }
+
+    /** For mails the user triggers themselves (sign-up, password): the language they're using right now. */
+    private String ownRequestLanguage(String email) {
+        return RequestLanguage.current().orElseGet(() -> languageOf(email));
+    }
+
+    private static boolean isEnglish(String lang) {
+        return Messages.ENGLISH.equals(lang);
+    }
+
+    private static String subject(String lang, String german, String english) {
+        return isEnglish(lang) ? english : german;
+    }
+
+    private static String template(String lang, String name) {
+        return isEnglish(lang) ? "email/en/" + name : "email/" + name;
+    }
+
+    private static String date(String lang, String value) {
+        return isEnglish(lang) ? EmailText.date(value) : value;
+    }
+
+    private static String time(String lang, String value) {
+        return isEnglish(lang) ? EmailText.time(value) : value;
+    }
+
+    private static String amount(String lang, String value) {
+        return isEnglish(lang) ? EmailText.amount(value) : value;
+    }
+
+    private static String englishPhase(String phase) {
+        if (phase == null) return null;
+        return phase.contains("Auschecken") ? "at check-out" : phase.contains("Einchecken") ? "at check-in" : phase;
     }
 
     private void sendHtmlEmailSafely(String to, String subject, String template, Map<String, Object> variables) {
@@ -145,7 +203,7 @@ public class MailService {
     }
 
     private void sendHtmlEmail(String to, String subject, String template, Map<String, Object> variables) {
-        Context context = new Context(Locale.GERMAN);
+        Context context = new Context(template.startsWith("email/en/") ? Locale.ENGLISH : Locale.GERMAN);
         context.setVariables(variables);
         String html = templateEngine.process(template, context);
 

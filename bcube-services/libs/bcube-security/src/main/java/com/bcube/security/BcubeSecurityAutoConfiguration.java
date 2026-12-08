@@ -1,5 +1,6 @@
 package com.bcube.security;
 
+import com.bcube.security.i18n.MessageLanguageFilter;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -167,6 +168,14 @@ public class BcubeSecurityAutoConfiguration {
     FilterRegistrationBean<RequestIdFilter> requestIdFilter() {
         FilterRegistrationBean<RequestIdFilter> registration = new FilterRegistrationBean<>(new RequestIdFilter());
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    /** English messages for clients that ask for them (Accept-Language: en). */
+    @Bean
+    FilterRegistrationBean<MessageLanguageFilter> messageLanguageFilter() {
+        FilterRegistrationBean<MessageLanguageFilter> registration = new FilterRegistrationBean<>(new MessageLanguageFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
         return registration;
     }
 

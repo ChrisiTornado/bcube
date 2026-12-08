@@ -1,5 +1,6 @@
 package com.bcube.userservice.controller;
 
+import com.bcube.userservice.i18n.RequestLanguage;
 import com.bcube.userservice.service.dto.request.AcceptTermsRequest;
 import com.bcube.userservice.service.dto.request.PreferencesRequest;
 import java.util.Map;
@@ -31,6 +32,10 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Kein Zugriff auf dieses Profil");
         }
         UserResponse user = userService.getUserById(id);
+        // The client loads its own profile at start: that keeps the email language in step with it.
+        if (requester.userId() == id) {
+            RequestLanguage.current().ifPresent(language -> userService.rememberLanguage(id, language));
+        }
 
         return ResponseEntity.ok(new ApiResponse<>("User erfolgreich geladen", user));
     }
