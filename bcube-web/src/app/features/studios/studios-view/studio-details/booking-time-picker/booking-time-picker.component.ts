@@ -40,6 +40,17 @@ export class BookingTimePickerComponent implements OnChanges {
   private readonly rulesService = inject(RulesService);
   readonly rules = this.rulesService.booking;
 
+  constructor() {
+    this.applyDefaultTimes();
+  }
+
+  /** The usual range from the rules (12:00 to 15:00): the lists open there, often only the day is left. */
+  private applyDefaultTimes(): void {
+    if (!this.rules) return;
+    const [hours, minutes] = this.rules.defaultStart.split(':').map(Number);
+    this.selectStart(hours * 60 + minutes);
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date'] || changes['bookings']) {
       this.checkTimeConflict();
@@ -279,10 +290,12 @@ export class BookingTimePickerComponent implements OnChanges {
   }
 
   /** Resets the time selection after a successful booking */
+  /** After a booking: back to the usual range. */
   reset(): void {
     this.startTime = null;
     this.endTime = null;
     this.hasTimeConflict = false;
+    this.applyDefaultTimes();
     this.rangeChange.emit(null);
   }
 

@@ -30,6 +30,11 @@ describe('BookingTimePickerComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('starts with the usual range from the rules: 12:00 to 15:00', () => {
+    expect(component.startMinutes).toBe(12 * 60);
+    expect(component.endMinutes).toBe(15 * 60);
+  });
+
   describe('isEndTimeValid', () => {
     it('is valid when either time is unset', () => {
       expect(component.isEndTimeValid()).toBeTrue();
@@ -276,7 +281,7 @@ describe('BookingTimePickerComponent', () => {
       component.date = null;
       expect(free(component.startOptions).length).toBe(95, 'no day: every time is open');
       component.selectStart(at(14, 0));
-      expect(component.endMinutes).toBe(at(17, 0));
+      expect(component.endMinutes).toBe(at(15, 0), 'the usual end still fits');
       expect(component.canBook()).toBeFalse();
 
       const emitted: ({ startTime: Date; endTime: Date } | null)[] = [];
@@ -294,15 +299,14 @@ describe('BookingTimePickerComponent', () => {
   });
 
   describe('reset', () => {
-    it('clears the picked times and the conflict flag', () => {
-      component.startTime = new Date();
-      component.endTime = new Date();
+    it('goes back to the usual range and clears the conflict flag', () => {
+      component.selectStart(8 * 60);
       component.hasTimeConflict = true;
 
       component.reset();
 
-      expect(component.startTime).toBeNull();
-      expect(component.endTime).toBeNull();
+      expect(component.startMinutes).toBe(12 * 60);
+      expect(component.endMinutes).toBe(15 * 60);
       expect(component.hasTimeConflict).toBeFalse();
     });
   });
