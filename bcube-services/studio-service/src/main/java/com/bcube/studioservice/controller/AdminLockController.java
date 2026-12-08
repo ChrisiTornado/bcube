@@ -1,5 +1,11 @@
 package com.bcube.studioservice.controller;
 
+import org.springframework.web.bind.annotation.RequestBody;
+
+import org.springframework.web.bind.annotation.PathVariable;
+
+import org.springframework.web.bind.annotation.PostMapping;
+
 import com.bcube.studioservice.client.AccessClient;
 import com.bcube.studioservice.persistance.entity.Studio;
 import com.bcube.studioservice.persistance.repository.StudioRepository;
@@ -26,6 +32,36 @@ public class AdminLockController {
 
     private final AccessClient accessClient;
     private final StudioRepository studioRepository;
+    private final com.bcube.security.AuditLog auditLog;
+
+    /** Why the door is opened (kept in the audit log), e.g. "Code geht nicht, Buchung #42". */
+    public record OpenLockRequest(
+            @jakarta.validation.constraints.NotBlank(message = "Bitte gib einen Grund an")
+            @jakarta.validation.constraints.Size(max = 300, message = "Der Grund darf höchstens 300 Zeichen haben")
+            String reason) {
+    }
+
+    /**
+     * Opens a lock's door now (someone stands outside and the code does not work). Only admins;
+     * every opening is in the audit log with its reason.
+     */
+    @PostMapping("/{smartlockId}/open")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> open(@PathVariable Long smartlockId,
+                                                                  @jakarta.validation.Valid @RequestBody OpenLockRequest request) {
+        boolean mock;
+        try {
+            mock = accessClient.openLock(smartlockId);
+        } catch (RestClientException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Die Tür konnte nicht geöffnet werden. Ist das Schloss online?");
+        }
+        String cubes = studioRepository.findAll().stream()
+                .filter(studio -> smartlockId.equals(studio.getSmartlockId()))
+                .map(Studio::getName).reduce((a, b) -> a + ", " + b).orElse("Smartlock " + smartlockId);
+        auditLog.record("LOCK_OPENED", "LOCK", smartlockId, "Tür von „" + cubes + "“ aus der Ferne geöffnet: " + request.reason().trim()
+                + (mock ? " (Testmodus, nicht wirklich geöffnet)" : ""));
+        return ResponseEntity.ok(new ApiResponse<>(mock ? "Testmodus: Nuki ist ausgeschaltet, die Tür wurde nicht wirklich geöffnet" : "Tür geöffnet",
+                Map.of("mock", mock)));
+    }
 
     public record CubeRef(Long id, String name, boolean active) {
     }

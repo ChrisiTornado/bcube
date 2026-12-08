@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_messenger.dart';
 import '../../../../app/routes.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/admin/admin_ops_repository.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/bcube_card.dart';
@@ -65,13 +67,13 @@ class _Banner extends StatelessWidget {
   );
 }
 
-class _LockCard extends StatelessWidget {
+class _LockCard extends ConsumerWidget {
   const _LockCard({required this.lock});
 
   final LockStatus lock;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final warnings = [
       if (!lock.known) l10n.locksUnknown,
@@ -132,8 +134,75 @@ class _LockCard extends StatelessWidget {
             const SizedBox(height: BcubeSpacing.xs),
             Text('⚠ $warning', style: BcubeTextStyles.caption.copyWith(color: BcubeColors.warning)),
           ],
+          if (lock.known) ...[
+            const SizedBox(height: BcubeSpacing.sm),
+            OutlinedButton.icon(
+              key: ValueKey('open-lock-${lock.smartlockId}'),
+              onPressed: () => _openRemotely(context, ref),
+              icon: const Icon(Icons.lock_open_rounded),
+              label: Text(l10n.locksOpenRemotely),
+            ),
+          ],
         ],
       ),
+    );
+  }
+
+  /// Asks why (kept in the audit log), then opens the door now.
+  Future<void> _openRemotely(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final reason = await showDialog<String>(context: context, builder: (_) => const _OpenLockDialog());
+    if (reason == null) return;
+    try {
+      final result = await ref.read(adminOpsRepositoryProvider).openLock(lock.smartlockId, reason);
+      showAppMessage(ref, result.message);
+    } on Object catch (error) {
+      showAppMessage(ref, error.describe(l10n));
+    }
+  }
+}
+
+class _OpenLockDialog extends StatefulWidget {
+  const _OpenLockDialog();
+
+  @override
+  State<_OpenLockDialog> createState() => _OpenLockDialogState();
+}
+
+class _OpenLockDialogState extends State<_OpenLockDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      backgroundColor: BcubeColors.backgroundMiddle,
+      title: Text(l10n.locksOpenTitle, style: BcubeTextStyles.title),
+      content: TextField(
+        key: const ValueKey('open-lock-reason'),
+        controller: _reason,
+        autofocus: true,
+        maxLength: 300,
+        decoration: InputDecoration(labelText: l10n.locksOpenReason, hintText: l10n.locksOpenReasonHint),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        TextButton(
+          key: const ValueKey('open-lock-confirm'),
+          onPressed: _reason.text.trim().isEmpty ? null : () => Navigator.of(context).pop(_reason.text.trim()),
+          child: Text(
+            l10n.locksOpenNow,
+            style: const TextStyle(color: BcubeColors.danger, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 }

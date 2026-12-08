@@ -53,6 +53,12 @@ export class AdminOpsService {
     return this.http.get<ApiResponse<LockOverview>>(environment.adminStudioApiUrl + '/locks').pipe(map(res => res.data));
   }
 
+  /** Opens the lock's door now (someone is outside and the code does not work); logged with the reason. */
+  openLock(smartlockId: number, reason: string): Observable<{ mock: boolean; message: string }> {
+    return this.http.post<ApiResponse<{ mock: boolean }>>(environment.adminStudioApiUrl + '/locks/' + smartlockId + '/open', { reason })
+      .pipe(map(res => ({ mock: res.data.mock, message: res.message })));
+  }
+
   getAudit(page: number, size = 20): Observable<PageResponse<AuditEntry>> {
     return this.http.get<ApiResponse<PageResponse<AuditEntry>>>(AUDIT_URL, { params: { page, size } })
       .pipe(map(res => res.data));

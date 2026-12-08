@@ -24,6 +24,7 @@ mindmap
       Fotos, Status
     Schlösser
       Nuki-Status, Akku
+      Tür aus der Ferne öffnen
     Protokoll
       wer hat was geändert
 ```
@@ -31,7 +32,7 @@ mindmap
 | Bereich | Wozu |
 |---|---|
 | **Meldungen** | Was Kund:innen beim Check-in/-out melden, mit Fotos. Admins bekommen eine 🛠️ Mail. |
-| **Schlösser** | Alle Nuki-Schlösser mit Status und den aktiven Codes. |
+| **Schlösser** | Alle Nuki-Schlösser mit Status und den aktiven Codes. **Tür aus der Ferne öffnen**, wenn jemand vor der Tür steht und der Code nicht geht: nur mit Grund, der im Protokoll landet. Braucht ein Schloss mit Verbindung (Bridge/WLAN). Im Nuki-Testmodus wird nichts geöffnet. |
 | **Protokoll** | Wer hat wann was geändert (Cubes, Nutzer:innen, Gutscheine, Storno). |
 
 Der erste Admin wird beim Start aus `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` angelegt.

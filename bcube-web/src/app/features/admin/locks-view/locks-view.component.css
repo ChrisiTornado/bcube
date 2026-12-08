@@ -14,3 +14,8 @@
 .lock-cubes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .lock-cubes a { padding: 0.15rem 0.6rem; border-radius: 999px; background: #eef2ff; color: #3730a3; text-decoration: none; font-size: 0.85rem; }
 .lock-warning { margin: 0.6rem 0 0; color: #9a3412; font-size: 0.9rem; }
+
+.lock-open-button { margin-top: 0.8rem; }
+.lock-open-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; padding: 0.8rem; border-radius: 0.75rem; background: rgba(239, 68, 68, 0.06); }
+.lock-open-form input { padding: 0.55rem 0.7rem; border-radius: 0.5rem; border: 1px solid var(--bcube-line); background: transparent; color: inherit; font: inherit; }
+.lock-open-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }

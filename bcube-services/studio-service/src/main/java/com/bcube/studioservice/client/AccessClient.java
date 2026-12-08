@@ -26,6 +26,17 @@ public class AccessClient {
 
     private final RestClient.Builder restClientBuilder;
 
+    /** Opens the door of this lock now; true when Nuki is in mock mode (nothing really opened). */
+    public boolean openLock(Long smartlockId) {
+        ApiResponse<Map<String, Boolean>> response = restClientBuilder.build()
+                .post()
+                .uri(accessServiceUrl + "/smartlocks/" + smartlockId + "/open")
+                .headers(headers -> headers.set(InternalKeyFilter.HEADER, internalServiceKey))
+                .retrieve()
+                .body(new ParameterizedTypeReference<ApiResponse<Map<String, Boolean>>>() {});
+        return response != null && response.getData() != null && Boolean.TRUE.equals(response.getData().get("mock"));
+    }
+
     public Map<String, Object> lockOverview(Collection<Long> smartlockIds) {
         String ids = smartlockIds.stream().map(String::valueOf).collect(Collectors.joining(","));
         ApiResponse<Map<String, Object>> response = restClientBuilder.build()

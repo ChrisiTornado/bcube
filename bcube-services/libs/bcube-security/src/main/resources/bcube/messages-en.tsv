@@ -262,3 +262,8 @@ Sprache fehlt	Language is missing
 Sprache muss de oder en sein	Language must be de or en
 Der Zeitpunkt der Meldung ist ungültig	The time of the report is invalid
 Wegen der kurzfristigen Stornierung wird eine bereits erfolgte Zahlung nur anteilig rückerstattet. Den Betrag findest du in der Rückerstattungs-Mail.	Because of the late cancellation, any payment already made is refunded only in part. You will find the amount in the refund email.
+Tür geöffnet	Door opened
+Bitte gib einen Grund an	Please give a reason
+Der Grund darf höchstens 300 Zeichen haben	The reason may have at most 300 characters
+Die Tür konnte nicht geöffnet werden. Ist das Schloss online?	The door could not be opened. Is the lock online?
+Testmodus: Nuki ist ausgeschaltet, die Tür wurde nicht wirklich geöffnet	Test mode: Nuki is switched off, the door was not really opened

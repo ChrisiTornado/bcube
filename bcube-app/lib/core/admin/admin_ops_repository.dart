@@ -123,6 +123,17 @@ class AdminOpsRepository {
     return envelope.data;
   }
 
+  /// Opens the lock's door now (someone is outside and the code does not work); the reason goes
+  /// into the audit log. Returns the server's message; [mock] when Nuki is switched off.
+  Future<({bool mock, String message})> openLock(int smartlockId, String reason) async {
+    final envelope = await _api.post(
+      '/api/admin/studios/locks/$smartlockId/open',
+      body: {'reason': reason},
+      decode: (data) => asJsonMap(data)['mock'] == true,
+    );
+    return (mock: envelope.data, message: envelope.message);
+  }
+
   Future<PageResponse<AuditEntry>> getAuditPage({required int page, int size = 20}) async {
     final envelope = await _api.get(
       '/api/admin/audit',

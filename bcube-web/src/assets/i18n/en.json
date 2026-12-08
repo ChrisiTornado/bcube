@@ -667,6 +667,12 @@
   "8640015641756531800": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Your door code is being created",
   "2187289185257015639": "The door lock was briefly unreachable. We keep trying automatically and our team knows about it. Reload the page in a few minutes. If you cannot get in on site, call the number on the sign at the door.",
   "9178457897938099319": " BCUBE GmbH{$LINE_BREAK} Musterstraße 1{$LINE_BREAK} 1010 Vienna{$LINE_BREAK} Austria ",
-  "6477789626584690823": " BCUBE GmbH, Musterstraße 1, 1010 Vienna, Austria{$LINE_BREAK} Email: datenschutz@bcube.at "
+  "6477789626584690823": " BCUBE GmbH, Musterstraße 1, 1010 Vienna, Austria{$LINE_BREAK} Email: datenschutz@bcube.at ",
+  "6178119683312378679": "Why are you opening the door? (kept in the audit log)",
+  "6770509255719759851": "e.g. code does not work, booking #42",
+  "4227257549636394324": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Open now",
+  "255324744294404923": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Open the door remotely",
+  "6183770667901050813": "Door",
+  "8233442656846914765": "The door could not be opened."
  }
 }

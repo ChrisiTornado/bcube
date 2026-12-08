@@ -2873,6 +2873,36 @@ abstract class AppLocalizations {
   /// **'Keinem Cube zugeordnet'**
   String get locksNoCube;
 
+  /// No description provided for @locksOpenRemotely.
+  ///
+  /// In de, this message translates to:
+  /// **'Tür aus der Ferne öffnen'**
+  String get locksOpenRemotely;
+
+  /// No description provided for @locksOpenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tür jetzt öffnen?'**
+  String get locksOpenTitle;
+
+  /// No description provided for @locksOpenReason.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum? (steht im Protokoll)'**
+  String get locksOpenReason;
+
+  /// No description provided for @locksOpenReasonHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Code geht nicht, Buchung #42'**
+  String get locksOpenReasonHint;
+
+  /// No description provided for @locksOpenNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt öffnen'**
+  String get locksOpenNow;
+
   /// No description provided for @locksOnline.
   ///
   /// In de, this message translates to:

@@ -106,13 +106,27 @@ void main() {
   });
 
   testWidgets('admin: locks with their warnings, and the audit log', (tester) async {
-    await openSettings(tester, user: testAdmin, extra: [adminOpsRepositoryProvider.overrideWithValue(_FakeAdminOps())]);
+    final ops = _FakeAdminOps();
+    await openSettings(tester, user: testAdmin, extra: [adminOpsRepositoryProvider.overrideWithValue(ops)]);
 
     await open(tester, 'Schlösser');
     expect(find.text('Haupteingang'), findsOneWidget);
     expect(find.textContaining('Batterie fast leer'), findsOneWidget);
     expect(find.textContaining('Nuki kennt dieses Schloss nicht'), findsOneWidget);
     expect(find.text('bcube Hauptbahnhof'), findsOneWidget);
+    expect(find.byKey(const ValueKey('open-lock-7')), findsNothing, reason: 'Nuki does not know lock 7');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('open-lock-42')));
+    await tester.tap(find.byKey(const ValueKey('open-lock-42')));
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(const ValueKey('open-lock-confirm'));
+    expect(tester.widget<TextButton>(confirm).onPressed, isNull, reason: 'no reason, no opening');
+    await tester.enterText(find.byKey(const ValueKey('open-lock-reason')), 'Code geht nicht');
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(ops.opened, [(42, 'Code geht nicht')]);
+    expect(find.text('Tür geöffnet'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -123,6 +137,14 @@ void main() {
 }
 
 class _FakeAdminOps implements AdminOpsRepository {
+  final opened = <(int, String)>[];
+
+  @override
+  Future<({bool mock, String message})> openLock(int smartlockId, String reason) async {
+    opened.add((smartlockId, reason));
+    return (mock: false, message: 'Tür geöffnet');
+  }
+
   @override
   Future<LockOverview> getLocks() async => LockOverview.fromJson({
     'mock': false,

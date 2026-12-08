@@ -46,6 +46,16 @@ class StudioSecurityTest {
     }
 
     @Test
+    void onlyAdminsMayOpenADoorRemotely() throws Exception {
+        HttpRequest.Builder open = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/admin/studios/locks/5/open"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"reason\":\"Test\"}"));
+        assertThat(client.send(open.build(), HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+        open.header("Authorization", "Bearer " + TestTokens.user(1L, "USER"));
+        assertThat(client.send(open.build(), HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+    }
+
+    @Test
     void adminRouteWithAdminTokenPassesSecurity() throws Exception {
         // The empty body fails validation - what matters is that security let the request through.
         assertThat(createStudio(TestTokens.user(1L, "ADMIN")).statusCode()).isNotIn(401, 403);

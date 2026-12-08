@@ -68,6 +68,25 @@ public class NukiService {
         }
     }
 
+    /** Nuki Web API lock action "unlatch": opens the door like the Nuki app's "Öffnen". */
+    static final int ACTION_UNLATCH = 3;
+
+    /**
+     * Opens the door remotely (an admin letting someone in when the code does not work). Nuki sends
+     * the command through the bridge; the lock needs a connection for this, unlike the keypad codes.
+     */
+    public void openLock(Long smartlockId) {
+        if (mockEnabled) {
+            log.info("nuki.mock-enabled=true - skipping remote opening of smartlock {}", smartlockId);
+            return;
+        }
+        nukiRestClient.post()
+                .uri("smartlock/{smartlockId}/action", smartlockId)
+                .body(Map.of("action", ACTION_UNLATCH))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
     /** Whether Nuki is switched off (nuki.mock-enabled): no lock is called. */
     public boolean isMock() {
         return mockEnabled;

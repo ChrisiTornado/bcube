@@ -63,6 +63,25 @@
           @for (warning of warnings(lock); track warning) {
             <p class="lock-warning"><i class="pi pi-exclamation-triangle"></i> {{ warning }}</p>
           }
+          @if (lock.known) {
+            @if (openingLock === lock.smartlockId) {
+              <form class="lock-open-form" (ngSubmit)="confirmOpening(lock)">
+                <label [for]="'reason-' + lock.smartlockId" i18n>Warum öffnest du die Tür? (steht im Protokoll)</label>
+                <input [id]="'reason-' + lock.smartlockId" name="reason" type="text" maxlength="300" [(ngModel)]="openReason"
+                  placeholder="z. B. Code geht nicht, Buchung #42" i18n-placeholder autocomplete="off">
+                <div class="lock-open-actions">
+                  <button pButton type="submit" severity="danger" [disabled]="!openReason.trim() || opening" i18n>
+                    <i class="pi pi-lock-open"></i> Jetzt öffnen
+                  </button>
+                  <button pButton type="button" class="p-button-text" (click)="cancelOpening()" [disabled]="opening" i18n>Abbrechen</button>
+                </div>
+              </form>
+            } @else {
+              <button pButton type="button" class="p-button-outlined lock-open-button" (click)="startOpening(lock)" i18n>
+                <i class="pi pi-lock-open"></i> Tür aus der Ferne öffnen
+              </button>
+            }
+          }
         </article>
       }
     </div>

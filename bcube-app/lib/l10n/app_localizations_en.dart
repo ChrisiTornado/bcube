@@ -1562,6 +1562,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locksNoCube => 'Not assigned to a cube';
 
   @override
+  String get locksOpenRemotely => 'Open the door remotely';
+
+  @override
+  String get locksOpenTitle => 'Open the door now?';
+
+  @override
+  String get locksOpenReason => 'Why? (kept in the audit log)';
+
+  @override
+  String get locksOpenReasonHint => 'e.g. code does not work, booking #42';
+
+  @override
+  String get locksOpenNow => 'Open now';
+
+  @override
   String get locksOnline => 'Online';
 
   @override

@@ -949,6 +949,11 @@
     }
   },
   "locksNoCube": "Keinem Cube zugeordnet",
+  "locksOpenRemotely": "Tür aus der Ferne öffnen",
+  "locksOpenTitle": "Tür jetzt öffnen?",
+  "locksOpenReason": "Warum? (steht im Protokoll)",
+  "locksOpenReasonHint": "z. B. Code geht nicht, Buchung #42",
+  "locksOpenNow": "Jetzt öffnen",
   "locksOnline": "Online",
   "locksOfflineShort": "Offline",
   "locksBattery": "Batterie {percent} %",

@@ -1,5 +1,7 @@
 package com.bcube.accessservice.controller;
 
+import java.util.Map;
+
 import java.util.List;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.bcube.accessservice.service.impl.LockStatusService;import com.bcube.accessservice.service.AccessService;
@@ -27,11 +29,19 @@ import org.springframework.web.bind.annotation.*;
 public class AccessController {
     private final AccessService accessService;
     private final LockStatusService lockStatusService;
+    private final com.bcube.accessservice.service.nuki.NukiService nukiService;
 
     /** studio-service's lock page: Nuki's locks, plus [ids] (the cubes' locks) in any case. */
     @GetMapping("/smartlocks")
     public ResponseEntity<ApiResponse<LockStatusService.Overview>> smartlocks(@RequestParam(required = false) List<Long> ids) {
         return ResponseEntity.ok(new ApiResponse<>("Schlösser geladen", lockStatusService.overview(ids == null ? List.of() : ids)));
+    }
+
+    /** studio-service, for an admin: opens the door of this lock now. "mock": nothing was really opened. */
+    @PostMapping("/smartlocks/{smartlockId}/open")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> openLock(@PathVariable Long smartlockId) {
+        nukiService.openLock(smartlockId);
+        return ResponseEntity.ok(new ApiResponse<>("Tür geöffnet", Map.of("mock", nukiService.isMock())));
     }
 
     @PostMapping
