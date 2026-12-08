@@ -51,6 +51,8 @@ class AppleSignIn {
         'nonce': nonce,
         'firstName': credential.givenName,
         'lastName': credential.familyName,
+        // Exchanged for a token that is revoked when the account is deleted (App Store rule).
+        'authorizationCode': credential.authorizationCode,
       },
       decode: asJsonMap,
     );

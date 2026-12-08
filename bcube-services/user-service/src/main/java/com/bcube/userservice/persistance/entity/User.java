@@ -68,6 +68,13 @@ public class User {
     @Column
     private String providerId;
 
+    /** Sign in with Apple: the refresh token (encrypted, see AppleTokens) and the client it belongs to, revoked on deletion. */
+    @Column(name = "apple_refresh_token", length = 1000)
+    private String appleRefreshToken;
+
+    @Column(name = "apple_client_id", length = 100)
+    private String appleClientId;
+
     /** The terms version (bcube.legal.terms-version) the user accepted, and when. */
     @Column(name = "terms_version", length = 20)
     private String termsVersion;

@@ -29,6 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class AdminServiceImpl implements AdminService {
     private final UserRepository userRepository;
+    private final com.bcube.userservice.security.AppleTokens appleTokens;
     private final BookingClient bookingClient;
     private final MailService mailService;
     private final LegalTerms legalTerms;
@@ -55,6 +56,8 @@ public class AdminServiceImpl implements AdminService {
         }
 
         paymentClient.deleteCustomer(user.getId());
+        // Signed in with Apple: its tokens go too (App Store rule); a failure is logged, never blocks.
+        appleTokens.revoke(user.getAppleRefreshToken(), user.getAppleClientId());
         userRepository.delete(user);
         mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName(), user.getLanguage());
         auditLog.record("USER_DELETED", "USER", id, "Konto " + user.getEmail() + " gelöscht");

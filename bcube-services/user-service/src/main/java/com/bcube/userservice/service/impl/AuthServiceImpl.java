@@ -63,6 +63,7 @@ public class AuthServiceImpl implements AuthService {
     private final LegalTerms legalTerms;
     private final EmailVerificationService emailVerification;
     private final AppleIdTokenVerifier appleIdTokenVerifier;
+    private final com.bcube.userservice.security.AppleTokens appleTokens;
     private final SecureRandom secureRandom = new SecureRandom();
 
     private static final int MAX_LOGIN_ATTEMPTS = 10;
@@ -331,7 +332,20 @@ public class AuthServiceImpl implements AuthService {
             userRepository.save(user);
             refreshTokenService.revokeAll(user.getId());
         }
+        rememberAppleToken(user, request, apple.clientId());
         return toResponse(UserDetailsImpl.build(user), refreshTokenService.issue(user.getId()));
+    }
+
+    /** Keeps Apple's refresh token so that deleting the account can revoke it (App Store rule). */
+    private void rememberAppleToken(User user, AppleSignInRequest request, String clientId) {
+        if (user.getAuthProvider() != AuthProvider.APPLE || clientId == null) {
+            return;
+        }
+        appleTokens.exchange(request.authorizationCode(), clientId, Boolean.TRUE.equals(request.web())).ifPresent(token -> {
+            user.setAppleRefreshToken(token);
+            user.setAppleClientId(clientId);
+            userRepository.save(user);
+        });
     }
 
     private static String blankToNull(String value) {

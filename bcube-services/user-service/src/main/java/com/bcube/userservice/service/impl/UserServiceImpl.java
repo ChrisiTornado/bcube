@@ -26,6 +26,7 @@ import org.springframework.util.StringUtils;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final com.bcube.userservice.security.AppleTokens appleTokens;
     private final BookingClient bookingClient;
     private final MailService mailService;
     private final PaymentClient paymentClient;
@@ -100,6 +101,8 @@ public class UserServiceImpl implements UserService {
 
         // Saved cards live at Stripe under the user's customer: they go with the account.
         paymentClient.deleteCustomer(user.getId());
+        // Signed in with Apple: its tokens go too (App Store rule); a failure is logged, never blocks.
+        appleTokens.revoke(user.getAppleRefreshToken(), user.getAppleClientId());
         userRepository.delete(user);
         mailService.sendAccountDeletedEmail(user.getEmail(), user.getFirstName(), user.getLanguage());
     }

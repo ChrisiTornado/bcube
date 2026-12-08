@@ -8,7 +8,7 @@ import { JwtResponse } from '@models/responses/user/jwt-response';
 /** The parts of Apple's JS SDK (appleid.auth.js) used here. */
 interface AppleIdAuth {
   init(config: { clientId: string; scope: string; redirectURI: string; usePopup: boolean; nonce: string; state?: string }): void;
-  signIn(): Promise<{ authorization: { id_token: string }; user?: { name?: { firstName?: string; lastName?: string } } }>;
+  signIn(): Promise<{ authorization: { id_token: string; code?: string }; user?: { name?: { firstName?: string; lastName?: string } } }>;
 }
 
 const SDK_URL = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
@@ -44,7 +44,10 @@ export class AppleSignInService {
       identityToken: result.authorization.id_token,
       nonce,
       firstName: result.user?.name?.firstName ?? null,
-      lastName: result.user?.name?.lastName ?? null
+      lastName: result.user?.name?.lastName ?? null,
+      // Exchanged for a token that is revoked when the account is deleted (App Store rule).
+      authorizationCode: result.authorization.code ?? null,
+      web: true
     }));
   }
 

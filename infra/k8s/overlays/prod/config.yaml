@@ -8,6 +8,10 @@ data:
   OAUTH_REDIRECT_URI: https://bcube.at/login/oauth2/code/google
   # Sign in with Apple: the iOS bundle id and the web Services ID (Apple Developer -> Identifiers).
   APPLE_CLIENT_IDS: at.bcube.app,at.bcube.web
+  # Sign in with Apple key (developer.apple.com > Keys); the .p8 itself is APPLE_PRIVATE_KEY in secrets.env.
+  # Needed to revoke Apple's tokens when an account is deleted (App Store rule 5.1.1(v)).
+  APPLE_TEAM_ID: ""
+  APPLE_KEY_ID: ""
   # The company on every invoice: must match the Impressum (§ 11 UStG). Fill in before going live;
   # payment-service logs what is missing at startup. INVOICE_VAT_PERCENT "0" = Kleinunternehmer.
   INVOICE_NAME: BCUBE GmbH

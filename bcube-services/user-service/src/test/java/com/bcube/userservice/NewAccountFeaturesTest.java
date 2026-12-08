@@ -50,6 +50,10 @@ class NewAccountFeaturesTest {
     private PaymentClient paymentClient;
     @MockitoBean
     private AppleIdTokenVerifier appleVerifier;
+    @MockitoBean
+    private com.bcube.userservice.security.AppleTokens appleTokens;
+    @MockitoBean
+    private com.bcube.userservice.client.BookingClient bookingClient;
 
     private final HttpClient client = HttpClient.newHttpClient();
 
@@ -97,7 +101,7 @@ class NewAccountFeaturesTest {
     @Test
     void appleCreatesAConfirmedAccountAndSignsInAgain() throws Exception {
         String email = "apple-" + UUID.randomUUID() + "@privaterelay.appleid.com";
-        when(appleVerifier.verify("apple-token", "nonce-1")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-1", email, true));
+        when(appleVerifier.verify("apple-token", "nonce-1")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-1", email, true, "at.bcube.app"));
 
         String body = "{\"identityToken\":\"apple-token\",\"nonce\":\"nonce-1\",\"firstName\":\"Ada\",\"lastName\":\"Apple\"}";
         HttpResponse<String> first = send("POST", "/api/auth/apple", body, null);
@@ -117,7 +121,7 @@ class NewAccountFeaturesTest {
     void appleTakesOverAnEmailAccountWithTheSameAddress() throws Exception {
         String email = "takeover-" + UUID.randomUUID() + "@example.com";
         register(email);
-        when(appleVerifier.verify("t2", "n2")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-2", email, true));
+        when(appleVerifier.verify("t2", "n2")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-2", email, true, "at.bcube.app"));
 
         assertThat(send("POST", "/api/auth/apple", "{\"identityToken\":\"t2\",\"nonce\":\"n2\"}", null).statusCode()).isEqualTo(200);
         User user = users.findByEmailIgnoreCase(email).orElseThrow();
@@ -128,8 +132,27 @@ class NewAccountFeaturesTest {
     }
 
     @Test
+    void deletingAnAppleAccountRevokesItsAppleToken() throws Exception {
+        String email = "revoke-" + UUID.randomUUID() + "@privaterelay.appleid.com";
+        when(appleVerifier.verify("t4", "n4")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-4", email, true, "at.bcube.web"));
+        when(appleTokens.exchange("code-4", "at.bcube.web", true)).thenReturn(java.util.Optional.of("sealed-refresh"));
+
+        HttpResponse<String> signIn = send("POST", "/api/auth/apple",
+                "{\"identityToken\":\"t4\",\"nonce\":\"n4\",\"authorizationCode\":\"code-4\",\"web\":true}", null);
+        assertThat(signIn.statusCode()).isEqualTo(200);
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+        assertThat(user.getAppleRefreshToken()).isEqualTo("sealed-refresh");
+        assertThat(user.getAppleClientId()).isEqualTo("at.bcube.web");
+
+        HttpResponse<String> deleted = send("DELETE", "/api/users/me", null, field(signIn.body(), "token"));
+        assertThat(deleted.statusCode()).as(deleted.body()).isEqualTo(200);
+        verify(appleTokens).revoke("sealed-refresh", "at.bcube.web");
+        assertThat(users.findByEmailIgnoreCase(email)).isEmpty();
+    }
+
+    @Test
     void appleWithoutAConfirmedAddressIsRefused() throws Exception {
-        when(appleVerifier.verify("t3", "n3")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-3", null, false));
+        when(appleVerifier.verify("t3", "n3")).thenReturn(new AppleIdTokenVerifier.AppleIdentity("sub-3", null, false, "at.bcube.app"));
         assertThat(send("POST", "/api/auth/apple", "{\"identityToken\":\"t3\",\"nonce\":\"n3\"}", null).statusCode()).isEqualTo(422);
     }
 

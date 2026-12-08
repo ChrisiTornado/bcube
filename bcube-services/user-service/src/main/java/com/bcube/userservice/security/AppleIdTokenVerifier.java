@@ -68,7 +68,8 @@ public class AppleIdTokenVerifier {
         if (result.hasErrors() || !sha256Hex(rawNonce).equals(jwt.getClaimAsString("nonce"))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Die Anmeldung mit Apple ist fehlgeschlagen");
         }
-        return new AppleIdentity(jwt.getSubject(), jwt.getClaimAsString("email"), isTrue(jwt.getClaim("email_verified")));
+        String clientId = jwt.getAudience().stream().filter(clientIds::contains).findFirst().orElse(null);
+        return new AppleIdentity(jwt.getSubject(), jwt.getClaimAsString("email"), isTrue(jwt.getClaim("email_verified")), clientId);
     }
 
     private OAuth2TokenValidator<Jwt> validator() {
@@ -91,6 +92,7 @@ public class AppleIdTokenVerifier {
         }
     }
 
-    public record AppleIdentity(String subject, String email, boolean emailVerified) {
+    /** @param clientId which of our client ids the token is for (the app's bundle id or the web's services id) */
+    public record AppleIdentity(String subject, String email, boolean emailVerified, String clientId) {
     }
 }
