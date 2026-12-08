@@ -26,11 +26,12 @@ Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
 | 5 | Bucket für Backups | Hetzner Console |
 | 6 | Images bauen lassen | GitHub |
 | 7 | Secrets anlegen und verschlüsseln | Mac |
-| 8 | Google, Apple, Stripe, E-Mail einrichten | Google / Apple / Stripe / Gmail |
+| 8 | Google, Apple, Stripe, E-Mail, Rechnungsdaten einrichten | Google / Apple / Stripe / Gmail |
 | 9 | Deployen | Mac |
 | 10 | Rauchtest | Browser + App |
 | 11 | Live schalten | Stripe, Nuki |
-| 12 | Nachher: Backups, Updates, Notfall | – |
+| 12 | App Store und Google Play | App Store Connect / Play Console |
+| 13 | Nachher: Backups, Updates, Notfall | – |
 
 ---
 
@@ -165,14 +166,20 @@ gehört in den Passwortmanager: Sie ist die einzige lesbare Kopie.
 - [ ] **Prüfung:** `grep -c "=$" infra/k8s/overlays/prod/secrets.env` zählt nur Zeilen, die
   absichtlich leer sind (z. B. `INCIDENT_NOTIFY_EMAILS`).
 
-## 8. Google, Apple, Stripe, E-Mail
+## 8. Google, Apple, Stripe, E-Mail, Rechnungsdaten
 
 ### 8a. Google-Login
 
 Google Cloud Console → **APIs & Services → Credentials** → OAuth-Client → **Authorized redirect
 URIs** → `https://bcube.at/login/oauth2/code/google` hinzufügen. Steht der OAuth-Consent-Screen
 noch auf „Testing“, können sich nur eingetragene Testnutzer anmelden: vor dem Livegang auf
-„In production“ stellen.
+„In production“ stellen. Dafür verlangt Google auf dem Consent-Screen den App-Namen, ein Logo, die
+Support-Adresse und die Links zu Datenschutz und AGB (`https://bcube.at/legal`).
+
+Für die **Android-App** braucht es zusätzlich einen OAuth-Client vom Typ *Android* mit Paketname
+`at.bcube.app` und dem **SHA-1 des App-Signaturschlüssels**. Den zeigt die Play Console unter
+*Einrichten → App-Integrität*, sobald die App einmal hochgeladen ist (Schritt 12). Fehlt er, scheitert
+der Google-Login nur in der Play-Version, im Debug-Build geht er.
 
 ### 8b. Apple-Login
 
@@ -200,6 +207,17 @@ eingerichtet“. Alles andere läuft.
    aus 8d (`SPRING_MAIL_USERNAME`) eintragen. Ohne das kommen Buchungsmails bei diesen Nutzern
    nicht an.
 
+5. **Token-Widerruf beim Löschen eines Kontos** (App-Store-Pflicht 5.1.1(v)): **Keys → +** →
+   Name „bcube Sign in with Apple“, **Sign in with Apple** anhaken → Configure → Primary App ID
+   `at.bcube.app` → Register → die `.p8`-Datei **einmalig** herunterladen.
+   - `APPLE_TEAM_ID` (oben rechts im Developer-Portal) und `APPLE_KEY_ID` (Key-ID des neuen Keys) in
+     `infra/k8s/overlays/prod/config.yaml` eintragen.
+   - Den Inhalt der `.p8` als `APPLE_PRIVATE_KEY` in `secrets.env` (Zeilenumbrüche als `\n`), dann
+     versiegeln (Schritt 7).
+   - Ohne den Key klappt der Login trotzdem, aber Apple-Konten werden beim Löschen nicht bei Apple
+     abgemeldet und der user-service warnt im Log. Die `.p8` nicht verlieren und nicht wechseln: Mit
+     ihr sind die gespeicherten Tokens verschlüsselt.
+
 Lokal testen: Apple erlaubt kein `localhost`. Im Web geht es also erst auf `bcube.at`. Die App
 (Debug-Build `at.bcube.app.dev`) funktioniert gegen den lokalen Docker-Stack, wenn die App-ID
 `at.bcube.app.dev` ebenfalls „Sign in with Apple“ hat; `docker-compose.yml` setzt sie als
@@ -224,6 +242,19 @@ Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.e
 
 Gmail erlaubt etwa 500 Mails pro Tag. Das reicht für ~100 Nutzer. Später kann ein Anbieter wie
 Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host, Port und Login.
+
+### 8e. Rechnungsdaten und Alarm-Empfänger
+
+- `infra/k8s/overlays/prod/config.yaml`: `INVOICE_STREET`, `INVOICE_ZIP_CITY`, `INVOICE_UID`,
+  `INVOICE_COMPANY_REGISTER` (z. B. `FN 123456a, Handelsgericht Wien`), `INVOICE_PHONE`.
+  `INVOICE_VAT_PERCENT` bleibt `"20"` (GmbH). Gleiche Angaben wie im Impressum.
+- `secrets.env`: `ALERT_NOTIFY_EMAILS` = wer Alarm-Mails bekommt (Türcode fehlt, Erstattung
+  gescheitert, Schloss-Batterie), mehrere mit Komma. Leer = alle Admins.
+- Jede Rechnung speichert die Firmendaten ihres Ausstellungstags. Was vor dem Eintragen ausgestellt
+  wurde, bleibt so, also **vor der ersten echten Zahlung** eintragen.
+
+- [ ] **Prüfung:** Log des payment-service zeigt beim Start keine Warnung „Rechnungsangaben
+  unvollständig“.
 
 - [ ] **Prüfung:** Google, Stripe und E-Mail erledigt (Apple spätestens vor dem App-Store-Upload); nach einer Änderung an `secrets.env` neu
   versiegelt.
@@ -256,7 +287,8 @@ Mit Stripe noch im **Testmodus** einmal alles durchklicken:
 - [ ] Mit **Google** anmelden (und mit **Apple**, falls 8b eingerichtet ist).
 - [ ] **Mein Cube**: Lichtprofil speichern, in der App öffnen: gleiche Werte.
 - [ ] Einen Slot buchen und mit der Stripe-Testkarte `4242 4242 4242 4242` bezahlen: Buchung
-  erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, Rechnung lässt sich herunterladen.
+  erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, die Rechnung hängt als PDF am Zahlungsbeleg
+  (mit euren Firmendaten aus 8e) und lässt sich auch herunterladen.
 - [ ] Buchung stornieren: Stornomail und Erstattung kommen an.
 - [ ] Sprache auf **English** stellen (Profil → Sprache): Seite, Fehlermeldungen und die nächste
   Mail sind Englisch.
@@ -270,7 +302,7 @@ Erst wenn der Rauchtest durch ist:
 
 1. **Stripe live:** Konto im Stripe Dashboard vollständig verifizieren (Firma, Bankkonto).
    Dann im **Live-Modus**:
-   - Webhook wie in 8b noch einmal anlegen (Live hat eigene Webhooks und ein eigenes `whsec_…`).
+   - Webhook wie in 8c noch einmal anlegen (Live hat eigene Webhooks und ein eigenes `whsec_…`).
    - `STRIPE_SECRET_KEY=sk_live_…`, `STRIPE_WEBHOOK_SECRET=whsec_…` (live) in `secrets.env`,
      neu versiegeln, `kubectl apply -f infra/k8s/overlays/prod/sealed-secrets.yaml`,
      `kubectl -n bcube rollout restart deploy/payment-service`.
@@ -283,6 +315,22 @@ Erst wenn der Rauchtest durch ist:
    `NUKI_API_TOKEN` in `secrets.env` eintragen und versiegeln, dann mit dem aktuellen Tag
    `./infra/k8s/deploy.sh sha-…` ausführen. Admin → **Schlösser** zeigt danach keine
    Testmodus-Warnung mehr und listet jedes Schloss mit Status und Batterie.
+
+   **Nuki vor Ort durchtesten** (mit einem Testkonto und einer kurzen Buchung):
+   - [ ] Jeder Cube hat die richtige **Smartlock-ID** (Schlösser-Seite: kein „Nuki kennt dieses
+     Schloss nicht“, kein „Keinem Cube zugeordnet“).
+   - [ ] Der API-Token darf Codes anlegen und löschen und das Schloss öffnen (Nuki Web →
+     API → Token mit allen Smartlock-Rechten).
+   - [ ] Bezahlen → der Code taucht in der Nuki-App beim Keypad auf und öffnet die Tür **ab
+     10 min vor Beginn**, vorher nicht.
+   - [ ] Stornieren → der Code verschwindet aus der Nuki-App (spätestens nach 5 min).
+   - [ ] Nach dem Ende ist der Code weg.
+   - [ ] **Fernöffnung:** Schlösser → „Tür aus der Ferne öffnen“ öffnet wirklich. Das braucht eine
+     **Nuki Bridge oder ein Schloss mit WLAN**. Ohne Verbindung gehen Codes, die Fernöffnung aber nicht.
+   - [ ] Batterie auf der Schlösser-Seite sichtbar. Bei „kritisch“ kommt eine Alarm-Mail.
+   - [ ] Kurz WLAN/Bridge trennen und buchen: Die Buchung bleibt bestätigt, die App zeigt „Dein
+     Türcode wird gerade erstellt“. Nach dem Wiederverbinden kommt der Code innerhalb von 2 min.
+   - [ ] **Notfallnummer** aufs Schild an der Tür (für den Fall, dass Handy und Code versagen).
 3. **Rechtliches:** Impressum, Datenschutz und AGB mit den echten Firmendaten füllen (die Seite
    enthält noch Platzhalter wie `FN 123456a`).
 4. Eine echte Buchung mit einer echten Karte machen und sie danach als Admin erstatten.
@@ -290,12 +338,43 @@ Erst wenn der Rauchtest durch ist:
 - [ ] **Prüfung:** Echte Zahlung kommt im Stripe-Live-Dashboard an, die Erstattung auch;
   der Zutrittscode öffnet das echte Schloss.
 
-## 12. Nach dem Livegang
+## 12. App Store und Google Play
+
+Was die Stores verlangen und wie weit wir sind: [App Store & Google Play](concepts/app-stores.md).
+Vor dem ersten Einreichen:
+
+**Apple (App Store Connect)**
+- [ ] Sign in with Apple inklusive Key für den Token-Widerruf (Schritt 8b, Punkt 5).
+- [ ] **App-Datenschutz** ausfüllen: E-Mail, Name, Telefon, Adresse, Fotos (freiwillig), Nutzer-ID,
+  Zahlungsinfo (über Stripe). Alles „zur App-Funktion“, kein Tracking. Muss zu
+  `ios/Runner/PrivacyInfo.xcprivacy` passen.
+- [ ] Englische Texte für Kamera und Fotos (`InfoPlist.strings`, en). Heute gibt es sie nur auf Deutsch.
+- [ ] Datenschutz-URL und Support-Adresse im Store-Eintrag.
+- [ ] **Review-Zugang** in den Notizen: ein Testkonto (`…@example.com`) mit einer Buchung. Dazu der
+  Hinweis, dass die Tür ein physisches Nuki-Schloss ist und der Code nur vor Ort wirkt.
+- [ ] Screenshots Deutsch und Englisch; TestFlight-Durchlauf vor dem Einreichen.
+
+**Google (Play Console)**
+- [ ] **Upload-Key** erzeugen und sicher ablegen (nicht im Repo). Play App Signing aktivieren.
+- [ ] SHA-1 des App-Signaturschlüssels beim Google-Login eintragen (Schritt 8a).
+- [ ] **Data-Safety-Formular**: dieselben Daten wie bei Apple; verschlüsselt übertragen; löschbar.
+- [ ] **Konto löschen**: Web-Adresse angeben (Login auf `https://bcube.at` → Profil → Konto löschen).
+- [ ] Inhaltseinstufung, Zielgruppe (keine Kinder), Datenschutz-URL.
+- [ ] Interner Test → geschlossener Test. Neue Entwicklerkonten brauchen vor „Produktion“ einen
+  geschlossenen Test mit Testerinnen und Testern über mehrere Tage; die genauen Vorgaben zeigt die
+  Play Console.
+
+- [ ] **Prüfung:** Beide Apps im Store-Testkanal installiert. Google- und Apple-Login, Buchen und
+  Konto löschen funktionieren dort.
+
+## 13. Nach dem Livegang
 
 | Was | Wann | Wie |
 |---|---|---|
 | Backups prüfen | wöchentlich | `kubectl -n bcube get backups` |
 | Neue Version | bei Bedarf | Merge auf `main` → Tag aus Actions → `./infra/k8s/deploy.sh sha-…` |
+| Uptime-Monitor | einmalig | z. B. UptimeRobot: `https://bcube.at` und die Health-Endpunkte jede Minute, Mail/SMS ans Team ([Betrieb & Alarme](concepts/betrieb-und-alarme.md)) |
+| Nuki-Batterien | bei Alarm-Mail | Batterie tauschen, bevor Codes nicht mehr gehen |
 | Rollback | im Fehlerfall | `./infra/k8s/deploy.sh <vorheriger Tag>` |
 | GHCR-Token erneuern | vor Ablauf (Schritt 6.3) | neuer Token → `secrets.env` → versiegeln → apply |
 | Server-Updates | alle paar Monate | `hetzner-k3s` „upgrade“-Doku; Add-ons in `install-addons.sh` |
