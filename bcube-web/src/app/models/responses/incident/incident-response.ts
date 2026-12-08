@@ -36,7 +36,7 @@ export interface PreviousBooking {
 }
 
 export const INCIDENT_STATUS_LABELS: Record<IncidentStatus, string> = {
-  OPEN: 'Offen',
-  IN_PROGRESS: 'In Bearbeitung',
-  RESOLVED: 'Erledigt'
+  OPEN: $localize`Offen`,
+  IN_PROGRESS: $localize`In Bearbeitung`,
+  RESOLVED: $localize`Erledigt`
 };

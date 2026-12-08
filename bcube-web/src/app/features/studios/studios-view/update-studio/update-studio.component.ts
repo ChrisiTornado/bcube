@@ -60,8 +60,8 @@ openDialog() {
             this.details = studio;
             patchStudioDetails(this.fb, this.createForm, studio);
           },
-          error: () => this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler',
-            detail: 'Die Ausstattung konnte nicht geladen werden. Sie bleibt beim Speichern unverändert.' })
+          error: () => this.messageService.add({ key: 'main', severity: 'error', summary: $localize`Fehler`,
+            detail: $localize`Die Ausstattung konnte nicht geladen werden. Sie bleibt beim Speichern unverändert.` })
         });
     }
   }
@@ -124,12 +124,12 @@ submit() {
         next: (res: ApiResponse<StudioResponse>) => {
           if (res.data) this.details = res.data as unknown as Studio;
           this.studioService.reloadAllStudios();
-          this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolgreich', detail: res.message });
+          this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolgreich`, detail: res.message });
           this.closeDialog();
         },
         error: (e: HttpErrorResponse) => {
-          const message = extractErrorMessage(e, 'Ein unbekannter Fehler ist aufgetreten.');
-          this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler', detail: message });
+          const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
+          this.messageService.add({ key: 'main', severity: 'error', summary: $localize`Fehler`, detail: message });
         }
       });
   });

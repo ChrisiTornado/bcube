@@ -38,7 +38,7 @@ export class AdminShellComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'success',
-          summary: 'Erfolg',
+          summary: $localize`Erfolg`,
           detail: message
         });
       }, 0);
@@ -54,11 +54,11 @@ export class AdminShellComponent implements OnInit {
 
   confirmLogout(): void {
     this.confirmationService.confirm({
-      message: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
-      header: 'Abmeldung bestätigen',
+      message: $localize`Sind Sie sicher, dass Sie sich abmelden möchten?`,
+      header: $localize`Abmeldung bestätigen`,
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Ja',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Ja`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.authService.logout()
     });
   }
@@ -71,20 +71,20 @@ export class AdminShellComponent implements OnInit {
 
   private buildItems(unresolvedIncidents: number): NavItem[] {
     return [
-      { label: 'Cubes', icon: 'pi pi-building', path: '/admin-dashboard/studios', match: ['studios', 'studio-details'] },
-      { label: 'Users', icon: 'pi pi-users', path: '/admin-dashboard/users', match: ['users'] },
-      { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/admin-dashboard/bookings', match: ['bookings', 'booking-details'] },
-      { label: 'Kalender', icon: 'pi pi-calendar', path: '/admin-dashboard/calendar', match: ['calendar'] },
-      { label: 'Gutscheine', icon: 'pi pi-ticket', path: '/admin-dashboard/vouchers', match: ['vouchers'] },
+      { label: $localize`Cubes`, icon: 'pi pi-building', path: '/admin-dashboard/studios', match: ['studios', 'studio-details'] },
+      { label: $localize`Nutzer`, icon: 'pi pi-users', path: '/admin-dashboard/users', match: ['users'] },
+      { label: $localize`Buchungen`, icon: 'pi pi-folder-open', path: '/admin-dashboard/bookings', match: ['bookings', 'booking-details'] },
+      { label: $localize`Kalender`, icon: 'pi pi-calendar', path: '/admin-dashboard/calendar', match: ['calendar'] },
+      { label: $localize`Gutscheine`, icon: 'pi pi-ticket', path: '/admin-dashboard/vouchers', match: ['vouchers'] },
       {
-        label: unresolvedIncidents > 0 ? `Meldungen (${unresolvedIncidents})` : 'Meldungen',
+        label: unresolvedIncidents > 0 ? $localize`Meldungen (${unresolvedIncidents}:count:)` : $localize`Meldungen`,
         icon: 'pi pi-exclamation-triangle',
         path: '/admin-dashboard/incidents',
         match: ['incidents']
       },
-      { label: 'Schlösser', icon: 'pi pi-lock', path: '/admin-dashboard/locks', match: ['locks'] },
-      { label: 'Protokoll', icon: 'pi pi-history', path: '/admin-dashboard/audit', match: ['audit'] },
-      { label: 'Profil', icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile'] }
+      { label: $localize`Schlösser`, icon: 'pi pi-lock', path: '/admin-dashboard/locks', match: ['locks'] },
+      { label: $localize`Protokoll`, icon: 'pi pi-history', path: '/admin-dashboard/audit', match: ['audit'] },
+      { label: $localize`Profil`, icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile'] }
     ];
   }
 }

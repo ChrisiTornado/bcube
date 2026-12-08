@@ -43,7 +43,7 @@ export class NotificationSettingsComponent implements OnInit {
       .pipe(finalize(() => this.loading = false))
       .subscribe({
         next: loaded => this.bookingReminders = loaded.bookingReminders !== false,
-        error: (e: HttpErrorResponse) => this.showError(e, 'Einstellungen konnten nicht geladen werden.')
+        error: (e: HttpErrorResponse) => this.showError(e, $localize`Einstellungen konnten nicht geladen werden.`)
       });
   }
 
@@ -58,7 +58,7 @@ export class NotificationSettingsComponent implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.bookingReminders = !enabled;
-          this.showError(e, 'Einstellung konnte nicht gespeichert werden.');
+          this.showError(e, $localize`Einstellung konnte nicht gespeichert werden.`);
         }
       });
   }
@@ -69,6 +69,6 @@ export class NotificationSettingsComponent implements OnInit {
   }
 
   private showError(e: HttpErrorResponse, fallback: string): void {
-    this.messageService.add({ severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
+    this.messageService.add({ severity: 'error', summary: $localize`Fehler`, detail: extractErrorMessage(e, fallback) });
   }
 }

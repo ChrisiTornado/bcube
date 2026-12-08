@@ -20,11 +20,11 @@ export class StudioActionService {
 
   confirmDelete(studio: Studio, setLoading?: (loading: boolean) => void): void {
     this.confirmationService.confirm({
-      message: `Möchten Sie den Cube "${studio.name}" wirklich löschen?`,
-      header: 'Löschen bestätigen',
+      message: $localize`Möchten Sie den Cube "${studio.name}:name:" wirklich löschen?`,
+      header: $localize`Löschen bestätigen`,
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Ja',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Ja`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.executeDelete(studio, setLoading)
     });
   }
@@ -39,7 +39,7 @@ export class StudioActionService {
           this.messageService.add({
             key: 'main',
             severity: 'success',
-            summary: 'Erfolg',
+            summary: $localize`Erfolg`,
             detail: res.message
           });
           this.studioService.reloadAllStudios();
@@ -48,8 +48,8 @@ export class StudioActionService {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Löschen fehlgeschlagen.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Löschen fehlgeschlagen.`)
           });
         }
       });

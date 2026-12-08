@@ -28,9 +28,9 @@ export class MyCubeViewComponent implements OnInit {
   readonly limits = LIGHT_LIMITS;
   readonly scenes = SCENES;
   readonly modes: { id: LightMode; label: string; icon: string }[] = [
-    { id: 'white', label: 'Weiß', icon: 'pi pi-sun' },
-    { id: 'color', label: 'Farbe', icon: 'pi pi-palette' },
-    { id: 'scene', label: 'Szene', icon: 'pi pi-star' }
+    { id: 'white', label: $localize`Weiß`, icon: 'pi pi-sun' },
+    { id: 'color', label: $localize`Farbe`, icon: 'pi pi-palette' },
+    { id: 'scene', label: $localize`Szene`, icon: 'pi pi-star' }
   ];
   /** What the controls show right now. */
   readonly profile = signal<LightProfile>(DEFAULT_LIGHT_PROFILE);
@@ -57,14 +57,14 @@ export class MyCubeViewComponent implements OnInit {
   readonly level = computed(() => this.isOff() ? 0 : 0.2 + 0.8 * (this.profile().brightness / 100));
   readonly summary = computed(() => {
     if (this.isOff()) {
-      return 'Licht aus';
+      return $localize`Licht aus`;
     }
 
     const profile = this.profile();
     const tone = {
       white: () => `${describeKelvin(profile.colorTem)} · ${profile.colorTem} K`,
-      color: () => `Farbe ${this.hex().toUpperCase()}`,
-      scene: () => `Szene ${SCENES.find(scene => scene.id === profile.scene)!.name}`
+      color: () => $localize`Farbe ${this.hex().toUpperCase()}:toUpperCase:`,
+      scene: () => $localize`Szene ${SCENES.find(scene => scene.id === profile.scene)!.name}:name:`
     }[profile.mode]();
     return `${tone} · ${profile.brightness} % Helligkeit`;
   });
@@ -118,8 +118,8 @@ export class MyCubeViewComponent implements OnInit {
       this.messages.add({
         key: 'main',
         severity: 'success',
-        summary: 'Gespeichert',
-        detail: 'Prototyp: Das Profil liegt nur in diesem Browser.'
+        summary: $localize`Gespeichert`,
+        detail: $localize`Prototyp: Das Profil liegt nur in diesem Browser.`
       });
     });
   }

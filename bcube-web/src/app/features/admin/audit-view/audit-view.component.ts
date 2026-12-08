@@ -53,4 +53,10 @@ export class AuditViewComponent implements OnInit {
       default: return 'pi pi-history';
     }
   }
+
+  /** Who did it: the name, a deleted account's id, or the system. */
+  actorLabel(entry: { actorName?: string | null; actorId?: number | null }): string {
+    if (entry.actorName) return entry.actorName;
+    return entry.actorId ? $localize`Konto #${entry.actorId}:id: (gelöscht)` : $localize`System`;
+  }
 }

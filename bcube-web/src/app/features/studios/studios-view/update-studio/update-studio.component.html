@@ -3,7 +3,7 @@
     <p-button
       (click)="openDialog()"
       icon="pi pi-pencil"
-      ariaLabel="Cube bearbeiten"
+      ariaLabel="Cube bearbeiten" i18n-ariaLabel
     styleClass="p-button-secondary"></p-button>
   }
 
@@ -11,11 +11,11 @@
     <p-button
       (click)="openDialog()"
       icon="pi pi-pencil"
-      label="Aktualisieren"
+      label="Aktualisieren" i18n-label
     severity="danger"></p-button>
   }
 
-  <p-dialog header="Cube aktualisieren" [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }"
+  <p-dialog header="Cube aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }"
     [draggable]="false" [resizable]="false" appendTo="body" (onHide)="closeDialog()">
     <form [formGroup]="createForm" class="studio-update-form">
       <app-studio-form-fields
@@ -30,7 +30,7 @@
       <div class="flex justify-content-end">
         <p-button (click)="submit()"
           pRipple
-          label="Speichern"
+          label="Speichern" i18n-label
           [loading]="loading"
           icon="pi pi-save"
         styleClass="studio-update-save-button"></p-button>

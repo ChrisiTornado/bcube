@@ -69,10 +69,10 @@ export class IncidentDetailsComponent implements OnInit {
       .subscribe({
         next: res => {
           this.show({ ...res.data, images: this.incident?.images ?? res.data.images, previousBooking: this.incident?.previousBooking ?? res.data.previousBooking });
-          this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: 'Meldung gespeichert' });
+          this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolg`, detail: $localize`Meldung gespeichert` });
         },
         error: (err: HttpErrorResponse) =>
-          this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler', detail: extractErrorMessage(err, 'Speichern fehlgeschlagen.') })
+          this.messageService.add({ key: 'main', severity: 'error', summary: $localize`Fehler`, detail: extractErrorMessage(err, $localize`Speichern fehlgeschlagen.`) })
       });
   }
 

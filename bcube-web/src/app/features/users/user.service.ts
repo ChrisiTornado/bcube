@@ -50,8 +50,8 @@ export class UserService extends CollectionStore<User> {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, 'User konnten nicht aktualisiert werden.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, $localize`User konnten nicht aktualisiert werden.`)
         });
       }
     });

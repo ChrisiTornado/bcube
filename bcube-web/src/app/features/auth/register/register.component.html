@@ -1,25 +1,25 @@
 <app-auth-container [title]="''">
   <div class="auth-hero">
     <div class="auth-brand-badge">
-      <img src="assets/images/bcube-logo-white.png" alt="BCube" class="auth-brand-logo">
+      <img src="assets/images/bcube-logo-white.png" alt="BCube" i18n-alt class="auth-brand-logo">
     </div>
   </div>
   <div class="register-local-title-wrap">
-    <h1 class="auth-screen-title m-0">Registrieren</h1>
+    <h1 class="auth-screen-title m-0" i18n>Registrieren</h1>
   </div>
   @if (!loading) {
     <form [formGroup]="registerForm" class="auth-fields" (ngSubmit)="register()">
         <div class="auth-field">
-          <label for="email">E-Mail-Adresse</label>
-          <input id="email" formControlName="email" type="email" placeholder="E-Mail-Adresse" pInputText class="w-full" autocomplete="email" pAutoFocus [autofocus]="true"
+          <label for="email" i18n>E-Mail-Adresse</label>
+          <input id="email" formControlName="email" type="email" placeholder="E-Mail-Adresse" i18n-placeholder pInputText class="w-full" autocomplete="email" pAutoFocus [autofocus]="true"
             [class.auth-invalid]="invalid('email')">
           @if (invalid('email')) {
             <small class="auth-error">{{ errorOf('email') }}</small>
           }
         </div>
         <div class="auth-field">
-          <label for="password">Passwort</label>
-          <input id="password" formControlName="password" type="password" placeholder="Passwort" pInputText class="w-full" autocomplete="new-password"
+          <label for="password" i18n>Passwort</label>
+          <input id="password" formControlName="password" type="password" placeholder="Passwort" i18n-placeholder pInputText class="w-full" autocomplete="new-password"
             [class.auth-invalid]="invalid('password')">
           @if (invalid('password')) {
             <small class="auth-error">{{ errorOf('password') }}</small>
@@ -27,16 +27,16 @@
         </div>
       <div class="auth-row">
           <div class="auth-field">
-            <label for="firstName">Vorname</label>
-            <input id="firstName" formControlName="firstName" type="text" placeholder="Vorname" pInputText class="w-full" autocomplete="given-name"
+            <label for="firstName" i18n>Vorname</label>
+            <input id="firstName" formControlName="firstName" type="text" placeholder="Vorname" i18n-placeholder pInputText class="w-full" autocomplete="given-name"
               [class.auth-invalid]="invalid('firstName')">
             @if (invalid('firstName')) {
               <small class="auth-error">{{ errorOf('firstName') }}</small>
             }
           </div>
           <div class="auth-field">
-            <label for="lastName">Nachname</label>
-            <input id="lastName" formControlName="lastName" type="text" placeholder="Nachname" pInputText class="w-full" autocomplete="family-name"
+            <label for="lastName" i18n>Nachname</label>
+            <input id="lastName" formControlName="lastName" type="text" placeholder="Nachname" i18n-placeholder pInputText class="w-full" autocomplete="family-name"
               [class.auth-invalid]="invalid('lastName')">
             @if (invalid('lastName')) {
               <small class="auth-error">{{ errorOf('lastName') }}</small>
@@ -44,16 +44,16 @@
           </div>
       </div>
         <div class="auth-field">
-          <label for="phone">Telefonnummer</label>
-          <input id="phone" formControlName="phone" type="tel" placeholder="Telefonnummer" pInputText class="w-full" autocomplete="tel"
+          <label for="phone" i18n>Telefonnummer</label>
+          <input id="phone" formControlName="phone" type="tel" placeholder="Telefonnummer" i18n-placeholder pInputText class="w-full" autocomplete="tel"
             [class.auth-invalid]="invalid('phone')">
           @if (invalid('phone')) {
             <small class="auth-error">{{ errorOf('phone') }}</small>
           }
         </div>
         <div class="auth-field">
-          <label for="street">Straße und Hausnummer</label>
-          <input id="street" formControlName="street" type="text" placeholder="Straße und Hausnummer" pInputText class="w-full" autocomplete="street-address"
+          <label for="street" i18n>Straße und Hausnummer</label>
+          <input id="street" formControlName="street" type="text" placeholder="Straße und Hausnummer" i18n-placeholder pInputText class="w-full" autocomplete="street-address"
             [class.auth-invalid]="invalid('street')">
           @if (invalid('street')) {
             <small class="auth-error">{{ errorOf('street') }}</small>
@@ -61,16 +61,16 @@
         </div>
       <div class="auth-row auth-row-plz">
           <div class="auth-field">
-            <label for="plz">PLZ</label>
-            <input id="plz" formControlName="plz" type="text" placeholder="PLZ" pInputText class="w-full" autocomplete="postal-code"
+            <label for="plz" i18n>PLZ</label>
+            <input id="plz" formControlName="plz" type="text" placeholder="PLZ" i18n-placeholder pInputText class="w-full" autocomplete="postal-code"
               [class.auth-invalid]="invalid('plz')">
             @if (invalid('plz')) {
               <small class="auth-error">{{ errorOf('plz') }}</small>
             }
           </div>
           <div class="auth-field">
-            <label for="city">Ort</label>
-            <input id="city" formControlName="city" type="text" placeholder="Ort" pInputText class="w-full" autocomplete="address-level2"
+            <label for="city" i18n>Ort</label>
+            <input id="city" formControlName="city" type="text" placeholder="Ort" i18n-placeholder pInputText class="w-full" autocomplete="address-level2"
               [class.auth-invalid]="invalid('city')">
             @if (invalid('city')) {
               <small class="auth-error">{{ errorOf('city') }}</small>
@@ -78,8 +78,8 @@
           </div>
       </div>
         <div class="auth-field">
-          <label for="country">Land</label>
-          <input id="country" formControlName="country" type="text" placeholder="Land" pInputText class="w-full" autocomplete="country-name"
+          <label for="country" i18n>Land</label>
+          <input id="country" formControlName="country" type="text" placeholder="Land" i18n-placeholder pInputText class="w-full" autocomplete="country-name"
             [class.auth-invalid]="invalid('country')">
           @if (invalid('country')) {
             <small class="auth-error">{{ errorOf('country') }}</small>
@@ -88,7 +88,7 @@
       <div class="register-consent">
         <label class="auth-check" [class.auth-invalid]="invalid('acceptTerms')">
           <input type="checkbox" formControlName="acceptTerms">
-          <span>
+          <span i18n>
             Ich stimme den
             <a routerLink="/legal" [queryParams]="{ section: 'agb' }" [state]="{ returnUrl: '/register' }">AGB</a>
             und der
@@ -101,7 +101,7 @@
         }
         <label class="auth-check" [class.auth-invalid]="invalid('confirmAdult')">
           <input type="checkbox" formControlName="confirmAdult">
-          <span>Ich bin mindestens 18 Jahre alt.</span>
+          <span i18n>Ich bin mindestens 18 Jahre alt.</span>
         </label>
         @if (invalid('confirmAdult')) {
           <small class="auth-error">{{ errorOf('confirmAdult') }}</small>
@@ -112,13 +112,13 @@
           type="submit"
           styleClass="auth-primary-button"
           pRipple
-          label="Registrieren"
+          label="Registrieren" i18n-label
           icon="pi pi-sign-in"
           iconPos="left"
           [loading]="loading"></p-button>
         <p-button
           styleClass="auth-secondary-button register-secondary-button"
-          [routerLink]="['/login']" queryParamsHandling="preserve">Einloggen</p-button>
+          [routerLink]="['/login']" queryParamsHandling="preserve" i18n>Einloggen</p-button>
       </div>
     </form>
   } @else {

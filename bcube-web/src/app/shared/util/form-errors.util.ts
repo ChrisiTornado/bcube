@@ -3,31 +3,31 @@ import { AbstractControl } from '@angular/forms';
 /** The field names in the messages (same wording as user-service's validation). */
 const LABELS: Record<string, string> = {
   email: 'E-Mail-Adresse',
-  password: 'Passwort',
-  firstName: 'Vorname',
-  lastName: 'Nachname',
-  phone: 'Telefonnummer',
-  street: 'Straße und Hausnummer',
+  password: $localize`Passwort`,
+  firstName: $localize`Vorname`,
+  lastName: $localize`Nachname`,
+  phone: $localize`Telefonnummer`,
+  street: $localize`Straße und Hausnummer`,
   plz: 'PLZ',
-  city: 'Ort',
-  country: 'Land'
+  city: $localize`Ort`,
+  country: $localize`Land`
 };
 
 const CHECKS: Record<string, string> = {
-  acceptTerms: 'Bitte stimme den AGB und der Datenschutzerklärung zu.',
-  confirmAdult: 'Bitte bestätige, dass du mindestens 18 Jahre alt bist.'
+  acceptTerms: $localize`Bitte stimme den AGB und der Datenschutzerklärung zu.`,
+  confirmAdult: $localize`Bitte bestätige, dass du mindestens 18 Jahre alt bist.`
 };
 
 /** The message shown below an invalid field of the auth and profile forms. */
 export function formErrorMessage(name: string, control: AbstractControl): string {
   const errors = control.errors ?? {};
   if (CHECKS[name]) return CHECKS[name];
-  const label = LABELS[name] ?? 'Dieses Feld';
+  const label = LABELS[name] ?? $localize`Dieses Feld`;
   if (errors['required']) {
-    return name === 'street' ? 'Straße und Hausnummer sind erforderlich' : `${label} ist erforderlich`;
+    return name === 'street' ? $localize`Straße und Hausnummer sind erforderlich` : $localize`${label}:label: ist erforderlich`;
   }
-  if (errors['email']) return 'Bitte gib eine gültige E-Mail-Adresse ein';
-  if (errors['minlength']) return `${label}: mindestens ${errors['minlength'].requiredLength} Zeichen`;
-  if (errors['maxlength']) return `${label}: höchstens ${errors['maxlength'].requiredLength} Zeichen`;
-  return `${label} ist ungültig`;
+  if (errors['email']) return $localize`Bitte gib eine gültige E-Mail-Adresse ein`;
+  if (errors['minlength']) return $localize`${label}:label:: mindestens ${errors['minlength'].requiredLength}:requiredLength: Zeichen`;
+  if (errors['maxlength']) return $localize`${label}:label:: höchstens ${errors['maxlength'].requiredLength}:requiredLength: Zeichen`;
+  return $localize`${label}:label: ist ungültig`;
 }

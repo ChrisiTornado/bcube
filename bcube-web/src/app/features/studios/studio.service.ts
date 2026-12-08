@@ -79,8 +79,8 @@ export class StudioService extends CollectionStore<Studio> {
     this.messageService.add({
       key: 'main',
       severity: 'error',
-      summary: 'Fehler',
-      detail: extractErrorMessage(err, 'Cubes konnten nicht aktualisiert werden.')
+      summary: $localize`Fehler`,
+      detail: extractErrorMessage(err, $localize`Cubes konnten nicht aktualisiert werden.`)
     });
   }
 

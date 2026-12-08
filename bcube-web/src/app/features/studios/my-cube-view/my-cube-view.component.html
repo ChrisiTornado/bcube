@@ -1,19 +1,19 @@
 <div class="my-cube">
   <header>
-    <h1>Mein Cube</h1>
-    <p>Stell dein Licht einmal ein. Später wird es beim Betreten des Studios angewendet.</p>
-    <p class="prototype-note">Prototyp: Es ist noch kein Studio angebunden.</p>
+    <h1 i18n>Mein Cube</h1>
+    <p i18n>Stell dein Licht einmal ein. Später wird es beim Betreten des Studios angewendet.</p>
+    <p class="prototype-note" i18n>Prototyp: Es ist noch kein Studio angebunden.</p>
   </header>
 
   @if (suggestion(); as proposed) {
     <div class="suggestion" role="status">
       <p>
-        <strong>Dein Studio schlägt ein neues Profil vor:</strong>
+        <strong i18n>Dein Studio schlägt ein neues Profil vor:</strong>
         {{ proposed.brightness }} % · {{ proposed.colorTem }} K
       </p>
       <div class="suggestion-actions">
-        <button pButton type="button" (click)="acceptSuggestion()">Annehmen</button>
-        <button pButton type="button" class="p-button-outlined" (click)="rejectSuggestion()">Ablehnen</button>
+        <button pButton type="button" (click)="acceptSuggestion()" i18n>Annehmen</button>
+        <button pButton type="button" class="p-button-outlined" (click)="rejectSuggestion()" i18n>Ablehnen</button>
       </div>
     </div>
   }
@@ -26,13 +26,13 @@
           <span class="swatch" aria-hidden="true"></span>
         }
         {{ summary() }}
-        <small>Vorschau zur Orientierung. Das echte Licht kann abweichen.</small>
+        <small i18n>Vorschau zur Orientierung. Das echte Licht kann abweichen.</small>
       </figcaption>
     </figure>
 
     <form class="controls" (submit)="$event.preventDefault(); save()">
       <div class="control">
-        <label for="brightness">Helligkeit</label>
+        <label for="brightness" i18n>Helligkeit</label>
         <output for="brightness">{{ profile().brightness }} %</output>
         <input id="brightness" type="range" [min]="limits.brightness.min" [max]="limits.brightness.max"
           [step]="limits.brightness.step" [value]="profile().brightness"
@@ -40,7 +40,7 @@
       </div>
 
       <fieldset class="modes">
-        <legend class="sr-only">Modus</legend>
+        <legend class="sr-only" i18n>Modus</legend>
         @for (mode of modes; track mode.id) {
           <label>
             <input class="sr-only" type="radio" name="mode" [value]="mode.id" [checked]="profile().mode === mode.id"
@@ -52,26 +52,26 @@
       </fieldset>
 
       @if (!hasCommand()) {
-        <p class="hint">In Vorbereitung: Auswahl wird gespeichert, kann den Streifen aber noch nicht steuern.</p>
+        <p class="hint" i18n>In Vorbereitung: Auswahl wird gespeichert, kann den Streifen aber noch nicht steuern.</p>
       }
 
       <div class="panel">
         @switch (profile().mode) {
           @case ('white') {
             <div class="control">
-              <label for="colorTem">Farbtemperatur</label>
+              <label for="colorTem" i18n>Farbtemperatur</label>
               <output for="colorTem">{{ profile().colorTem }} K</output>
               <input id="colorTem" class="kelvin" type="range" [min]="limits.colorTem.min" [max]="limits.colorTem.max"
                 [step]="limits.colorTem.step" [value]="profile().colorTem"
                 (input)="update({ colorTem: numberOf($event) })" [attr.aria-valuetext]="profile().colorTem + ' Kelvin'">
-              <span class="scale" aria-hidden="true"><span>warm</span><span>kühl</span></span>
+              <span class="scale" aria-hidden="true"><span i18n>warm</span><span i18n>kühl</span></span>
             </div>
           }
           @case ('color') {
             <app-color-swatches [selected]="[profile().color]"
               (picked)="update({ color: $event })" />
             <div class="control">
-              <label for="color">Eigene Farbe</label>
+              <label for="color" i18n>Eigene Farbe</label>
               <output for="color">{{ hex().toUpperCase() }}</output>
               <input id="color" type="color" [value]="hex()" (input)="update({ color: rgbOf($event) })">
             </div>
@@ -88,9 +88,9 @@
       </div>
 
       @if (isGuest) {
-        <a pButton class="save" routerLink="/login" [queryParams]="{ returnUrl: '/my-cube' }">Zum Speichern anmelden</a>
+        <a pButton class="save" routerLink="/login" [queryParams]="{ returnUrl: '/my-cube' }" i18n>Zum Speichern anmelden</a>
       } @else {
-        <button pButton type="submit" class="save" [disabled]="!dirty()">Speichern</button>
+        <button pButton type="submit" class="save" [disabled]="!dirty()" i18n>Speichern</button>
       }
     </form>
   </div>

@@ -58,15 +58,15 @@ export class RefundPaymentComponent {
       .subscribe({
         next: payment => {
           this.visible = false;
-          this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: 'Erstattung veranlasst.' });
+          this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolg`, detail: $localize`Erstattung veranlasst.` });
           this.refunded.emit(payment);
         },
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Erstattung fehlgeschlagen.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Erstattung fehlgeschlagen.`)
           });
         }
       });

@@ -1,3 +1,4 @@
+import { appLocale } from '@core/i18n/language';
 export function toIsoDate(dateValue: string | Date): string {
   if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
     return dateValue;
@@ -11,7 +12,7 @@ export function toIsoDate(dateValue: string | Date): string {
 }
 
 export function formatTimeOfDay(date: Date, timeZone?: string): string {
-  return new Intl.DateTimeFormat('de-AT', {
+  return new Intl.DateTimeFormat(appLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,

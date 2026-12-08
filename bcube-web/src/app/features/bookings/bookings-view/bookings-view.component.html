@@ -1,11 +1,11 @@
 <div class="view-header">
-  <h1 class="m-0">Buchungen</h1>
+  <h1 class="m-0" i18n>Buchungen</h1>
   @if (showCalendarSwitch) {
     <button
       pButton
       type="button"
       class="calendar-switch-button"
-      (click)="navigateToCalendarView()">
+      (click)="navigateToCalendarView()" i18n>
       Kalenderansicht
     </button>
   }
@@ -21,7 +21,7 @@
   <div class="filters-shell my-4 flex gap-4">
     @if (isAdmin) {
       <p-select [(ngModel)]="userFilter" [options]="userFilters" optionLabel="label" dataKey="id"
-        placeholder="User auswählen" (onChange)="updateFilters()">
+        placeholder="User auswählen" i18n-placeholder (onChange)="updateFilters()">
         <!-- User Item -->
         <ng-template let-user pTemplate="item">
           <div>{{ user.lastName }}, {{ user.firstName }}</div>
@@ -32,7 +32,7 @@
             <div class="p-2 text-center">
               <button pButton type="button" class="p-button-text"
                 (mousedown)="$event.preventDefault()" (click)="$event.stopPropagation(); loadMoreUsers()"
-                [disabled]="userFilterLoading || userFilterLastPage">
+                [disabled]="userFilterLoading || userFilterLastPage" i18n>
                 <i class="pi pi-plus"></i>
                 Weitere laden
               </button>
@@ -42,7 +42,7 @@
       </p-select>
     }
     <p-select [(ngModel)]="studioFilter" [options]="studioFilters" optionLabel="name" dataKey="id"
-      placeholder="Cube auswählen" (onChange)="updateFilters()">
+      placeholder="Cube auswählen" i18n-placeholder (onChange)="updateFilters()">
       <!-- Studio Item -->
       <ng-template let-studio pTemplate="item">
         <div>{{ studio.name }}</div>
@@ -53,7 +53,7 @@
           <div class="p-2 text-center">
             <button pButton type="button" class="p-button-text"
               (mousedown)="$event.preventDefault()" (click)="$event.stopPropagation(); loadMoreStudios()"
-              [disabled]="studioFilterLoading || studioFilterLastPage">
+              [disabled]="studioFilterLoading || studioFilterLastPage" i18n>
               <i class="pi pi-plus"></i>
               Weitere laden
             </button>
@@ -61,15 +61,15 @@
         }
       </ng-template>
     </p-select>
-    <p-button [outlined]="true" label="Filter zurücksetzen"
+    <p-button [outlined]="true" label="Filter zurücksetzen" i18n-label
       (click)="userFilter = null; studioFilter = null; updateFilters()">
     </p-button>
   </div>
   @if (bookings.length === 0) {
     <div class="empty-shell text-center my-6">
-      <h3 class="mb-3">Keine Buchungen gefunden</h3>
+      <h3 class="mb-3" i18n>Keine Buchungen gefunden</h3>
       @if (!isAdmin) {
-        <p-button (onClick)="navigateToBookingCreation()">
+        <p-button (onClick)="navigateToBookingCreation()" i18n>
           Hier buchen
         </p-button>
       }
@@ -80,26 +80,26 @@
       <p-table class="small-rows" [value]="bookings">
         <ng-template pTemplate="header">
           <tr>
-            <th>Buchungsnummer</th>
-            <th>Buchungsstatus</th>
-            <th class="sortable-th" (click)="onSort('startTime')">
+            <th i18n>Buchungsnummer</th>
+            <th i18n>Buchungsstatus</th>
+            <th class="sortable-th" (click)="onSort('startTime')" i18n>
               Termin
               <i [class]="getSortIcon('startTime')"></i>
             </th>
-            <th class="sortable-th" (click)="onSort('createdAt')">
+            <th class="sortable-th" (click)="onSort('createdAt')" i18n>
               Buchungsdatum
               <i [class]="getSortIcon('createdAt')"></i>
             </th>
-            <th>Ort</th>
-            <th>Stornieren</th>
+            <th i18n>Ort</th>
+            <th i18n>Stornieren</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-booking>
           <tr (click)="navigateToDetails(booking)" style="cursor: pointer;">
             <td>{{ booking.id }}</td>
             <td>{{ getStatusLabel(booking.status) }}</td>
-            <td>{{ booking.date | date: 'dd. MMMM, yyyy' : undefined : 'de-AT' }}</td>
-            <td>{{ booking.createdAt | date: 'dd. MMMM, yyyy' : undefined : 'de-AT' }}</td>
+            <td>{{ booking.date | date: 'longDate' }}</td>
+            <td>{{ booking.createdAt | date: 'longDate' }}</td>
             <td>
               @if (booking.studio) {
                 {{
@@ -108,7 +108,7 @@
                 : booking.studio.name
                 }}
               } @else {
-                <span>Cube gelöscht</span>
+                <span i18n>Cube gelöscht</span>
               }
             </td>
             <td>

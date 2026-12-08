@@ -1,21 +1,21 @@
 <div class="landing">
   <section class="hero">
-    <img class="hero-logo" src="assets/images/bcube-logo-white.png" alt="BCube">
-    <h1>Dein Studio. Mobil, professionell, leistbar.</h1>
+    <img class="hero-logo" src="assets/images/bcube-logo-white.png" alt="BCube" i18n-alt>
+    <h1 i18n>Dein Studio. Mobil, professionell, leistbar.</h1>
     <div class="actions">
-      <a class="cta cta-primary" routerLink="/studios">Cube buchen</a>
-      <button type="button" class="cta cta-secondary" (click)="scrollTo(contact)">Partner werden</button>
+      <a class="cta cta-primary" routerLink="/studios" i18n>Cube buchen</a>
+      <button type="button" class="cta cta-secondary" (click)="scrollTo(contact)" i18n>Partner werden</button>
     </div>
   </section>
 
   <video class="commercial" [muted]="true" autoplay loop playsinline controls preload="metadata"
-    poster="assets/images/new_render_3.jpg" aria-label="BCube Werbevideo">
+    poster="assets/images/new_render_3.jpg" aria-label="BCube Werbevideo" i18n-aria-label>
     <source src="assets/videos/BCUBE_commercial.mp4" type="video/mp4">
   </video>
 
   <section>
-    <h2>Das Problem</h2>
-    <p class="lead">Tausende von Musiker*Innen in Österreich stehen vor massiven Hürden</p>
+    <h2 i18n>Das Problem</h2>
+    <p class="lead" i18n>Tausende von Musiker*Innen in Österreich stehen vor massiven Hürden</p>
     <div class="cards">
       @for (problem of problems; track problem.title) {
         <article class="card stat">
@@ -28,9 +28,9 @@
   </section>
 
   <section>
-    <p class="eyebrow">BCube bei FH St.Pölten 2026</p>
-    <h2>Unsere Lösung</h2>
-    <p class="lead">Mobile Recording Studios – professionell, werbefinanziert, nachhaltig</p>
+    <p class="eyebrow" i18n>BCube bei FH St.Pölten 2026</p>
+    <h2 i18n>Unsere Lösung</h2>
+    <p class="lead" i18n>Mobile Recording Studios – professionell, werbefinanziert, nachhaltig</p>
     <div class="cards">
       @for (solution of solutions; track solution.title) {
         <article class="card">
@@ -40,11 +40,11 @@
         </article>
       }
     </div>
-    <img class="render" src="assets/images/new_render_3.jpg" alt="Rendering eines BCube auf einem Platz bei Nacht" loading="lazy">
+    <img class="render" src="assets/images/new_render_3.jpg" alt="Rendering eines BCube auf einem Platz bei Nacht" i18n-alt loading="lazy">
   </section>
 
   <section>
-    <h2>Unsere Partner</h2>
+    <h2 i18n>Unsere Partner</h2>
     <ul class="partners">
       @for (partner of partners; track partner.name) {
         <li>
@@ -61,18 +61,18 @@
   </section>
 
   <section #contact class="contact">
-    <h2>Kontakt aufnehmen</h2>
-    <p>Du willst einen Cube an deinem Standort oder Partner werden? Schreib uns.</p>
+    <h2 i18n>Kontakt aufnehmen</h2>
+    <p i18n>Du willst einen Cube an deinem Standort oder Partner werden? Schreib uns.</p>
     <a class="cta cta-primary" [href]="'mailto:' + contactEmail + '?subject=Anfrage%20zu%20BCube'">
       <i class="pi pi-envelope" aria-hidden="true"></i> {{ contactEmail }}
     </a>
   </section>
 
   <footer>
-    <nav aria-label="Rechtliches">
-      <a routerLink="/legal" [queryParams]="{ section: 'impressum' }" [state]="{ returnUrl: '/about' }">Impressum</a>
-      <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" [state]="{ returnUrl: '/about' }">Datenschutz</a>
-      <a routerLink="/legal" [queryParams]="{ section: 'agb' }" [state]="{ returnUrl: '/about' }">AGB</a>
+    <nav aria-label="Rechtliches" i18n-aria-label>
+      <a routerLink="/legal" [queryParams]="{ section: 'impressum' }" [state]="{ returnUrl: '/about' }" i18n>Impressum</a>
+      <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" [state]="{ returnUrl: '/about' }" i18n>Datenschutz</a>
+      <a routerLink="/legal" [queryParams]="{ section: 'agb' }" [state]="{ returnUrl: '/about' }" i18n>AGB</a>
     </nav>
   </footer>
 </div>

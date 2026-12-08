@@ -4,17 +4,17 @@
 
 @if (!isLoading && isGuest) {
   <div class="view-header">
-    <h1 class="m-0">Buchungen</h1>
+    <h1 class="m-0" i18n>Buchungen</h1>
   </div>
   <div class="guest-calendar-hint">
     <i class="pi pi-calendar guest-calendar-icon"></i>
-    <h2 class="m-0">Melde dich an, um deine Buchungen zu sehen</h2>
-    <p class="m-0">Hier findest du nach der Anmeldung alle deine geplanten und vergangenen Cube-Sessions im Kalender.</p>
+    <h2 class="m-0" i18n>Melde dich an, um deine Buchungen zu sehen</h2>
+    <p class="m-0" i18n>Hier findest du nach der Anmeldung alle deine geplanten und vergangenen Cube-Sessions im Kalender.</p>
     <div class="guest-calendar-actions">
-      <button pButton type="button" (click)="goToAuth('login')">
+      <button pButton type="button" (click)="goToAuth('login')" i18n>
         <i class="pi pi-sign-in"></i> Anmelden
       </button>
-      <button pButton type="button" class="p-button-outlined" (click)="goToAuth('register')">
+      <button pButton type="button" class="p-button-outlined" (click)="goToAuth('register')" i18n>
         Registrieren
       </button>
     </div>
@@ -23,12 +23,12 @@
 
 @if (!isLoading && !isGuest) {
   <div class="view-header">
-    <h1 class="m-0">Buchungen</h1>
+    <h1 class="m-0" i18n>Buchungen</h1>
     <button
       pButton
       type="button"
       class="all-bookings-button"
-      (click)="navigateToAllBookings()">
+      (click)="navigateToAllBookings()" i18n>
       Alle Buchungen
     </button>
   </div>
@@ -38,7 +38,7 @@
     </div>
     <aside class="day-bookings-panel">
       <div class="day-bookings-header">
-        <h2 class="m-0">Deine Sessions</h2>
+        <h2 class="m-0" i18n>Deine Sessions</h2>
         <span>{{ getSelectedDateLabel() }}</span>
       </div>
       @if (selectedDayBookings.length > 0) {
@@ -53,7 +53,7 @@
                 </div>
                 <div class="booking-card-copy">
                   <div class="booking-card-title-row">
-                    <h3 class="m-0">{{ booking.studio?.name ?? 'Cube gelöscht' }}</h3>
+                    <h3 class="m-0">@if (booking.studio?.name) { {{ booking.studio?.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</h3>
                     <span class="booking-status-badge" [class.booking-status-badge-done]="isDoneBooking(booking)">
                       {{ getStatusLabel(booking.status) }}
                     </span>
@@ -62,7 +62,7 @@
                     {{ booking.studio?.street ?? '–' }}, {{ booking.studio?.plz }} {{ booking.studio?.city }}
                   </p>
                   <p class="booking-time m-0">
-                    {{ booking.date | date: 'dd. MMMM, yyyy' : undefined : 'de-AT' }} · {{ formatBookingTimeRange(booking) }}
+                    {{ booking.date | date: 'longDate' }} · {{ formatBookingTimeRange(booking) }}
                   </p>
                 </div>
               </div>
@@ -70,7 +70,7 @@
                 pButton
                 type="button"
                 class="booking-details-button"
-                (click)="showBookingDetails(booking)">
+                (click)="showBookingDetails(booking)" i18n>
                 Details anzeigen
               </button>
             </article>

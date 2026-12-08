@@ -17,7 +17,7 @@ import { ChangePasswordRequest } from '@models/requests/user/change-password-req
 import { isJwtExpired } from '@shared/util/jwt.util';
 
 /** Toast after signing out (shown by the user shell). */
-export const LOGOUT_MESSAGE = 'Erfolgreich abgemeldet.';
+export const LOGOUT_MESSAGE = $localize`Erfolgreich abgemeldet.`;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -61,7 +61,7 @@ export class AuthService {
     // The landing page is public now, so signing out just drops back to browsing as a guest; the
     // shell shows sign-in and registration again and this message.
     this.router.navigate(['/studios']).then(() => announce &&
-      this.messageService?.add({ key: 'main', severity: 'success', summary: 'Abgemeldet', detail: LOGOUT_MESSAGE }));
+      this.messageService?.add({ key: 'main', severity: 'success', summary: $localize`Abgemeldet`, detail: LOGOUT_MESSAGE }));
   }
 
 

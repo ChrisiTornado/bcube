@@ -17,7 +17,8 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -39,7 +40,9 @@
               "node_modules/@fullcalendar/angular/themes/classic/palette.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["mapbox-gl"]
+            "allowedCommonJsDependencies": [
+              "mapbox-gl"
+            ]
           },
           "configurations": {
             "production": {
@@ -104,7 +107,8 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing"
+              "zone.js/testing",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
@@ -123,6 +127,9 @@
             "scripts": []
           }
         }
+      },
+      "i18n": {
+        "sourceLocale": "de-AT"
       }
     }
   },

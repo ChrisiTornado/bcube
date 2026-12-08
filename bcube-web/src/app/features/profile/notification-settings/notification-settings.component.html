@@ -1,21 +1,21 @@
 <section class="notifications-view">
   <p-toast position="top-right"></p-toast>
   <app-back-button (back)="goBack()" />
-  <h1 class="notifications-title">Benachrichtigungen</h1>
+  <h1 class="notifications-title" i18n>Benachrichtigungen</h1>
 
   <article class="notifications-card">
     <div class="notification-option">
       <span class="notification-icon pi pi-envelope"></span>
       <label class="notification-copy" for="booking-reminders">
-        <span class="notification-title">Erinnerung vor der Buchung</span>
-        <span class="notification-text">Eine E-Mail am Tag vor deiner Buchung.</span>
+        <span class="notification-title" i18n>Erinnerung vor der Buchung</span>
+        <span class="notification-text" i18n>Eine E-Mail am Tag vor deiner Buchung.</span>
       </label>
       <p-toggleswitch inputId="booking-reminders" [ngModel]="bookingReminders" (ngModelChange)="setBookingReminders($event)"
         [disabled]="loading || saving" />
     </div>
   </article>
 
-  <p class="notifications-hint">
+  <p class="notifications-hint" i18n>
     Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.
     Push-Erinnerungen stellst du in der bcube-App ein.
   </p>

@@ -7,7 +7,7 @@ import {ProgressSpinnerModule} from "primeng/progressspinner";
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="flex justify-content-center">
-      <p-progressSpinner aria-label="Loading"></p-progressSpinner>
+      <p-progressSpinner aria-label="Wird geladen" i18n-aria-label></p-progressSpinner>
     </div>
   `
 })

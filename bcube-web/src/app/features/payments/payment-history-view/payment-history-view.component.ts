@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -55,8 +56,8 @@ export class PaymentHistoryViewComponent implements OnInit {
   }
 
   get title(): string {
-    if (this.customerId === null) return 'Zahlungsverlauf';
-    return this.customerName ? `Zahlungen von ${this.customerName}` : `Zahlungen von Kunde #${this.customerId}`;
+    if (this.customerId === null) return $localize`Zahlungsverlauf`;
+    return this.customerName ? $localize`Zahlungen von ${this.customerName}:customerName:` : $localize`Zahlungen von Kunde #${this.customerId}:customerId:`;
   }
 
   goBack(): void {
@@ -84,8 +85,8 @@ export class PaymentHistoryViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Zahlungen konnten nicht geladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Zahlungen konnten nicht geladen werden.`)
           });
         }
       });
@@ -96,7 +97,7 @@ export class PaymentHistoryViewComponent implements OnInit {
   }
 
   formatAmount(cents: number): string {
-    return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+    return formatEuro(cents);
   }
 
   /** The credit note of a refund (corrects the invoice). */
@@ -119,8 +120,8 @@ export class PaymentHistoryViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Gutschrift konnte nicht heruntergeladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Gutschrift konnte nicht heruntergeladen werden.`)
           });
         }
       });
@@ -145,8 +146,8 @@ export class PaymentHistoryViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Rechnung konnte nicht heruntergeladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Rechnung konnte nicht heruntergeladen werden.`)
           });
         }
       });

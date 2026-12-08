@@ -1,6 +1,6 @@
 <div class="view-header">
-  <h1 class="m-0">Schlösser</h1>
-  <button pButton type="button" class="p-button-outlined" (click)="load()" [disabled]="loading">
+  <h1 class="m-0" i18n>Schlösser</h1>
+  <button pButton type="button" class="p-button-outlined" (click)="load()" [disabled]="loading" i18n>
     <i class="pi pi-refresh"></i> Aktualisieren
   </button>
 </div>
@@ -9,28 +9,28 @@
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError || !overview) {
   <div class="empty-shell text-center my-6">
-    <p>Die Schlösser konnten nicht geladen werden.</p>
-    <button pButton type="button" (click)="load()"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+    <p i18n>Die Schlösser konnten nicht geladen werden.</p>
+    <button pButton type="button" (click)="load()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else {
   @if (overview.mock) {
-    <div class="lock-banner lock-banner-warn">
+    <div class="lock-banner lock-banner-warn" i18n>
       <strong>Nuki-Testmodus aktiv.</strong> Es werden keine echten Codes an Schlösser gesendet; Status und Batterie sind deshalb unbekannt.
       Vor dem Start in der Produktion abschalten (NUKI_MOCK_ENABLED=false).
     </div>
   } @else if (!overview.nukiReachable) {
-    <div class="lock-banner lock-banner-warn">Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.</div>
+    <div class="lock-banner lock-banner-warn" i18n>Nuki ist gerade nicht erreichbar. Angezeigt werden nur unsere eigenen Daten.</div>
   }
   @if (overview.locks.length === 0) {
-    <div class="empty-shell text-center my-6"><h3>Keine Schlösser.</h3></div>
+    <div class="empty-shell text-center my-6"><h3 i18n>Keine Schlösser.</h3></div>
   } @else {
     <div class="lock-list">
       @for (lock of overview.locks; track lock.smartlockId) {
         <article class="lock-card" [class.lock-card-warn]="warnings(lock).length">
           <div class="lock-head">
             <div>
-              <strong>{{ lock.name ?? 'Schloss ' + lock.smartlockId }}</strong>
-              <small class="lock-meta">ID {{ lock.smartlockId }}</small>
+              <strong>@if (lock.name) { {{ lock.name }} } @else { <ng-container i18n>Schloss {{ lock.smartlockId }}</ng-container> }</strong>
+              <small class="lock-meta" i18n>ID {{ lock.smartlockId }}</small>
             </div>
             @if (lock.state) {
               <span class="lock-state">{{ lock.state }}</span>
@@ -38,25 +38,25 @@
           </div>
           <div class="lock-facts">
             @if (lock.online !== null) {
-              <span><i class="pi" [class.pi-wifi]="lock.online" [class.pi-ban]="!lock.online"></i> {{ lock.online ? 'Online' : 'Offline' }}</span>
+              <span><i class="pi" [class.pi-wifi]="lock.online" [class.pi-ban]="!lock.online"></i> @if (lock.online) { Online } @else { Offline }</span>
             }
             @if (lock.batteryCharge !== null) {
-              <span><i class="pi pi-bolt"></i> Batterie {{ lock.batteryCharge }} %</span>
+              <span i18n><i class="pi pi-bolt"></i> Batterie {{ lock.batteryCharge }} %</span>
             } @else if (lock.batteryCritical !== null) {
-              <span><i class="pi pi-bolt"></i> Batterie {{ lock.batteryCritical ? 'kritisch' : 'ok' }}</span>
+              @if (lock.batteryCritical) { <span i18n><i class="pi pi-bolt"></i> Batterie kritisch</span> } @else { <span i18n><i class="pi pi-bolt"></i> Batterie ok</span> }
             }
             @if (lock.doorOpen !== null) {
-              <span><i class="pi pi-sign-in"></i> Tür {{ lock.doorOpen ? 'offen' : 'zu' }}</span>
+              @if (lock.doorOpen) { <span i18n><i class="pi pi-sign-in"></i> Tür offen</span> } @else { <span i18n><i class="pi pi-sign-in"></i> Tür zu</span> }
             }
-            <span><i class="pi pi-key"></i> {{ lock.activeCodes }} aktive Codes</span>
+            <span i18n><i class="pi pi-key"></i> {{ lock.activeCodes }} aktive Codes</span>
             @if (lock.pendingRemovals > 0) {
-              <span><i class="pi pi-clock"></i> {{ lock.pendingRemovals }} werden entfernt</span>
+              <span i18n><i class="pi pi-clock"></i> {{ lock.pendingRemovals }} werden entfernt</span>
             }
           </div>
           @if (lock.cubes.length) {
             <div class="lock-cubes">
               @for (cube of lock.cubes; track cube.id) {
-                <a [routerLink]="['/admin-dashboard/studio-details', cube.id]">{{ cube.name }}@if (!cube.active) { (nicht buchbar)}</a>
+                <a [routerLink]="['/admin-dashboard/studio-details', cube.id]">{{ cube.name }}@if (!cube.active) { <ng-container i18n>(nicht buchbar)</ng-container>}</a>
               }
             </div>
           }

@@ -20,6 +20,6 @@ import { ButtonModule } from 'primeng/button';
   styles: `:host { display: inline-flex; flex-shrink: 0; }`
 })
 export class BackButtonComponent {
-  readonly label = input('Zurück');
+  readonly label = input($localize`Zurück`);
   readonly back = output<void>();
 }

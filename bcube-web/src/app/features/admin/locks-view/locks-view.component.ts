@@ -35,11 +35,11 @@ export class LocksViewComponent implements OnInit {
   /** What needs attention, most urgent first; empty = fine. */
   warnings(lock: LockStatus): string[] {
     const warnings: string[] = [];
-    if (!lock.known) warnings.push('Nuki kennt dieses Schloss nicht – Smartlock-ID im Cube prüfen');
-    if (lock.online === false) warnings.push('Offline – neue Codes erreichen das Schloss nicht');
-    if (lock.batteryCritical) warnings.push('Batterie fast leer');
-    if (lock.failedRemovals > 0) warnings.push(`${lock.failedRemovals} Code(s) ließen sich nicht entfernen – in der Nuki-App prüfen`);
-    if (lock.known && lock.cubes.length === 0) warnings.push('Keinem Cube zugeordnet');
+    if (!lock.known) warnings.push($localize`Nuki kennt dieses Schloss nicht – Smartlock-ID im Cube prüfen`);
+    if (lock.online === false) warnings.push($localize`Offline – neue Codes erreichen das Schloss nicht`);
+    if (lock.batteryCritical) warnings.push($localize`Batterie fast leer`);
+    if (lock.failedRemovals > 0) warnings.push($localize`${lock.failedRemovals}:failedRemovals: Code(s) ließen sich nicht entfernen – in der Nuki-App prüfen`);
+    if (lock.known && lock.cubes.length === 0) warnings.push($localize`Keinem Cube zugeordnet`);
     return warnings;
   }
 }

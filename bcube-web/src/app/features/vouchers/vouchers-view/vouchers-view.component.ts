@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -49,9 +50,9 @@ function parseDecimal(value: unknown): number {
 })
 export class VouchersViewComponent implements OnInit {
   readonly types: { value: DiscountType; label: string }[] = [
-    { value: 'PERCENTAGE', label: 'Prozent' },
-    { value: 'FIXED_AMOUNT', label: 'Betrag' },
-    { value: 'FREE_HOURS', label: 'Freistunden' }
+    { value: 'PERCENTAGE', label: $localize`Prozent` },
+    { value: 'FIXED_AMOUNT', label: $localize`Betrag` },
+    { value: 'FREE_HOURS', label: $localize`Freistunden` }
   ];
 
   vouchers: VoucherResponse[] = [];
@@ -90,7 +91,7 @@ export class VouchersViewComponent implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           this.loadError = true;
-          this.showError(err, 'Gutscheine konnten nicht geladen werden.');
+          this.showError(err, $localize`Gutscheine konnten nicht geladen werden.`);
         }
       });
   }
@@ -98,17 +99,17 @@ export class VouchersViewComponent implements OnInit {
   discountLabel(voucher: VoucherResponse): string {
     switch (voucher.discountType) {
       case 'FIXED_AMOUNT':
-        return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format((voucher.discountAmountCents ?? 0) / 100);
+        return formatEuro((voucher.discountAmountCents ?? 0));
       case 'FREE_HOURS':
-        return `${String(voucher.discountHours ?? 0).replace('.', ',')} Std. gratis`;
+        return $localize`${String(voucher.discountHours ?? 0).replace('.', ',')}:value: Std. gratis`;
       default:
         return `${voucher.discountPercentage ?? 0} %`;
     }
   }
 
   limitsLabel(voucher: VoucherResponse): string {
-    const total = voucher.maxRedemptionsTotal == null ? '' : `, insgesamt ${voucher.maxRedemptionsTotal}×`;
-    return `${voucher.maxRedemptionsPerUser}× pro Person${total}`;
+    const total = voucher.maxRedemptionsTotal == null ? '' : $localize`, insgesamt ${voucher.maxRedemptionsTotal}:maxRedemptionsTotal:×`;
+    return $localize`${voucher.maxRedemptionsPerUser}:maxRedemptionsPerUser:× pro Person${total}:total:`;
   }
 
   isExpired(voucher: VoucherResponse): boolean {
@@ -117,9 +118,9 @@ export class VouchersViewComponent implements OnInit {
 
   get valueLabel(): string {
     switch (this.form.value.discountType as DiscountType) {
-      case 'FIXED_AMOUNT': return 'Betrag in €';
-      case 'FREE_HOURS': return 'Stunden';
-      default: return 'Rabatt in %';
+      case 'FIXED_AMOUNT': return $localize`Betrag in €`;
+      case 'FREE_HOURS': return $localize`Stunden`;
+      default: return $localize`Rabatt in %`;
     }
   }
 
@@ -149,26 +150,26 @@ export class VouchersViewComponent implements OnInit {
       .subscribe({
         next: res => {
           this.dialogVisible = false;
-          this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: res.message || 'Gutschein angelegt.' });
+          this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolg`, detail: res.message || $localize`Gutschein angelegt.` });
           this.loadPage(0);
         },
-        error: (err: HttpErrorResponse) => this.showError(err, 'Gutschein konnte nicht angelegt werden.')
+        error: (err: HttpErrorResponse) => this.showError(err, $localize`Gutschein konnte nicht angelegt werden.`)
       });
   }
 
   confirmDeactivate(voucher: VoucherResponse): void {
     this.confirmationService.confirm({
-      header: 'Gutschein deaktivieren?',
-      message: `${voucher.code} kann danach nicht mehr eingelöst werden. Das lässt sich nicht rückgängig machen.`,
+      header: $localize`Gutschein deaktivieren?`,
+      message: $localize`${voucher.code}:code: kann danach nicht mehr eingelöst werden. Das lässt sich nicht rückgängig machen.`,
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Deaktivieren',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Deaktivieren`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.voucherService.deactivate(voucher.id).subscribe({
         next: res => {
           this.vouchers = this.vouchers.map(v => v.id === voucher.id ? res.data : v);
-          this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: 'Gutschein deaktiviert.' });
+          this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolg`, detail: $localize`Gutschein deaktiviert.` });
         },
-        error: (err: HttpErrorResponse) => this.showError(err, 'Gutschein konnte nicht deaktiviert werden.')
+        error: (err: HttpErrorResponse) => this.showError(err, $localize`Gutschein konnte nicht deaktiviert werden.`)
       })
     });
   }
@@ -218,6 +219,6 @@ export class VouchersViewComponent implements OnInit {
   }
 
   private showError(err: HttpErrorResponse, fallback: string): void {
-    this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({ key: 'main', severity: 'error', summary: $localize`Fehler`, detail: extractErrorMessage(err, fallback) });
   }
 }

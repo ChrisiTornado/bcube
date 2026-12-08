@@ -1,6 +1,6 @@
 <div class="image-picker">
   <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFilesPicked($event)">
-  <button type="button" class="image-picker-choose" (click)="triggerFilePicker()">
+  <button type="button" class="image-picker-choose" (click)="triggerFilePicker()" i18n>
     <span class="pi pi-plus"></span>
     Datei auswählen
   </button>
@@ -11,16 +11,16 @@
         <div class="image-picker-item" cdkDrag>
           <img [src]="image.preview" [alt]="'Bild ' + (i + 1)">
           @if (i === 0) {
-            <span class="image-picker-badge">Titelbild</span>
+            <span class="image-picker-badge" i18n>Titelbild</span>
           }
-          <button type="button" class="image-picker-remove" (click)="removeImage(i)" aria-label="Bild entfernen">
+          <button type="button" class="image-picker-remove" (click)="removeImage(i)" aria-label="Bild entfernen" i18n-aria-label>
             <span class="pi pi-times"></span>
           </button>
           <div class="image-picker-reorder">
-            <button type="button" (click)="moveImage(i, -1)" [disabled]="i === 0" aria-label="Bild nach vorne verschieben">
+            <button type="button" (click)="moveImage(i, -1)" [disabled]="i === 0" aria-label="Bild nach vorne verschieben" i18n-aria-label>
               <span class="pi pi-arrow-left"></span>
             </button>
-            <button type="button" (click)="moveImage(i, 1)" [disabled]="i === images.length - 1" aria-label="Bild nach hinten verschieben">
+            <button type="button" (click)="moveImage(i, 1)" [disabled]="i === images.length - 1" aria-label="Bild nach hinten verschieben" i18n-aria-label>
               <span class="pi pi-arrow-right"></span>
             </button>
           </div>
@@ -29,5 +29,5 @@
     </div>
   }
 
-  <small class="image-picker-hint">Das erste Bild wird als Titelbild verwendet.</small>
+  <small class="image-picker-hint" i18n>Das erste Bild wird als Titelbild verwendet.</small>
 </div>

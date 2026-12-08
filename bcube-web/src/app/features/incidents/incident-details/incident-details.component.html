@@ -4,23 +4,23 @@
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p>Die Meldung konnte nicht geladen werden.</p>
-    <button pButton type="button" (click)="load()"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+    <p i18n>Die Meldung konnte nicht geladen werden.</p>
+    <button pButton type="button" (click)="load()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (incident) {
   <header class="incident-header">
-    <span class="incident-eyebrow">Meldung #{{ incident.id }}</span>
+    <span class="incident-eyebrow" i18n>Meldung #{{ incident.id }}</span>
     <h1>{{ incident.studioName }}</h1>
     <span [class]="'incident-status incident-status-' + incident.status.toLowerCase()">{{ labels[incident.status] }}</span>
-    <small class="incident-meta">
+    <small class="incident-meta" i18n>
       {{ incident.phase === 'CHECK_OUT' ? 'Beim Auschecken' : 'Beim Einchecken' }} gemeldet am
-      {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} Uhr
+      {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr
     </small>
   </header>
 
   <div class="incident-grid">
     <section class="detail-card">
-      <h2>Problem</h2>
+      <h2 i18n>Problem</h2>
       <p class="incident-description">{{ incident.description }}</p>
       @if (incident.images?.length) {
         <div class="incident-photos">
@@ -34,52 +34,52 @@
     </section>
 
     <section class="detail-card">
-      <h2>Gemeldet von</h2>
+      <h2 i18n>Gemeldet von</h2>
       <p class="incident-line">{{ incident.customerName }}</p>
       @if (incident.customerEmail) { <p class="incident-line">{{ incident.customerEmail }}</p> }
       @if (incident.customerPhone) { <p class="incident-line">{{ incident.customerPhone }}</p> }
       @if (incident.bookingStart) {
-        <p class="incident-line">
-          Buchung #{{ incident.bookingId }}, {{ incident.bookingStart | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} –
+        <p class="incident-line" i18n>
+          Buchung #{{ incident.bookingId }}, {{ incident.bookingStart | date: 'dd.MM.yyyy, HH:mm' }} –
           {{ incident.bookingEnd | date: 'HH:mm' }} Uhr
         </p>
       }
-      <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', incident.bookingId]">Buchung öffnen</a>
+      <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', incident.bookingId]" i18n>Buchung öffnen</a>
 
-      <h2 class="incident-subhead">Vorherige Buchung im Cube</h2>
+      <h2 class="incident-subhead" i18n>Vorherige Buchung im Cube</h2>
       @if (incident.previousBooking; as previous) {
         <p class="incident-line">{{ previous.customerName }}@if (previous.customerEmail) { · {{ previous.customerEmail }} }</p>
-        <p class="incident-line">
-          Buchung #{{ previous.bookingId }}, {{ previous.start | date: 'dd.MM.yyyy, HH:mm' : undefined : 'de-AT' }} –
+        <p class="incident-line" i18n>
+          Buchung #{{ previous.bookingId }}, {{ previous.start | date: 'dd.MM.yyyy, HH:mm' }} –
           {{ previous.end | date: 'HH:mm' }} Uhr
         </p>
         <p class="incident-meta">
-          {{ previous.checkedOutAt ? 'Ausgecheckt um ' + (previous.checkedOutAt | date: 'HH:mm') + ' Uhr' : 'Nicht ausgecheckt' }}
+          @if (previous.checkedOutAt) { <ng-container i18n>Ausgecheckt um {{ previous.checkedOutAt | date: 'HH:mm' }} Uhr</ng-container> } @else { <ng-container i18n>Nicht ausgecheckt</ng-container> }
         </p>
-        <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', previous.bookingId]">Buchung öffnen</a>
+        <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', previous.bookingId]" i18n>Buchung öffnen</a>
       } @else {
-        <p class="incident-meta">Keine vorherige Buchung.</p>
+        <p class="incident-meta" i18n>Keine vorherige Buchung.</p>
       }
     </section>
 
     <section class="detail-card">
-      <h2>Bearbeitung</h2>
-      <div class="incident-status-choice" role="radiogroup" aria-label="Status">
+      <h2 i18n>Bearbeitung</h2>
+      <div class="incident-status-choice" role="radiogroup" aria-label="Status" i18n-aria-label>
         @for (option of statuses; track option) {
           <button pButton type="button" role="radio" [attr.aria-checked]="status === option"
             [class.p-button-outlined]="status !== option" (click)="status = option" [disabled]="saving">{{ labels[option] }}</button>
         }
       </div>
-      <label class="incident-label" for="incident-note">Notiz (intern)</label>
+      <label class="incident-label" for="incident-note" i18n>Notiz (intern)</label>
       <textarea id="incident-note" class="incident-textarea" rows="4" maxlength="2000" [(ngModel)]="note"></textarea>
-      <button pButton type="button" (click)="save()" [loading]="saving" [disabled]="saving">Speichern</button>
+      <button pButton type="button" (click)="save()" [loading]="saving" [disabled]="saving" i18n>Speichern</button>
     </section>
   </div>
 
   @if (overlayImage) {
     <div class="overlay" (click)="overlayImage = null">
-      <img [src]="overlayImage" alt="Foto groß" class="overlay-img" (click)="$event.stopPropagation()">
-      <button class="close-btn" (click)="overlayImage = null" aria-label="Schließen">✖</button>
+      <img [src]="overlayImage" alt="Foto groß" i18n-alt class="overlay-img" (click)="$event.stopPropagation()">
+      <button class="close-btn" (click)="overlayImage = null" aria-label="Schließen" i18n-aria-label>✖</button>
     </div>
   }
 }

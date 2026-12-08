@@ -52,7 +52,7 @@ export class EnterCodeComponent implements OnInit {
       setTimeout(() => {
         this.messageService.add({
           severity: 'success',
-          summary: 'Erfolgreich',
+          summary: $localize`Erfolgreich`,
           detail: message
         })
       }, 0)
@@ -131,8 +131,8 @@ export class EnterCodeComponent implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Ein unbekannter Fehler ist aufgetreten.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Ein unbekannter Fehler ist aufgetreten.`)
           });
         }
       });
@@ -156,7 +156,7 @@ export class EnterCodeComponent implements OnInit {
           setTimeout(() => {
             this.messageService.add({
               severity: 'success',
-              summary: 'Erfolgreich',
+              summary: $localize`Erfolgreich`,
               detail: response.message
             });
           });
@@ -164,8 +164,8 @@ export class EnterCodeComponent implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Ein unbekannter Fehler ist aufgetreten.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Ein unbekannter Fehler ist aufgetreten.`)
           });
         }
       });

@@ -1,6 +1,6 @@
 <div class="payment-step">
   <div class="price-summary">
-    <span class="price-label">Gesamtpreis</span>
+    <span class="price-label" i18n>Gesamtpreis</span>
     <span class="price-value">
       @if (voucherPreview) {
         <span class="price-original">{{ formatAmount(baseAmountCents) }}</span>
@@ -10,7 +10,7 @@
   </div>
 
   @if (state === 'confirm') {
-    <p class="step-note">Cube "{{ studio.name }}" für {{ durationHours }} Stunde(n) buchen.</p>
+    <p class="step-note" i18n>Cube "{{ studio.name }}" für {{ durationHours }} Stunde(n) buchen.</p>
 
     @if (!voucherPreview && availableVouchers.length > 0) {
       <div class="voucher-chips">
@@ -33,7 +33,7 @@
           pInputText
           type="text"
           class="voucher-input"
-          placeholder="Gutscheincode"
+          placeholder="Gutscheincode" i18n-placeholder
           [(ngModel)]="voucherCode"
           [disabled]="validatingVoucher || creating"
           (keydown.enter)="applyVoucher()">
@@ -43,10 +43,10 @@
           class="p-button-outlined"
           [disabled]="!voucherCode.trim() || validatingVoucher || creating"
           (click)="applyVoucher()">
-          {{ validatingVoucher ? '…' : 'Anwenden' }}
+          @if (validatingVoucher) { … } @else { <ng-container i18n>Anwenden</ng-container> }
         </button>
       } @else {
-        <span class="voucher-applied">
+        <span class="voucher-applied" i18n>
           <i class="pi pi-check-circle"></i>
           Gutschein "{{ voucherPreview.code }}" angewendet (-{{ formatAmount(voucherPreview.discountAmountCents) }})
         </span>
@@ -55,7 +55,7 @@
           type="button"
           class="p-button-text"
           [disabled]="creating"
-          (click)="removeVoucher()">
+          (click)="removeVoucher()" i18n>
           Entfernen
         </button>
       }
@@ -71,7 +71,7 @@
         class="p-button-outlined"
         [loading]="cancelling"
         [disabled]="creating || cancelling"
-        (click)="cancel()">
+        (click)="cancel()" i18n>
         Abbrechen
       </button>
       <button
@@ -80,26 +80,26 @@
         class="confirm-button"
         [disabled]="creating || cancelling"
         (click)="confirmBooking()">
-        {{ creating ? 'Wird vorbereitet…' : 'Jetzt buchen' }}
+        @if (creating) { <ng-container i18n>Wird vorbereitet…</ng-container> } @else { <ng-container i18n>Jetzt buchen</ng-container> }
       </button>
     </div>
   }
 
   @if (state === 'card') {
     @if (holdMinutes) {
-      <p class="step-note">Der Termin bleibt {{ holdMinutes }} Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.</p>
+      <p class="step-note" i18n>Der Termin bleibt {{ holdMinutes }} Minuten für dich reserviert. Danach wird er wieder freigegeben und nichts abgebucht.</p>
     }
     @if (isSetupVerification) {
-      <p class="step-note">Dein Gutschein deckt die Buchung vollständig ab - zur Missbrauchsprävention prüfen wir trotzdem eine Karte, ohne sie zu belasten.</p>
+      <p class="step-note" i18n>Dein Gutschein deckt die Buchung vollständig ab - zur Missbrauchsprävention prüfen wir trotzdem eine Karte, ohne sie zu belasten.</p>
       <app-stripe-card
         [clientSecret]="booking!.clientSecret!"
         mode="setup"
-        submitLabel="Karte prüfen"
+        submitLabel="Karte prüfen" i18n-submitLabel
         (paymentSucceeded)="onCardSucceeded()"
         (paymentFailed)="onCardFailed($event)">
       </app-stripe-card>
     } @else {
-      <p class="step-note">Bezahle mit Karte, Apple Pay oder Google Pay, um die Buchung abzuschließen.</p>
+      <p class="step-note" i18n>Bezahle mit Karte, Apple Pay oder Google Pay, um die Buchung abzuschließen.</p>
       <app-stripe-card
         [clientSecret]="booking!.clientSecret!"
         [bookingId]="booking!.id"
@@ -113,7 +113,7 @@
       class="p-button-text cancel-link"
       [loading]="cancelling"
       [disabled]="cancelling"
-      (click)="cancel()">
+      (click)="cancel()" i18n>
       Abbrechen
     </button>
   }
@@ -121,7 +121,7 @@
   @if (state === 'polling') {
     <div class="polling-state">
       <i class="pi pi-spin pi-spinner"></i>
-      <p>Zahlung wird bestätigt…</p>
+      <p i18n>Zahlung wird bestätigt…</p>
       @if (pollError) {
         <small class="poll-error">{{ pollError }}</small>
       }

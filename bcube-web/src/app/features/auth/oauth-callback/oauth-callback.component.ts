@@ -63,7 +63,7 @@ export class OauthCallbackComponent implements OnInit {
       termsAccepted: params.get('termsAccepted') === 'true'
     };
 
-    const res: ApiResponse<JwtResponse> = { message: 'Anmeldung mit Google erfolgreich', data: jwt };
+    const res: ApiResponse<JwtResponse> = { message: $localize`Anmeldung mit Google erfolgreich`, data: jwt };
 
     if (jwt.profileComplete && jwt.termsAccepted) {
       handleAuthSuccess(res, this.authService, this.router);
@@ -92,8 +92,8 @@ export class OauthCallbackComponent implements OnInit {
     this.messageService.add({
       key: 'main',
       severity: 'error',
-      summary: 'Fehler',
-      detail: 'Die Anmeldung mit Google ist fehlgeschlagen.'
+      summary: $localize`Fehler`,
+      detail: $localize`Die Anmeldung mit Google ist fehlgeschlagen.`
     });
     this.router.navigate(['/login']);
   }

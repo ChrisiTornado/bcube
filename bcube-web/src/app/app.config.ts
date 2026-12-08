@@ -13,8 +13,13 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { InterceptorService } from '@core/interceptors/interceptor.service';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
+import localeDeAt from '@angular/common/locales/de-AT';
+import localeEnGb from '@angular/common/locales/en-GB';
+import { appLocale } from '@core/i18n/language';
 
 registerLocaleData(localeDe);
+registerLocaleData(localeDeAt);
+registerLocaleData(localeEnGb);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
@@ -34,7 +39,8 @@ export const appConfig: ApplicationConfig = {
     },
     {
       provide: LOCALE_ID,
-      useValue: 'de-AT'
+      // Pipes (date, currency) in the page's language (see core/i18n/language.ts).
+      useFactory: appLocale
     }
   ]
 };

@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -95,14 +96,14 @@ export class BookingDetailsComponent implements OnInit {
       next: res => {
         this.booking = res.data;
         this.reportVisible = false;
-        this.messageService.add({ key: 'main', severity: 'success', summary: 'Erfolg', detail: res.message });
+        this.messageService.add({ key: 'main', severity: 'success', summary: $localize`Erfolg`, detail: res.message });
       },
       error: (err: HttpErrorResponse) => {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, this.reportCheckOut ? 'Auschecken fehlgeschlagen.' : 'Einchecken fehlgeschlagen.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, this.reportCheckOut ? $localize`Auschecken fehlgeschlagen.` : $localize`Einchecken fehlgeschlagen.`)
         });
       }
     });
@@ -124,7 +125,7 @@ export class BookingDetailsComponent implements OnInit {
 
     const durationHours = (new Date(this.booking.endTime).getTime() - new Date(this.booking.startTime).getTime()) / 3_600_000;
     const priceCents = Math.round((this.booking.studio.hourlyRateCents ?? 0) * durationHours);
-    return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(priceCents / 100);
+    return formatEuro(priceCents);
   }
 
   constructor(
@@ -178,8 +179,8 @@ export class BookingDetailsComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Rechnung konnte nicht heruntergeladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Rechnung konnte nicht heruntergeladen werden.`)
           });
         }
       });
@@ -199,8 +200,8 @@ export class BookingDetailsComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, 'Auftrag konnte nicht geladen werden.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, $localize`Auftrag konnte nicht geladen werden.`)
         });
       }
     });

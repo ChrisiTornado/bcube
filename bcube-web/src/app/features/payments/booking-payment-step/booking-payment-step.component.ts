@@ -1,3 +1,4 @@
+import { formatEuro } from '@shared/util/money.util';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RulesService } from '@core/services/rules.service';
 import { FormsModule } from '@angular/forms';
@@ -87,7 +88,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   }
 
   formatAmount(cents: number): string {
-    return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+    return formatEuro(cents);
   }
 
   applyVoucher(): void {
@@ -103,7 +104,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
         next: preview => this.voucherPreview = preview,
         error: err => {
           this.voucherPreview = null;
-          this.voucherError = extractErrorMessage(err, 'Gutschein konnte nicht angewendet werden.');
+          this.voucherError = extractErrorMessage(err, $localize`Gutschein konnte nicht angewendet werden.`);
         }
       });
   }
@@ -172,7 +173,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
     this.paymentService.confirmCardVerification(this.booking!.id).subscribe({
       next: () => this.pollBookingStatus(Date.now()),
       error: err => {
-        this.pollError = extractErrorMessage(err, 'Kartenprüfung fehlgeschlagen.');
+        this.pollError = extractErrorMessage(err, $localize`Kartenprüfung fehlgeschlagen.`);
         this.paymentFailed.emit(this.pollError);
       }
     });
@@ -194,7 +195,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
 
         // FAILED: the hold ran out (or the card check was refused); CANCELLED: left meanwhile.
         if (details.status === 'FAILED' || details.status === 'CANCELLED') {
-          this.pollError = 'Die Zahlung konnte nicht bestätigt werden.';
+          this.pollError = $localize`Die Zahlung konnte nicht bestätigt werden.`;
           this.paymentFailed.emit(this.pollError);
           return;
         }
@@ -207,7 +208,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
 
   private scheduleNextPoll(startedAt: number): void {
     if (Date.now() - startedAt >= POLL_TIMEOUT_MS) {
-      this.pollError = 'Die Bestätigung dauert länger als erwartet. Bitte prüfe deine Buchungen in Kürze erneut.';
+      this.pollError = $localize`Die Bestätigung dauert länger als erwartet. Bitte prüfe deine Buchungen in Kürze erneut.`;
       this.paymentFailed.emit(this.pollError);
       return;
     }

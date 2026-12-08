@@ -8,7 +8,7 @@ import { BookingActionService } from '@features/bookings/booking-action.service'
     selector: 'app-storno-booking',
     imports: [ButtonModule],
     changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<p-button severity="danger" icon="pi pi-trash" [loading]="loading" (click)="triggerStorno()"></p-button>`
+    template: `<p-button severity="danger" icon="pi pi-trash" ariaLabel="Buchung stornieren" i18n-ariaLabel [loading]="loading" (click)="triggerStorno()"></p-button>`
 })
 export class StornoBookingComponent {
   @Input() booking!: Booking;

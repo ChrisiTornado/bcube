@@ -1,23 +1,23 @@
 <p-dialog [header]="needsProfile ? 'Profil vervollständigen' : 'Nutzungsbedingungen'" [visible]="true" [modal]="true" [closable]="false" [draggable]="false"
   [resizable]="false" appendTo="body" [style]="{ width: '460px' }" styleClass="complete-profile-dialog">
   @if (needsProfile) {
-    <p class="complete-profile-subtitle">
+    <p class="complete-profile-subtitle" i18n>
       Fast geschafft! Bitte ergänze die fehlenden Angaben.
     </p>
   } @else {
-    <p class="complete-profile-subtitle">
+    <p class="complete-profile-subtitle" i18n>
       Bitte stimme unseren aktuellen AGB und der Datenschutzerklärung zu, um bcube weiter zu nutzen.
     </p>
   }
   <form [formGroup]="form" class="complete-profile-form auth-fields">
     @if (needsProfile) {
       <div class="auth-field">
-        <label for="cp-email">E-Mail-Adresse</label>
+        <label for="cp-email" i18n>E-Mail-Adresse</label>
         <input id="cp-email" formControlName="email" type="text" pInputText readonly class="w-full field-locked" />
       </div>
       <div class="auth-row">
         <div class="auth-field">
-          <label for="cp-firstName">Vorname</label>
+          <label for="cp-firstName" i18n>Vorname</label>
           <input id="cp-firstName" formControlName="firstName" type="text" pInputText autocomplete="given-name"
             [readonly]="!needsFirstName" [class.field-locked]="!needsFirstName" class="w-full" [class.auth-invalid]="invalid('firstName')" />
           @if (invalid('firstName')) {
@@ -25,7 +25,7 @@
           }
         </div>
         <div class="auth-field">
-          <label for="cp-lastName">Nachname</label>
+          <label for="cp-lastName" i18n>Nachname</label>
           <input id="cp-lastName" formControlName="lastName" type="text" pInputText autocomplete="family-name"
             [readonly]="!needsLastName" [class.field-locked]="!needsLastName" class="w-full" [class.auth-invalid]="invalid('lastName')" />
           @if (invalid('lastName')) {
@@ -34,7 +34,7 @@
         </div>
     </div>
       <div class="auth-field">
-        <label for="cp-phone">Telefonnummer</label>
+        <label for="cp-phone" i18n>Telefonnummer</label>
         <input id="cp-phone" formControlName="phone" type="text" pInputText autocomplete="tel"
           [readonly]="!needsPhone" [class.field-locked]="!needsPhone" class="w-full" [class.auth-invalid]="invalid('phone')" />
         @if (invalid('phone')) {
@@ -43,7 +43,7 @@
       </div>
       @if (needsAddress) {
       <div class="auth-field">
-        <label for="cp-street">Straße und Hausnummer</label>
+        <label for="cp-street" i18n>Straße und Hausnummer</label>
         <input id="cp-street" formControlName="street" type="text" pInputText autocomplete="street-address"
           [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('street')" />
         @if (invalid('street')) {
@@ -52,7 +52,7 @@
       </div>
         <div class="auth-row auth-row-plz">
         <div class="auth-field">
-          <label for="cp-plz">PLZ</label>
+          <label for="cp-plz" i18n>PLZ</label>
           <input id="cp-plz" formControlName="plz" type="text" pInputText autocomplete="postal-code"
             [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('plz')" />
           @if (invalid('plz')) {
@@ -60,7 +60,7 @@
           }
         </div>
         <div class="auth-field">
-          <label for="cp-city">Ort</label>
+          <label for="cp-city" i18n>Ort</label>
           <input id="cp-city" formControlName="city" type="text" pInputText autocomplete="address-level2"
             [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('city')" />
           @if (invalid('city')) {
@@ -69,7 +69,7 @@
         </div>
     </div>
       <div class="auth-field">
-        <label for="cp-country">Land</label>
+        <label for="cp-country" i18n>Land</label>
         <input id="cp-country" formControlName="country" type="text" pInputText autocomplete="country-name"
           [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('country')" />
         @if (invalid('country')) {
@@ -82,7 +82,7 @@
     @if (needsTerms) {
       <label class="auth-check" [class.auth-invalid]="invalid('acceptTerms')">
         <input type="checkbox" formControlName="acceptTerms">
-        <span>
+        <span i18n>
           Ich stimme den
           <a routerLink="/legal" [queryParams]="{ section: 'agb' }" target="_blank">AGB</a> und der
           <a routerLink="/legal" [queryParams]="{ section: 'datenschutz' }" target="_blank">Datenschutzerklärung</a> zu.
@@ -93,7 +93,7 @@
       }
       <label class="auth-check" [class.auth-invalid]="invalid('confirmAdult')">
         <input type="checkbox" formControlName="confirmAdult">
-        <span>Ich bin mindestens 18 Jahre alt.</span>
+        <span i18n>Ich bin mindestens 18 Jahre alt.</span>
       </label>
       @if (invalid('confirmAdult')) {
         <small class="auth-error">{{ errorOf('confirmAdult') }}</small>

@@ -80,12 +80,12 @@ export class UpdateUserComponent implements OnInit {
       .subscribe({
         next: (res: ApiResponse<UserResponse>) => {
           this.userService.reloadUsers();
-          this.messageService.add({ severity: 'success', summary: 'Erfolgreich', detail: res.message });
+          this.messageService.add({ severity: 'success', summary: $localize`Erfolgreich`, detail: res.message });
           this.closeDialog();
         },
         error: (e: HttpErrorResponse) => {
-          const message = extractErrorMessage(e, 'Ein unbekannter Fehler ist aufgetreten.');
-          this.messageService.add({ severity: 'error', summary: 'Fehler', detail: message });
+          const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
+          this.messageService.add({ severity: 'error', summary: $localize`Fehler`, detail: message });
         }
       });
   }

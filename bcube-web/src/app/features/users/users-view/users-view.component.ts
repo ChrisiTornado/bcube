@@ -53,8 +53,8 @@ export class UsersViewComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, 'User konnten nicht geladen werden.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, $localize`User konnten nicht geladen werden.`)
         });
       }
     });

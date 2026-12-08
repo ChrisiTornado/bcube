@@ -19,10 +19,10 @@ import { PagerComponent } from '@shared/ui/pager/pager.component';
 export class IncidentsViewComponent implements OnInit {
   readonly labels = INCIDENT_STATUS_LABELS;
   readonly filters: { value: IncidentStatus | null; label: string }[] = [
-    { value: 'OPEN', label: 'Offen' },
-    { value: 'IN_PROGRESS', label: 'In Bearbeitung' },
-    { value: 'RESOLVED', label: 'Erledigt' },
-    { value: null, label: 'Alle' }
+    { value: 'OPEN', label: $localize`Offen` },
+    { value: 'IN_PROGRESS', label: $localize`In Bearbeitung` },
+    { value: 'RESOLVED', label: $localize`Erledigt` },
+    { value: null, label: $localize`Alle` }
   ];
 
   incidents: IncidentResponse[] = [];

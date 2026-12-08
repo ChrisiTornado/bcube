@@ -82,8 +82,8 @@ export class EmailResetComponent implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Ein unbekannter Fehler ist aufgetreten.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Ein unbekannter Fehler ist aufgetreten.`)
           });
         }
       });

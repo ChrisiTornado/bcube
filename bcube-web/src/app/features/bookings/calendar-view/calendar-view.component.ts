@@ -1,3 +1,4 @@
+import { appLocale } from '@core/i18n/language';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -92,8 +93,8 @@ export class CalendarViewComponent implements OnInit {
       this.messageService.add({
         key: 'main',
         severity: 'error',
-        summary: 'Fehler',
-        detail: extractErrorMessage(err, 'Buchungen konnten nicht geladen werden.')
+        summary: $localize`Fehler`,
+        detail: extractErrorMessage(err, $localize`Buchungen konnten nicht geladen werden.`)
       });
     });
   }
@@ -129,7 +130,7 @@ export class CalendarViewComponent implements OnInit {
     }
 
     if (!this.selectedDate) {
-      return 'Kein Tag ausgewählt';
+      return $localize`Kein Tag ausgewählt`;
     }
 
     return this.formatDisplayDate(new Date(this.selectedDate));
@@ -137,10 +138,10 @@ export class CalendarViewComponent implements OnInit {
 
   get emptyStateMessage(): string {
     if (this.emptyStateMode === 'month') {
-      return 'In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.';
+      return $localize`In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.`;
     }
 
-    return 'Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.';
+    return $localize`Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.`;
   }
 
   getStatusLabel(status: BookingStatus): string {
@@ -216,30 +217,14 @@ export class CalendarViewComponent implements OnInit {
     };
   }
 
+  /** "8. Dezember 2026" / "8 December 2026", in the page's language. */
   private formatDisplayDate(value: Date): string {
-    const parts = new Intl.DateTimeFormat('de-AT', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    }).formatToParts(value);
-
-    const day = parts.find(part => part.type === 'day')?.value ?? '';
-    const month = parts.find(part => part.type === 'month')?.value ?? '';
-    const year = parts.find(part => part.type === 'year')?.value ?? '';
-
-    return `${day}. ${month}, ${year}`;
+    return new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(value);
   }
 
+  /** "Dezember 2026" / "December 2026". */
   private formatMonthLabel(value: Date): string {
-    const parts = new Intl.DateTimeFormat('de-AT', {
-      month: 'long',
-      year: 'numeric'
-    }).formatToParts(value);
-
-    const month = parts.find(part => part.type === 'month')?.value ?? '';
-    const year = parts.find(part => part.type === 'year')?.value ?? '';
-
-    return `${month}, ${year}`;
+    return new Intl.DateTimeFormat(appLocale(), { month: 'long', year: 'numeric' }).format(value);
   }
 
   private startOfDay(value: Date): Date {

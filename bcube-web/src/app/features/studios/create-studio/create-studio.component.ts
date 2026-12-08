@@ -109,16 +109,16 @@ export class CreateStudioComponent implements OnInit{
             this.messageService.add({
               key: 'main',
               severity: 'success',
-              summary: 'Erfolg',
+              summary: $localize`Erfolg`,
               detail: res.message
             });
           },
           error: (e: HttpErrorResponse) => {
-            const message = extractErrorMessage(e, 'Ein unbekannter Fehler ist aufgetreten.');
+            const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
             this.messageService.add({
               key: 'main',
               severity: 'error',
-              summary: 'Fehler',
+              summary: $localize`Fehler`,
               detail: message
             });
           }

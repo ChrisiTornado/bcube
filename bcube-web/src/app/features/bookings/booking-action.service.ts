@@ -32,13 +32,13 @@ export class BookingActionService {
     const user = this.authService.getUser();
     const byAdmin = this.authService.isAdmin(user) && booking.user?.id !== user?.id;
     const refund = byAdmin ? 100 : this.rulesService.refundPercent(new Date(booking.startTime));
-    const refundNote = refund === null ? '' : ` Eine bezahlte Buchung wird zu ${refund} % erstattet.`;
+    const refundNote = refund === null ? '' : $localize` Eine bezahlte Buchung wird zu ${refund}:refund: % erstattet.`;
     this.confirmationService.confirm({
-      message: `Möchten Sie die Buchung "${booking.id}" für den Cube "${booking.studio?.name ?? 'gelöschter Cube'}" wirklich stornieren?${refundNote}`,
-      header: 'Stornieren bestätigen',
+      message: $localize`Möchten Sie die Buchung "${booking.id}:id:" für den Cube "${booking.studio?.name ?? 'gelöschter Cube'}:namegelöschterCube:" wirklich stornieren?${refundNote}:refundNote:`,
+      header: $localize`Stornieren bestätigen`,
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Ja',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Ja`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.executeStorno(booking, onSuccess, onError, setLoading)
     });
   }
@@ -58,7 +58,7 @@ export class BookingActionService {
           this.messageService.add({
             key: 'main',
             severity: 'success',
-            summary: 'Erfolg',
+            summary: $localize`Erfolg`,
             detail: res.message
           });
           this.bookingService.reloadBookings();
@@ -68,8 +68,8 @@ export class BookingActionService {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Stornierung fehlgeschlagen.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Stornierung fehlgeschlagen.`)
           });
           onError?.();
         }

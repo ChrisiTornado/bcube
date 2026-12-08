@@ -1,3 +1,4 @@
+import { currentLanguage } from '@core/i18n/language';
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { loadStripe, Stripe, StripeElements, StripePaymentElement } from '@stripe/stripe-js';
 import { firstValueFrom } from 'rxjs';
@@ -57,7 +58,7 @@ export class StripeCardComponent implements OnInit, OnDestroy {
   @Input({ required: true }) clientSecret!: string;
   /** For the saved cards (payment mode only). */
   @Input() bookingId: number | null = null;
-  @Input() submitLabel = 'Bezahlen';
+  @Input() submitLabel = $localize`Bezahlen`;
   // 'setup' verifies+fingerprints a card via a SetupIntent without charging it - used for
   // requiresCardVerification vouchers (welcome voucher) redeeming to a FREE booking. Never saves it.
   @Input() mode: 'payment' | 'setup' = 'payment';
@@ -77,7 +78,7 @@ export class StripeCardComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.stripe = await loadStripe(environment.stripePublishableKey);
     if (!this.stripe) {
-      this.cardError = 'Zahlungsformular konnte nicht geladen werden.';
+      this.cardError = $localize`Zahlungsformular konnte nicht geladen werden.`;
       return;
     }
 
@@ -98,7 +99,7 @@ export class StripeCardComponent implements OnInit, OnDestroy {
     this.elements = this.stripe.elements({
       clientSecret: this.clientSecret,
       customerSessionClientSecret,
-      locale: 'de',
+      locale: currentLanguage(),
       appearance: {
         theme: 'night',
         variables: { colorPrimary: '#ffffff', colorDanger: '#f38b8b', borderRadius: '8px' }
@@ -157,7 +158,7 @@ export class StripeCardComponent implements OnInit, OnDestroy {
     this.submitting = false;
 
     if (result.error) {
-      this.cardError = result.error.message ?? 'Zahlung fehlgeschlagen.';
+      this.cardError = result.error.message ?? $localize`Zahlung fehlgeschlagen.`;
       this.paymentFailed.emit(this.cardError);
       return;
     }
@@ -169,7 +170,7 @@ export class StripeCardComponent implements OnInit, OnDestroy {
     if (status === 'succeeded' || status === 'processing') {
       this.paymentSucceeded.emit();
     } else {
-      this.cardError = 'Zahlung konnte nicht bestätigt werden.';
+      this.cardError = $localize`Zahlung konnte nicht bestätigt werden.`;
       this.paymentFailed.emit(this.cardError);
     }
   }

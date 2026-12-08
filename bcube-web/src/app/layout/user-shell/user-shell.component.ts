@@ -7,6 +7,7 @@ import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.compone
 import { RouterModule, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { StudioService } from '@features/studios/studio.service';
+import { chooseLanguage, currentLanguage } from '@core/i18n/language';
 
 @Component({
     selector: 'app-user-shell',
@@ -51,7 +52,7 @@ export class UserShellComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'success',
-          summary: 'Erfolg',
+          summary: $localize`Erfolg`,
           detail: message
         });
       }, 0);
@@ -69,16 +70,29 @@ export class UserShellComponent implements OnInit {
   private buildMenu(): void {
     this.menuForLoggedIn = this.isLoggedIn;
     this.menu = [
-      { label: 'Cubes', icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
+      { label: $localize`Cubes`, icon: 'pi pi-building', path: '/studios', match: ['studios', 'studio-details'] },
       ...(this.showMyCubeTab
-        ? [{ label: 'Mein Cube', icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
+        ? [{ label: $localize`Mein Cube`, icon: 'pi pi-star', path: '/my-cube', match: ['my-cube'] }]
         : []),
-      { label: 'Buchungen', icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
+      { label: $localize`Buchungen`, icon: 'pi pi-folder-open', path: '/calendar', match: ['calendar', 'bookings', 'booking-details'] },
       // On phones the header avatar is replaced by this tab.
       ...(this.isLoggedIn
-        ? [{ label: 'Profil', icon: 'pi pi-user', path: '/profile', match: ['profile'], mobileOnly: true }]
+        ? [{ label: $localize`Profil`, icon: 'pi pi-user', path: '/profile', match: ['profile'], mobileOnly: true }]
         : [])
     ];
+  }
+
+  /** Guests switch between Deutsch and English here; signed in it's in the profile. */
+  get otherLanguageCode(): string {
+    return currentLanguage() === 'en' ? 'DE' : 'EN';
+  }
+
+  get otherLanguageLabel(): string {
+    return currentLanguage() === 'en' ? 'Auf Deutsch anzeigen' : 'Show in English';
+  }
+
+  switchLanguage(): void {
+    chooseLanguage(currentLanguage() === 'en' ? 'de' : 'en');
   }
 
   /** Current page as ?returnUrl=, so signing in from here lands back on it (see authGuard). */

@@ -185,8 +185,8 @@ export class BookingService extends CollectionStore<Booking> {
       this.messageService.add({
         key: 'main',
         severity: 'error',
-        summary: 'Fehler',
-        detail: extractErrorMessage(err, 'Buchungen konnten nicht aktualisiert werden.')
+        summary: $localize`Fehler`,
+        detail: extractErrorMessage(err, $localize`Buchungen konnten nicht aktualisiert werden.`)
       });
     };
 

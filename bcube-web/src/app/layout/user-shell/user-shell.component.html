@@ -4,22 +4,24 @@
 <!-- Title bar -->
 <div class="app-shell">
 <header class="user-header">
-  <a class="header-brand" routerLink="/" aria-label="Zur Startseite">
-    <img src="assets/images/bcube-logo-white.png" alt="BCube" class="header-logo" />
+  <a class="header-brand" routerLink="/" aria-label="Zur Startseite" i18n-aria-label>
+    <img src="assets/images/bcube-logo-white.png" alt="BCube" i18n-alt class="header-logo" />
   </a>
 
   <app-main-nav [items]="items"></app-main-nav>
 
   @if (isLoggedIn) {
-    <a class="profile-avatar-button" routerLink="/profile" aria-label="Zum Profil">
+    <a class="profile-avatar-button" routerLink="/profile" aria-label="Zum Profil" i18n-aria-label>
       <span>{{ avatarLabel }}</span>
     </a>
   } @else {
     <div class="guest-auth-actions">
-      <a class="guest-auth-button guest-auth-button-secondary" routerLink="/register" [queryParams]="authQueryParams">
+      <button type="button" class="guest-language" (click)="switchLanguage()"
+        [attr.aria-label]="otherLanguageLabel">{{ otherLanguageCode }}</button>
+      <a class="guest-auth-button guest-auth-button-secondary" routerLink="/register" [queryParams]="authQueryParams" i18n>
         Registrieren
       </a>
-      <a class="guest-auth-button guest-auth-button-primary" routerLink="/login" [queryParams]="authQueryParams">
+      <a class="guest-auth-button guest-auth-button-primary" routerLink="/login" [queryParams]="authQueryParams" i18n>
         <i class="pi pi-sign-in"></i>
         Anmelden
       </a>

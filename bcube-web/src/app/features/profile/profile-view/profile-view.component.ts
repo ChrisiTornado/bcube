@@ -1,3 +1,4 @@
+import { LanguageChoice, chooseLanguage, languageChoice } from '@core/i18n/language';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterModule } from '@angular/router';
@@ -39,6 +40,11 @@ export class ProfileViewComponent implements OnInit {
 
   // Saved cards (stored at Stripe)
   cardsDialog = false;
+
+  // Language (same choices as the app: system, Deutsch, English)
+  languageDialog = false;
+  readonly languageChoices: LanguageChoice[] = ['system', 'de', 'en'];
+  readonly languageChoice: LanguageChoice = languageChoice();
   cardsLoading = false;
   savedCards: SavedCard[] = [];
   removingCardId: string | null = null;
@@ -72,30 +78,30 @@ export class ProfileViewComponent implements OnInit {
       .pipe(finalize(() => this.cardsLoading = false))
       .subscribe({
         next: cards => this.savedCards = cards,
-        error: (e: HttpErrorResponse) => this.showError(e, 'Gespeicherte Karten konnten nicht geladen werden.')
+        error: (e: HttpErrorResponse) => this.showError(e, $localize`Gespeicherte Karten konnten nicht geladen werden.`)
       });
   }
 
   removeCard(card: SavedCard): void {
     this.confirmationService.confirm({
-      header: 'Karte entfernen',
-      message: `${this.cardLabel(card)} wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.`,
-      acceptLabel: 'Entfernen',
-      rejectLabel: 'Abbrechen',
+      header: $localize`Karte entfernen`,
+      message: $localize`${this.cardLabel(card)}:cardLabel: wird aus deinem Konto entfernt. Du kannst sie bei der nächsten Zahlung wieder speichern.`,
+      acceptLabel: $localize`Entfernen`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => {
         this.removingCardId = card.id;
         this.paymentService.removeSavedCard(card.id)
           .pipe(finalize(() => this.removingCardId = null))
           .subscribe({
             next: () => this.savedCards = this.savedCards.filter(c => c.id !== card.id),
-            error: (e: HttpErrorResponse) => this.showError(e, 'Karte konnte nicht entfernt werden.')
+            error: (e: HttpErrorResponse) => this.showError(e, $localize`Karte konnte nicht entfernt werden.`)
           });
       }
     });
   }
 
   cardLabel(card: SavedCard): string {
-    const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : 'Karte';
+    const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : $localize`Karte`;
     return `${brand} •••• ${card.last4}`;
   }
 
@@ -104,7 +110,7 @@ export class ProfileViewComponent implements OnInit {
   }
 
   private showError(e: HttpErrorResponse, fallback: string): void {
-    this.messageService.add({ severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
+    this.messageService.add({ severity: 'error', summary: $localize`Fehler`, detail: extractErrorMessage(e, fallback) });
   }
 
 
@@ -124,15 +130,29 @@ export class ProfileViewComponent implements OnInit {
     }
 
     this.confirmationService.confirm({
-      message: 'Möchtest du deinen Account wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
-      header: 'Account löschen',
+      message: $localize`Möchtest du deinen Account wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`,
+      header: $localize`Account löschen`,
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Ja, löschen',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Ja, löschen`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.deleteAccount()
     });
   }
 
+
+  languageLabel(choice: LanguageChoice): string {
+    switch (choice) {
+      case 'de': return 'Deutsch';
+      case 'en': return 'English';
+      default: return $localize`Browsersprache`;
+    }
+  }
+
+  /** Reloads the page in the chosen language (when it differs). */
+  pickLanguage(choice: LanguageChoice): void {
+    this.languageDialog = false;
+    chooseLanguage(choice);
+  }
 
   /** profile/personal, profile/address, profile/notifications (in the area of the role). */
   open(page: 'personal' | 'address' | 'notifications'): void {
@@ -145,17 +165,17 @@ export class ProfileViewComponent implements OnInit {
 
   get addressSummary(): string {
     const u = this.user;
-    return u?.street ? `${u.street}, ${u.plz} ${u.city}` : 'Noch keine Adresse hinterlegt.';
+    return u?.street ? `${u.street}, ${u.plz} ${u.city}` : $localize`Noch keine Adresse hinterlegt.`;
   }
 
   /** Signing out ends the sessions on every device (user-service revokes all of them). */
   openLogoutDialog(): void {
     this.confirmationService.confirm({
-      message: 'Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.',
-      header: 'Abmelden',
+      message: $localize`Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.`,
+      header: $localize`Abmelden`,
       icon: 'pi pi-sign-out',
-      acceptLabel: 'Abmelden',
-      rejectLabel: 'Abbrechen',
+      acceptLabel: $localize`Abmelden`,
+      rejectLabel: $localize`Abbrechen`,
       accept: () => this.authService.logout()
     });
   }
@@ -172,16 +192,16 @@ export class ProfileViewComponent implements OnInit {
         next: () => {
           this.messageService.add({
             severity: 'success',
-            summary: 'Account gelöscht',
-            detail: 'Dein Account wurde entfernt.'
+            summary: $localize`Account gelöscht`,
+            detail: $localize`Dein Account wurde entfernt.`
           });
           this.authService.logout(false);
         },
         error: (error: HttpErrorResponse) => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(error, 'Der Account konnte nicht gelöscht werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(error, $localize`Der Account konnte nicht gelöscht werden.`)
           });
         }
       });
@@ -219,8 +239,8 @@ export class ProfileViewComponent implements OnInit {
         error: () => {
           this.messageService.add({
             severity: 'warn',
-            summary: 'Profil nur lokal geladen',
-            detail: 'Einige Profildaten konnten nicht frisch geladen werden.'
+            summary: $localize`Profil nur lokal geladen`,
+            detail: $localize`Einige Profildaten konnten nicht frisch geladen werden.`
           });
         }
       });
@@ -240,7 +260,7 @@ export class ProfileViewComponent implements OnInit {
 
   private buildDisplayName(user: User | null): string {
     if (!user) {
-      return 'Dein Profil';
+      return $localize`Dein Profil`;
     }
 
     const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();

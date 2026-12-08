@@ -1,3 +1,4 @@
+import { appLocale } from '@core/i18n/language';
 import { formatEuro } from '@shared/util/money.util';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -128,11 +129,11 @@ export class StudioDetailsComponent implements OnInit {
     const s = this.studio;
     if (!s) return [];
     return [
-      !s.equipment?.length && 'Ausstattung',
-      !s.capacity && 'Kapazität',
-      !s.sizeSqm && 'Größe',
-      !s.houseRules && 'Hausregeln',
-      !s.accessInstructions && 'Zugang'
+      !s.equipment?.length && $localize`Ausstattung`,
+      !s.capacity && $localize`Kapazität`,
+      !s.sizeSqm && $localize`Größe`,
+      !s.houseRules && $localize`Hausregeln`,
+      !s.accessInstructions && $localize`Zugang`
     ].filter((label): label is string => !!label);
   }
 
@@ -166,8 +167,8 @@ export class StudioDetailsComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, 'Cube konnte nicht geladen werden.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, $localize`Cube konnte nicht geladen werden.`)
         });
       }
     });
@@ -218,8 +219,8 @@ export class StudioDetailsComponent implements OnInit {
         this.messageService.add({
           key: 'main',
           severity: 'error',
-          summary: 'Fehler',
-          detail: extractErrorMessage(err, 'Bestehende Buchungen konnten nicht geladen werden.')
+          summary: $localize`Fehler`,
+          detail: extractErrorMessage(err, $localize`Bestehende Buchungen konnten nicht geladen werden.`)
         });
       }
     });
@@ -356,8 +357,8 @@ export class StudioDetailsComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Buchung fehlgeschlagen.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Buchung fehlgeschlagen.`)
           });
         }
       });
@@ -365,7 +366,7 @@ export class StudioDetailsComponent implements OnInit {
 
   /** Payment confirmed by Stripe and seen as CONFIRMED by polling */
   onPaymentConfirmed(bookingId: number): void {
-    this.finishBooking(bookingId, 'Buchung erfolgreich bestätigt');
+    this.finishBooking(bookingId, $localize`Buchung erfolgreich bestätigt`);
   }
 
   /** Payment declined or confirmation failed - the card step stays visible so the user can try again */
@@ -373,7 +374,7 @@ export class StudioDetailsComponent implements OnInit {
     this.messageService.add({
       key: 'main',
       severity: 'error',
-      summary: 'Fehler',
+      summary: $localize`Fehler`,
       detail: message
     });
   }
@@ -395,7 +396,7 @@ export class StudioDetailsComponent implements OnInit {
     this.messageService.add({
       key: 'main',
       severity: 'success',
-      summary: 'Erfolg',
+      summary: $localize`Erfolg`,
       detail: message
     });
     this.router.navigate(
@@ -451,7 +452,7 @@ export class StudioDetailsComponent implements OnInit {
       return '';
     }
 
-    return new Intl.DateTimeFormat('de-AT', {
+    return new Intl.DateTimeFormat(appLocale(), {
       weekday: 'long',
       day: '2-digit',
       month: 'long',

@@ -55,12 +55,12 @@ export class ProfileEditComponent implements OnInit {
       street: ['', [Validators.required, Validators.maxLength(100)]],
       plz: ['', [Validators.required, Validators.maxLength(10)]],
       city: ['', [Validators.required, Validators.maxLength(60)]],
-      country: ['Österreich', [Validators.required, Validators.maxLength(60)]]
+      country: [$localize`Österreich`, [Validators.required, Validators.maxLength(60)]]
     });
   }
 
   get title(): string {
-    return this.section === 'personal' ? 'Persönliche Daten' : 'Adresse';
+    return this.section === 'personal' ? $localize`Persönliche Daten` : $localize`Adresse`;
   }
 
   /** Google-supplied name and email are not editable; phone and address are. */
@@ -81,7 +81,7 @@ export class ProfileEditComponent implements OnInit {
           this.user = { ...this.user!, ...loaded, role: this.user?.role ?? loaded.role ?? 'USER' };
           this.fill(this.user);
         },
-        error: (e: HttpErrorResponse) => this.showError(e, 'Das Profil konnte nicht geladen werden.')
+        error: (e: HttpErrorResponse) => this.showError(e, $localize`Das Profil konnte nicht geladen werden.`)
       });
   }
 
@@ -121,12 +121,12 @@ export class ProfileEditComponent implements OnInit {
           const { id, isAdmin, ...patch } = payload;
           this.authService.persistUserUpdate({ ...patch, profileComplete: true });
           this.messageService.add({
-            key: 'main', severity: 'success', summary: 'Gespeichert',
-            detail: this.section === 'personal' ? 'Deine persönlichen Daten wurden gespeichert.' : 'Deine Adresse wurde gespeichert.'
+            key: 'main', severity: 'success', summary: $localize`Gespeichert`,
+            detail: this.section === 'personal' ? $localize`Deine persönlichen Daten wurden gespeichert.` : $localize`Deine Adresse wurde gespeichert.`
           });
           this.goBack();
         },
-        error: (e: HttpErrorResponse) => this.showError(e, 'Das Profil konnte nicht gespeichert werden.')
+        error: (e: HttpErrorResponse) => this.showError(e, $localize`Das Profil konnte nicht gespeichert werden.`)
       });
   }
 
@@ -138,11 +138,11 @@ export class ProfileEditComponent implements OnInit {
     if (!user) return;
     this.form.patchValue({
       firstName: user.firstName ?? '', lastName: user.lastName ?? '', email: user.email ?? '', phone: user.phone ?? '',
-      street: user.street ?? '', plz: user.plz ?? '', city: user.city ?? '', country: user.country || 'Österreich'
+      street: user.street ?? '', plz: user.plz ?? '', city: user.city ?? '', country: user.country || $localize`Österreich`
     });
   }
 
   private showError(e: HttpErrorResponse, fallback: string): void {
-    this.messageService.add({ key: 'main', severity: 'error', summary: 'Fehler', detail: extractErrorMessage(e, fallback) });
+    this.messageService.add({ key: 'main', severity: 'error', summary: $localize`Fehler`, detail: extractErrorMessage(e, fallback) });
   }
 }

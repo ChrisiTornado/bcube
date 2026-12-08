@@ -10,7 +10,7 @@
 @if (!loading) {
   @if (payments.length === 0) {
     <div class="empty-shell text-center my-6">
-      <h3 class="mb-3">Noch keine Zahlungen vorhanden</h3>
+      <h3 class="mb-3" i18n>Noch keine Zahlungen vorhanden</h3>
     </div>
   }
 
@@ -19,16 +19,16 @@
       <p-table class="small-rows" [value]="payments">
         <ng-template pTemplate="header">
           <tr>
-            <th>Datum</th>
-            <th>Cube</th>
-            <th>Betrag</th>
-            <th>Status</th>
-            <th>Rechnung</th>
+            <th i18n>Datum</th>
+            <th i18n>Cube</th>
+            <th i18n>Betrag</th>
+            <th i18n>Status</th>
+            <th i18n>Rechnung</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-payment>
           <tr>
-            <td>{{ payment.bookingDate | date: 'dd. MMMM, yyyy' : undefined : 'de-AT' }}</td>
+            <td>{{ payment.bookingDate | date: 'longDate' }}</td>
             <td>{{ payment.studioName }}</td>
             <td>{{ formatAmount(payment.finalAmountCents) }}</td>
             <td>{{ getStatusLabel(payment.status) }}</td>
@@ -36,14 +36,14 @@
               @if (payment.invoiceNumber) {
                 <button pButton type="button" class="p-button-text p-button-sm invoice-download-button"
                   [disabled]="downloadingInvoiceId === payment.id"
-                  (click)="downloadInvoice(payment)">
+                  (click)="downloadInvoice(payment)" i18n>
                   <i class="pi pi-download"></i>
                   Rechnung
                 </button>
                 @for (note of payment.creditNotes ?? []; track note.id) {
                   <button pButton type="button" class="p-button-text p-button-sm invoice-download-button"
                     [disabled]="downloadingCreditNoteId === note.id"
-                    (click)="downloadCreditNote(payment, note)">
+                    (click)="downloadCreditNote(payment, note)" i18n>
                     <i class="pi pi-download"></i>
                     Gutschrift {{ formatAmount(note.amountCents) }}
                   </button>

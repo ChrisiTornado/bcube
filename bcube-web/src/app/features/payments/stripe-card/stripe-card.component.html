@@ -11,6 +11,6 @@
     class="w-full pay-button"
     [disabled]="submitting || !ready"
     (click)="confirmPayment()">
-    {{ submitting ? 'Wird verarbeitet…' : submitLabel }}
+    @if (submitting) { <ng-container i18n>Wird verarbeitet…</ng-container> } @else { {{ submitLabel }} }
   </button>
 </div>

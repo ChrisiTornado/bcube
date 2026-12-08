@@ -1,3 +1,4 @@
+import { currentLanguage } from '@core/i18n/language';
 import { Injectable, Injector } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, switchMap, throwError } from 'rxjs';
@@ -25,6 +26,10 @@ export class InterceptorService implements HttpInterceptor {
   }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    // The backend answers (messages, emails) in the page's language.
+    if (req.url.startsWith(API_BASE_URL) || req.url.startsWith(environment.authUrl)) {
+      req = req.clone({ setHeaders: { 'Accept-Language': currentLanguage() } });
+    }
     // /api/auth/** is public (login/register/refresh) and must never carry a bearer token.
     const isAuthEndpoint = req.url.startsWith(environment.authUrl);
     if (isAuthEndpoint) {
@@ -88,7 +93,7 @@ export class InterceptorService implements HttpInterceptor {
 
   private sessionEnded(): void {
     this.auth.clearSession();
-    sessionStorage.setItem('sessionExpiredMessage', 'Bitte melde dich erneut an.');
+    sessionStorage.setItem('sessionExpiredMessage', $localize`Bitte melde dich erneut an.`);
     this.router.navigate(['/login']);
   }
 }

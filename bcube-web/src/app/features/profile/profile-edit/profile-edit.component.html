@@ -6,11 +6,11 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       @if (section === 'personal') {
         @if (isGoogleAccount) {
-          <p class="edit-hint">Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
+          <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
         }
         <div class="edit-fields">
           <div class="edit-field">
-            <label for="pe-firstName">Vorname</label>
+            <label for="pe-firstName" i18n>Vorname</label>
             <input id="pe-firstName" pInputText formControlName="firstName" autocomplete="given-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('firstName')" />
             @if (invalid('firstName')) {
@@ -18,7 +18,7 @@
             }
           </div>
           <div class="edit-field">
-            <label for="pe-lastName">Nachname</label>
+            <label for="pe-lastName" i18n>Nachname</label>
             <input id="pe-lastName" pInputText formControlName="lastName" autocomplete="family-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('lastName')" />
             @if (invalid('lastName')) {
@@ -26,7 +26,7 @@
             }
           </div>
           <div class="edit-field edit-field-wide">
-            <label for="pe-email">E-Mail</label>
+            <label for="pe-email" i18n>E-Mail</label>
             <input id="pe-email" pInputText formControlName="email" autocomplete="email" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('email')" />
             @if (invalid('email')) {
@@ -34,7 +34,7 @@
             }
           </div>
           <div class="edit-field edit-field-wide">
-            <label for="pe-phone">Telefonnummer</label>
+            <label for="pe-phone" i18n>Telefonnummer</label>
             <input id="pe-phone" pInputText formControlName="phone" autocomplete="tel"
               class="edit-input" [class.auth-invalid]="invalid('phone')" />
             @if (invalid('phone')) {
@@ -43,10 +43,10 @@
           </div>
         </div>
       } @else {
-        <p class="edit-hint">Steht auf deinen Rechnungen.</p>
+        <p class="edit-hint" i18n>Steht auf deinen Rechnungen.</p>
         <div class="edit-fields edit-fields-address">
           <div class="edit-field edit-field-wide">
-            <label for="pe-street">Straße und Hausnummer</label>
+            <label for="pe-street" i18n>Straße und Hausnummer</label>
             <input id="pe-street" pInputText formControlName="street" autocomplete="street-address"
               class="edit-input" [class.auth-invalid]="invalid('street')" />
             @if (invalid('street')) {
@@ -54,7 +54,7 @@
             }
           </div>
           <div class="edit-field">
-            <label for="pe-plz">PLZ</label>
+            <label for="pe-plz" i18n>PLZ</label>
             <input id="pe-plz" pInputText formControlName="plz" autocomplete="postal-code"
               class="edit-input" [class.auth-invalid]="invalid('plz')" />
             @if (invalid('plz')) {
@@ -62,7 +62,7 @@
             }
           </div>
           <div class="edit-field">
-            <label for="pe-city">Ort</label>
+            <label for="pe-city" i18n>Ort</label>
             <input id="pe-city" pInputText formControlName="city" autocomplete="address-level2"
               class="edit-input" [class.auth-invalid]="invalid('city')" />
             @if (invalid('city')) {
@@ -70,7 +70,7 @@
             }
           </div>
           <div class="edit-field edit-field-wide">
-            <label for="pe-country">Land</label>
+            <label for="pe-country" i18n>Land</label>
             <input id="pe-country" pInputText formControlName="country" autocomplete="country-name"
               class="edit-input" [class.auth-invalid]="invalid('country')" />
             @if (invalid('country')) {
@@ -80,8 +80,8 @@
         </div>
       }
       <div class="edit-actions">
-        <p-button label="Abbrechen" [text]="true" (onClick)="goBack()"></p-button>
-        <p-button type="submit" label="Speichern" icon="pi pi-check" [loading]="saving" [disabled]="loading"
+        <p-button label="Abbrechen" i18n-label [text]="true" (onClick)="goBack()"></p-button>
+        <p-button type="submit" label="Speichern" i18n-label icon="pi pi-check" [loading]="saving" [disabled]="loading"
           styleClass="edit-save-button"></p-button>
       </div>
     </form>

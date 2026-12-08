@@ -135,8 +135,8 @@ export class BookingsViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Cube-Filter konnten nicht geladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Cube-Filter konnten nicht geladen werden.`)
           });
         }
       });
@@ -173,8 +173,8 @@ export class BookingsViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'User-Filter konnten nicht geladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`User-Filter konnten nicht geladen werden.`)
           });
         }
       });
@@ -246,8 +246,8 @@ export class BookingsViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Buchungen konnten nicht geladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Buchungen konnten nicht geladen werden.`)
           });
         }
       });
@@ -267,8 +267,8 @@ export class BookingsViewComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Buchungen konnten nicht geladen werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Buchungen konnten nicht geladen werden.`)
           });
         }
       });

@@ -20,22 +20,22 @@ export interface LightProfile {
 }
 
 export const SWATCHES: { name: string; color: Rgb }[] = [
-  { name: 'Rot', color: { r: 255, g: 40, b: 30 } },
-  { name: 'Orange', color: { r: 255, g: 135, b: 40 } },
-  { name: 'Gelb', color: { r: 255, g: 240, b: 60 } },
-  { name: 'Grün', color: { r: 80, g: 255, b: 70 } },
-  { name: 'Blau', color: { r: 0, g: 20, b: 255 } },
-  { name: 'Türkis', color: { r: 100, g: 250, b: 255 } },
-  { name: 'Violett', color: { r: 135, g: 25, b: 245 } },
-  { name: 'Weiß', color: { r: 255, g: 255, b: 255 } }
+  { name: $localize`Rot`, color: { r: 255, g: 40, b: 30 } },
+  { name: $localize`Orange`, color: { r: 255, g: 135, b: 40 } },
+  { name: $localize`Gelb`, color: { r: 255, g: 240, b: 60 } },
+  { name: $localize`Grün`, color: { r: 80, g: 255, b: 70 } },
+  { name: $localize`Blau`, color: { r: 0, g: 20, b: 255 } },
+  { name: $localize`Türkis`, color: { r: 100, g: 250, b: 255 } },
+  { name: $localize`Violett`, color: { r: 135, g: 25, b: 245 } },
+  { name: $localize`Weiß`, color: { r: 255, g: 255, b: 255 } }
 ];
 
 /** PLACEHOLDER scenes: names and colours are ours, not Govee's scene definitions. */
 export const SCENES: { id: SceneId; name: string; colors: Rgb[] }[] = [
-  { id: 'sunset', name: 'Sonnenuntergang', colors: [{ r: 255, g: 94, b: 40 }, { r: 255, g: 45, b: 110 }, { r: 150, g: 40, b: 200 }] },
-  { id: 'ocean', name: 'Ozean', colors: [{ r: 0, g: 90, b: 255 }, { r: 0, g: 200, b: 220 }, { r: 30, g: 40, b: 200 }] },
-  { id: 'forest', name: 'Wald', colors: [{ r: 40, g: 190, b: 70 }, { r: 150, g: 220, b: 50 }, { r: 0, g: 130, b: 90 }] },
-  { id: 'campfire', name: 'Lagerfeuer', colors: [{ r: 255, g: 110, b: 0 }, { r: 255, g: 60, b: 0 }, { r: 255, g: 160, b: 20 }] }
+  { id: 'sunset', name: $localize`Sonnenuntergang`, colors: [{ r: 255, g: 94, b: 40 }, { r: 255, g: 45, b: 110 }, { r: 150, g: 40, b: 200 }] },
+  { id: 'ocean', name: $localize`Ozean`, colors: [{ r: 0, g: 90, b: 255 }, { r: 0, g: 200, b: 220 }, { r: 30, g: 40, b: 200 }] },
+  { id: 'forest', name: $localize`Wald`, colors: [{ r: 40, g: 190, b: 70 }, { r: 150, g: 220, b: 50 }, { r: 0, g: 130, b: 90 }] },
+  { id: 'campfire', name: $localize`Lagerfeuer`, colors: [{ r: 255, g: 110, b: 0 }, { r: 255, g: 60, b: 0 }, { r: 255, g: 160, b: 20 }] }
 ];
 
 /**
@@ -128,7 +128,7 @@ export function kelvinToRgb(kelvin: number): [number, number, number] {
 /** Common lighting terms, so the setting does not rely on seeing the colour. */
 export function describeKelvin(kelvin: number): string {
   if (kelvin < 3300) {
-    return 'Warmweiß';
+    return $localize`Warmweiß`;
   }
-  return kelvin <= 5300 ? 'Neutralweiß' : 'Tageslichtweiß';
+  return kelvin <= 5300 ? $localize`Neutralweiß` : $localize`Tageslichtweiß`;
 }

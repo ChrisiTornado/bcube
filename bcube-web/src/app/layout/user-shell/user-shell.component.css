@@ -127,3 +127,23 @@
     padding-bottom: calc(var(--tab-bar-height) + 0.75rem);
   }
 }
+
+.guest-language {
+  height: 48px;
+  min-width: 48px;
+  padding: 0 0.8rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(var(--bcube-orange-rgb), 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--bcube-text);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.guest-language:hover,
+.guest-language:focus-visible {
+  border-color: var(--bcube-orange);
+}

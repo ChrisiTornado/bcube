@@ -10,7 +10,7 @@
             (click)="showOverlay(image)">
             <img [src]="image" [alt]="studio.name + ' Bild ' + (index + 2)">
             @if ($last) {
-              <span class="gallery-all">Alle {{ galleryImages.length }} Fotos</span>
+              <span class="gallery-all" i18n>Alle {{ galleryImages.length }} Fotos</span>
             }
           </button>
         }
@@ -20,18 +20,18 @@
 }
 @if (overlayVisible) {
   <div class="overlay" (click)="hideOverlay()">
-    <img [src]="overlayImage" alt="Großes Bild" class="overlay-img" (click)="$event.stopPropagation()">
+    <img [src]="overlayImage" alt="Großes Bild" i18n-alt class="overlay-img" (click)="$event.stopPropagation()">
     @if (galleryImages.length > 1) {
-      <button type="button" class="overlay-btn prev-btn" aria-label="Vorheriges Bild"
+      <button type="button" class="overlay-btn prev-btn" aria-label="Vorheriges Bild" i18n-aria-label
         (click)="showAdjacentImage(-1); $event.stopPropagation()">
         <i class="pi pi-chevron-left" aria-hidden="true"></i>
       </button>
-      <button type="button" class="overlay-btn next-btn" aria-label="Nächstes Bild"
+      <button type="button" class="overlay-btn next-btn" aria-label="Nächstes Bild" i18n-aria-label
         (click)="showAdjacentImage(1); $event.stopPropagation()">
         <i class="pi pi-chevron-right" aria-hidden="true"></i>
       </button>
     }
-    <button type="button" class="overlay-btn close-btn" aria-label="Schließen" (click)="hideOverlay()">
+    <button type="button" class="overlay-btn close-btn" aria-label="Schließen" i18n-aria-label (click)="hideOverlay()">
       <i class="pi pi-times" aria-hidden="true"></i>
     </button>
   </div>

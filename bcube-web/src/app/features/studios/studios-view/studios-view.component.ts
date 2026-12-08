@@ -282,7 +282,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
     const description = studio.description?.trim();
 
     if (!description) {
-      return 'Flexible Sessions, kompakte Production-Setups und ein direkter Start ohne Umwege.';
+      return $localize`Flexible Sessions, kompakte Production-Setups und ein direkter Start ohne Umwege.`;
     }
 
     if (description.length <= maxLength) {

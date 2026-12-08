@@ -48,7 +48,7 @@ export class RegisterComponent implements OnInit {
       street: [null, [Validators.required, Validators.maxLength(100)]],
       plz: [null, [Validators.required, Validators.maxLength(10)]],
       city: [null, [Validators.required, Validators.maxLength(60)]],
-      country: ['Österreich', [Validators.required, Validators.maxLength(60)]],
+      country: [$localize`Österreich`, [Validators.required, Validators.maxLength(60)]],
       acceptTerms: [false, Validators.requiredTrue],
       confirmAdult: [false, Validators.requiredTrue]
     })
@@ -84,11 +84,11 @@ export class RegisterComponent implements OnInit {
       .subscribe({
         next: (res: ApiResponse<JwtResponse>) => handleAuthSuccess(res, this.auth, this.router),
         error: (e: HttpErrorResponse) => {
-          const message = extractErrorMessage(e, 'Ein unbekannter Fehler ist aufgetreten.');
+          const message = extractErrorMessage(e, $localize`Ein unbekannter Fehler ist aufgetreten.`);
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
+            summary: $localize`Fehler`,
             detail: message
           });
         }

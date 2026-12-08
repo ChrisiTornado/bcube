@@ -1,11 +1,11 @@
 import { BookingStatus } from '@models/booking-status.model';
 
 const BOOKING_STATUS_LABELS: Record<string, string> = {
-  [BookingStatus.CONFIRMED]: 'Bestätigt',
-  [BookingStatus.DONE]: 'Abgeschlossen',
-  [BookingStatus.CANCELLED]: 'Storniert',
-  [BookingStatus.PENDING]: 'Ausstehend',
-  [BookingStatus.FAILED]: 'Fehlgeschlagen'
+  [BookingStatus.CONFIRMED]: $localize`Bestätigt`,
+  [BookingStatus.DONE]: $localize`Abgeschlossen`,
+  [BookingStatus.CANCELLED]: $localize`Storniert`,
+  [BookingStatus.PENDING]: $localize`Ausstehend`,
+  [BookingStatus.FAILED]: $localize`Fehlgeschlagen`
 };
 
 export function getBookingStatusLabel(status: string): string {

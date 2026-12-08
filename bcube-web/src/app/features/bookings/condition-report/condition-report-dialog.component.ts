@@ -33,12 +33,20 @@ export class ConditionReportDialogComponent {
   addingPhotos = false;
 
   get title(): string {
-    return this.checkOut ? 'Auschecken' : 'Einchecken';
+    return this.checkOut ? $localize`Auschecken` : $localize`Einchecken`;
   }
 
   choose(problem: boolean): void {
     this.problem = problem;
     this.showChoiceError = false;
+  }
+
+  photoLabel(index: number): string {
+    return $localize`Foto ${index + 1}:number:`;
+  }
+
+  removePhotoLabel(index: number): string {
+    return $localize`Foto ${index + 1}:number: entfernen`;
   }
 
   async addPhotos(event: Event): Promise<void> {

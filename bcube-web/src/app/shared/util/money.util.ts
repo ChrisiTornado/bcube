@@ -1,8 +1,7 @@
-const EURO = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' });
-
-/** Cents as euros, e.g. 4500 -> "€ 45,00" (de-AT). */
+import { appLocale } from '@core/i18n/language';
+/** Cents as euros in the page's language, e.g. 4500 -> "€ 45,00" (de-AT) or "€45.00" (en-GB). */
 export function formatEuro(cents: number): string {
-  return EURO.format(cents / 100);
+  return new Intl.NumberFormat(appLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }
 
 /**
@@ -17,5 +16,7 @@ export function priceForMinutes(hourlyRateCents: number, minutes: number): numbe
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return [h ? `${h} Std.` : '', m ? `${m} Min.` : ''].filter(Boolean).join(' ') || '0 Min.';
+  const hours = h ? $localize`${h}:hours: Std.` : '';
+  const mins = m ? $localize`${m}:minutes: Min.` : '';
+  return [hours, mins].filter(Boolean).join(' ') || $localize`${0}:minutes: Min.`;
 }

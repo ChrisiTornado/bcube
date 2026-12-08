@@ -61,7 +61,7 @@ export class ChangePasswordComponent implements OnInit {
       setTimeout(() => {
         this.messageService.add({
           severity: 'success',
-          summary: 'Erfolgreich',
+          summary: $localize`Erfolgreich`,
           detail: message
         });
       });
@@ -97,7 +97,7 @@ export class ChangePasswordComponent implements OnInit {
           this.passwordResetService.clearReturnUrl();
           this.messageService.add({
             severity: 'success',
-            summary: 'Erfolgreich',
+            summary: $localize`Erfolgreich`,
             detail: res.message
           });
           if (this.authService.isAuthenticated()) {
@@ -109,8 +109,8 @@ export class ChangePasswordComponent implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(err, 'Unbekannter Fehler')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(err, $localize`Unbekannter Fehler`)
           });
         }
       });

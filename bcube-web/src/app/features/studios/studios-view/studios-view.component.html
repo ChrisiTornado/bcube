@@ -2,8 +2,8 @@
   <section class="results-panel">
     <div class="results-toolbar">
       <div class="results-copy">
-        <p class="eyebrow">Over {{ totalStudios || studios.length }} Bcube spots in Vienna</p>
-        <h1>Cubes in Wien entdecken</h1>
+        <p class="eyebrow" i18n>Over {{ totalStudios || studios.length }} Bcube spots in Vienna</p>
+        <h1 i18n>Cubes in Wien entdecken</h1>
       </div>
       @if (isAdmin) {
         <app-create-studio></app-create-studio>
@@ -37,7 +37,7 @@
                   type="button"
                   class="media-nav media-nav-prev"
                   (click)="showPreviousStudioImage(studio, $event)"
-                  aria-label="Vorheriges Bild">
+                  aria-label="Vorheriges Bild" i18n-aria-label>
                   <i class="pi pi-chevron-left" aria-hidden="true"></i>
                 </button>
               }
@@ -46,7 +46,7 @@
                   type="button"
                   class="media-nav media-nav-next"
                   (click)="showNextStudioImage(studio, $event)"
-                  aria-label="Nächstes Bild">
+                  aria-label="Nächstes Bild" i18n-aria-label>
                   <i class="pi pi-chevron-right" aria-hidden="true"></i>
                 </button>
               }
@@ -60,9 +60,9 @@
                   }
                 </div>
               }
-              <span class="studio-badge">Bcube Spot</span>
+              <span class="studio-badge" i18n>Bcube Spot</span>
               @if (isAdmin && !studio.isActive) {
-                <span class="studio-badge" style="left: auto; right: 1rem; background: #4b5563" title="Für Kund:innen ausgeblendet, nicht buchbar">Inaktiv</span>
+                <span class="studio-badge" style="left: auto; right: 1rem; background: #4b5563" title="Für Kund:innen ausgeblendet, nicht buchbar" i18n-title i18n>Inaktiv</span>
               }
             </div>
             <div class="studio-copy">
@@ -72,7 +72,7 @@
               </div>
               <p class="studio-address">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}</p>
               <p class="studio-description">{{ getStudioTeaser(studio) }}</p>
-              <p class="studio-meta"><strong>{{ euro(studio.hourlyRateCents) }}</strong> pro Stunde</p>
+              <p class="studio-meta" i18n><strong>{{ euro(studio.hourlyRateCents) }}</strong> pro Stunde</p>
               @if (isAdmin) {
                 <div class="admin-actions">
                   <app-update-studio [studio]="studio" (click)="$event.stopPropagation()"></app-update-studio>
@@ -87,21 +87,21 @@
             <div class="studio-media placeholder-media">
               <div class="media-track" [style.transform]="getPlaceholderTranslate()">
                 @for (image of previewImages; track trackByImage(index); let index = $index) {
-                  <img [src]="image" alt="Weiterer Cube in Vorbereitung" loading="lazy" decoding="async" />
+                  <img [src]="image" alt="Weiterer Cube in Vorbereitung" i18n-alt loading="lazy" decoding="async" />
                 }
               </div>
               <button
                 type="button"
                 class="media-nav media-nav-prev"
                 (click)="showPreviousPlaceholderImage($event)"
-                aria-label="Vorheriges Bild">
+                aria-label="Vorheriges Bild" i18n-aria-label>
                 <i class="pi pi-chevron-left" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
                 class="media-nav media-nav-next"
                 (click)="showNextPlaceholderImage($event)"
-                aria-label="Nächstes Bild">
+                aria-label="Nächstes Bild" i18n-aria-label>
                 <i class="pi pi-chevron-right" aria-hidden="true"></i>
               </button>
               <div class="media-dots">
@@ -113,17 +113,17 @@
             </div>
             <div class="studio-copy">
               <div class="studio-heading">
-                <h2>Kommt bald</h2>
+                <h2 i18n>Kommt bald</h2>
               </div>
-              <p class="studio-description">Wir arbeiten an weiteren Cubes in Wien.</p>
+              <p class="studio-description" i18n>Wir arbeiten an weiteren Cubes in Wien.</p>
             </div>
           </article>
         }
       </div>
     } @else {
       <div class="empty-state">
-        <h2>Aktuell sind keine Cubes verfügbar.</h2>
-        <p>Sobald neue Standorte online sind, erscheinen sie hier direkt neben der Karte.</p>
+        <h2 i18n>Aktuell sind keine Cubes verfügbar.</h2>
+        <p i18n>Sobald neue Standorte online sind, erscheinen sie hier direkt neben der Karte.</p>
       </div>
     }
 
@@ -135,7 +135,7 @@
           class="load-more-button"
           [disabled]="loadingMore"
           (click)="loadMoreStudios()"
-        >{{ loadingMore ? 'Lade...' : 'Mehr anzeigen' }}</button>
+        >@if (loadingMore) { <ng-container i18n>Lädt …</ng-container> } @else { <ng-container i18n>Mehr anzeigen</ng-container> }</button>
       </div>
     }
 
@@ -149,14 +149,13 @@
         (mapReady)="handleMapReady()">
       </app-studio-map>
 
-      <div class="map-chip map-chip-top">{{ totalStudios || studios.length }} Ergebnisse</div>
+      <div class="map-chip map-chip-top" i18n>{{ totalStudios || studios.length }} Ergebnisse</div>
 
       @if (selectedStudio) {
         <button
           type="button"
           class="map-chip map-chip-reset"
-          (click)="clearSelection()"
-          >
+          (click)="clearSelection()" i18n>
           Ansicht zurücksetzen
         </button>
       }
@@ -182,7 +181,7 @@
               type="button"
               class="media-nav media-nav-prev map-media-nav"
               (click)="showPreviousMapPreviewImage(selectedStudio, $event)"
-              aria-label="Vorheriges Bild">
+              aria-label="Vorheriges Bild" i18n-aria-label>
               <i class="pi pi-chevron-left" aria-hidden="true"></i>
             </button>
           }
@@ -191,7 +190,7 @@
               type="button"
               class="media-nav media-nav-next map-media-nav"
               (click)="showNextMapPreviewImage(selectedStudio, $event)"
-              aria-label="Nächstes Bild">
+              aria-label="Nächstes Bild" i18n-aria-label>
               <i class="pi pi-chevron-right" aria-hidden="true"></i>
             </button>
           }
@@ -218,13 +217,11 @@
                 pButton
                 type="button"
                 class="preview-button"
-                (click)="navigateToDetails(selectedStudio)"
-              >Details ansehen</button>
+                (click)="navigateToDetails(selectedStudio)" i18n>Details ansehen</button>
               <button
                 type="button"
                 class="preview-text-link"
-                (click)="openDirections(selectedStudio, $event)"
-                >
+                (click)="openDirections(selectedStudio, $event)" i18n>
                 Route
               </button>
             </div>

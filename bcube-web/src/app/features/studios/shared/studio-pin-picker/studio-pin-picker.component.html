@@ -1,23 +1,23 @@
 <div class="pin-picker">
-  <span class="block text-900 font-medium mb-2">Position auf der Karte</span>
+  <span class="block text-900 font-medium mb-2" i18n>Position auf der Karte</span>
   @if (mapUnavailable) {
-    <small class="pin-hint">Die Karte ist nicht verfügbar; die Position wird aus der Adresse bestimmt.</small>
+    <small class="pin-hint" i18n>Die Karte ist nicht verfügbar; die Position wird aus der Adresse bestimmt.</small>
   } @else if (mapOpen) {
-    <small class="pin-hint">Klicke auf die Karte, um den Pin zu setzen.</small>
-    <div #surface class="pin-map" role="application" aria-label="Karte zum Setzen des Pins"></div>
+    <small class="pin-hint" i18n>Klicke auf die Karte, um den Pin zu setzen.</small>
+    <div #surface class="pin-map" role="application" aria-label="Karte zum Setzen des Pins" i18n-aria-label></div>
   } @else {
-    <button pButton type="button" class="p-button-outlined p-button-sm pin-open" (click)="openMap()">
+    <button pButton type="button" class="p-button-outlined p-button-sm pin-open" (click)="openMap()" i18n>
       <i class="pi pi-map-marker"></i> Karte öffnen
     </button>
   }
   <div class="pin-status">
     @if (pinMoved) {
-      <small>Pin von Hand gesetzt ({{ latitude | number: '1.5-5' }}, {{ longitude | number: '1.5-5' }}).</small>
-      <button pButton type="button" class="p-button-text p-button-sm" (click)="resetPin()">Aus Adresse bestimmen</button>
+      <small i18n>Pin von Hand gesetzt ({{ latitude | number: '1.5-5' }}, {{ longitude | number: '1.5-5' }}).</small>
+      <button pButton type="button" class="p-button-text p-button-sm" (click)="resetPin()" i18n>Aus Adresse bestimmen</button>
     } @else if (editing) {
-      <small>Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.</small>
+      <small i18n>Ohne verschobenen Pin bleibt die Position; bei geänderter Adresse wird sie neu bestimmt.</small>
     } @else {
-      <small>Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.</small>
+      <small i18n>Ohne gesetzten Pin wird die Position aus der Adresse bestimmt.</small>
     }
   </div>
 </div>

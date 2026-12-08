@@ -21,55 +21,60 @@
       </header>
 
       <section class="settings-section" aria-labelledby="account-title">
-        <h2 id="account-title" class="settings-section-title">Konto</h2>
+        <h2 id="account-title" class="settings-section-title" i18n>Konto</h2>
         <div class="settings-grid">
           <button type="button" class="settings-tile" (click)="open('personal')">
             <span class="settings-tile-icon pi pi-user"></span>
-            <span class="settings-tile-title">Persönliche Daten</span>
+            <span class="settings-tile-title" i18n>Persönliche Daten</span>
             <span class="settings-tile-text">{{ personalSummary }}</span>
           </button>
           <button type="button" class="settings-tile" (click)="open('address')">
             <span class="settings-tile-icon pi pi-map-marker"></span>
-            <span class="settings-tile-title">Adresse</span>
+            <span class="settings-tile-title" i18n>Adresse</span>
             <span class="settings-tile-text">{{ addressSummary }}</span>
           </button>
           @if (!isGoogleAccount) {
             <button type="button" class="settings-tile" (click)="goToPasswordFlow()">
               <span class="settings-tile-icon pi pi-lock"></span>
-              <span class="settings-tile-title">Passwort ändern</span>
-              <span class="settings-tile-text">Neues Passwort mit Code per E-Mail.</span>
+              <span class="settings-tile-title" i18n>Passwort ändern</span>
+              <span class="settings-tile-text" i18n>Neues Passwort mit Code per E-Mail.</span>
             </button>
           }
           <button type="button" class="settings-tile" (click)="openSavedCards()">
             <span class="settings-tile-icon pi pi-wallet"></span>
-            <span class="settings-tile-title">Zahlungsmethoden</span>
-            <span class="settings-tile-text">Gespeicherte Karten ansehen und entfernen.</span>
+            <span class="settings-tile-title" i18n>Zahlungsmethoden</span>
+            <span class="settings-tile-text" i18n>Gespeicherte Karten ansehen und entfernen.</span>
           </button>
           <button type="button" class="settings-tile" (click)="open('notifications')">
             <span class="settings-tile-icon pi pi-bell"></span>
-            <span class="settings-tile-title">Benachrichtigungen</span>
-            <span class="settings-tile-text">Erinnerungen vor deinen Buchungen.</span>
+            <span class="settings-tile-title" i18n>Benachrichtigungen</span>
+            <span class="settings-tile-text" i18n>Erinnerungen vor deinen Buchungen.</span>
+          </button>
+          <button type="button" class="settings-tile" (click)="languageDialog = true">
+            <span class="settings-tile-icon pi pi-globe"></span>
+            <span class="settings-tile-title" i18n>Sprache</span>
+            <span class="settings-tile-text">{{ languageLabel(languageChoice) }}</span>
           </button>
           <button type="button" class="settings-tile" (click)="openLogoutDialog()">
             <span class="settings-tile-icon pi pi-sign-out"></span>
-            <span class="settings-tile-title">Abmelden</span>
-            <span class="settings-tile-text">Beendet deine Sitzung auf allen Geräten.</span>
+            <span class="settings-tile-title" i18n>Abmelden</span>
+            <span class="settings-tile-text" i18n>Beendet deine Sitzung auf allen Geräten.</span>
           </button>
         </div>
       </section>
 
       <section class="settings-section" aria-labelledby="info-title">
-        <h2 id="info-title" class="settings-section-title">Info</h2>
+        <h2 id="info-title" class="settings-section-title" i18n>Info</h2>
         <div class="settings-grid">
           <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="settings-tile">
             <span class="settings-tile-icon pi pi-file-edit"></span>
-            <span class="settings-tile-title">Rechtliches</span>
-            <span class="settings-tile-text">Impressum, Datenschutzerklärung und AGB.</span>
+            <span class="settings-tile-title" i18n>Rechtliches</span>
+            <span class="settings-tile-text" i18n>Impressum, Datenschutzerklärung und AGB.</span>
           </a>
           <a routerLink="/about" class="settings-tile">
             <span class="settings-tile-icon pi pi-info-circle"></span>
-            <span class="settings-tile-title">Über BCube</span>
-            <span class="settings-tile-text">Was hinter den Cubes steckt, Partner und Kontakt.</span>
+            <span class="settings-tile-title" i18n>Über BCube</span>
+            <span class="settings-tile-text" i18n>Was hinter den Cubes steckt, Partner und Kontakt.</span>
           </a>
         </div>
       </section>
@@ -77,19 +82,19 @@
       <div class="delete-account">
         <button type="button" class="delete-account-link" [disabled]="deleting" (click)="openDeleteAccountDialog()">
           @if (deleting) { <span class="pi pi-spin pi-spinner"></span> }
-          Account löschen
+          <ng-container i18n>Account löschen</ng-container>
         </button>
       </div>
     </div>
   }
 </section>
 
-<p-dialog header="Zahlungsmethoden" [(visible)]="cardsDialog" [modal]="true" [style]="{ width: '440px' }"
+<p-dialog header="Zahlungsmethoden" i18n-header [(visible)]="cardsDialog" [modal]="true" [style]="{ width: '440px' }"
   [draggable]="false" [resizable]="false" appendTo="body">
   @if (cardsLoading) {
-    <p class="dialog-note"><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
+    <p class="dialog-note" i18n><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
   } @else if (!savedCards.length) {
-    <p class="dialog-note">Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
+    <p class="dialog-note" i18n>Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
   } @else {
     <ul class="saved-cards">
       @for (card of savedCards; track card.id) {
@@ -97,13 +102,25 @@
           <span class="pi pi-credit-card"></span>
           <span class="saved-card-copy">
             <strong>{{ cardLabel(card) }}</strong>
-            <small>Gültig bis {{ cardExpiry(card) }}@if (card.wallet === 'apple_pay') { · Apple Pay } @else if (card.wallet === 'google_pay') { · Google Pay }</small>
+            <small><ng-container i18n>Gültig bis {{ cardExpiry(card) }}</ng-container>@if (card.wallet === 'apple_pay') { · Apple Pay } @else if (card.wallet === 'google_pay') { · Google Pay }</small>
           </span>
-          <p-button icon="pi pi-trash" [text]="true" severity="danger" ariaLabel="Karte entfernen"
+          <p-button icon="pi pi-trash" [text]="true" severity="danger" ariaLabel="Karte entfernen" i18n-ariaLabel
             [loading]="removingCardId === card.id" (click)="removeCard(card)"></p-button>
         </li>
       }
     </ul>
   }
-  <p class="dialog-hint">Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
+  <p class="dialog-hint" i18n>Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
+</p-dialog>
+
+<p-dialog header="Sprache" i18n-header [(visible)]="languageDialog" [modal]="true" [style]="{ width: '360px' }"
+  [draggable]="false" [resizable]="false" appendTo="body">
+  <div class="language-options">
+    @for (choice of languageChoices; track choice) {
+      <button type="button" class="language-option" [class.selected]="choice === languageChoice" (click)="pickLanguage(choice)">
+        <span>{{ languageLabel(choice) }}</span>
+        @if (choice === languageChoice) { <span class="pi pi-check"></span> }
+      </button>
+    }
+  </div>
 </p-dialog>

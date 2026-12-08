@@ -72,7 +72,7 @@ export class CompleteProfileDialogComponent implements OnInit {
       street: [this.user.street ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(100)] : []],
       plz: [this.user.plz ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(10)] : []],
       city: [this.user.city ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
-      country: [this.user.country ?? 'Österreich', this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
+      country: [this.user.country ?? $localize`Österreich`, this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
       acceptTerms: [false, this.needsTerms ? [Validators.requiredTrue] : []],
       confirmAdult: [false, this.needsTerms ? [Validators.requiredTrue] : []]
     });
@@ -126,8 +126,8 @@ export class CompleteProfileDialogComponent implements OnInit {
           this.messageService.add({
             key: 'main',
             severity: 'error',
-            summary: 'Fehler',
-            detail: extractErrorMessage(e, 'Profil konnte nicht gespeichert werden.')
+            summary: $localize`Fehler`,
+            detail: extractErrorMessage(e, $localize`Profil konnte nicht gespeichert werden.`)
           });
         }
       });
@@ -143,8 +143,8 @@ export class CompleteProfileDialogComponent implements OnInit {
           this.completed.emit(updated ?? user);
         },
         error: (e: HttpErrorResponse) => this.messageService.add({
-          key: 'main', severity: 'error', summary: 'Fehler',
-          detail: extractErrorMessage(e, 'Die Zustimmung konnte nicht gespeichert werden.')
+          key: 'main', severity: 'error', summary: $localize`Fehler`,
+          detail: extractErrorMessage(e, $localize`Die Zustimmung konnte nicht gespeichert werden.`)
         })
       });
   }

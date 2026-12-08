@@ -1,30 +1,30 @@
 <div class="view-header">
-  <h1 class="m-0">Gutscheine</h1>
-  <button pButton type="button" (click)="openDialog()"><i class="pi pi-plus"></i> Neuer Gutschein</button>
+  <h1 class="m-0" i18n>Gutscheine</h1>
+  <button pButton type="button" (click)="openDialog()" i18n><i class="pi pi-plus"></i> Neuer Gutschein</button>
 </div>
 
 @if (loading) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p>Die Gutscheine konnten nicht geladen werden.</p>
-    <button pButton type="button" (click)="loadPage(page)"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+    <p i18n>Die Gutscheine konnten nicht geladen werden.</p>
+    <button pButton type="button" (click)="loadPage(page)" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (vouchers.length === 0) {
   <div class="empty-shell text-center my-6">
-    <h3 class="mb-3">Noch keine Gutscheine.</h3>
+    <h3 class="mb-3" i18n>Noch keine Gutscheine.</h3>
   </div>
 } @else {
   <div class="table-shell">
     <p-table [value]="vouchers">
       <ng-template pTemplate="header">
         <tr>
-          <th>Code</th>
-          <th>Bezeichnung</th>
-          <th>Rabatt</th>
-          <th>Einlösungen</th>
-          <th>Gültig bis</th>
-          <th>Status</th>
+          <th i18n>Code</th>
+          <th i18n>Bezeichnung</th>
+          <th i18n>Rabatt</th>
+          <th i18n>Einlösungen</th>
+          <th i18n>Gültig bis</th>
+          <th i18n>Status</th>
           <th></th>
         </tr>
       </ng-template>
@@ -35,23 +35,23 @@
           <td>
             {{ discountLabel(voucher) }}
             @if (voucher.requiresCardVerification) {
-              <span class="voucher-tag" title="Karte wird geprüft (ohne Abbuchung)">Kartenprüfung</span>
+              <span class="voucher-tag" title="Karte wird geprüft (ohne Abbuchung)" i18n-title i18n>Kartenprüfung</span>
             }
           </td>
           <td>{{ limitsLabel(voucher) }}</td>
-          <td>{{ voucher.expiresAt ? (voucher.expiresAt | date: 'dd.MM.yyyy' : undefined : 'de-AT') : '–' }}</td>
+          <td>{{ voucher.expiresAt ? (voucher.expiresAt | date: 'dd.MM.yyyy') : '–' }}</td>
           <td>
             @if (!voucher.active) {
-              <span class="voucher-status voucher-status-inactive">Deaktiviert</span>
+              <span class="voucher-status voucher-status-inactive" i18n>Deaktiviert</span>
             } @else if (isExpired(voucher)) {
-              <span class="voucher-status voucher-status-inactive">Abgelaufen</span>
+              <span class="voucher-status voucher-status-inactive" i18n>Abgelaufen</span>
             } @else {
-              <span class="voucher-status voucher-status-active">Aktiv</span>
+              <span class="voucher-status voucher-status-active" i18n>Aktiv</span>
             }
           </td>
           <td>
             @if (voucher.active) {
-              <button pButton type="button" class="p-button-text p-button-danger" (click)="confirmDeactivate(voucher)">
+              <button pButton type="button" class="p-button-text p-button-danger" (click)="confirmDeactivate(voucher)" i18n>
                 Deaktivieren
               </button>
             }
@@ -63,25 +63,25 @@
   <app-pager [page]="page" [totalPages]="totalPages" (pageChange)="loadPage($event)" />
 }
 
-<p-dialog header="Neuer Gutschein" [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+<p-dialog header="Neuer Gutschein" i18n-header [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
   appendTo="body" [style]="{ width: '32rem' }">
   <form [formGroup]="form" class="voucher-form" (ngSubmit)="create()">
-    <label for="voucher-code">Code</label>
+    <label for="voucher-code" i18n>Code</label>
     <input pInputText id="voucher-code" formControlName="code" autocomplete="off">
-    <small>Wird in Großbuchstaben gespeichert, z. B. SOMMER25</small>
+    <small i18n>Wird in Großbuchstaben gespeichert, z. B. SOMMER25</small>
     @if (submitted && form.controls['code'].invalid) {
-      <small class="p-error">Bitte gib einen Code ohne Leerzeichen ein.</small>
+      <small class="p-error" i18n>Bitte gib einen Code ohne Leerzeichen ein.</small>
     }
 
-    <label for="voucher-name">Bezeichnung</label>
+    <label for="voucher-name" i18n>Bezeichnung</label>
     <input pInputText id="voucher-name" formControlName="name">
-    <small>Wird beim Buchen angezeigt</small>
+    <small i18n>Wird beim Buchen angezeigt</small>
     @if (submitted && form.controls['name'].invalid) {
-      <small class="p-error">Bitte gib eine Bezeichnung ein.</small>
+      <small class="p-error" i18n>Bitte gib eine Bezeichnung ein.</small>
     }
 
-    <span class="voucher-label">Art</span>
-    <div class="voucher-types" role="radiogroup" aria-label="Art">
+    <span class="voucher-label" i18n>Art</span>
+    <div class="voucher-types" role="radiogroup" aria-label="Art" i18n-aria-label>
       @for (type of types; track type.value) {
         <button pButton type="button" role="radio" [attr.aria-checked]="form.value.discountType === type.value"
           [class.p-button-outlined]="form.value.discountType !== type.value" (click)="setType(type.value)">
@@ -95,38 +95,38 @@
     @if (submitted && form.controls['value'].invalid) {
       <small class="p-error">
         @switch (form.value.discountType) {
-          @case ('PERCENTAGE') { Bitte gib eine ganze Zahl von 1 bis 100 ein. }
-          @case ('FIXED_AMOUNT') { Bitte gib einen Betrag größer als 0 ein. }
-          @default { Bitte gib eine Stundenanzahl größer als 0 ein. }
+          @case ('PERCENTAGE') { <ng-container i18n>Bitte gib eine ganze Zahl von 1 bis 100 ein.</ng-container> }
+          @case ('FIXED_AMOUNT') { <ng-container i18n>Bitte gib einen Betrag größer als 0 ein.</ng-container> }
+          @default { <ng-container i18n>Bitte gib eine Stundenanzahl größer als 0 ein.</ng-container> }
         }
       </small>
     }
 
-    <label for="voucher-per-user">Einlösungen pro Person</label>
+    <label for="voucher-per-user" i18n>Einlösungen pro Person</label>
     <input pInputText id="voucher-per-user" formControlName="maxRedemptionsPerUser" inputmode="numeric">
     @if (submitted && form.controls['maxRedemptionsPerUser'].invalid) {
-      <small class="p-error">Bitte gib eine ganze Zahl ab 1 ein.</small>
+      <small class="p-error" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
     }
 
-    <label for="voucher-total">Einlösungen insgesamt (optional)</label>
+    <label for="voucher-total" i18n>Einlösungen insgesamt (optional)</label>
     <input pInputText id="voucher-total" formControlName="maxRedemptionsTotal" inputmode="numeric">
     @if (submitted && form.controls['maxRedemptionsTotal'].invalid) {
-      <small class="p-error">Bitte gib eine ganze Zahl ab 1 ein.</small>
+      <small class="p-error" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
     }
 
-    <label for="voucher-expiry">Ablaufdatum (optional)</label>
+    <label for="voucher-expiry" i18n>Ablaufdatum (optional)</label>
     <input pInputText id="voucher-expiry" type="date" formControlName="expiresOn" [min]="today">
 
     <label class="voucher-check">
       <input type="checkbox" formControlName="requiresCardVerification">
-      <span>
+      <span i18n>
         Kartenprüfung<br>
         <small>Bei Gutscheinen, die die ganze Buchung decken: Karte prüfen (ohne Abbuchung) gegen Mehrfachnutzung.</small>
       </span>
     </label>
   </form>
   <ng-template #footer>
-    <button pButton type="button" class="p-button-text" (click)="dialogVisible = false">Abbrechen</button>
-    <button pButton type="button" [loading]="saving" [disabled]="saving" (click)="create()">Gutschein anlegen</button>
+    <button pButton type="button" class="p-button-text" (click)="dialogVisible = false" i18n>Abbrechen</button>
+    <button pButton type="button" [loading]="saving" [disabled]="saving" (click)="create()" i18n>Gutschein anlegen</button>
   </ng-template>
 </p-dialog>

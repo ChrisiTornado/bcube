@@ -1,5 +1,5 @@
 <div class="view-header flex align-items-center flex-wrap gap-4 mb-4">
-  <h1 class="m-0">Benutzer</h1>
+  <h1 class="m-0" i18n>Benutzer</h1>
 </div>
 
 @if (loading$ | async) {
@@ -9,21 +9,21 @@
 @if (!(loading$ | async) && (users$ | async); as users) {
   @if (users.length === 0) {
     <div class="empty-shell text-center my-6">
-      <h3 class="mb-3">Keine Benutzer gefunden</h3>
+      <h3 class="mb-3" i18n>Keine Benutzer gefunden</h3>
     </div>
   } @else {
     <div class="table-shell" style="padding-bottom: 0.5rem;">
       <p-table [value]="users">
         <ng-template pTemplate="header">
           <tr>
-            <th pSortableColumn="firstName">Vorname <p-sortIcon field="firstName"></p-sortIcon></th>
-            <th pSortableColumn="lastName">Nachname <p-sortIcon field="lastName"></p-sortIcon></th>
-            <th pSortableColumn="email">E-Mail <p-sortIcon field="email"></p-sortIcon></th>
-            <th pSortableColumn="phone">Telefon <p-sortIcon field="phone"></p-sortIcon></th>
-            <th pSortableColumn="role">Rolle <p-sortIcon field="role"></p-sortIcon></th>
-            <th>Zahlungen</th>
-            <th>Bearbeiten</th>
-            <th>Löschen</th>
+            <th pSortableColumn="firstName"><span i18n>Vorname</span> <p-sortIcon field="firstName"></p-sortIcon></th>
+            <th pSortableColumn="lastName"><span i18n>Nachname</span> <p-sortIcon field="lastName"></p-sortIcon></th>
+            <th pSortableColumn="email"><span i18n>E-Mail</span> <p-sortIcon field="email"></p-sortIcon></th>
+            <th pSortableColumn="phone"><span i18n>Telefon</span> <p-sortIcon field="phone"></p-sortIcon></th>
+            <th pSortableColumn="role"><span i18n>Rolle</span> <p-sortIcon field="role"></p-sortIcon></th>
+            <th i18n>Zahlungen</th>
+            <th i18n>Bearbeiten</th>
+            <th i18n>Löschen</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-user>
@@ -32,7 +32,7 @@
             <td>{{ user.lastName }}</td>
             <td>{{ user.email }}</td>
             <td>{{ user.phone }}</td>
-            <td>{{ user.isAdmin ? 'Administrator' : 'Benutzer' }}</td>
+            <td>@if (user.isAdmin) { <ng-container i18n>Administrator</ng-container> } @else { <ng-container i18n>Benutzer</ng-container> }</td>
             <td>
               <div class="user-action-cell">
                 <a pButton class="p-button-text" [routerLink]="[user.id, 'payments']"

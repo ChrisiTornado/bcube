@@ -4,8 +4,8 @@
 
 @if (!(loading$ | async) && loadError) {
   <div class="studio-load-error">
-    <p>Der Cube konnte nicht geladen werden.</p>
-    <button pButton type="button" (click)="retryLoadStudio()"><i class="pi pi-refresh"></i> Erneut versuchen</button>
+    <p i18n>Der Cube konnte nicht geladen werden.</p>
+    <button pButton type="button" (click)="retryLoadStudio()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 }
 
@@ -28,20 +28,20 @@
       <div class="content-column">
         <app-studio-gallery [studio]="studio"></app-studio-gallery>
         <section class="clean-card">
-          <h2>Über diesen Cube</h2>
+          <h2 i18n>Über diesen Cube</h2>
           @if (studio.capacity || studio.sizeSqm || equipmentCount || isAdmin) {
             <div class="studio-facts">
               @if (studio.capacity) {
-                <span class="studio-fact"><i class="pi pi-users"></i> bis {{ studio.capacity }} {{ studio.capacity === 1 ? 'Person' : 'Personen' }}</span>
+                <span class="studio-fact" i18n><i class="pi pi-users"></i> {studio.capacity, plural, =1 {bis 1 Person} other {bis {{ studio.capacity }} Personen}}</span>
               }
               @if (studio.sizeSqm) {
                 <span class="studio-fact"><i class="pi pi-th-large"></i> {{ studio.sizeSqm }} m²</span>
               }
               @if (equipmentCount) {
-                <span class="studio-fact"><i class="pi pi-microphone"></i> {{ equipmentCount }} {{ equipmentCount === 1 ? 'Gerät' : 'Geräte' }}</span>
+                <span class="studio-fact" i18n><i class="pi pi-microphone"></i> {equipmentCount, plural, =1 {1 Gerät} other {{{ equipmentCount }} Geräte}}</span>
               }
               @if (isAdmin) {
-                <span class="studio-fact studio-fact-muted"><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
+                <span class="studio-fact studio-fact-muted" i18n><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
               }
             </div>
           }
@@ -50,7 +50,7 @@
         </section>
         @if (equipmentGroups.length) {
           <section class="clean-card">
-            <h2>Ausstattung</h2>
+            <h2 i18n>Ausstattung</h2>
             <div class="equipment-groups">
               @for (group of equipmentGroups; track group.label) {
                 <div class="equipment-group">
@@ -67,19 +67,19 @@
         }
         @if (studio.houseRules) {
           <section class="clean-card">
-            <h2>Hausregeln</h2>
+            <h2 i18n>Hausregeln</h2>
             <p class="studio-text-block">{{ studio.houseRules }}</p>
           </section>
         }
         @if (isAdmin && missingDetails.length) {
           <section class="clean-card admin-missing">
             <i class="pi pi-info-circle"></i>
-            <p>Noch nicht eingetragen: {{ missingDetails.join(', ') }}. Über „Bearbeiten“ ergänzen, damit Kund:innen es hier sehen.</p>
+            <p i18n>Noch nicht eingetragen: {{ missingDetails.join(', ') }}. Über „Bearbeiten“ ergänzen, damit Kund:innen es hier sehen.</p>
           </section>
         }
         @if (isAdmin && studio.accessInstructions) {
           <section class="clean-card">
-            <h2>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
+            <h2 i18n>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
             <p class="studio-text-block">{{ studio.accessInstructions }}</p>
           </section>
         }
@@ -87,25 +87,25 @@
       <aside class="booking-sidebar">
         <section #calendarCard class="clean-card calendar-card">
           <div class="section-head">
-            <h2>Verfügbarkeit</h2>
-            <p>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
+            <h2 i18n>Verfügbarkeit</h2>
+            <p i18n>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
           </div>
           <div class="calendar-shell">
             <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
           </div>
           @if (date) {
-            <div class="selected-date-note booking-date-note">
+            <div class="selected-date-note booking-date-note" i18n>
               Gewähltes Datum: {{ formatSelectedDateLabel() }}
             </div>
           }
         </section>
         <section class="clean-card sidebar-card">
           <div class="booking-head">
-            <h2>Buchungsdetails</h2>
-            <span class="booking-rate"><strong>{{ euro(studio.hourlyRateCents) }}</strong> / Stunde</span>
+            <h2 i18n>Buchungsdetails</h2>
+            <span class="booking-rate" i18n><strong>{{ euro(studio.hourlyRateCents) }}</strong> / Stunde</span>
           </div>
           @if (!isGuest) {
-            <p class="sidebar-note">Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
+            <p class="sidebar-note" i18n>Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
           }
           @if (isUser) {
             @if (!pendingBookingTimes) {
@@ -133,13 +133,13 @@
           @if (isGuest) {
             <div class="guest-booking-hint">
               <i class="pi pi-lock guest-booking-icon"></i>
-              <p class="guest-booking-title">Zum Buchen bitte anmelden</p>
-              <p class="guest-booking-text">Freie und belegte Zeiten siehst du im Kalender. Um einen Slot zu buchen, melde dich an oder erstelle ein Konto.</p>
+              <p class="guest-booking-title" i18n>Zum Buchen bitte anmelden</p>
+              <p class="guest-booking-text" i18n>Freie und belegte Zeiten siehst du im Kalender. Um einen Slot zu buchen, melde dich an oder erstelle ein Konto.</p>
               <div class="guest-booking-actions">
-                <button pButton type="button" class="guest-booking-login" (click)="goToAuth('login')">
+                <button pButton type="button" class="guest-booking-login" (click)="goToAuth('login')" i18n>
                   <i class="pi pi-sign-in"></i> Anmelden
                 </button>
-                <button pButton type="button" class="p-button-outlined guest-booking-register" (click)="goToAuth('register')">
+                <button pButton type="button" class="p-button-outlined guest-booking-register" (click)="goToAuth('register')" i18n>
                   Registrieren
                 </button>
               </div>
@@ -147,7 +147,7 @@
           }
           @if (isAdmin) {
             <div class="admin-hint">
-              <p>Als Admin kannst du Bilder und Stammdaten direkt hier aktualisieren.</p>
+              <p i18n>Als Admin kannst du Bilder und Stammdaten direkt hier aktualisieren.</p>
             </div>
           }
         </section>
@@ -155,7 +155,7 @@
     </div>
     @if (!isAdmin) {
       <div class="mobile-book-bar">
-        <button pButton type="button" (click)="calendarCard.scrollIntoView({ behavior: 'smooth' })">Jetzt buchen</button>
+        <button pButton type="button" (click)="calendarCard.scrollIntoView({ behavior: 'smooth' })" i18n>Jetzt buchen</button>
       </div>
     }
   </div>
