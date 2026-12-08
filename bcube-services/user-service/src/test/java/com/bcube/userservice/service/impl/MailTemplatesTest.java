@@ -97,7 +97,11 @@ class MailTemplatesTest {
         for (MimeMessage message : sent.getAllValues()) {
             String html = MailServiceLanguageTest.html(message);
             String text = MailServiceLanguageTest.text(message);
-            assertThat(html).contains("bcube-logo-white.png", "https://bcube.at").doesNotContain("th:text", "th:replace", "th:if", ">null<", "None");
+            java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+            message.writeTo(raw);
+            // The logo is inside the mail, not loaded from the web.
+            assertThat(raw.toString()).contains("Content-ID: <bcube-logo>", "image/png");
+            assertThat(html).contains("cid:bcube-logo", "https://bcube.at").doesNotContain("th:text", "th:replace", "th:if", ">null<", "None");
             assertThat(text).isNotBlank().doesNotContain("<", "display:none");
             assertThat(message.getFrom()[0].toString()).isEqualTo("bcube <noreply@example.com>");
             if ("en".equals(language)) {

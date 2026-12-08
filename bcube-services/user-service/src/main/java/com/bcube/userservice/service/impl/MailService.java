@@ -262,6 +262,8 @@ public class MailService {
         sendHtmlEmail(to, subject, template, variables, List.of());
     }
 
+    static final String LOGO_CID = "bcube-logo";
+
     private void sendHtmlEmail(String to, String subject, String template, Map<String, Object> variables, List<Attachment> attachments) {
         Context context = new Context(template.startsWith("email/en/") ? Locale.ENGLISH : Locale.GERMAN);
         context.setVariables(variables);
@@ -278,6 +280,11 @@ public class MailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(EmailText.plain(html), html);
+            // The logo travels inside the mail (cid:), so it shows without loading anything from
+            // the web (and locally, where the frontend is only on localhost).
+            if (html.contains("cid:" + LOGO_CID)) {
+                helper.addInline(LOGO_CID, new org.springframework.core.io.ClassPathResource("mail/bcube-logo-white.png"), "image/png");
+            }
             for (Attachment attachment : attachments) {
                 helper.addAttachment(attachment.filename(), new org.springframework.core.io.ByteArrayResource(attachment.content()), attachment.contentType());
             }

@@ -67,6 +67,14 @@ export class BookingDetailsComponent implements OnInit {
     return visitStage(this.booking, rules, new Date());
   }
 
+  /** Something about getting in (code, how to get in, check-in): its own card next to the details. */
+  get hasAccessInfo(): boolean {
+    const b = this.booking;
+    if (!b) return false;
+    const pending = !b.accessCode && b.accessCodePending && (!!b.checkedInAt || b.status === 'CONFIRMED');
+    return !!b.accessCode || !!pending || !!b.accessInstructions || ['upcoming', 'checkIn', 'inSession'].includes(this.visit);
+  }
+
   get checkInOpens(): Date | null {
     const rules = this.rulesService.booking;
     return this.booking && rules ? checkInOpensAt(this.booking, rules) : null;

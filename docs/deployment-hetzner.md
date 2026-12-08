@@ -233,12 +233,23 @@ Stripe Dashboard (zuerst im **Testmodus**) → **Developers → Webhooks → Add
 Das Signing Secret (`whsec_…`) kommt als `STRIPE_WEBHOOK_SECRET` in `secrets.env`, dann Schritt 7
 (versiegeln) wiederholen.
 
+Fällt der Webhook aus, bleibt keine Buchung hängen: Nach der Kartenzahlung fragt der payment-service
+selbst bei Stripe nach, und ein Hintergrundjob prüft jede Minute die offenen Zahlungen der letzten
+zwei Stunden. Der Webhook bleibt trotzdem nötig, er ist der schnellste Weg.
+
+Das Formular bietet nur Karte an, dazu Apple Pay und Google Pay, wenn das Gerät sie hat. Link,
+Klarna und andere Dienste tauchen nicht auf (`payment_method_types=card`). In den Stripe-Einstellungen
+unter **Payment methods** muss dafür nichts umgestellt werden.
+
 ### 8d. E-Mail (Gmail)
 
 1. Ein eigenes Google-Konto für bcube (z. B. `noreply@…` oder ein Gmail-Konto), mit
    **2-Faktor-Anmeldung**.
 2. Google-Konto → **Sicherheit → App-Passwörter** → neues App-Passwort „bcube“.
-3. `SPRING_MAIL_USERNAME` = die Adresse, `SPRING_MAIL_PASSWORD` = das App-Passwort.
+3. `SPRING_MAIL_USERNAME` = die Adresse, `SPRING_MAIL_PASSWORD` = das App-Passwort (16 Zeichen,
+   ohne Leerzeichen). Nicht das normale Passwort: das lehnt Gmail mit „Authentication failed“ ab.
+4. Lokal (Docker) gehören dieselben zwei Werte in die `.env` im Hauptordner. Fehlen sie, gehen
+   keine Mails hinaus; der user-service loggt dann „Authentication failed“.
 
 Gmail erlaubt etwa 500 Mails pro Tag. Das reicht für ~100 Nutzer. Später kann ein Anbieter wie
 Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host, Port und Login.
@@ -258,6 +269,25 @@ Brevo oder Postmark mit eigener Domain dazukommen; dafür ändern sich nur Host,
 
 - [ ] **Prüfung:** Google, Stripe und E-Mail erledigt (Apple spätestens vor dem App-Store-Upload); nach einer Änderung an `secrets.env` neu
   versiegelt.
+
+### 8f. Logo und andere Assets
+
+Das Logo liegt an vier Stellen, jeweils im Repo und in das Image eingebaut. Es braucht also keinen
+eigenen Speicher und keinen CDN:
+
+| Wo | Datei | Wofür |
+|----|-------|-------|
+| Web | `bcube-web/src/assets/images/bcube-logo-white.png` | Kopfzeile der Seite (dunkler Hintergrund) |
+| Mails | `bcube-services/user-service/src/main/resources/mail/bcube-logo-white.png` | hängt in jeder Mail als eingebettetes Bild (`cid:bcube-logo`), lädt also nichts aus dem Netz |
+| Rechnung, Gutschrift | `bcube-services/payment-service/src/main/resources/invoice/bcube-logo-dark.png` | rechts oben auf dem PDF (dunkle Variante für weißes Papier) |
+| App | `bcube-app/assets/images/`, `bcube-app/assets/icon/` | Splash, Icon, Kopfzeile |
+
+Neues Logo: alle Dateien ersetzen (gleicher Name, PNG mit transparentem Hintergrund), dann die Images
+neu bauen lassen (Schritt 6). Die dunkle Variante für die Rechnung ist die weiße, eingefärbt auf
+`#111111`.
+
+Bilder der Cubes lädt der Admin im Web hoch; sie liegen in der Datenbank des studio-service und
+kommen mit deren Backup (Schritt 5) mit.
 
 ## 9. Deployen 🚀
 

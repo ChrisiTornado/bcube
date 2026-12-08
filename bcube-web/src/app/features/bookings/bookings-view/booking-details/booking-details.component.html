@@ -100,53 +100,59 @@
             </div>
           </dl>
 
-          @if (booking.accessCode) {
-            <div class="access-code-block">
-              <span class="access-code-label" i18n><i class="pi pi-lock-open"></i> Zutrittscode</span>
-              <span class="access-code-value">{{ booking.accessCode }}</span>
-              @if (booking.accessCodeValidFrom && booking.accessCodeValidUntil) {
-                <span class="access-code-validity" i18n>Gültig von {{ booking.accessCodeValidFrom | date: 'dd.MM.yyyy, HH:mm' }} bis {{ booking.accessCodeValidUntil | date: 'dd.MM.yyyy, HH:mm' }}</span>
-              }
-            </div>
-          }
-
-          @if (!booking.accessCode && booking.accessCodePending && (booking.checkedInAt || booking.status === 'CONFIRMED')) {
-            <div class="access-code-block access-code-pending" role="status">
-              <span class="access-code-label" i18n><i class="pi pi-spin pi-spinner"></i> Dein Türcode wird gerade erstellt</span>
-              <p i18n>Das Türschloss war kurz nicht erreichbar. Wir versuchen es automatisch weiter und unser Team ist informiert. Lade die Seite in ein paar Minuten neu. Kommst du vor Ort nicht hinein, ruf die Nummer am Schild an der Tür an.</p>
-            </div>
-          }
-
-          @if (booking.accessInstructions) {
-            <div class="access-instructions-block">
-              <span class="access-code-label" i18n><i class="pi pi-map-marker"></i> So kommst du hinein</span>
-              <p>{{ booking.accessInstructions }}</p>
-            </div>
-          }
-
-          @switch (visit) {
-            @case ('upcoming') {
-              <div class="visit-block">
-                <strong i18n><i class="pi pi-clock"></i> Einchecken ab {{ checkInOpens | date: 'HH:mm' }} Uhr</strong>
-                <p i18n>Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.</p>
-              </div>
-            }
-            @case ('checkIn') {
-              <div class="visit-block">
-                <strong i18n><i class="pi pi-sign-in"></i> Einchecken</strong>
-                <p i18n>Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.</p>
-                <button pButton type="button" (click)="openReport(false)" i18n><i class="pi pi-sign-in"></i> Einchecken</button>
-              </div>
-            }
-            @case ('inSession') {
-              <div class="visit-block">
-                <strong i18n><i class="pi pi-sign-out"></i> Auschecken</strong>
-                <p i18n>Eingecheckt um {{ booking.checkedInAt | date: 'HH:mm' }} Uhr. Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.</p>
-                <button pButton type="button" class="p-button-outlined" (click)="openReport(true)" i18n><i class="pi pi-sign-out"></i> Auschecken</button>
-              </div>
-            }
-          }
         </section>
+
+        @if (hasAccessInfo) {
+          <section class="detail-card access-card">
+            <h2 i18n>Zutritt</h2>
+            @if (booking.accessCode) {
+              <div class="access-code-block">
+                <span class="access-code-label" i18n><i class="pi pi-lock-open"></i> Zutrittscode</span>
+                <span class="access-code-value">{{ booking.accessCode }}</span>
+                @if (booking.accessCodeValidFrom && booking.accessCodeValidUntil) {
+                  <span class="access-code-validity" i18n>Gültig von {{ booking.accessCodeValidFrom | date: 'dd.MM.yyyy, HH:mm' }} bis {{ booking.accessCodeValidUntil | date: 'dd.MM.yyyy, HH:mm' }}</span>
+                }
+              </div>
+            }
+
+            @if (!booking.accessCode && booking.accessCodePending && (booking.checkedInAt || booking.status === 'CONFIRMED')) {
+              <div class="access-code-block access-code-pending" role="status">
+                <span class="access-code-label" i18n><i class="pi pi-spin pi-spinner"></i> Dein Türcode wird gerade erstellt</span>
+                <p i18n>Das Türschloss war kurz nicht erreichbar. Wir versuchen es automatisch weiter und unser Team ist informiert. Lade die Seite in ein paar Minuten neu. Kommst du vor Ort nicht hinein, ruf die Nummer am Schild an der Tür an.</p>
+              </div>
+            }
+
+            @if (booking.accessInstructions) {
+              <div class="access-instructions-block">
+                <span class="access-code-label" i18n><i class="pi pi-map-marker"></i> So kommst du hinein</span>
+                <p>{{ booking.accessInstructions }}</p>
+              </div>
+            }
+
+            @switch (visit) {
+              @case ('upcoming') {
+                <div class="visit-block">
+                  <strong i18n><i class="pi pi-clock"></i> Einchecken ab {{ checkInOpens | date: 'HH:mm' }} Uhr</strong>
+                  <p i18n>Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.</p>
+                </div>
+              }
+              @case ('checkIn') {
+                <div class="visit-block">
+                  <strong i18n><i class="pi pi-sign-in"></i> Einchecken</strong>
+                  <p i18n>Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.</p>
+                  <button pButton type="button" (click)="openReport(false)" i18n><i class="pi pi-sign-in"></i> Einchecken</button>
+                </div>
+              }
+              @case ('inSession') {
+                <div class="visit-block">
+                  <strong i18n><i class="pi pi-sign-out"></i> Auschecken</strong>
+                  <p i18n>Eingecheckt um {{ booking.checkedInAt | date: 'HH:mm' }} Uhr. Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.</p>
+                  <button pButton type="button" class="p-button-outlined" (click)="openReport(true)" i18n><i class="pi pi-sign-out"></i> Auschecken</button>
+                </div>
+              }
+            }
+          </section>
+        }
 
         @if (!isUser) {
           <section class="detail-card">

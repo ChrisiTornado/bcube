@@ -10,7 +10,7 @@
     preheader the grey preview line in the inbox
     content   the mail's own part: ~{::#content}
 
-  Context variables: frontendUrl (logo, links); showManage (reminder mails: how to turn them off).
+  Context variables: frontendUrl (links; the logo is attached inline as cid:bcube-logo); showManage (reminder mails: how to turn them off).
 */-->
 <html xmlns:th="http://www.thymeleaf.org" th:fragment="page(lang, emoji, tone, badge, title, preheader, content)"
       th:lang="${lang}"
@@ -36,7 +36,7 @@
               <tr>
                 <td style="vertical-align:middle;">
                   <a th:href="${frontendUrl}" style="text-decoration:none;">
-                    <img th:src="${frontendUrl + '/assets/images/bcube-logo-white.png'}" width="84" height="36" alt="bcube"
+                    <img src="cid:bcube-logo" width="84" height="36" alt="bcube"
                          style="display:block;border:0;width:84px;height:36px;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;color:#ffffff;"/>
                   </a>
                 </td>
