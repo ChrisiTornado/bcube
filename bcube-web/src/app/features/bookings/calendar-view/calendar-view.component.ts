@@ -286,14 +286,14 @@ export class CalendarViewComponent implements OnInit {
       }
 
       const ratio = bookedMinutes / totalMinutes;
-      const dateObj = new Date(dateStr); // funktioniert bei ISO-Date
+      const dateObj = new Date(dateStr); // works for ISO dates
       if (isNaN(dateObj.getTime())) {
-        console.warn('Ungültiges Datum:', dateStr);
+        console.warn('Invalid date:', dateStr);
         return;
       }
       const isoDate = toIsoDate(dateObj);
 
-      // Alle Einzelbuchungen (Events)
+      // Every single booking (events)
       for (const b of bookingsOnDate) {
         this.calendarEvents.push({
           title: this.formatBookingTimeRange(b),
@@ -304,7 +304,7 @@ export class CalendarViewComponent implements OnInit {
         });
       }
 
-      // Hintergrund-Blockade für vollgebuchte Tage
+      // Background shading for fully booked days
       if (ratio >= 0.95) {
         this.calendarEvents.push({
           start: isoDate,

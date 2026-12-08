@@ -90,7 +90,7 @@ export class UpdateUserComponent implements OnInit {
       });
   }
 
-  // Getter für FormControls
+  // Getters for the form controls
   get firstName() { return this.updateForm.get('firstName')!; }
   get lastName() { return this.updateForm.get('lastName')!; }
   get email() { return this.updateForm.get('email')!; }

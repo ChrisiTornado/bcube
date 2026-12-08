@@ -1,0 +1,46 @@
+<svg [style.--fade]="fadeMs() + 'ms'" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img"
+  aria-label="Innenraum des Studios in der gewählten Lichtstimmung">
+  <defs>
+    <filter id="spill-blur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1300">
+      <feGaussianBlur stdDeviation="55" />
+    </filter>
+    <filter id="glow-blur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1300">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+    <!-- Where the strip's light reaches: wide, soft bands around the LED lines -->
+    <mask id="spill" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <g filter="url(#spill-blur)" fill="none" stroke="#fff" stroke-width="190" stroke-linecap="round">
+        @for (path of paths; track path) {
+          <path [attr.d]="path" />
+        }
+      </g>
+    </mask>
+  </defs>
+
+  <!-- Room without the strip -->
+  <image class="room" [attr.href]="photo" width="1600" height="900" />
+
+  <g class="strip-light" [style.opacity]="level()">
+    <!-- Light falling on walls, furniture and floor: the photo itself, tinted, so textures stay -->
+    <g mask="url(#spill)">
+      <g class="tinted">
+        <image [attr.href]="photo" width="1600" height="900" />
+        <rect class="tint" width="1600" height="900" [style.fill]="color()" />
+      </g>
+    </g>
+
+    <!-- The LEDs themselves: halo and core -->
+    <g class="leds" fill="none" stroke-linecap="round" stroke-linejoin="round" [style.stroke]="color()">
+      <g filter="url(#glow-blur)" stroke-width="16">
+        @for (path of paths; track path) {
+          <path [attr.d]="path" />
+        }
+      </g>
+      <g stroke-width="5">
+        @for (path of paths; track path) {
+          <path [attr.d]="path" />
+        }
+      </g>
+    </g>
+  </g>
+</svg>

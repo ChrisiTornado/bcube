@@ -64,8 +64,8 @@ export class StudioMapComponent implements OnDestroy {
     // loudly here means it shows up as an obvious console error instead of a mysterious grey box.
     if (!environment.mapboxToken || environment.mapboxToken === 'YOUR_MAPBOX_TOKEN') {
       console.error(
-        'Mapbox-Karte kann nicht geladen werden: environment.mapboxToken ist nicht gesetzt. ' +
-        'Echten Mapbox-Token in src/environments/environment.ts eintragen.'
+        'Cannot load the Mapbox map: environment.mapboxToken is not set. ' +
+        'Add a real Mapbox token to src/environments/environment.ts.'
       );
       return;
     }
@@ -296,7 +296,7 @@ export class StudioMapComponent implements OnDestroy {
       }
 
       this.loadWatchdogAttempts++;
-      console.warn(`Mapbox-Karte lädt nicht (Versuch ${this.loadWatchdogAttempts}) - erzwinge Neuzeichnung`);
+      console.warn(`Mapbox map is not loading (attempt ${this.loadWatchdogAttempts}) - forcing a repaint`);
       this.map.resize();
       this.map.triggerRepaint();
 
@@ -307,11 +307,11 @@ export class StudioMapComponent implements OnDestroy {
 
       this.loadWatchdogRebuilds++;
       if (this.loadWatchdogRebuilds > 3) {
-        console.error('Mapbox-Karte konnte nach mehreren Neuaufbau-Versuchen nicht geladen werden - gebe auf');
+        console.error('Mapbox map still not loading after several rebuilds - giving up');
         return;
       }
 
-      console.error('Mapbox-Karte konnte nicht geladen werden - baue Karte neu auf');
+      console.error('Mapbox map failed to load - rebuilding it');
       this.map.remove();
       this.map = null;
       this.mapLoaded = false;

@@ -110,7 +110,7 @@ export class BookingTimePickerComponent implements OnChanges {
     return result;
   }
 
-  /** Prüft, ob Endzeit nach Startzeit liegt */
+  /** Checks that the end time is after the start time */
   isEndTimeValid(): boolean {
     if (!this.startTime || !this.endTime) return true;
     return this.endTime > this.startTime;
@@ -151,17 +151,17 @@ export class BookingTimePickerComponent implements OnChanges {
     }
   }
 
-  /** Prüft, ob Datum gesperrt ist */
+  /** Checks whether the date is blocked */
   private isDisabledDate(date: Date): boolean {
     return this.disabledDates.some(d => this.sameDate(d, date));
   }
 
-  /** Vergleicht zwei Datumsobjekte auf Gleichheit (Tag, Monat, Jahr) */
+  /** Compares two dates by day, month and year */
   private sameDate(a: Date, b: Date): boolean {
     return a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
   }
 
-  /** Setzt die Zeitauswahl nach erfolgreicher Buchung zurück */
+  /** Resets the time selection after a successful booking */
   reset(): void {
     this.startTime = null;
     this.endTime = null;
