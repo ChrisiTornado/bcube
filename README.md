@@ -99,7 +99,7 @@ Then fill in the placeholders:
 - **Service URLs** are not in `.env`: the defaults in each `application.properties` fit IDE runs, and `docker-compose.yml` sets the container addresses.
 - **Production** does not use `.env`; Kubernetes reads `infra/k8s/secrets.env` (see `infra/README.md`).
 
-Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
+Tokens are RS256: only user-service has the signing key (`JWT_PRIVATE_KEY`, generate it with `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d '\n'`); the other services fetch its public key.
 
 Generate secrets with `openssl rand -base64 48` (for `ACCESS_AES_KEY` use `openssl rand -base64 32`).
 

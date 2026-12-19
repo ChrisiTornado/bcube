@@ -48,7 +48,7 @@ if [[ ! -f "$SECRETS" ]]; then
     echo "INTERNAL_SERVICE_KEY=$(or_gen "$(get "$ROOT/.env" INTERNAL_SERVICE_KEY)" 'openssl rand -base64 48 | tr -d "\n"')"
     for db in USER STUDIO BOOKING ACCESS PAYMENT; do echo "${db}_DB_PASSWORD=$(openssl rand -hex 24)"; done
     echo "JWT_PRIVATE_KEY=$(or_gen "$(dev user-service JWT_PRIVATE_KEY)" \
-      'openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER 2>/dev/null | base64 | tr -d "\n"')"
+      'openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d "\n"')"
     echo "JWT_KEY_ID=bcube-k3d-1"
     for k in GOOGLE_CLIENT_SECRET SPRING_MAIL_USERNAME SPRING_MAIL_PASSWORD ADMIN_BOOTSTRAP_EMAIL ADMIN_BOOTSTRAP_PASSWORD; do
       echo "$k=$(dev user-service $k)"
