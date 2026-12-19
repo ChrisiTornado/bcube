@@ -288,8 +288,8 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
   - Each code has its own name in Nuki (`Booking {bookingId}/{codeId}`), so removing an old code never hits its replacement. Codes created before this change still carry `Booking {bookingId}` and are removed under that name.
 - **Another smartlock for a cube:** changing a cube's `smartlockId` first moves its open bookings to the new lock (`PATCH /api/bookings/studio/{id}/smartlock`, admin). Paid bookings get a new code on the new lock, valid from the booking start (a running booking: from now); the old code is revoked. If the move fails, the cube keeps its old lock.
 - **Code validity:** booking details carry `accessCodeValidFrom` / `accessCodeValidUntil` from access-service. App and web show "Gültig von … bis …" under the code.
-- **Visitor IP behind the Hetzner LB:**
-  - The LB passes the visitor's IP via PROXY protocol (`load-balancer.hetzner.cloud/uses-proxyprotocol`). Traefik accepts it only from the private network 10.0.0.0/16 (`infra/k8s/cluster/traefik-values.yaml`).
+- **Visitor IP behind Traefik:**
+  - Requests reach the server directly (k3s ServiceLB). `externalTrafficPolicy: Local` (`infra/k8s/cluster/traefik-values.yaml`) keeps the visitor's IP, so Traefik sees the real one.
   - booking-service takes the last `X-Forwarded-For` entry, the one our own proxy added. Earlier entries are set by the visitor and could be anything.
   - **After a re-install of Traefik, check that bookings still log real visitor IPs.**
 - **Linking Google to an email account:** the first Google login to an existing email account replaces its password with a random one and ends all its sessions. Registration doesn't verify the address, so whoever set that password may not be the owner. The owner can set a password again via "Passwort vergessen".
@@ -313,7 +313,7 @@ After an end-to-end review of the flows. Every number is a `bcube.booking.rules.
 
 - Set `NUKI_MOCK_ENABLED: "false"` in `infra/k8s/overlays/prod/config.yaml` (the base config has `true`). Until then no code reaches a lock, but customers see one.
 - Check that the production database has no two emails differing only in case (otherwise user-service's Flyway V4 stops the start).
-- After installing Traefik: check that bookings log real visitor IPs (PROXY protocol).
+- After installing Traefik: check that bookings log real visitor IPs.
 - Restore a backup once into a test cluster (CloudNativePG recovery), so the procedure is known before it is needed.
 - Switch Stripe to live keys (secret, webhook secret, and the `STRIPE_PUBLISHABLE_KEY` repository variable).
 - Any new external script or API for the web must be added to the Content-Security-Policy in `bcube-web/nginx.conf`.

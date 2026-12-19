@@ -4,12 +4,15 @@ Diese Anleitung bringt bcube zum ersten Mal auf **https://bcube.at**. Arbeite si
 unten ab und hake jeden Schritt ab. Am Ende jedes Schritts steht eine **Prüfung**: Mach erst
 weiter, wenn sie klappt.
 
+Für die Testumgebung **test.bcube.at** (eigener Server, keine Backups)
+gibt es eine eigene, kürzere Anleitung: [`deployment-test.md`](deployment-test.md).
+
 Hintergrund und Begriffe (Kubernetes, Traefik, Sealed Secrets, …) erklärt
 [`infra/README.md`](../infra/README.md). Dort stehen auch die Befehle für den Alltag nach dem
 ersten Deployment (neue Version, Rollback, Logs).
 
 **Zeitbedarf:** 2–3 Stunden beim ersten Mal, davon viel Warten (DNS, Images bauen).
-**Kosten:** ein Server `cpx32` (4 vCPU, 8 GB), ein Load Balancer `lb11` und Object Storage für
+**Kosten:** ein Server (z. B. `cpx32`, 4 vCPU, 8 GB) und Object Storage für
 Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
 
 ---
@@ -19,10 +22,10 @@ Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
 | # | Schritt | Wo |
 |---|---|---|
 | 0 | Werkzeuge installieren | Mac |
-| 1 | Hetzner-Projekt und API-Token | Hetzner Console |
-| 2 | Platzhalter ausfüllen | Repo |
-| 3 | Cluster anlegen | Mac → Hetzner |
-| 4 | DNS auf den Load Balancer zeigen lassen | Domain-Anbieter |
+| 1 | Server und Firewall | Hetzner Console |
+| 2 | Server-IP und E-Mail eintragen | Repo |
+| 3 | Server einrichten (ein Skript) | Mac → Server |
+| 4 | DNS auf den Server zeigen lassen | Domain-Anbieter |
 | 5 | Bucket für Backups | Hetzner Console |
 | 6 | Images bauen lassen | GitHub |
 | 7 | Secrets anlegen und verschlüsseln | Mac |
@@ -38,58 +41,56 @@ Backups. Die aktuellen Preise siehst du in der Hetzner Console beim Anlegen.
 ## 0. Werkzeuge installieren
 
 ```bash
-brew install vitobotta/tap/hetzner_k3s kubectl helm kubeseal k9s
+brew install kubectl helm kubeseal k9s
 ssh-keygen -t ed25519          # nur wenn ~/.ssh/id_ed25519 noch nicht existiert
 ```
 
-- [ ] **Prüfung:** `hetzner-k3s --version`, `kubectl version --client`, `kubeseal --version`
-  geben je eine Version aus.
+- [ ] **Prüfung:** `kubectl version --client`, `helm version`, `kubeseal --version` geben je eine
+  Version aus.
 
-## 1. Hetzner-Projekt und API-Token
+## 1. Server und Firewall
 
-1. [Hetzner Cloud Console](https://console.hetzner.cloud) → **Neues Projekt** `bcube`.
-2. Im Projekt: **Sicherheit → API-Tokens → Token generieren**, Rechte **Lesen & Schreiben**.
-3. Lege die Datei `infra/k8s/cluster/.env` an (ist git-ignoriert):
-   ```
-   HCLOUD_TOKEN=hier-den-token-einfügen
-   ```
+Du brauchst einen Hetzner-Server mit SSH-Zugang. Auf den Ports 80/443 darf nichts laufen (ein
+altes nginx oder Docker-Compose vorher stoppen). Es gibt **keinen Load Balancer**: Alle Anfragen
+gehen direkt an den Server, dort verteilt sie der Load Balancer von k3s.
 
-> Der Token kann alles im Projekt anlegen und löschen. Nicht committen, nicht teilen.
+In der Hetzner Console eine Firewall an den Server hängen (Cloud: **Firewalls**, dedizierter
+Server: **Robot → Firewall**):
 
-- [ ] **Prüfung:** `git status` zeigt `infra/k8s/cluster/.env` **nicht** an.
+| Port | Quelle |
+|---|---|
+| 22 (SSH) | nur deine IP (`curl -4 ifconfig.me`) |
+| 6443 (Kubernetes-API, für kubectl) | nur deine IP |
+| 80, 443 | alle |
 
-## 2. Platzhalter ausfüllen
+- [ ] **Prüfung:** `ssh root@<IP>` klappt, von einer fremden IP aus ist Port 6443 nicht erreichbar.
 
-```bash
-grep -rn CHANGE_ME infra/
-curl -4 ifconfig.me            # deine öffentliche IP
-```
+> Wechselt deine IP (anderes WLAN, neuer Router), trag die neue in der Firewall ein.
 
-- `infra/k8s/cluster/hetzner-k3s.yaml`: deine IP an beiden Stellen (`CHANGE_ME/32`). Nur von
-  dieser IP aus erreichst du später SSH und die Kubernetes-API.
-- `infra/k8s/cluster/cluster-issuer.yaml`: deine E-Mail-Adresse für Let's Encrypt (Hinweise vor
-  Ablauf von Zertifikaten).
-
-- [ ] **Prüfung:** `grep -rn CHANGE_ME infra/` findet nichts mehr.
-
-> Wechselt deine IP (anderes WLAN, neuer Router), trag die neue ein und führe den
-> `hetzner-k3s create`-Befehl aus Schritt 3 noch einmal aus. Er ändert dann nur die Firewall.
-
-## 3. Cluster anlegen
+## 2. Server und E-Mail eintragen
 
 ```bash
-cd infra/k8s/cluster
-hetzner-k3s create --config hetzner-k3s.yaml     # ~5 Min.: Server, Netzwerk, Firewall, k3s
-export KUBECONFIG=$PWD/kubeconfig
-kubectl get nodes                                # 1 Node, STATUS Ready
-./install-addons.sh                              # Traefik + Load Balancer, cert-manager, CloudNativePG, Sealed Secrets
+cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env   # falls noch nicht vorhanden
 ```
 
-Die letzte Zeile von `install-addons.sh` gibt die **IP des Load Balancers** aus. Notier sie dir.
+Trag `SERVER_IP` (öffentliche IPv4 des Servers) und `LETSENCRYPT_EMAIL` (Let's Encrypt warnt dort vor
+Ablauf von Zertifikaten) ein. Der Rest kann bis Schritt 7 warten. Die Datei ist git-ignoriert.
+
+- [ ] **Prüfung:** `git status` zeigt `secrets.env` **nicht** an.
+
+## 3. Server einrichten
+
+```bash
+./infra/k8s/cluster/setup-server.sh
+export KUBECONFIG=$PWD/infra/k8s/cluster/kubeconfig
+```
+
+Das Skript installiert per SSH k3s (falls noch nicht vorhanden), speichert die `kubeconfig` und
+installiert Traefik, cert-manager, CloudNativePG und Sealed Secrets. Belegt schon etwas die Ports
+80/443 oder läuft k3s mit eigenem Traefik, bricht es ab, ohne etwas zu ändern.
 
 - [ ] **Prüfung:** `kubectl get nodes` zeigt `Ready`.
-- [ ] **Prüfung:** `kubectl -n traefik get svc traefik` zeigt unter `EXTERNAL-IP` die
-  Load-Balancer-IP.
+- [ ] **Prüfung:** `kubectl -n traefik get svc traefik` zeigt unter `EXTERNAL-IP` die Server-IP.
 
 > `kubeconfig` ist ein Admin-Schlüssel für den ganzen Cluster. Die Datei ist git-ignoriert.
 > Leg eine Kopie in deinen Passwortmanager.
@@ -100,14 +101,14 @@ Beim Anbieter, bei dem `bcube.at` registriert ist:
 
 | Typ | Name | Wert |
 |---|---|---|
-| A | `@` (also `bcube.at`) | Load-Balancer-IP |
-| A | `www` | Load-Balancer-IP |
+| A | `@` (also `bcube.at`) | Server-IP |
+| A | `www` | Server-IP |
 
 MX-Einträge nicht anfassen, sonst geht E-Mail auf der Domain kaputt. Läuft unter bcube.at noch
 eine andere Website, ist sie ab jetzt nicht mehr erreichbar.
 
-- [ ] **Prüfung:** `dig +short bcube.at` und `dig +short www.bcube.at` geben die
-  Load-Balancer-IP aus. Das kann bis zu ein paar Stunden dauern; Schritte 5–8 gehen parallel.
+- [ ] **Prüfung:** `dig +short bcube.at` und `dig +short www.bcube.at` geben die Server-IP aus.
+  Das kann bis zu ein paar Stunden dauern; Schritte 5–8 gehen parallel.
 
 ## 5. Bucket für Backups
 
@@ -136,7 +137,7 @@ eine andere Website, ist sie ab jetzt nicht mehr erreichbar.
 ## 7. Secrets anlegen und verschlüsseln
 
 ```bash
-cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env
+# die Datei aus Schritt 2: infra/k8s/overlays/prod/secrets.env
 ```
 
 Füll jede Zeile aus. Über jeder Zeile steht, wie du den Wert erzeugst. Wichtig:
@@ -407,9 +408,9 @@ Vor dem ersten Einreichen:
 | Nuki-Batterien | bei Alarm-Mail | Batterie tauschen, bevor Codes nicht mehr gehen |
 | Rollback | im Fehlerfall | `./infra/k8s/deploy.sh <vorheriger Tag>` |
 | GHCR-Token erneuern | vor Ablauf (Schritt 6.3) | neuer Token → `secrets.env` → versiegeln → apply |
-| Server-Updates | alle paar Monate | `hetzner-k3s` „upgrade“-Doku; Add-ons in `install-addons.sh` |
+| Server-Updates | alle paar Monate | k3s-Installer auf dem Server mit neuerer `INSTALL_K3S_VERSION` und `--disable traefik`; Add-ons in `install-addons.sh` |
 | Restore üben | einmal vor dem Livegang, dann jährlich | CloudNativePG „Recovery“ in einen Test-Cluster |
 
-Liste der Geheimnisse, die du sicher aufbewahren musst: Hetzner-API-Token, `kubeconfig`,
+Liste der Geheimnisse, die du sicher aufbewahren musst: `kubeconfig`,
 `overlays/prod/secrets.env`, die Object-Storage-Zugangsdaten, das Gmail-App-Passwort und der
 GHCR-Token. Ohne `secrets.env` und `kubeconfig` lässt sich der Cluster nicht mehr verwalten.

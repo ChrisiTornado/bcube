@@ -1,0 +1,33 @@
+# Test environment: https://test.bcube.at on a single existing Hetzner server running plain k3s
+# (no backups - the data is disposable). Setup: docs/deployment-test.md.
+# Deploy with: ./infra/k8s/deploy.sh <image-tag> test
+#
+# Differences to prod: no backup.yaml / Barman plugin (no bucket), no www redirect, the database
+# lives on k3s's local-path storage (the base's 5Gi), Stripe runs with test keys (secrets.env).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target: { kind: ConfigMap, name: bcube-config }
+    patch: |-
+      - { op: replace, path: /data/FRONTEND_URL, value: "https://test.bcube.at" }
+      # Must also be an authorized redirect URI of the Google OAuth client (Google Cloud console).
+      - { op: replace, path: /data/OAUTH_REDIRECT_URI, value: "https://test.bcube.at/login/oauth2/code/google" }
+  - target: { kind: Ingress, name: bcube }
+    patch: |-
+      - { op: add, path: /metadata/annotations, value: { cert-manager.io/cluster-issuer: letsencrypt } }
+      - { op: add, path: /spec/rules/0/host, value: test.bcube.at }
+      - { op: add, path: /spec/tls, value: [{ hosts: [test.bcube.at], secretName: bcube-tls }] }
+  # Images on GHCR are private: every pod pulls with the ghcr-pull Secret (make-secrets.sh).
+  - target: { kind: Deployment }
+    patch: |-
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: ghcr-pull }] }
+images:
+  # Built and pushed by GitHub Actions (.github/workflows/images.yml), the same images as prod.
+  - { name: bcube/user-service, newName: ghcr.io/chrisitornado/bcube-user-service, newTag: IMAGE_TAG }
+  - { name: bcube/studio-service, newName: ghcr.io/chrisitornado/bcube-studio-service, newTag: IMAGE_TAG }
+  - { name: bcube/booking-service, newName: ghcr.io/chrisitornado/bcube-booking-service, newTag: IMAGE_TAG }
+  - { name: bcube/access-service, newName: ghcr.io/chrisitornado/bcube-access-service, newTag: IMAGE_TAG }
+  - { name: bcube/payment-service, newName: ghcr.io/chrisitornado/bcube-payment-service, newTag: IMAGE_TAG }
+  - { name: bcube/frontend, newName: ghcr.io/chrisitornado/bcube-frontend, newTag: IMAGE_TAG }

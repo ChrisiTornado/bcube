@@ -1,27 +1,17 @@
-# Traefik (Ingress controller) on Hetzner. Its LoadBalancer Service makes the Hetzner cloud
-# controller create a Hetzner Load Balancer - the public entry point for the whole website.
+# Traefik (Ingress controller), the same for prod and test. k3s's built-in load balancer
+# (ServiceLB) binds its LoadBalancer Service directly to ports 80/443 of the server, so all
+# requests reach the server itself.
 service:
-  annotations:
-    load-balancer.hetzner.cloud/name: bcube
-    load-balancer.hetzner.cloud/location: fsn1 # same location as the server
-    load-balancer.hetzner.cloud/type: lb11 # the smallest LB is plenty
-    load-balancer.hetzner.cloud/use-private-ip: "true" # LB -> server over the private network
-    # The LB passes the visitor's IP via PROXY protocol. Without it Traefik (and the services behind
-    # it) would see every visitor as the LB - booking-service's per-IP cancellation limit would then
-    # ban all customers at once.
-    load-balancer.hetzner.cloud/uses-proxyprotocol: "true"
+  spec:
+    # Keep the visitor's real IP. With the default (Cluster) the traffic is NATed and every visitor
+    # would arrive with the same internal IP - booking-service's per-IP cancellation limit would
+    # then ban all customers at once.
+    externalTrafficPolicy: Local
 ports:
-  # Accept PROXY protocol only from the private network (hetzner-k3s.yaml: 10.0.0.0/16), i.e. the
-  # LB. Traefik then sets X-Forwarded-For to the real visitor and drops one sent by the visitor.
   web:
-    proxyProtocol:
-      trustedIPs: ["10.0.0.0/16"]
     http:
       redirections:
         # http:// -> https:// for everything...
         entryPoint: { to: websecure, scheme: https, permanent: true }
     # ...except Let's Encrypt's domain check, which has to work over plain HTTP.
     allowACMEByPass: true
-  websecure:
-    proxyProtocol:
-      trustedIPs: ["10.0.0.0/16"]

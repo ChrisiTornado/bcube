@@ -73,5 +73,5 @@ node_modules
 # === KUBERNETES ===
 # Real secret values per environment (template: secrets.env.example). Sealed (encrypted) secrets may be committed.
 infra/k8s/**/secrets.env
-# hetzner-k3s output: full admin access to the cluster
-infra/k8s/cluster/kubeconfig
+# full admin access to the cluster
+infra/k8s/cluster/kubeconfig*

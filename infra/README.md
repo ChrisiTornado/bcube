@@ -18,13 +18,12 @@ the scripts and the guide below. The live site is **https://bcube.at** on one He
 ```
                  Internet
                     │  https://bcube.at   (www.bcube.at redirects here)
+                    │  DNS points at the server's own IP
                     ▼
-        ┌───────────────────────┐
-        │ Hetzner Load Balancer │  the public entry point (fixed IP, DNS points here)
-        └───────────┬───────────┘
-                    ▼  private network
   ┌─────────────────────────────────────────────────────────────────────────┐
   │ Hetzner server (Kubernetes / k3s)                                       │
+  │                                                                         │
+  │  k3s load balancer (ServiceLB): ports 80/443 of the server ─► Traefik   │
   │                                                                         │
   │  Traefik  ── HTTPS (Let's Encrypt), routes by path:                     │
   │    /api/auth, /api/users, /oauth2 ...  ─► user-service                  │
@@ -68,10 +67,10 @@ infra/k8s/
 ├── overlays/
 │   ├── local/                  differences for the local test cluster (k3d)
 │   └── prod/                   differences for bcube.at: domain, HTTPS, images, backups
-├── cluster/                  the Hetzner cluster itself (set up once)
-│   ├── hetzner-k3s.yaml        server type, location, firewall
+├── cluster/                  setting up the server (once)
+│   ├── setup-server.sh         installs k3s on it, then runs install-addons.sh
 │   ├── install-addons.sh       installs Traefik, cert-manager, CloudNativePG, Sealed Secrets
-│   ├── traefik-values.yaml     Traefik + Hetzner Load Balancer settings
+│   ├── traefik-values.yaml     Traefik settings (ports 80/443, redirect to HTTPS)
 │   └── cluster-issuer.yaml     Let's Encrypt settings
 ├── secrets.env.example       list of every secret the app needs
 ├── make-secrets.sh           secrets.env -> Kubernetes secrets (encrypted for prod)
@@ -100,38 +99,38 @@ Do the steps in order. ⏱ about 1-2 hours the first time.
 
 **Tools on your Mac:**
 ```bash
-brew install vitobotta/tap/hetzner_k3s kubectl helm kubeseal k9s
+brew install kubectl helm kubeseal k9s
 ```
 
-### 4.1 Hetzner account
+### 4.1 Server and firewall
 
-1. In the [Hetzner Cloud Console](https://console.hetzner.cloud), create a project (e.g. `bcube`).
-2. Project → **Security → API tokens** → generate a token with **Read & Write**. Put it in a
-   new file `infra/k8s/cluster/.env` (git-ignored):
-   ```
-   HCLOUD_TOKEN=paste-the-token-here
-   ```
-3. You need an SSH key at `~/.ssh/id_ed25519(.pub)`. If you don't have one: `ssh-keygen -t ed25519`.
+You need a Hetzner server (4 vCPU / 8 GB RAM is plenty) with SSH access, and nothing else
+listening on ports 80/443. In the Hetzner console, give it a firewall (Cloud: **Firewalls**,
+dedicated server: **Robot → Firewall**):
 
-### 4.2 Fill in the placeholders (`CHANGE_ME`)
+| Port | Source |
+|---|---|
+| 22 (SSH) | only your IP (`curl -4 ifconfig.me`) |
+| 6443 (Kubernetes API, for kubectl) | only your IP |
+| 80, 443 | everyone |
+
+### 4.2 Enter your server and e-mail
 
 ```bash
-grep -rn CHANGE_ME infra/
+cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env   # if it doesn't exist yet
 ```
-- `cluster/hetzner-k3s.yaml`: your public IP (`curl -4 ifconfig.me`), twice. Only this IP can
-  reach SSH and the Kubernetes API. If your IP changes, update it and run the create command again.
-- `cluster/cluster-issuer.yaml`: your e-mail, for Let's Encrypt.
+Fill in `SERVER_IP` (the server's public IPv4) and `LETSENCRYPT_EMAIL`. The rest can wait until 4.7.
+The file is git-ignored.
 
-### 4.3 Create the cluster
+### 4.3 Set up the server
 
 ```bash
-cd infra/k8s/cluster
-hetzner-k3s create --config hetzner-k3s.yaml      # ~5 min, creates server, network, firewall
-export KUBECONFIG=$PWD/kubeconfig                 # from now on kubectl/k9s talk to Hetzner
-kubectl get nodes                                 # 1 node, Ready
-./install-addons.sh                               # Traefik + Load Balancer, HTTPS, database operator, Sealed Secrets
+./infra/k8s/cluster/setup-server.sh
+export KUBECONFIG=$PWD/infra/k8s/cluster/kubeconfig   # from now on kubectl/k9s talk to the server
 ```
-The last line prints the **Load Balancer IP**.
+The script installs k3s over SSH (skipped if it's already there), saves the `kubeconfig` and
+installs Traefik, HTTPS, the database operator and Sealed Secrets. It stops without changing
+anything if something else uses ports 80/443 or k3s runs its own Traefik.
 
 > Keep `kubeconfig` safe and private: it's full admin access to the cluster. It is git-ignored.
 
@@ -141,8 +140,8 @@ At the provider where bcube.at is registered, set:
 
 | Type | Name | Value |
 |---|---|---|
-| A | `bcube.at` (often written `@`) | Load Balancer IP |
-| A | `www` | Load Balancer IP |
+| A | `bcube.at` (often written `@`) | server IP |
+| A | `www` | server IP |
 
 Don't touch the MX records, so e-mail keeps working. If bcube.at currently shows another website,
 that website goes offline from this moment. Check with `dig +short bcube.at`; it can take a while
@@ -168,7 +167,7 @@ an **S3 access key** (credentials) and note the access key and secret key.
 ### 4.7 Secrets
 
 ```bash
-cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env
+# the file from 4.2: infra/k8s/overlays/prod/secrets.env
 ```
 Fill in every value. Each line has a comment on how to create it. Use **new** values for
 production, not your dev ones (new JWT key, new internal key, new database passwords, live
@@ -229,7 +228,7 @@ All commands assume `export KUBECONFIG=infra/k8s/cluster/kubeconfig`.
 | Database shell | `kubectl -n bcube exec -it bcube-db-1 -- psql -d bcube_booking_service` |
 | Backups OK? | `kubectl -n bcube get backups` (nightly ones should be `completed`) |
 | Restore after a disaster | CloudNativePG can create a new database from the bucket: see "Recovery" in the [CloudNativePG docs](https://cloudnative-pg.io/documentation/current/recovery/) |
-| Update k3s / the server | see `hetzner-k3s` docs ("upgrade"); add-ons: change versions at the top of `install-addons.sh` and run it again |
+| Update k3s / the server | on the server, run the k3s installer with a newer `INSTALL_K3S_VERSION` and `--disable traefik`; add-ons: change versions at the top of `install-addons.sh` and run it again |
 
 ## 6. Secrets
 
@@ -256,10 +255,10 @@ be decrypted. Changing `JWT_PRIVATE_KEY` logs everyone out; give the new key a n
 | Pod `CrashLoopBackOff` / many restarts | `kubectl -n bcube logs deploy/<name> --previous`. A few restarts right after the very first deploy are normal: the services wait for the database. |
 | Pod `ImagePullBackOff` | Wrong tag, or the `ghcr-pull` token expired: `kubectl -n bcube describe pod <pod>` |
 | Pod `Pending` | Server out of memory/CPU: `kubectl describe node` (bottom: "Allocated resources") |
-| Site unreachable | `dig +short bcube.at` = Load Balancer IP? `kubectl -n traefik get svc traefik` has an EXTERNAL-IP? |
+| Site unreachable | `dig +short bcube.at` = server IP? Firewall lets 80/443 in? `kubectl -n traefik get svc traefik` has an EXTERNAL-IP? |
 | Browser says certificate invalid | `kubectl -n bcube describe certificate bcube-tls`. DNS must point at the LB *before* Let's Encrypt can check it. |
 | 401 everywhere after deploy | All services must share the same `INTERNAL_SERVICE_KEY`, and user-service must be running (the others fetch its public key) |
-| `kubectl` times out | Your IP changed → update `allowed_networks` in `hetzner-k3s.yaml`, run `hetzner-k3s create --config hetzner-k3s.yaml` again |
+| `kubectl` times out | Your IP changed → update it in the server's firewall (4.1) |
 
 Design choices, and why:
 - **One copy per service.** Google sign-in keeps its state in the pod's memory, and booking-service's

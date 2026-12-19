@@ -1,11 +1,11 @@
-# Production database: a Hetzner volume and continuous backups to Hetzner Object Storage.
+# Production database: on the server's disk (k3s local-path), with continuous backups to Hetzner Object Storage.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: bcube-db
 spec:
   storage:
-    size: 10Gi # Hetzner volumes start at 10 GB (StorageClass hcloud-volumes, the cluster default)
+    size: 10Gi # not enforced by local-path: the server's free disk space is the limit
   plugins:
     # Barman Cloud plugin: streams the WAL (every change) to object storage and runs the base
     # backups below. A lost server can be restored to any point in time from the bucket.
