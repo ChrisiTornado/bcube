@@ -8,6 +8,12 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: bcube-db
+  annotations:
+    # On Ubuntu 26.04 the default AppArmor profile blocks signals between processes in a container,
+    # which PostgreSQL needs ("could not signal for checkpoint: Permission denied").
+    container.apparmor.security.beta.kubernetes.io/postgres: unconfined
+    container.apparmor.security.beta.kubernetes.io/bootstrap-controller: unconfined
+    container.apparmor.security.beta.kubernetes.io/initdb: unconfined
 spec:
   instances: 1 # a single instance; backups (prod overlay) are the safety net, not replicas
   imageName: ghcr.io/cloudnative-pg/postgresql:17 # same major version as docker-compose and the tests
