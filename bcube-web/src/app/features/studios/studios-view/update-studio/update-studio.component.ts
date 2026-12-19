@@ -43,7 +43,7 @@ export class UpdateStudioComponent implements OnInit {
               private rulesService: RulesService) {}
 
 ngOnInit(): void {
-  this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? NaN, this.studio, this.rulesService.studio);
+  this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? Number.NaN, this.studio, this.rulesService.studio);
   this.details = this.studio.equipment !== undefined ? this.studio : null;
   this.pickedImages = this.getExistingGallery().map(preview => ({ preview }));
 }
@@ -100,7 +100,7 @@ submit() {
   if (this.createForm.invalid) return;
   this.loading = true;
 
-  pickedImagesToByteArrays(this.pickedImages).then(galleryBytes => {
+  void pickedImagesToByteArrays(this.pickedImages).then(galleryBytes => {
     const payload: UpdateStudioRequest = {
       id: this.studio.id,
       smartlockId: this.smartlockId.value,

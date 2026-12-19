@@ -63,6 +63,9 @@ android {
             // Without the upload key the debug key, so `flutter run --release` works on any machine;
             // a bundle for Play is refused below.
             signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+            // R8 shrinking and obfuscation (Flutter's default, stated explicitly).
+            isMinifyEnabled = true
+            isShrinkResources = true
             // Stripe SDK rules (flutter_stripe README).
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

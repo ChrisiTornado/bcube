@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="de" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{email/layout :: page('de', '🎧', 'success', 'Willkommen', |Willkommen, ${firstName}!|, 'Dein Account ist startklar. Such dir deinen Cube aus.', ~{::#content})}">
+<head><title>bcube</title></head>
 <body>
 <div id="content">
-<p style="margin:0 0 12px;">Schön, dass du da bist. Dein Account ist startklar: Such dir einen Cube in Wien aus, buch online und leg los.</p><p style="margin:0 0 12px;">Ein Cube ist dein Proberaum auf Zeit. Instrument mitnehmen, Code eingeben, Musik machen. 🎸🥁🎤</p><table th:replace="~{email/layout :: button(${appUrl}, 'Cubes entdecken')}"></table>
+<p style="margin:0 0 12px;">Schön, dass du da bist. Dein Account ist startklar: Such dir einen Cube in Wien aus, buch online und leg los.</p><p style="margin:0 0 12px;">Ein Cube ist dein Proberaum auf Zeit. Instrument mitnehmen, Code eingeben, Musik machen. 🎸🥁🎤</p><table role="presentation" th:replace="~{email/layout :: button(${appUrl}, 'Cubes entdecken')}"></table>
 </div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{email/layout :: page('en', '👋', 'neutral', null, 'Your account has been deleted', 'Your account and your data are deleted.', ~{::#content})}">
+<head><title>bcube</title></head>
 <body>
 <div id="content">
 <p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">we confirm: your bcube account and your personal data are deleted. We keep invoices as long as the law requires.</p><p style="margin:0 0 12px;">Thanks for the time together. Whenever you want to make music again, you’re welcome back. 🎶</p><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Wasn’t you? Please reply to this email right away.</p>

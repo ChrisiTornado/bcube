@@ -1,5 +1,5 @@
 <div class="image-picker">
-  <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFilesPicked($event)">
+  <input #fileInput id="studio-images" aria-label="Cubebilder" i18n-aria-label type="file" accept="image/*" multiple hidden (change)="onFilesPicked($event)">
   <button type="button" class="image-picker-choose" (click)="triggerFilePicker()" i18n>
     <span class="pi pi-plus"></span>
     Datei auswählen

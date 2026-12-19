@@ -9,6 +9,7 @@
     <!-- Debug builds talk to the local dev stack over plain http (10.0.2.2:4200 or a LAN IP).
          Release builds keep cleartext traffic disabled (main manifest). -->
     <application
+        android:allowBackup="false"
         android:usesCleartextTraffic="true"
         tools:replace="android:usesCleartextTraffic" />
 </manifest>

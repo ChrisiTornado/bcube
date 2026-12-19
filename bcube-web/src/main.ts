@@ -5,7 +5,7 @@ import { activateLanguage, resolveLanguage } from './app/core/i18n/language';
  * German is the source language. English translations load before any app code runs: texts
  * marked with $localize are translated when they are evaluated, also those of module constants.
  */
-(async () => {
+void (async () => {
   const language = resolveLanguage();
   if (language === 'en') {
     try {

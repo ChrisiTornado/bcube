@@ -272,7 +272,7 @@ export class CalendarViewComponent implements OnInit {
 
       const ratio = bookedMinutes / totalMinutes;
       const dateObj = new Date(dateStr); // works for ISO dates
-      if (isNaN(dateObj.getTime())) {
+      if (Number.isNaN(dateObj.getTime())) {
         console.warn('Invalid date:', dateStr);
         return;
       }

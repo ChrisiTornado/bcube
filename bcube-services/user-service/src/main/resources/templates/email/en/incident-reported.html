@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{email/layout :: page('en', '🛠️', 'warn', 'Report', |Problem at ${studioName}|, 'A customer reported a problem.', ~{::#content})}">
+<head><title>bcube</title></head>
 <body>
 <div id="content">
-<p style="margin:0 0 12px;"><strong th:text="${customerName}">Max Muster</strong> reported something <span th:text="${phase}">at check-in</span>:</p><p style="margin:0 0 12px;padding:14px 16px;border-radius:12px;background-color:#faf8f5;font-style:italic;" th:text="${description}">The lamp is broken.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Booking', |${date}, ${time}|)}"></tr><tr th:replace="~{email/layout :: row('Customer', ${customerEmail})}"></tr><tr th:replace="~{email/layout :: row('Photos', ${imageCount})}"></tr></table><table th:replace="~{email/layout :: button(${appUrl}, 'View report')}"></table><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Photos are in the admin area after signing in.</p>
+<p style="margin:0 0 12px;"><strong th:text="${customerName}">Max Muster</strong> reported something <span th:text="${phase}">at check-in</span>:</p><p style="margin:0 0 12px;padding:14px 16px;border-radius:12px;background-color:#faf8f5;font-style:italic;" th:text="${description}">The lamp is broken.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Booking', |${date}, ${time}|)}"></tr><tr th:replace="~{email/layout :: row('Customer', ${customerEmail})}"></tr><tr th:replace="~{email/layout :: row('Photos', ${imageCount})}"></tr></table><table role="presentation" th:replace="~{email/layout :: button(${appUrl}, 'View report')}"></table><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#8b847a;">Photos are in the admin area after signing in.</p>
 </div>
 </body>
 </html>

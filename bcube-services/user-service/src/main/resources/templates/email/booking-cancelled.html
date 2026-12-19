@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="de" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{email/layout :: page('de', '🗓️', 'neutral', 'Storniert', 'Deine Buchung wurde storniert', |${studioName}, ${date}|, ~{::#content})}">
+<head><title>bcube</title></head>
 <body>
 <div id="content">
-<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hallo,' : |Hallo ${firstName},|">Hallo Anna,</p><p style="margin:0 0 12px;">diese Buchung ist storniert:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr><tr th:replace="~{email/layout :: row('Datum', ${date})}"></tr><tr th:replace="~{email/layout :: row('Uhrzeit', ${time})}"></tr></table><p th:if="${refundNote}" style="margin:0 0 16px;" th:text="${refundNote}">Eine bereits erfolgte Zahlung wird automatisch rückerstattet.</p><p style="margin:0 0 12px;">Schade, dass es diesmal nicht klappt. Der nächste freie Slot wartet schon.</p><table th:replace="~{email/layout :: button(${appUrl}, 'Neuen Cube buchen')}"></table>
+<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hallo,' : |Hallo ${firstName},|">Hallo Anna,</p><p style="margin:0 0 12px;">diese Buchung ist storniert:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr><tr th:replace="~{email/layout :: row('Datum', ${date})}"></tr><tr th:replace="~{email/layout :: row('Uhrzeit', ${time})}"></tr></table><p th:if="${refundNote}" style="margin:0 0 16px;" th:text="${refundNote}">Eine bereits erfolgte Zahlung wird automatisch rückerstattet.</p><p style="margin:0 0 12px;">Schade, dass es diesmal nicht klappt. Der nächste freie Slot wartet schon.</p><table role="presentation" th:replace="~{email/layout :: button(${appUrl}, 'Neuen Cube buchen')}"></table>
 </div>
 </body>
 </html>

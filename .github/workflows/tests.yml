@@ -39,7 +39,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: bcube-web/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # environment.ts is git-ignored: the example (no real keys) is enough for the tests.
       - run: cp src/environments/environment.example.ts src/environments/environment.ts
-      - run: npx ng test --watch=false --browsers=ChromeHeadless
+      - run: npm test -- --watch=false --browsers=ChromeHeadless

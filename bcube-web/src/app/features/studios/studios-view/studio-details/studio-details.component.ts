@@ -286,7 +286,7 @@ export class StudioDetailsComponent implements OnInit {
 
       const ratio = bookedMinutes / totalMinutes;
       const dateObj = new Date(dateStr);
-      if (isNaN(dateObj.getTime())) return;
+      if (Number.isNaN(dateObj.getTime())) return;
 
       const isoDate = toIsoDate(dateObj);
 

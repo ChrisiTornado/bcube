@@ -19,13 +19,13 @@
     <p-table [value]="vouchers">
       <ng-template pTemplate="header">
         <tr>
-          <th i18n>Code</th>
-          <th i18n>Bezeichnung</th>
-          <th i18n>Rabatt</th>
-          <th i18n>Einlösungen</th>
-          <th i18n>Gültig bis</th>
-          <th i18n>Status</th>
-          <th></th>
+          <th scope="col" i18n>Code</th>
+          <th scope="col" i18n>Bezeichnung</th>
+          <th scope="col" i18n>Rabatt</th>
+          <th scope="col" i18n>Einlösungen</th>
+          <th scope="col" i18n>Gültig bis</th>
+          <th scope="col" i18n>Status</th>
+          <th scope="col"></th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-voucher>

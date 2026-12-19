@@ -33,7 +33,7 @@ export class StudioImagePickerComponent {
       return;
     }
 
-    filesToPickedImages(files).then(picked => {
+    void filesToPickedImages(files).then(picked => {
       this.imagesChange.emit([...this.images, ...picked]);
     });
   }

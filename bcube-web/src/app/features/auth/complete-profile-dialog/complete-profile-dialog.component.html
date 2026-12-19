@@ -44,7 +44,7 @@
       @if (needsAddress) {
       <div class="auth-field">
         <label for="cp-street" i18n>Straße und Hausnummer</label>
-        <input id="cp-street" formControlName="street" type="text" pInputText autocomplete="street-address"
+        <input id="cp-street" formControlName="street" type="text" pInputText autocomplete="address-line1"
           [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('street')" />
         @if (invalid('street')) {
           <small class="auth-error">{{ errorOf('street') }}</small>

@@ -42,7 +42,7 @@ export class CreateStudioComponent implements OnInit{
               private rulesService: RulesService) { }
 
   /** From studio-service's rules; NaN (never satisfied) when they could not be loaded. */
-  get imageCount(): number { return this.rulesService.studio?.imageCount ?? NaN; }
+  get imageCount(): number { return this.rulesService.studio?.imageCount ?? Number.NaN; }
 
    ngOnInit(): void {
     this.createForm = buildStudioForm(this.fb, this.imageCount, undefined, this.rulesService.studio);

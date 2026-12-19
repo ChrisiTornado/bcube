@@ -71,7 +71,7 @@ export class StudioMapComponent implements OnDestroy {
     }
 
     const surface = this.mapSurface.nativeElement;
-    import('mapbox-gl').then(module => {
+    void import('mapbox-gl').then(module => {
       // Guard against the component being destroyed while the chunk was loading.
       if (!this.mapSurface) {
         return;

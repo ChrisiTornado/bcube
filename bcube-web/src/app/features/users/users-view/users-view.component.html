@@ -16,14 +16,14 @@
       <p-table [value]="users">
         <ng-template pTemplate="header">
           <tr>
-            <th pSortableColumn="firstName"><span i18n>Vorname</span> <p-sortIcon field="firstName"></p-sortIcon></th>
-            <th pSortableColumn="lastName"><span i18n>Nachname</span> <p-sortIcon field="lastName"></p-sortIcon></th>
-            <th pSortableColumn="email"><span i18n>E-Mail</span> <p-sortIcon field="email"></p-sortIcon></th>
-            <th pSortableColumn="phone"><span i18n>Telefon</span> <p-sortIcon field="phone"></p-sortIcon></th>
-            <th pSortableColumn="role"><span i18n>Rolle</span> <p-sortIcon field="role"></p-sortIcon></th>
-            <th i18n>Zahlungen</th>
-            <th i18n>Bearbeiten</th>
-            <th i18n>Löschen</th>
+            <th scope="col" pSortableColumn="firstName"><span i18n>Vorname</span> <p-sortIcon field="firstName"></p-sortIcon></th>
+            <th scope="col" pSortableColumn="lastName"><span i18n>Nachname</span> <p-sortIcon field="lastName"></p-sortIcon></th>
+            <th scope="col" pSortableColumn="email"><span i18n>E-Mail</span> <p-sortIcon field="email"></p-sortIcon></th>
+            <th scope="col" pSortableColumn="phone"><span i18n>Telefon</span> <p-sortIcon field="phone"></p-sortIcon></th>
+            <th scope="col" pSortableColumn="role"><span i18n>Rolle</span> <p-sortIcon field="role"></p-sortIcon></th>
+            <th scope="col" i18n>Zahlungen</th>
+            <th scope="col" i18n>Bearbeiten</th>
+            <th scope="col" i18n>Löschen</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-user>

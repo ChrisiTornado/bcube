@@ -51,7 +51,7 @@
         <div class="edit-fields edit-fields-address">
           <div class="edit-field edit-field-wide">
             <label for="pe-street" i18n>Straße und Hausnummer</label>
-            <input id="pe-street" pInputText formControlName="street" autocomplete="street-address"
+            <input id="pe-street" pInputText formControlName="street" autocomplete="address-line1"
               class="edit-input" [class.auth-invalid]="invalid('street')" />
             @if (invalid('street')) {
               <small class="auth-error">{{ errorOf('street') }}</small>

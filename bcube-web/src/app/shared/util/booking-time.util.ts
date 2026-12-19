@@ -27,7 +27,7 @@ export function formatBookingTime(value: string, timeZone?: string): string {
 
   if (value.includes('T') || value.length > 5) {
     const parsed = new Date(value);
-    if (!isNaN(parsed.getTime())) {
+    if (!Number.isNaN(parsed.getTime())) {
       return formatTimeOfDay(parsed, timeZone);
     }
   }

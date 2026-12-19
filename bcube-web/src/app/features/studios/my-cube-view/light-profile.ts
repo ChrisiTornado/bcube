@@ -106,7 +106,7 @@ export function rgbToHex({ r, g, b }: Rgb): string {
 }
 
 export function hexToRgb(hex: string): Rgb {
-  const value = parseInt(hex.slice(1), 16);
+  const value = Number.parseInt(hex.slice(1), 16);
   return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
 }
 

@@ -1,7 +1,7 @@
 <div class="mb-4">
   <label for="firstName" class="block text-900 font-medium mb-2" i18n>Vorname</label>
   <input id="firstName" [formControl]="firstName" type="text" placeholder="Vorname" i18n-placeholder
-    pInputText class="w-full" autofocus>
+    pInputText class="w-full">
     @if (firstName.hasError('required') && submitted) {
       <small style="color: var(--bcube-orange)" i18n>Vorname ist erforderlich</small>
     }

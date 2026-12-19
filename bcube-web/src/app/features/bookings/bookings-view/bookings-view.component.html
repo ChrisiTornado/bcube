@@ -80,18 +80,18 @@
       <p-table class="small-rows" [value]="bookings">
         <ng-template pTemplate="header">
           <tr>
-            <th i18n>Buchungsnummer</th>
-            <th i18n>Buchungsstatus</th>
-            <th class="sortable-th" (click)="onSort('startTime')" i18n>
+            <th scope="col" i18n>Buchungsnummer</th>
+            <th scope="col" i18n>Buchungsstatus</th>
+            <th scope="col" class="sortable-th" (click)="onSort('startTime')" i18n>
               Termin
               <i [class]="getSortIcon('startTime')"></i>
             </th>
-            <th class="sortable-th" (click)="onSort('createdAt')" i18n>
+            <th scope="col" class="sortable-th" (click)="onSort('createdAt')" i18n>
               Buchungsdatum
               <i [class]="getSortIcon('createdAt')"></i>
             </th>
-            <th i18n>Ort</th>
-            <th i18n>Stornieren</th>
+            <th scope="col" i18n>Ort</th>
+            <th scope="col" i18n>Stornieren</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-booking>

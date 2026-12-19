@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{email/layout :: page('en', '⏰', 'brand', 'Reminder', 'Your session is coming up', |${studioName}, ${date}, ${time}|, ~{::#content})}">
+<head><title>bcube</title></head>
 <body>
 <div id="content">
-<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">your session is getting close. Pack your instrument, bring your ideas. 🎶</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr><tr th:replace="~{email/layout :: row('Date', ${date})}"></tr><tr th:replace="~{email/layout :: row('Time', ${time})}"></tr></table><table th:replace="~{email/layout :: button(${appUrl}, 'Go to booking')}"></table><table th:replace="~{email/layout :: note('Shortly before the start, check in under “Bookings” to get your access code. Tip: open the app once beforehand, so your code is there even without signal.')}"></table>
+<p style="margin:0 0 12px;" th:text="${#strings.isEmpty(firstName)} ? 'Hi,' : |Hi ${firstName},|">Hi Anna,</p><p style="margin:0 0 12px;">your session is getting close. Pack your instrument, bring your ideas. 🎶</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;border-radius:14px;background-color:#faf8f5;border:1px solid #efebe5;"><tr th:replace="~{email/layout :: row('Cube', ${studioName})}"></tr><tr th:replace="~{email/layout :: row('Date', ${date})}"></tr><tr th:replace="~{email/layout :: row('Time', ${time})}"></tr></table><table role="presentation" th:replace="~{email/layout :: button(${appUrl}, 'Go to booking')}"></table><table role="presentation" th:replace="~{email/layout :: note('Shortly before the start, check in under “Bookings” to get your access code. Tip: open the app once beforehand, so your code is there even without signal.')}"></table>
 </div>
 </body>
 </html>

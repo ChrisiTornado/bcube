@@ -2,7 +2,7 @@
 FROM node:26 AS build
 WORKDIR /app
 COPY package*.json .npmrc ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build -- --configuration production
 

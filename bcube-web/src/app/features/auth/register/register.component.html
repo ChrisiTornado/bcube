@@ -11,7 +11,7 @@
     <form [formGroup]="registerForm" class="auth-fields" (ngSubmit)="register()">
         <div class="auth-field">
           <label for="email" i18n>E-Mail-Adresse</label>
-          <input id="email" formControlName="email" type="email" placeholder="E-Mail-Adresse" i18n-placeholder pInputText class="w-full" autocomplete="email" pAutoFocus [autofocus]="true"
+          <input id="email" formControlName="email" type="email" placeholder="E-Mail-Adresse" i18n-placeholder pInputText class="w-full" autocomplete="email"
             [class.auth-invalid]="invalid('email')">
           @if (invalid('email')) {
             <small class="auth-error">{{ errorOf('email') }}</small>
@@ -53,7 +53,7 @@
         </div>
         <div class="auth-field">
           <label for="street" i18n>Straße und Hausnummer</label>
-          <input id="street" formControlName="street" type="text" placeholder="Straße und Hausnummer" i18n-placeholder pInputText class="w-full" autocomplete="street-address"
+          <input id="street" formControlName="street" type="text" placeholder="Straße und Hausnummer" i18n-placeholder pInputText class="w-full" autocomplete="address-line1"
             [class.auth-invalid]="invalid('street')">
           @if (invalid('street')) {
             <small class="auth-error">{{ errorOf('street') }}</small>
