@@ -73,7 +73,7 @@ Server: **Robot → Firewall**):
 cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env   # falls noch nicht vorhanden
 ```
 
-Trag `SERVER_IP` (öffentliche IPv4 des Servers) und `LETSENCRYPT_EMAIL` (Let's Encrypt warnt dort vor
+Trag `SERVER_IP` (öffentliche IPv4 des Servers), `SSH_USER` (z. B. `deploy`, leer = `root`) und `LETSENCRYPT_EMAIL` (Let's Encrypt warnt dort vor
 Ablauf von Zertifikaten) ein. Der Rest kann bis Schritt 7 warten. Die Datei ist git-ignoriert.
 
 - [ ] **Prüfung:** `git status` zeigt `secrets.env` **nicht** an.

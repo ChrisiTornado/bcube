@@ -119,7 +119,8 @@ dedicated server: **Robot → Firewall**):
 ```bash
 cp infra/k8s/secrets.env.example infra/k8s/overlays/prod/secrets.env   # if it doesn't exist yet
 ```
-Fill in `SERVER_IP` (the server's public IPv4) and `LETSENCRYPT_EMAIL`. The rest can wait until 4.7.
+Fill in `SERVER_IP` (the server's public IPv4), `SSH_USER` (a user with sudo; empty = root) and
+`LETSENCRYPT_EMAIL`. The rest can wait until 4.7.
 The file is git-ignored.
 
 ### 4.3 Set up the server

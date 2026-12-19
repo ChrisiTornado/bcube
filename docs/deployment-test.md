@@ -31,36 +31,24 @@ Server: **Robot → Firewall**):
 
 - [ ] **Prüfung:** Von einer fremden IP aus ist Port 6443 nicht erreichbar.
 
-## 2. k3s installieren
+## 2. Secrets-Datei anlegen
 
-Der Server sollte sonst nichts laufen haben: Ports 80/443 müssen frei sein (ein altes nginx oder
-Docker-Compose vorher stoppen), und die App braucht rund 5 GB der 8 GB RAM.
+`infra/k8s/secrets.env.example` nach `infra/k8s/overlays/test/secrets.env` kopieren und
+`SERVER_IP`, `SSH_USER` (Benutzer mit `sudo`, z. B. `deploy`) und `LETSENCRYPT_EMAIL` eintragen.
+
+## 3. Server einrichten
 
 ```bash
-ssh root@<IP> 'curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.34.13+k3s1 sh -s - --disable traefik --tls-san <IP>'
-ssh root@<IP> cat /etc/rancher/k3s/k3s.yaml | sed "s/127.0.0.1/<IP>/" > infra/k8s/cluster/kubeconfig-test
-chmod 600 infra/k8s/cluster/kubeconfig-test
+./infra/k8s/cluster/setup-server.sh test
 export KUBECONFIG=$PWD/infra/k8s/cluster/kubeconfig-test
 ```
 
-`--disable traefik`: Traefik installieren wir im nächsten Schritt selbst, in derselben Version wie
-in Produktion. Die Kubeconfig gibt vollen Zugriff auf den Cluster und ist git-ignoriert.
+Das Skript fragt einmal nach dem `sudo`-Passwort, installiert k3s (ohne dessen Traefik), speichert
+die `kubeconfig-test` und installiert Traefik, cert-manager, CloudNativePG und Sealed Secrets. Die
+Kubeconfig gibt vollen Zugriff auf den Cluster und ist git-ignoriert.
 
-- [ ] **Prüfung:** `kubectl get nodes` zeigt den Server als `Ready`.
-
-## 3. Add-ons
-
-`infra/k8s/secrets.env.example` nach `infra/k8s/overlays/test/secrets.env` kopieren und
-`LETSENCRYPT_EMAIL` eintragen, dann:
-
-```bash
-./infra/k8s/cluster/install-addons.sh test
-```
-
-Installiert Traefik (mit `externalTrafficPolicy: Local`, damit die Services die echte
-Besucher-IP sehen), cert-manager mit Let's Encrypt, CloudNativePG und Sealed Secrets.
-
-- [ ] **Prüfung:** `kubectl -n traefik get svc traefik` zeigt unter `EXTERNAL-IP` die `<IP>`.
+- [ ] **Prüfung:** `kubectl get nodes` zeigt `Ready`, `kubectl -n traefik get svc traefik` zeigt
+  unter `EXTERNAL-IP` die `<IP>`.
 
 ## 4. DNS
 
