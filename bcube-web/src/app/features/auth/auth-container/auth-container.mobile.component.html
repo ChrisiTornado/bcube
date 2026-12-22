@@ -1,0 +1,9 @@
+<div class="fullscreen-scroll m-auth-screen">
+  <main class="m-auth">
+    @if (title) {
+      <h1 class="m-auth-title">{{ title }}</h1>
+    }
+    <ng-content></ng-content>
+  </main>
+</div>
+<p-toast position="top-center" key="main"></p-toast>

@@ -1,0 +1,23 @@
+.m-header {
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--m-gutter) var(--space-2);
+}
+
+.m-dashboard-title {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--bcube-text);
+}
+
+.page-content {
+  --page-padding: var(--space-2) var(--m-gutter) calc(var(--tab-bar-height) + var(--space-5));
+
+  padding: var(--page-padding);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}

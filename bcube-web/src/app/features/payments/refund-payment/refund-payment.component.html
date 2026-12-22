@@ -3,7 +3,7 @@
 </button>
 
 <p-dialog header="Zahlung erstatten" i18n-header [(visible)]="visible" [modal]="true" [draggable]="false" [resizable]="false"
-  appendTo="body" [style]="{ width: '28rem' }">
+  appendTo="body" [style]="{ width: '28rem' }" [breakpoints]="{ '800px': '92vw' }">
   <p i18n>
     Bezahlt {{ payment.finalAmountCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' }}, bereits erstattet
     {{ (payment.refundedAmountCents ?? 0) / 100 | currency: 'EUR' : 'symbol' : '1.2-2' }}.

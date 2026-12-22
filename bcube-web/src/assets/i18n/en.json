@@ -670,6 +670,21 @@
   "1279439468633217834": "This time isn't free on that day. Choose another.",
   "5746647981109817967": "Now choose a day in the calendar.",
   "1829192934754841345": "No day chosen yet",
-  "3980077243608682157": "Selected date: {$INTERPOLATION}"
+  "3980077243608682157": "Selected date: {$INTERPOLATION}",
+  "3532134660744549786": "Calendar view",
+  "8829497237648100098": "Filter",
+  "9209998902800574245": "Book here",
+  "3309937409512065962": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Sign in",
+  "7313529842314893753": "All bookings",
+  "8396108165390443070": "List",
+  "6120258120372023784": "Map",
+  "9171333469803394787": "Route",
+  "5896115930586524761": "More",
+  "2035757305367601613": "More sections",
+  "4273742456496057123": "Day with bookings",
+  "2886309506534326157": "Booked",
+  "1130535707278944449": "All times free",
+  "5561249163432459653": "A dot marks days with bookings. Tap a day to see what is taken.",
+  "4439088921006566791": "A dot marks days with bookings. Click a day to see what is taken."
  }
 }

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.top-actions {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.invoice-download-button {
+  width: 100%;
+  min-height: var(--m-touch);
+  justify-content: center;
+}
+
+.m-stack {
+  display: flex;
+  flex-direction: column;
+  /* The desktop grid aligns to the start; here every card takes the full width. */
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.detail-card,
+.booking-hero {
+  width: 100%;
+}
+
+.access-code-value {
+  font-size: 2rem;
+}
+
+.visit-block button {
+  width: 100%;
+  min-height: var(--m-touch);
+  justify-content: center;
+}
+
+.storno-actions {
+  margin-top: var(--space-2);
+}
+
+/* Quiet red text like "Account löschen" in the profile: cancelling is not the page's main action. */
+.cancel-link {
+  min-height: var(--m-touch);
+  color: var(--bcube-danger);
+  font-weight: 700;
+}

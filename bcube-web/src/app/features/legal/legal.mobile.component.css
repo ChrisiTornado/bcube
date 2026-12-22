@@ -1,0 +1,80 @@
+/* The legal page is its own full screen (no app shell): a compact header, three equal tabs that
+   stay at the top while the text scrolls, and the text as one card at the full width. */
+:host {
+  height: 100dvh;
+}
+
+.legal-page {
+  height: 100dvh;
+  padding:
+    calc(var(--space-3) + env(safe-area-inset-top))
+    var(--m-gutter)
+    calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+
+.legal-shell {
+  width: 100%;
+  gap: var(--space-3);
+}
+
+.legal-header {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.legal-back-link {
+  min-height: var(--m-touch);
+}
+
+.legal-title-wrap h1 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.legal-eyebrow {
+  font-size: 0.7rem;
+}
+
+/* Three equal tabs, pinned to the top of the scrolling page. */
+.legal-sections {
+  position: sticky;
+  top: calc(-1 * var(--space-3));
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-1));
+  padding: var(--space-2) var(--space-1);
+  background: rgba(12, 12, 12, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.legal-tab {
+  width: 100%;
+  min-height: var(--m-touch);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.legal-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bcube-line);
+}
+
+.legal-card h2 {
+  font-size: 1.35rem;
+}
+
+.legal-card h3 {
+  margin-top: var(--space-4);
+}
+
+.legal-card p,
+.legal-card li {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

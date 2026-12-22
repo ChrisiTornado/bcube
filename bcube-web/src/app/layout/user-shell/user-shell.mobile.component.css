@@ -1,0 +1,72 @@
+/* The phone shell: top bar + page + the fixed tab bar of app-main-nav. */
+.m-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--m-gutter) var(--space-2);
+}
+
+.m-brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--m-touch);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bcube-line);
+  background: rgba(14, 14, 14, 0.76);
+}
+
+.m-logo {
+  display: block;
+  height: 1.75rem;
+  width: auto;
+}
+
+.m-guest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.m-avatar,
+.m-signin,
+.m-language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--m-touch);
+  height: var(--m-touch);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-avatar,
+.m-language {
+  border: 1px solid var(--bcube-line);
+  background: var(--bcube-panel-soft);
+  color: var(--bcube-text);
+  letter-spacing: 0.05em;
+}
+
+.m-signin {
+  border: 1px solid var(--bcube-orange);
+  background: var(--bcube-orange);
+  color: var(--bcube-on-orange);
+}
+
+/* The page is not a floating panel on a phone: it uses the whole width and scrolls under the tab bar. */
+.page-content {
+  --page-padding: var(--space-2) var(--m-gutter) calc(var(--tab-bar-height) + var(--space-5));
+
+  padding: var(--page-padding);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}

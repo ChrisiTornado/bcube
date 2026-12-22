@@ -77,7 +77,7 @@ public class MailService {
     public void sendWelcomeEmail(String to, String firstName) {
         String lang = ownRequestLanguage(to);
         sendHtmlEmailSafely(to, subject(lang, "Willkommen bei bcube 🎶", "Welcome to bcube 🎶"), template(lang, "welcome"), Map.of(
-                "firstName", firstName,
+                "firstName", firstName == null ? "" : firstName,
                 "appUrl", frontendUrl + "/studios"
         ));
     }

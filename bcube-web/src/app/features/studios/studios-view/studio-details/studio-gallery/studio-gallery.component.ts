@@ -1,6 +1,25 @@
 import { Component, HostListener, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Studio } from '@models/studio.model';
 
+/**
+ * The photos of a cube. Every studio is required to have exactly 5 real images (enforced at
+ * create/update time - see studio-form.util.ts), so this is exactly what the admin uploaded, never
+ * padded with generic stock photos to reach a target count.
+ */
+export function studioGalleryImages(studio: Studio | null): string[] {
+  if (!studio) {
+    return [];
+  }
+
+  const normalize = (value: string) => (value.startsWith('data:image') ? value : `data:image/jpeg;base64,${value}`);
+  const gallery = studio.imageGalleryBase64?.filter(Boolean) ?? [];
+  if (gallery.length > 0) {
+    return gallery.map(normalize);
+  }
+
+  return studio.imageBase64 ? [normalize(studio.imageBase64)] : [];
+}
+
 @Component({
     selector: 'app-studio-gallery',
     imports: [],
@@ -14,20 +33,8 @@ export class StudioGalleryComponent {
   overlayVisible = false;
   overlayImage: string | null = null;
 
-  // Every studio is required to have exactly 5 real images (enforced at create/update time -
-  // see studio-form.util.ts), so this is exactly what the admin uploaded, never padded with
-  // generic stock photos to reach a target count.
   get galleryImages(): string[] {
-    if (!this.studio) {
-      return [];
-    }
-
-    const gallery = this.studio.imageGalleryBase64?.filter(Boolean) ?? [];
-    if (gallery.length > 0) {
-      return gallery.map(image => this.normalizeImage(image));
-    }
-
-    return this.studio.imageBase64 ? [this.normalizeImage(this.studio.imageBase64)] : [];
+    return studioGalleryImages(this.studio);
   }
 
   get featuredGalleryImage(): string | null {
@@ -72,9 +79,5 @@ export class StudioGalleryComponent {
     } else if (event.key === 'ArrowRight') {
       this.showAdjacentImage(1);
     }
-  }
-
-  private normalizeImage(value: string): string {
-    return value.startsWith('data:image') ? value : `data:image/jpeg;base64,${value}`;
   }
 }

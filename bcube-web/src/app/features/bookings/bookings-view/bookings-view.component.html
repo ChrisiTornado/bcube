@@ -91,7 +91,9 @@
               <i [class]="getSortIcon('createdAt')"></i>
             </th>
             <th scope="col" i18n>Ort</th>
-            <th scope="col" i18n>Stornieren</th>
+            @if (isAdmin) {
+              <th scope="col" i18n>Stornieren</th>
+            }
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-booking>
@@ -111,14 +113,16 @@
                 <span i18n>Cube gelöscht</span>
               }
             </td>
-            <td>
-              @if (booking.status === bookingStatus.CONFIRMED) {
-                <app-storno-booking
-                  [booking]="booking"
-                  (click)="$event.stopPropagation()">
-                </app-storno-booking>
-              }
-            </td>
+            @if (isAdmin) {
+              <td>
+                @if (booking.status === bookingStatus.CONFIRMED) {
+                  <app-storno-booking
+                    [booking]="booking"
+                    (click)="$event.stopPropagation()">
+                  </app-storno-booking>
+                }
+              </td>
+            }
           </tr>
         </ng-template>
       </p-table>

@@ -1,8 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  height: 100%;
+  min-height: 100%;
 }
 
 /* ===== Page layout (header, two-column grid) ===== */

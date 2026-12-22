@@ -1,0 +1,36 @@
+<p-toast key="main" position="top-center"></p-toast>
+<p-confirmDialog [breakpoints]="{ '800px': '92vw' }"></p-confirmDialog>
+
+<div class="app-shell">
+  <header class="m-header">
+    <h2 class="m-dashboard-title" i18n>Admin Dashboard</h2>
+  </header>
+
+  <main class="page-content m-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-main-nav [items]="tabs">
+    <button type="button" class="nav-entry" (click)="moreOpen.set(true)" aria-haspopup="dialog">
+      <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
+      <span i18n>Mehr</span>
+    </button>
+  </app-main-nav>
+</div>
+
+<p-drawer [visible]="moreOpen()" (visibleChange)="moreOpen.set($event)" position="bottom" styleClass="m-more-sheet"
+  [header]="moreTitle">
+  <nav class="m-list" aria-label="Weitere Bereiche" i18n-aria-label>
+    @for (item of moreItems; track item.label) {
+      <a class="m-row" [routerLink]="item.path" (click)="moreOpen.set(false)">
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span class="m-row-label">{{ item.label }}</span>
+        <i class="pi pi-angle-right" aria-hidden="true"></i>
+      </a>
+    }
+    <button type="button" class="m-row" (click)="logout()">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      <span class="m-row-label" i18n>Logout</span>
+    </button>
+  </nav>
+</p-drawer>

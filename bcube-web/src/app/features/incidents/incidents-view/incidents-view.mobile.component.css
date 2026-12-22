@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.view-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.incident-filters {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--m-gutter));
+  padding: 0 var(--m-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.incident-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.incident-filters button {
+  flex: none;
+  min-height: 2.5rem;
+}
+
+.incident-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

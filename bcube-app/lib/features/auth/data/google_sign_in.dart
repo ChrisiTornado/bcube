@@ -41,6 +41,7 @@ class GoogleSignIn {
         user,
         refreshToken: refreshToken,
       ),
+      OAuthVerificationPending(:final email) => throw GoogleVerificationRequired(email),
       OAuthFailure(:final code) => throw GoogleSignInException(code),
     };
   }
@@ -58,6 +59,17 @@ class GoogleSignInException implements Exception {
   String toString() => 'GoogleSignInException($code)';
 }
 
+/// A new Google account (or one that never entered its code): no session until the code from the
+/// mail is entered on the verify-email screen.
+class GoogleVerificationRequired implements Exception {
+  const GoogleVerificationRequired(this.email);
+
+  final String email;
+
+  @override
+  String toString() => 'GoogleVerificationRequired($email)';
+}
+
 sealed class OAuthCallback {
   const OAuthCallback();
 }
@@ -70,6 +82,12 @@ class OAuthSuccess extends OAuthCallback {
   final User user;
 }
 
+class OAuthVerificationPending extends OAuthCallback {
+  const OAuthVerificationPending(this.email);
+
+  final String email;
+}
+
 class OAuthFailure extends OAuthCallback {
   const OAuthFailure(this.code);
 
@@ -77,12 +95,18 @@ class OAuthFailure extends OAuthCallback {
 }
 
 /// Reads the fragment OAuth2LoginSuccessHandler builds:
-/// `#token=…&id=…&email=…&role=USER|ADMIN&firstName=…&lastName=…&phone=…` or `#error=<code>`.
+/// `#token=…&id=…&email=…&role=USER|ADMIN&firstName=…&lastName=…&phone=…`, `#verificationPending=true&email=…`
+/// or `#error=<code>`.
 /// Anything incomplete counts as the generic `oauth` failure (same as the web app).
 OAuthCallback parseOAuthCallback(Uri callback) {
   final params = Uri.splitQueryString(callback.fragment);
   final error = params['error'];
   if (error != null && error.isNotEmpty) return OAuthFailure(error);
+
+  final pendingEmail = params['email'];
+  if (params['verificationPending'] == 'true' && pendingEmail != null && pendingEmail.isNotEmpty) {
+    return OAuthVerificationPending(pendingEmail);
+  }
 
   final token = params['token'];
   final id = int.tryParse(params['id'] ?? '');

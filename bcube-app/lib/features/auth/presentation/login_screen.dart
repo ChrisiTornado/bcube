@@ -75,6 +75,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SubmitState {
     try {
       final session = await ref.read(googleSignInProvider).signIn();
       if (session != null) await ref.read(sessionControllerProvider.notifier).start(session);
+    } on GoogleVerificationRequired catch (pending) {
+      // The server sent a code to this address: no session until it is entered.
+      ref.read(pendingSignUpProvider.notifier).remember(pending.email);
+      if (mounted) context.go(AppRoutes.verifyEmail);
     } on GoogleSignInException catch (error) {
       if (mounted) {
         setState(

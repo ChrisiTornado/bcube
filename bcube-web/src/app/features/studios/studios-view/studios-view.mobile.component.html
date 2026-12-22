@@ -1,0 +1,84 @@
+<div class="m-page studios">
+  <header class="studios-head">
+    <p class="m-eyebrow" i18n>Over {{ totalStudios || studios.length }} Bcube spots in Vienna</p>
+    <h1 class="m-title" i18n>Cubes in Wien entdecken</h1>
+    @if (isAdmin) {
+      <app-create-studio></app-create-studio>
+    }
+  </header>
+
+  <div class="mode-switch" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="mode() === 'list'" [class.active]="mode() === 'list'"
+      (click)="showMode('list')">
+      <i class="pi pi-list" aria-hidden="true"></i> <span i18n>Liste</span>
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="mode() === 'map'" [class.active]="mode() === 'map'"
+      (click)="showMode('map')">
+      <i class="pi pi-map" aria-hidden="true"></i> <span i18n="map view|Tab that shows the cubes on a map">Karte</span>
+    </button>
+  </div>
+
+  <section class="studio-list" [class.is-hidden]="mode() !== 'list'">
+    @for (studio of studios; track studio.id) {
+      <article #studioCard class="m-card studio-card" [attr.data-studio-id]="studio.id">
+        <div class="studio-media">
+          <app-swipe-gallery [images]="studio.gallery" [alt]="studio.name" (imageClick)="navigateToDetails(studio)"
+            (imageError)="handleStudioImageError($event.event, studio)"></app-swipe-gallery>
+          @if (isAdmin && !studio.isActive) {
+            <span class="studio-badge" i18n>Inaktiv</span>
+          }
+        </div>
+        <a class="studio-copy" (click)="navigateToDetails(studio)">
+          <div class="studio-heading">
+            <h2>{{ studio.name }}</h2>
+            <span class="studio-price" i18n><strong>{{ euro(studio.hourlyRateCents) }}</strong> pro Stunde</span>
+          </div>
+          <p class="m-muted">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}</p>
+          <p class="studio-teaser">{{ getStudioTeaser(studio) }}</p>
+        </a>
+        @if (isAdmin) {
+          <div class="admin-actions">
+            <app-update-studio [studio]="studio"></app-update-studio>
+            <app-delete-studio [studio]="studio"></app-delete-studio>
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!isInitialLoading) {
+        <div class="m-card">
+          <h2 i18n>Aktuell sind keine Cubes verfügbar.</h2>
+          <p class="m-muted" i18n>Sobald neue Standorte online sind, erscheinen sie hier direkt neben der Karte.</p>
+        </div>
+      }
+    }
+
+    @if (canLoadMore) {
+      <button pButton type="button" class="load-more" [disabled]="loadingMore" (click)="loadMoreStudios()">
+        @if (loadingMore) { <ng-container i18n>Lädt …</ng-container> } @else { <ng-container i18n>Mehr anzeigen</ng-container> }
+      </button>
+    }
+  </section>
+
+  <section class="map-view" [class.visible]="mode() === 'map'">
+    <app-studio-map (studioSelected)="handleMarkerSelected($event)" (mapCleared)="clearSelection()"
+      (mapReady)="handleMapReady()"></app-studio-map>
+
+    @if (selectedStudio; as selected) {
+      <article class="map-sheet">
+        <img class="map-sheet-image" [src]="selected.gallery[0]" [alt]="selected.name" (error)="handleStudioImageError($event, selected)" />
+        <div class="map-sheet-copy">
+          <h3>{{ selected.name }}</h3>
+          <p class="m-muted">{{ selected.street }}, {{ selected.plz }} {{ selected.city }}</p>
+          <div class="map-sheet-actions">
+            <button pButton type="button" (click)="navigateToDetails(selected)" i18n>Details ansehen</button>
+            <button pButton type="button" [outlined]="true" (click)="openDirections(selected, $event)" i18n>Route</button>
+          </div>
+        </div>
+      </article>
+    }
+  </section>
+</div>
+
+@if (isInitialLoading) {
+  <div class="loading-overlay"><app-loading-spinner></app-loading-spinner></div>
+}

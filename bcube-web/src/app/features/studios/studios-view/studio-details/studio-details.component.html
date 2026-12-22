@@ -88,7 +88,7 @@
         <section #calendarCard class="clean-card calendar-card">
           <div class="section-head">
             <h2 i18n>Verfügbarkeit</h2>
-            <p i18n>Belegte Zeiten je Tag; ein Klick auf einen Tag wählt ihn aus.</p>
+            <p i18n>Ein Punkt markiert Tage mit Buchungen. Klicke einen Tag an, um zu sehen, was belegt ist.</p>
           </div>
           <div class="calendar-shell">
             <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
@@ -101,6 +101,18 @@
               <ng-container i18n>Noch kein Tag gewählt</ng-container>
             }
           </div>
+          @if (date) {
+            <div class="taken-times" aria-live="polite">
+              @if (takenTimes.length) {
+                <span class="taken-label" i18n>Belegt</span>
+                @for (time of takenTimes; track time) {
+                  <span class="taken-time">{{ time }}</span>
+                }
+              } @else {
+                <span class="free-label" i18n>Alle Zeiten frei</span>
+              }
+            </div>
+          }
         </section>
         <section class="clean-card sidebar-card">
           <div class="booking-head">

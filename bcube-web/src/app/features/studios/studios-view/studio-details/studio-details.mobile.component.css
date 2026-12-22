@@ -1,0 +1,68 @@
+/* Phone layout on top of the desktop card styles (studio-details.component.css). */
+:host {
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.m-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.m-price {
+  margin: 0;
+  color: var(--bcube-text-soft);
+}
+
+.m-price strong {
+  color: var(--bcube-orange);
+  font-size: 1.2rem;
+}
+
+/* The desktop cards bring their own panel; inside the phone card they would be boxes in a box. */
+.booking-card .calendar-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.m-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--m-touch);
+  cursor: pointer;
+  list-style: none;
+}
+
+.m-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.m-fold summary::after {
+  content: '\e902'; /* pi-chevron-down */
+  font-family: primeicons;
+  color: var(--bcube-text-soft);
+}
+
+.m-fold[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.m-fold summary h2 {
+  margin: 0;
+}
+
+.guest-booking-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.details-photos {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}

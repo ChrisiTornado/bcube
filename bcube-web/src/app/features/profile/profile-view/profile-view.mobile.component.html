@@ -1,0 +1,117 @@
+<div class="m-page">
+  <p-toast position="top-center"></p-toast>
+  <p-confirmDialog [breakpoints]="{ '800px': '92vw' }"></p-confirmDialog>
+
+  @if (loading) {
+    <div class="profile-loading"><div class="profile-loader"></div></div>
+  }
+
+  @if (!loading) {
+    <header class="hero">
+      <div class="avatar"><span>{{ initials }}</span></div>
+      <div class="intro">
+        <h1 class="m-title">{{ displayName }}</h1>
+        <p class="m-muted">{{ user?.email }}</p>
+      </div>
+    </header>
+
+    <section class="group" aria-labelledby="account-title">
+      <h2 id="account-title" class="m-eyebrow" i18n>Konto</h2>
+      <nav class="m-list">
+        <button type="button" class="m-row" (click)="open('personal')">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Persönliche Daten</span><small>{{ personalSummary }}</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="m-row" (click)="open('address')">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Adresse</span><small>{{ addressSummary }}</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
+        @if (!isGoogleAccount) {
+          <button type="button" class="m-row" (click)="goToPasswordFlow()">
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            <span class="entry"><span class="m-row-label" i18n>Passwort ändern</span><small i18n>Neues Passwort mit Code per E-Mail.</small></span>
+            <i class="pi pi-angle-right" aria-hidden="true"></i>
+          </button>
+        }
+        <button type="button" class="m-row" (click)="openSavedCards()">
+          <i class="pi pi-wallet" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Zahlungsmethoden</span><small i18n>Gespeicherte Karten ansehen und entfernen.</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="m-row" (click)="open('notifications')">
+          <i class="pi pi-bell" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Benachrichtigungen</span><small i18n>Erinnerungen vor deinen Buchungen.</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="m-row" (click)="languageDialog = true">
+          <i class="pi pi-globe" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Sprache</span><small>{{ languageLabel(languageChoice) }}</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="m-row" (click)="openLogoutDialog()">
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Abmelden</span><small i18n>Beendet deine Sitzung auf allen Geräten.</small></span>
+        </button>
+      </nav>
+    </section>
+
+    <section class="group" aria-labelledby="info-title">
+      <h2 id="info-title" class="m-eyebrow" i18n>Info</h2>
+      <nav class="m-list">
+        <a routerLink="/legal" [state]="{ returnUrl: '/profile' }" class="m-row">
+          <i class="pi pi-file-edit" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Rechtliches</span><small i18n>Impressum, Datenschutzerklärung und AGB.</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </a>
+        <a routerLink="/about" class="m-row">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Über BCube</span><small i18n>Was hinter den Cubes steckt, Partner und Kontakt.</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </a>
+      </nav>
+    </section>
+
+    <button type="button" class="delete-account" [disabled]="deleting" (click)="openDeleteAccountDialog()">
+      @if (deleting) { <span class="pi pi-spin pi-spinner"></span> }
+      <ng-container i18n>Account löschen</ng-container>
+    </button>
+  }
+</div>
+
+<p-dialog header="Zahlungsmethoden" i18n-header [(visible)]="cardsDialog" [modal]="true" position="bottom"
+  [style]="{ width: '92vw', margin: '0 0 1rem' }" [draggable]="false" [resizable]="false" appendTo="body">
+  @if (cardsLoading) {
+    <p class="m-muted" i18n><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
+  } @else if (!savedCards.length) {
+    <p class="m-muted" i18n>Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
+  } @else {
+    <ul class="m-list">
+      @for (card of savedCards; track card.id) {
+        <li class="m-row">
+          <span class="pi pi-credit-card"></span>
+          <span class="entry">
+            <strong>{{ cardLabel(card) }}</strong>
+            <small><ng-container i18n>Gültig bis {{ cardExpiry(card) }}</ng-container>@if (card.wallet === 'apple_pay') { · Apple Pay } @else if (card.wallet === 'google_pay') { · Google Pay }</small>
+          </span>
+          <p-button icon="pi pi-trash" [text]="true" severity="danger" ariaLabel="Karte entfernen" i18n-ariaLabel
+            [loading]="removingCardId === card.id" (click)="removeCard(card)"></p-button>
+        </li>
+      }
+    </ul>
+  }
+  <p class="m-muted hint" i18n>Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
+</p-dialog>
+
+<p-dialog header="Sprache" i18n-header [(visible)]="languageDialog" [modal]="true" position="bottom"
+  [style]="{ width: '92vw', margin: '0 0 1rem' }" [draggable]="false" [resizable]="false" appendTo="body">
+  <div class="m-list">
+    @for (choice of languageChoices; track choice) {
+      <button type="button" class="m-row" (click)="pickLanguage(choice)">
+        <span class="m-row-label">{{ languageLabel(choice) }}</span>
+        @if (choice === languageChoice) { <span class="pi pi-check"></span> }
+      </button>
+    }
+  </div>
+</p-dialog>

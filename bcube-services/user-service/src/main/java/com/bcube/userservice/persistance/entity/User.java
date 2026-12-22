@@ -131,8 +131,12 @@ public class User {
         return emailVerifiedAt != null;
     }
 
-    /** Name, phone and address are there (Google leaves out the phone and the address). */
+    /** Name, phone and address are there (Google leaves out the phone and the address). Admins need none of it. */
     public boolean hasCompleteProfile() {
+        // Admins are operators, not customers: no address or phone needed to sign in.
+        if (role == Role.ADMIN) {
+            return true;
+        }
         return java.util.stream.Stream.of(firstName, lastName, phone, street, plz, city, country)
                 .allMatch(value -> value != null && !value.isBlank());
     }

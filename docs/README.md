@@ -24,6 +24,7 @@ flowchart LR
 | 📅 **Buchen & Bezahlen** | Freie Zeit im 15-Minuten-Raster wählen, mit Karte, Apple Pay oder Google Pay zahlen (Stripe). Storno bis 24 h vorher kostenlos, danach 50 % zurück. | [Buchung & Bezahlung](concepts/buchung-und-bezahlung.md) |
 | 🚪 **Zutritt (Nuki)** | Jede Buchung bekommt einen eigenen Code am Türschloss, gültig nur in ihrem Zeitfenster. Die App speichert ihn vorab, darum klappt der Zutritt auch **ohne Netz** vor der Tür. | [Zutritt & Offline](concepts/zutritt-offline.md) |
 | ✉️ **Mails & Benachrichtigungen** | Zwölf Mails im bcube-Design, in der Sprache des Kontos. Die App erinnert lokal vor Beginn und Ende, ganz ohne Push-Server. | [Mails & Benachrichtigungen](concepts/mails-und-benachrichtigungen.md) |
+| 📱 **Web am Handy** | Jede Seite hat eine Desktop- und eine eigene Handy-Ansicht (bis 800 px Breite). Die Logik liegt einmal, nur Aufbau und Styles unterscheiden sich. | [Web: Desktop- und Handy-Ansicht](concepts/web-handy-ansicht.md) |
 | 🌍 **Sprache** | Deutsch und Englisch. Die Sprache hängt am Konto: einmal gewählt, gilt sie in Web, App und Mails. | [Sprache](concepts/sprache.md) |
 | 💡 **Mein Cube (Licht)** | Jede:r stellt Helligkeit, Farbe oder Szene für den LED-Streifen ein. Der Server speichert das Profil und den Verlauf, später für Empfehlungen. | [Mein Cube](concepts/mein-cube-licht.md) |
 | 🛠️ **Admin** | Admins verwalten Cubes, Nutzer:innen, Gutscheine, Meldungen und Schlösser und sehen ein Protokoll aller Änderungen. | [Admin-Bereich](concepts/admin.md) |

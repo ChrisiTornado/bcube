@@ -1,0 +1,20 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { MainNavComponent } from '@app/layout/main-nav/main-nav.component';
+import { UserShellComponent } from './user-shell.component';
+
+/**
+ * The user area on a phone: a slim top bar (logo, sign-in or language), the page edge to edge,
+ * and the navigation as the fixed bottom tab bar. Menu, session message and language switch are
+ * the desktop shell's - only template and styles differ.
+ */
+@Component({
+  selector: 'app-user-shell-mobile',
+  imports: [ToastModule, ConfirmDialogModule, RouterModule, MainNavComponent],
+  templateUrl: './user-shell.mobile.component.html',
+  styleUrl: './user-shell.mobile.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager
+})
+export class UserShellMobileComponent extends UserShellComponent {}

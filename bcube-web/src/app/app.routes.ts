@@ -5,19 +5,29 @@ import { roleGuard } from '@core/guards/role.guard';
 import { profileCompleteGuard } from '@core/guards/profile-complete.guard';
 import { guestOrUserGuard } from '@core/guards/guest-or-user.guard';
 import { landingGuard } from '@core/guards/landing.guard';
+import { responsiveRoute } from '@core/viewport/responsive-route';
 
 export const routes: Routes = [
     {
         path: 'login',
-        loadComponent: () => import('@features/auth/login/login.component').then(m => m.LoginComponent)
+        ...responsiveRoute({
+                desktop: () => import('@features/auth/login/login.component').then(m => m.LoginComponent),
+                mobile: () => import('@features/auth/login/login.mobile.component').then(m => m.LoginMobileComponent)
+            })
     },
     {
         path: 'register',
-        loadComponent: () => import('@features/auth/register/register.component').then(m => m.RegisterComponent)
+        ...responsiveRoute({
+                desktop: () => import('@features/auth/register/register.component').then(m => m.RegisterComponent),
+                mobile: () => import('@features/auth/register/register.mobile.component').then(m => m.RegisterMobileComponent)
+            })
     },
     {
         path: 'legal',
-        loadComponent: () => import('@features/legal/legal.component').then(m => m.LegalComponent)
+        ...responsiveRoute({
+                desktop: () => import('@features/legal/legal.component').then(m => m.LegalComponent),
+                mobile: () => import('@features/legal/legal.mobile.component').then(m => m.LegalMobileComponent)
+            })
     },
 
     {
@@ -25,107 +35,173 @@ export const routes: Routes = [
         children: [
             {
                 path: 'change-password',
-                loadComponent: () => import('@features/auth/change-password/change-password.component').then(m => m.ChangePasswordComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/auth/change-password/change-password.component').then(m => m.ChangePasswordComponent),
+                mobile: () => import('@features/auth/change-password/change-password.mobile.component').then(m => m.ChangePasswordMobileComponent)
+            })
             },
             {
                 path: 'email-reset',
-                loadComponent: () => import('@features/auth/email-reset/email-reset.component').then(m => m.EmailResetComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/auth/email-reset/email-reset.component').then(m => m.EmailResetComponent),
+                mobile: () => import('@features/auth/email-reset/email-reset.mobile.component').then(m => m.EmailResetMobileComponent)
+            })
             },
             {
                 path: 'enter-code',
-                loadComponent: () => import('@features/auth/enter-code/enter-code.component').then(m => m.EnterCodeComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/auth/enter-code/enter-code.component').then(m => m.EnterCodeComponent),
+                mobile: () => import('@features/auth/enter-code/enter-code.mobile.component').then(m => m.EnterCodeMobileComponent)
+            })
             },
             {
                 path: 'oauth-callback',
-                loadComponent: () => import('@features/auth/oauth-callback/oauth-callback.component').then(m => m.OauthCallbackComponent)
+                ...responsiveRoute({
+                    desktop: () => import('@features/auth/oauth-callback/oauth-callback.component').then(m => m.OauthCallbackComponent),
+                    mobile: () => import('@features/auth/oauth-callback/oauth-callback.mobile.component').then(m => m.OauthCallbackMobileComponent)
+                })
             },
             {
                 path: 'verify-email',
-                loadComponent: () => import('@features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent),
+                mobile: () => import('@features/auth/verify-email/verify-email.mobile.component').then(m => m.VerifyEmailMobileComponent)
+            })
             },
             {
                 path: 'complete-profile',
-                loadComponent: () => import('@features/auth/complete-profile-page/complete-profile-page.component').then(m => m.CompleteProfilePageComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/auth/complete-profile-page/complete-profile-page.component').then(m => m.CompleteProfilePageComponent),
+                mobile: () => import('@features/auth/complete-profile-page/complete-profile-page.mobile.component').then(m => m.CompleteProfilePageMobileComponent)
+            })
             },
         ]
     },
 
     {
         path: 'admin-dashboard',
-        loadComponent: () => import('@app/layout/admin-shell/admin-shell.component').then(m => m.AdminShellComponent),
+        ...responsiveRoute({
+            desktop: () => import('@app/layout/admin-shell/admin-shell.component').then(m => m.AdminShellComponent),
+            mobile: () => import('@app/layout/admin-shell/admin-shell.mobile.component').then(m => m.AdminShellMobileComponent)
+        }, { expectedRole: 'ADMIN' }),
         canActivate: [authGuard, profileCompleteGuard, roleGuard],
-        data: { expectedRole: 'ADMIN' },
         children: [
             { path: '', redirectTo: 'studios', pathMatch: 'full' },
             {
                 path: 'studios',
-                loadComponent: () => import('@features/studios/studios-view/studios-view.component').then(m => m.StudiosViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/studios/studios-view/studios-view.component').then(m => m.StudiosViewComponent),
+                mobile: () => import('@features/studios/studios-view/studios-view.mobile.component').then(m => m.StudiosViewMobileComponent)
+            })
             },
             {
                 path: 'users',
-                loadComponent: () => import('@features/users/users-view/users-view.component').then(m => m.UsersViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/users/users-view/users-view.component').then(m => m.UsersViewComponent),
+                mobile: () => import('@features/users/users-view/users-view.mobile.component').then(m => m.UsersViewMobileComponent)
+            })
             },
             {
                 path: 'bookings',
-                loadComponent: () => import('@features/bookings/bookings-view/bookings-view.component').then(m => m.BookingsViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/bookings-view/bookings-view.component').then(m => m.BookingsViewComponent),
+                mobile: () => import('@features/bookings/bookings-view/bookings-view.mobile.component').then(m => m.BookingsViewMobileComponent)
+            })
             },
             {
                 path: 'calendar',
-                loadComponent: () => import('@features/bookings/calendar-view/calendar-view.component').then(m => m.CalendarViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/calendar-view/calendar-view.component').then(m => m.CalendarViewComponent),
+                mobile: () => import('@features/bookings/calendar-view/calendar-view.mobile.component').then(m => m.CalendarViewMobileComponent)
+            })
             },
             {
                 path: 'profile',
-                loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent),
+                mobile: () => import('@features/profile/profile-view/profile-view.mobile.component').then(m => m.ProfileViewMobileComponent)
+            })
             },
             {
                 path: 'profile/personal',
-                data: { section: 'personal' },
-                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+                ...responsiveRoute({
+                    desktop: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent),
+                    mobile: () => import('@features/profile/profile-edit/profile-edit.mobile.component').then(m => m.ProfileEditMobileComponent)
+                }, { section: 'personal' })
             },
             {
                 path: 'profile/address',
-                data: { section: 'address' },
-                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+                ...responsiveRoute({
+                    desktop: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent),
+                    mobile: () => import('@features/profile/profile-edit/profile-edit.mobile.component').then(m => m.ProfileEditMobileComponent)
+                }, { section: 'address' })
             },
             {
                 path: 'profile/notifications',
-                loadComponent: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent),
+                mobile: () => import('@features/profile/notification-settings/notification-settings.mobile.component').then(m => m.NotificationSettingsMobileComponent)
+            })
             },
             {
                 path: 'studio-details/:id',
-                loadComponent: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent),
+                mobile: () => import('@features/studios/studios-view/studio-details/studio-details.mobile.component').then(m => m.StudioDetailsMobileComponent)
+            })
             },
             {
                 path: 'booking-details/:id',
-                loadComponent: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent),
+                mobile: () => import('@features/bookings/bookings-view/booking-details/booking-details.mobile.component').then(m => m.BookingDetailsMobileComponent)
+            })
             },
             {
                 // A customer's payments (from the users list), like the app's admin user details.
                 path: 'users/:userId/payments',
-                loadComponent: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent),
+                mobile: () => import('@features/payments/payment-history-view/payment-history-view.mobile.component').then(m => m.PaymentHistoryViewMobileComponent)
+            })
             },
             {
                 path: 'vouchers',
-                loadComponent: () => import('@features/vouchers/vouchers-view/vouchers-view.component').then(m => m.VouchersViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/vouchers/vouchers-view/vouchers-view.component').then(m => m.VouchersViewComponent),
+                mobile: () => import('@features/vouchers/vouchers-view/vouchers-view.mobile.component').then(m => m.VouchersViewMobileComponent)
+            })
             },
             {
                 // Problems reported at check-in/out; the admin mail links to the details.
                 path: 'incidents',
-                loadComponent: () => import('@features/incidents/incidents-view/incidents-view.component').then(m => m.IncidentsViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/incidents/incidents-view/incidents-view.component').then(m => m.IncidentsViewComponent),
+                mobile: () => import('@features/incidents/incidents-view/incidents-view.mobile.component').then(m => m.IncidentsViewMobileComponent)
+            })
             },
             {
                 path: 'incidents/:id',
-                loadComponent: () => import('@features/incidents/incident-details/incident-details.component').then(m => m.IncidentDetailsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/incidents/incident-details/incident-details.component').then(m => m.IncidentDetailsComponent),
+                mobile: () => import('@features/incidents/incident-details/incident-details.mobile.component').then(m => m.IncidentDetailsMobileComponent)
+            })
             },
             {
                 // Nuki locks: state, battery, codes, and which cube uses each.
                 path: 'locks',
-                loadComponent: () => import('@features/admin/locks-view/locks-view.component').then(m => m.LocksViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/admin/locks-view/locks-view.component').then(m => m.LocksViewComponent),
+                mobile: () => import('@features/admin/locks-view/locks-view.mobile.component').then(m => m.LocksViewMobileComponent)
+            })
             },
             {
                 // What admins changed, from every service.
                 path: 'audit',
-                loadComponent: () => import('@features/admin/audit-view/audit-view.component').then(m => m.AuditViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/admin/audit-view/audit-view.component').then(m => m.AuditViewComponent),
+                mobile: () => import('@features/admin/audit-view/audit-view.mobile.component').then(m => m.AuditViewMobileComponent)
+            })
             }
         ]
     },
@@ -145,66 +221,103 @@ export const routes: Routes = [
     // to a personal account keeps authGuard. Must stay after every other top-level path.
     {
         path: '',
-        loadComponent: () => import('@app/layout/user-shell/user-shell.component').then(m => m.UserShellComponent),
+        ...responsiveRoute({
+            desktop: () => import('@app/layout/user-shell/user-shell.component').then(m => m.UserShellComponent),
+            mobile: () => import('@app/layout/user-shell/user-shell.mobile.component').then(m => m.UserShellMobileComponent)
+        }),
         canActivate: [guestOrUserGuard],
         children: [
             {
                 path: '',
                 pathMatch: 'full',
                 canActivate: [landingGuard],
-                loadComponent: () => import('@features/landing/landing.component').then(m => m.LandingComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/landing/landing.component').then(m => m.LandingComponent),
+                mobile: () => import('@features/landing/landing.mobile.component').then(m => m.LandingMobileComponent)
+            })
             },
             {
                 path: 'about',
-                loadComponent: () => import('@features/landing/landing.component').then(m => m.LandingComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/landing/landing.component').then(m => m.LandingComponent),
+                mobile: () => import('@features/landing/landing.mobile.component').then(m => m.LandingMobileComponent)
+            })
             },
             {
                 path: 'studios',
-                loadComponent: () => import('@features/studios/studios-view/studios-view.component').then(m => m.StudiosViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/studios/studios-view/studios-view.component').then(m => m.StudiosViewComponent),
+                mobile: () => import('@features/studios/studios-view/studios-view.mobile.component').then(m => m.StudiosViewMobileComponent)
+            })
             },
             {
                 path: 'my-cube',
-                loadComponent: () => import('@features/studios/my-cube-view/my-cube-view.component').then(m => m.MyCubeViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/studios/my-cube-view/my-cube-view.component').then(m => m.MyCubeViewComponent),
+                mobile: () => import('@features/studios/my-cube-view/my-cube-view.mobile.component').then(m => m.MyCubeViewMobileComponent)
+            })
             },
             {
                 path: 'calendar',
-                loadComponent: () => import('@features/bookings/calendar-view/calendar-view.component').then(m => m.CalendarViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/calendar-view/calendar-view.component').then(m => m.CalendarViewComponent),
+                mobile: () => import('@features/bookings/calendar-view/calendar-view.mobile.component').then(m => m.CalendarViewMobileComponent)
+            })
             },
             {
                 path: 'bookings',
                 canActivate: [authGuard],
-                loadComponent: () => import('@features/bookings/bookings-view/bookings-view.component').then(m => m.BookingsViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/bookings-view/bookings-view.component').then(m => m.BookingsViewComponent),
+                mobile: () => import('@features/bookings/bookings-view/bookings-view.mobile.component').then(m => m.BookingsViewMobileComponent)
+            })
             },
             {
                 path: 'profile',
                 canActivate: [authGuard],
-                loadComponent: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/profile/profile-view/profile-view.component').then(m => m.ProfileViewComponent),
+                mobile: () => import('@features/profile/profile-view/profile-view.mobile.component').then(m => m.ProfileViewMobileComponent)
+            })
             },
             {
                 path: 'profile/personal',
                 canActivate: [authGuard],
-                data: { section: 'personal' },
-                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+                ...responsiveRoute({
+                    desktop: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent),
+                    mobile: () => import('@features/profile/profile-edit/profile-edit.mobile.component').then(m => m.ProfileEditMobileComponent)
+                }, { section: 'personal' })
             },
             {
                 path: 'profile/address',
                 canActivate: [authGuard],
-                data: { section: 'address' },
-                loadComponent: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent)
+                ...responsiveRoute({
+                    desktop: () => import('@features/profile/profile-edit/profile-edit.component').then(m => m.ProfileEditComponent),
+                    mobile: () => import('@features/profile/profile-edit/profile-edit.mobile.component').then(m => m.ProfileEditMobileComponent)
+                }, { section: 'address' })
             },
             {
                 path: 'profile/notifications',
                 canActivate: [authGuard],
-                loadComponent: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/profile/notification-settings/notification-settings.component').then(m => m.NotificationSettingsComponent),
+                mobile: () => import('@features/profile/notification-settings/notification-settings.mobile.component').then(m => m.NotificationSettingsMobileComponent)
+            })
             },
             {
                 path: 'studio-details/:id',
-                loadComponent: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent),
+                mobile: () => import('@features/studios/studios-view/studio-details/studio-details.mobile.component').then(m => m.StudioDetailsMobileComponent)
+            })
             },
             {
                 path: 'booking-details/:id',
                 canActivate: [authGuard],
-                loadComponent: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent)
+                ...responsiveRoute({
+                desktop: () => import('@features/bookings/bookings-view/booking-details/booking-details.component').then(m => m.BookingDetailsComponent),
+                mobile: () => import('@features/bookings/bookings-view/booking-details/booking-details.mobile.component').then(m => m.BookingDetailsMobileComponent)
+            })
             }
         ]
     },

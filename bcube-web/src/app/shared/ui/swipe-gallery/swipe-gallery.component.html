@@ -1,0 +1,12 @@
+<div class="swipe" role="group" [attr.aria-label]="alt()">
+  <div #track class="track" (scroll)="onScroll(track)">
+    @for (image of images(); track $index) {
+      <img [src]="image" [alt]="alt() + ' ' + ($index + 1)" loading="lazy" decoding="async" draggable="false"
+        (click)="imageClick.emit($index)" (error)="imageError.emit({ event: $event, index: $index })" />
+    }
+  </div>
+
+  @if (images().length > 1) {
+    <span class="counter" aria-hidden="true">{{ current() + 1 }} / {{ images().length }}</span>
+  }
+</div>

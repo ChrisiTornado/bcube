@@ -25,3 +25,27 @@
   color: var(--bcube-on-orange) !important;
 }
 
+
+// Day cells with bookings get a dot instead of event bars (class from dayCellClass in the calendar
+// views): orange = a booking is ahead / the day has bookings, grey = only done ones. Free days get none.
+.bcube-day-booked,
+.bcube-day-done {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: var(--space-2);
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: -0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--bcube-orange);
+    pointer-events: none;
+  }
+}
+
+.bcube-day-done::after {
+  background: var(--bcube-text-soft);
+}

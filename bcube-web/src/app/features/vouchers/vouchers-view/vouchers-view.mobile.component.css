@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.view-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.view-header button {
+  min-height: var(--m-touch);
+  justify-content: center;
+}
+
+.voucher-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.voucher-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.voucher-top h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.voucher p {
+  margin: 0;
+}
+
+.voucher button {
+  align-self: flex-start;
+  min-height: var(--m-touch);
+}

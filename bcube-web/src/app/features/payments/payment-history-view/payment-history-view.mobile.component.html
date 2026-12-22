@@ -1,0 +1,48 @@
+<div class="view-header">
+  <app-back-button (back)="goBack()" />
+  <h1 class="m-title view-title">{{ title }}</h1>
+</div>
+
+@if (loading) {
+  <app-loading-spinner></app-loading-spinner>
+}
+
+@if (!loading) {
+  @if (payments.length === 0) {
+    <div class="empty-shell text-center my-6">
+      <h3 class="mb-3" i18n>Noch keine Zahlungen vorhanden</h3>
+    </div>
+  }
+
+  @if (payments.length > 0) {
+    <div class="payment-list">
+      @for (payment of payments; track payment.id) {
+        <article class="m-card payment">
+          <div class="payment-top">
+            <h2>{{ payment.studioName }}</h2>
+            <strong>{{ formatAmount(payment.finalAmountCents) }}</strong>
+          </div>
+          <p class="m-muted">{{ payment.bookingDate | date: 'longDate' }} · {{ getStatusLabel(payment.status) }}</p>
+          @if (payment.invoiceNumber) {
+            <button pButton type="button" class="p-button-outlined" [disabled]="downloadingInvoiceId === payment.id"
+              (click)="downloadInvoice(payment)" i18n>
+              <i class="pi pi-download"></i>
+              Rechnung
+            </button>
+            @for (note of payment.creditNotes ?? []; track note.id) {
+              <button pButton type="button" class="p-button-outlined" [disabled]="downloadingCreditNoteId === note.id"
+                (click)="downloadCreditNote(payment, note)" i18n>
+                <i class="pi pi-download"></i>
+                Gutschrift {{ formatAmount(note.amountCents) }}
+              </button>
+            }
+          }
+        </article>
+      }
+    </div>
+  }
+
+  @if (totalPages > 1) {
+    <app-pager [page]="page" [totalPages]="totalPages" (pageChange)="loadPage($event)" />
+  }
+}

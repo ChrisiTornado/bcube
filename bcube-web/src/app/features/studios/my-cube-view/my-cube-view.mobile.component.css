@@ -1,0 +1,79 @@
+/* Mein Cube on a phone. The room image and the controls card are always the same width, whatever
+   mode is open (White, Colour, Scene); the card is only as tall as its content. */
+:host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.my-cube,
+.layout,
+.preview,
+.controls,
+.panel {
+  min-width: 0;
+}
+
+.my-cube,
+.layout,
+.preview,
+.controls,
+.panel {
+  max-width: 100%;
+}
+
+.my-cube {
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  /* The desktop grid aligns to the start, which would shrink the image and the card to their content. */
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+/* Image and card use the page width (with the normal side margin), in every mode. */
+.preview {
+  margin: 0;
+  padding-bottom: 0;
+}
+
+.controls {
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-color: var(--bcube-line);
+  border-radius: var(--radius-md);
+}
+
+/* The panel is as tall as its content: no empty space between the options and "Speichern". */
+.panel {
+  min-height: 0;
+}
+
+.panel > *,
+.choices {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.save {
+  min-height: var(--m-touch);
+}
+
+.controls input[type='range'] {
+  min-height: var(--m-touch);
+}
+
+.suggestion-actions {
+  flex-direction: column;
+}
+
+.suggestion-actions button {
+  min-height: var(--m-touch);
+  justify-content: center;
+}

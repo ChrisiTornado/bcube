@@ -1,7 +1,7 @@
 <div class="card flex justify-content-center">
   <p-button (click)="openDialog()" icon="pi pi-pencil" ariaLabel="User bearbeiten" i18n-ariaLabel></p-button>
 
-  <p-dialog header="Benutzer aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }"
+  <p-dialog header="Benutzer aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }" [breakpoints]="{ '800px': '92vw' }"
     [draggable]="false" [resizable]="false" (onHide)="closeDialog()">
     <form [formGroup]="updateForm" class="user-update-form">
       <app-user-form-fields [form]="updateForm" [submitted]="submitted"></app-user-form-fields>

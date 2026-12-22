@@ -1,8 +1,8 @@
 // ---- Shared list-view building blocks (bookings, payments, users) ----
 .table-shell {
   border-radius: var(--radius-lg);
-  flex: 1 1 auto;
-  min-height: 0;
+  // Never shrinks below its rows: the page scrolls, so the last row is reachable (and keeps its bottom padding).
+  flex: 0 0 auto;
 }
 
 .empty-shell {

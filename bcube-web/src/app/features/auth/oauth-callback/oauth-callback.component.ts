@@ -7,6 +7,7 @@ import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spin
 import { AuthService } from '@core/services/auth.service';
 import { ApiResponse } from '@models/responses/api-response';
 import { JwtResponse } from '@models/responses/user/jwt-response';
+import { EmailVerificationService } from '@core/services/email-verification.service';
 import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
 
 /**
@@ -36,6 +37,14 @@ export class OauthCallbackComponent implements OnInit {
     const error = params.get('error');
     if (error) {
       this.failAndRedirectToLogin();
+      return;
+    }
+
+    // New Google account (or one that never entered its code): no session until the mail code is entered.
+    const pendingEmail = params.get('verificationPending') === 'true' ? params.get('email') : null;
+    if (pendingEmail) {
+      EmailVerificationService.rememberSignUp(pendingEmail);
+      this.router.navigate(['/auth/verify-email']);
       return;
     }
 

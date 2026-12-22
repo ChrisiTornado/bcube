@@ -57,6 +57,10 @@ public class UserResponse {
     }
 
     public static boolean hasAccepted(User user, String currentTermsVersion) {
+        // Admins are operators, not customers: no terms / adult confirmation prompt.
+        if (user.getRole() == Role.ADMIN) {
+            return true;
+        }
         return currentTermsVersion.equals(user.getTermsVersion()) && user.getAdultConfirmedAt() != null;
     }
 }

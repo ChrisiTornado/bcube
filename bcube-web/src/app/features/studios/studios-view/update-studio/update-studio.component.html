@@ -15,7 +15,7 @@
     severity="danger"></p-button>
   }
 
-  <p-dialog header="Cube aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }"
+  <p-dialog header="Cube aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }" [breakpoints]="{ '800px': '92vw' }"
     [draggable]="false" [resizable]="false" appendTo="body" (onHide)="closeDialog()">
     <form [formGroup]="createForm" class="studio-update-form">
       <app-studio-form-fields

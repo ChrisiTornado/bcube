@@ -116,7 +116,7 @@ export class StudioDetailsComponent implements OnInit {
     private authService: AuthService,
     private bookingService: BookingService,
     private messageService: MessageService,
-    private rulesService: RulesService
+    protected rulesService: RulesService
   ) { }
 
   /** Number of equipment items (shown as a fact next to capacity and size). */
@@ -191,20 +191,11 @@ export class StudioDetailsComponent implements OnInit {
         this.bookings = bookings.filter(b => this.blockingStatuses.has(b.status));
         this.markCalendarDates();
 
-        // Shown with the breaks before and after: exactly the time that cannot be booked.
-        const events = this.bookings.map(b => ({
-          title: this.blockedLabel(b),
-          date: toIsoDate(new Date(b.date)),
-          color: '#ffa722',
-          contrastColor: '#111111',
-          className: 'calendar-event-confirmed'
-        }));
-
         const today = new Date();
         const lastDay = this.rulesService.lastBookableDay(today);
         // Bookable days: today up to the booking horizon (end is exclusive in FullCalendar).
         this.calendarOptions = this.buildCalendarOptions(
-          events,
+          [],
           this.isAdmin
             ? undefined
             : {
@@ -229,13 +220,15 @@ export class StudioDetailsComponent implements OnInit {
   // === Calendar interaction ===
 
   /** Shared FullCalendar config for both the initial field value and every rebuild after a data/date change. */
-  private buildCalendarOptions(events: EventInput[], validRangeStart?: { start: string; end?: string }): CalendarOptions {
+  protected buildCalendarOptions(events: EventInput[], validRangeStart?: { start: string; end?: string }): CalendarOptions {
     return {
-      ...buildBaseCalendarOptions(this.calendarPlugins, events),
+      // No event bars: a day with bookings gets a dot (dayCellClasses), the taken times of the
+      // chosen day are listed below the calendar (takenTimes).
+      ...buildBaseCalendarOptions(this.calendarPlugins, []),
       // Compact: sits in the sidebar next to the booking form.
       dayMaxEvents: 1,
       aspectRatio: 1.05,
-      dayCellClass: (arg: any) => this.date && toIsoDate(this.date) === toIsoDate(arg.date) ? 'fc-day-selected' : '',
+      dayCellClass: (arg: any) => this.dayCellClasses(arg.date),
       moreLinkClass: () => 'bcube-more-link',
       popoverClass: 'bcube-popover',
       buttonClass: () => 'bcube-nav-btn',
@@ -245,6 +238,26 @@ export class StudioDetailsComponent implements OnInit {
       dateClick: this.handleDateClick.bind(this),
       ...(validRangeStart && { validRange: validRangeStart })
     };
+  }
+
+  /** Classes of a day cell: the chosen day, and a dot on a day with bookings. */
+  protected dayCellClasses(date: Date): string {
+    const classes: string[] = [];
+    if (this.date && toIsoDate(this.date) === toIsoDate(date)) classes.push('fc-day-selected');
+    if (this.bookings.some(booking => toIsoDate(new Date(booking.date)) === toIsoDate(date))) classes.push('bcube-day-booked');
+    return classes.join(' ');
+  }
+
+  /** What is taken on the chosen day, breaks included: exactly the time that cannot be booked. */
+  get takenTimes(): string[] {
+    if (!this.date) {
+      return [];
+    }
+    const day = toIsoDate(this.date);
+    return this.bookings
+      .filter(booking => toIsoDate(new Date(booking.date)) === day)
+      .map(booking => this.blockedLabel(booking))
+      .sort();
   }
 
   /** Called when a date in the calendar is clicked */
@@ -257,7 +270,7 @@ export class StudioDetailsComponent implements OnInit {
       dayMaxEvents: 1,
       moreLinkContent: (arg: any) => ({ html: `+${arg.num}` }),
       moreLinkClick: 'popover',
-      dayCellClass: (cellArg: any) => this.date && toIsoDate(this.date) === toIsoDate(cellArg.date) ? 'fc-day-selected' : ''
+      dayCellClass: (cellArg: any) => this.dayCellClasses(cellArg.date)
     };
   }
 
@@ -312,7 +325,7 @@ export class StudioDetailsComponent implements OnInit {
   }
 
   /** `HH:mm – HH:mm` of a booking with its breaks. */
-  private blockedLabel(slot: BookedSlot): string {
+  protected blockedLabel(slot: BookedSlot): string {
     const blocked = this.rulesService.blockedRange(new Date(slot.startTime), new Date(slot.endTime));
     return `${formatTimeOfDay(blocked.start)} – ${formatTimeOfDay(blocked.end)}`;
   }

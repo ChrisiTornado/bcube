@@ -48,7 +48,8 @@ export class CalendarViewComponent implements OnInit {
   selectedDate: string | null = null;
   displayedMonth: Date = this.startOfMonth(new Date());
   selectedDayBookings: Booking[] = [];
-  bookingEventEntries: EventInput[] = [];
+  /** Days with a booking -> true when at least one of them is still ahead (not done). Drives the dots. */
+  private bookedDays = new Map<string, boolean>();
   isLoading = true;
   isGuest = false;
   emptyStateMode: 'day' | 'month' = 'day';
@@ -66,7 +67,7 @@ export class CalendarViewComponent implements OnInit {
 
   user: User | null = null;
 
-  calendarOptions: CalendarOptions = this.buildCalendarOptions(this.calendarEvents);
+  calendarOptions: CalendarOptions = this.buildCalendarOptions();
 
   ngOnInit(): void {
     // Guests can open this tab from the public shell, but there are no "own" sessions to show -
@@ -83,7 +84,7 @@ export class CalendarViewComponent implements OnInit {
       this.bookings = bookings.filter(b => b.status === BookingStatus.CONFIRMED || b.status === BookingStatus.DONE);
       this.markCalendarDates();
 
-      this.bookingEventEntries = this.bookings.map(b => this.toCalendarEvent(b));
+      this.bookedDays = this.collectBookedDays();
       this.applyMonthSelection(this.displayedMonth);
       this.refreshCalendarOptions();
 
@@ -159,17 +160,19 @@ export class CalendarViewComponent implements OnInit {
   }
 
   private refreshCalendarOptions(): void {
-    this.calendarOptions = this.buildCalendarOptions([...this.bookingEventEntries]);
+    this.calendarOptions = this.buildCalendarOptions();
   }
 
   /** Shared FullCalendar config for both the initial field value and every re-render after a data/month change. */
-  private buildCalendarOptions(events: EventInput[]): CalendarOptions {
+  protected buildCalendarOptions(): CalendarOptions {
     return {
-      ...buildBaseCalendarOptions(this.calendarPlugins, events),
+      // No event bars: a day with sessions gets a dot (see dayCellClasses), the sessions of the chosen
+      // day are listed beside / below the calendar.
+      ...buildBaseCalendarOptions(this.calendarPlugins, []),
       // Fill the shell instead of deriving the height from the width (FullCalendar's default),
       // which made the month grid taller than the panel on wide screens.
       height: '100%',
-      dayCellClass: (arg: any) => this.selectedDate === toIsoDate(arg.date) ? 'fc-day-selected' : '',
+      dayCellClass: (arg: any) => this.dayCellClasses(arg.date),
       moreLinkClass: () => 'bcube-more-link',
       popoverClass: 'bcube-popover',
       buttonClass: () => 'bcube-nav-btn',
@@ -205,16 +208,26 @@ export class CalendarViewComponent implements OnInit {
     this.emptyStateMode = 'month';
   }
 
-  private toCalendarEvent(booking: Booking): EventInput {
-    const isDone = booking.status === BookingStatus.DONE;
+  private collectBookedDays(): Map<string, boolean> {
+    const days = new Map<string, boolean>();
+    for (const booking of this.bookings) {
+      const day = toIsoDate(booking.date);
+      days.set(day, (days.get(day) ?? false) || booking.status !== BookingStatus.DONE);
+    }
+    return days;
+  }
 
-    return {
-      title: this.formatBookingTimeRange(booking),
-      date: toIsoDate(booking.date),
-      color: isDone ? '#6f7785' : '#ffa722',
-      contrastColor: isDone ? '#f5f7fb' : '#111111',
-      className: isDone ? 'calendar-event-done' : 'calendar-event-confirmed'
-    };
+  /**
+   * Classes of a day cell: the chosen day, and a dot for a day with sessions (orange when one is
+   * still ahead, grey when all are done). Free days get no dot.
+   */
+  protected dayCellClasses(date: Date): string {
+    const day = toIsoDate(date);
+    const classes: string[] = [];
+    if (this.selectedDate === day) classes.push('fc-day-selected');
+    const ahead = this.bookedDays.get(day);
+    if (ahead !== undefined) classes.push(ahead ? 'bcube-day-booked' : 'bcube-day-done');
+    return classes.join(' ');
   }
 
   /** "8. Dezember 2026" / "8 December 2026", in the page's language. */

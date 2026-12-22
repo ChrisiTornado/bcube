@@ -1,0 +1,172 @@
+@if (loading$ | async) {
+  <app-loading-spinner></app-loading-spinner>
+}
+
+@if (!(loading$ | async) && loadError) {
+  <div class="m-card studio-load-error">
+    <p i18n>Der Cube konnte nicht geladen werden.</p>
+    <button pButton type="button" (click)="retryLoadStudio()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
+  </div>
+}
+
+@if (!(loading$ | async) && studio) {
+  <div class="m-page studio-details-page">
+    <div class="top-actions">
+      <app-back-button (back)="goBack()" />
+      @if (isAdmin) {
+        <app-update-studio [studio]="studio" [detailMode]="true"></app-update-studio>
+      }
+    </div>
+
+    <app-swipe-gallery class="details-photos" [images]="photos" [alt]="studio.name"></app-swipe-gallery>
+
+    <header class="m-head">
+      <h1 class="m-title">{{ studio.name }}</h1>
+      <p class="m-muted">{{ studio.street }}, {{ studio.plz }} {{ studio.city }}, {{ studio.country }}</p>
+      <p class="m-price" i18n><strong>{{ euro(studio.hourlyRateCents) }}</strong> / Stunde</p>
+    </header>
+
+    @if (studio.capacity || studio.sizeSqm || equipmentCount || isAdmin) {
+      <div class="m-chips">
+        @if (studio.capacity) {
+          <span class="m-chip" i18n><i class="pi pi-users"></i> {studio.capacity, plural, =1 {bis 1 Person} other {bis {{ studio.capacity }} Personen}}</span>
+        }
+        @if (studio.sizeSqm) {
+          <span class="m-chip"><i class="pi pi-th-large"></i> {{ studio.sizeSqm }} m²</span>
+        }
+        @if (equipmentCount) {
+          <span class="m-chip" i18n><i class="pi pi-microphone"></i> {equipmentCount, plural, =1 {1 Gerät} other {{{ equipmentCount }} Geräte}}</span>
+        }
+        @if (isAdmin) {
+          <span class="m-chip" i18n><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
+        }
+      </div>
+    }
+
+    <section #bookingCard class="m-card booking-card">
+      <div class="booking-head">
+        <h2 i18n>Buchungsdetails</h2>
+      </div>
+
+      <section #calendarCard class="calendar-card">
+        <div class="section-head">
+          <h3 i18n>Verfügbarkeit</h3>
+          <p class="m-muted" i18n>Ein Punkt markiert Tage mit Buchungen. Tippe einen Tag an, um zu sehen, was belegt ist.</p>
+        </div>
+        <div class="calendar-shell">
+          <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
+        </div>
+        <div class="selected-date-note booking-date-note">
+          @if (date) {
+            <ng-container i18n>Gewähltes Datum: {{ formatSelectedDateLabel() }}</ng-container>
+          } @else {
+            <ng-container i18n>Noch kein Tag gewählt</ng-container>
+          }
+        </div>
+        @if (date) {
+          <div class="taken-times" aria-live="polite">
+            @if (takenTimes.length) {
+              <span class="taken-label" i18n>Belegt</span>
+              @for (time of takenTimes; track time) {
+                <span class="taken-time">{{ time }}</span>
+              }
+            } @else {
+              <span class="free-label" i18n>Alle Zeiten frei</span>
+            }
+          </div>
+        }
+      </section>
+
+      @if (isUser) {
+        <app-booking-time-picker
+          [date]="date"
+          [bookings]="bookings"
+          [disabledDates]="disabledDates"
+          [locked]="!!pendingBooking || creatingBooking"
+          (rangeChange)="startPaymentFlow($event)">
+        </app-booking-time-picker>
+        <app-booking-payment-step
+          [studio]="studio"
+          [times]="pendingBookingTimes"
+          [userId]="currentUserId"
+          [booking]="pendingBooking"
+          [creating]="creatingBooking"
+          (confirmClicked)="createPendingBooking($event)"
+          (paymentConfirmed)="onPaymentConfirmed($event)"
+          (paymentFailed)="onPaymentFailed($event)"
+          (cancelled)="cancelPaymentFlow()">
+        </app-booking-payment-step>
+      }
+      @if (isGuest) {
+        <div class="guest-booking-hint">
+          <i class="pi pi-lock guest-booking-icon"></i>
+          <p class="guest-booking-title" i18n>Zum Buchen bitte anmelden</p>
+          <p class="guest-booking-text" i18n>Freie und belegte Zeiten siehst du im Kalender. Um einen Slot zu buchen, melde dich an oder erstelle ein Konto.</p>
+          <div class="guest-booking-actions">
+            <button pButton type="button" class="guest-booking-login" (click)="goToAuth('login')" i18n>
+              <i class="pi pi-sign-in"></i> Anmelden
+            </button>
+            <button pButton type="button" class="p-button-outlined guest-booking-register" (click)="goToAuth('register')" i18n>
+              Registrieren
+            </button>
+          </div>
+        </div>
+      }
+      @if (isAdmin) {
+        <div class="admin-hint">
+          <p i18n>Als Admin kannst du Bilder und Stammdaten direkt hier aktualisieren.</p>
+        </div>
+      }
+    </section>
+
+    <section class="m-card clean-card">
+      <h2 i18n>Über diesen Cube</h2>
+      <div class="studio-description-content" [innerHTML]="studio.description | markdown"></div>
+    </section>
+
+    @if (equipmentGroups.length) {
+      <details class="m-card clean-card m-fold">
+        <summary><h2 i18n>Ausstattung</h2></summary>
+        <div class="equipment-groups">
+          @for (group of equipmentGroups; track group.label) {
+            <div class="equipment-group">
+              <h3>{{ group.label }}</h3>
+              <ul>
+                @for (name of group.names; track $index) {
+                  <li>{{ name }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </details>
+    }
+
+    @if (studio.houseRules) {
+      <details class="m-card clean-card m-fold">
+        <summary><h2 i18n>Hausregeln</h2></summary>
+        <p class="studio-text-block">{{ studio.houseRules }}</p>
+      </details>
+    }
+
+    @if (isAdmin && missingDetails.length) {
+      <section class="m-card clean-card admin-missing">
+        <i class="pi pi-info-circle"></i>
+        <p i18n>Noch nicht eingetragen: {{ missingDetails.join(', ') }}. Über „Bearbeiten“ ergänzen, damit Kund:innen es hier sehen.</p>
+      </section>
+    }
+
+    @if (isAdmin && studio.accessInstructions) {
+      <section class="m-card clean-card">
+        <h2 i18n>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
+        <p class="studio-text-block">{{ studio.accessInstructions }}</p>
+      </section>
+    }
+
+    @if (!isAdmin) {
+      <div class="m-actions">
+        <button pButton type="button" (click)="bookingCard.scrollIntoView({ behavior: 'smooth' })" i18n>Jetzt buchen</button>
+      </div>
+    }
+  </div>
+}

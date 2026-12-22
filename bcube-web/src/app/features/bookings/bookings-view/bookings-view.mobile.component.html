@@ -1,0 +1,94 @@
+<div class="m-page">
+  <header class="head">
+    <h1 class="m-title" i18n>Buchungen</h1>
+    @if (showCalendarSwitch) {
+      <button pButton type="button" [outlined]="true" (click)="navigateToCalendarView()" i18n>Kalenderansicht</button>
+    }
+  </header>
+
+  @if (loading$ | async) {
+    <app-loading-spinner></app-loading-spinner>
+  }
+
+  @if (!(loading$ | async) && (bookings$ | async); as bookings) {
+    <details class="m-card filters" [open]="filtersActive">
+      <summary>
+        <i class="pi pi-filter" aria-hidden="true"></i>
+        <span i18n>Filter</span>
+        @if (filtersActive) { <span class="dot" aria-hidden="true"></span> }
+      </summary>
+      <div class="filter-fields">
+        @if (isAdmin) {
+          <p-select [(ngModel)]="userFilter" [options]="userFilters" optionLabel="label" dataKey="id" appendTo="body"
+            placeholder="User auswählen" i18n-placeholder styleClass="w-full" (onChange)="updateFilters()">
+            <ng-template let-user pTemplate="item">
+              <div>{{ user.lastName }}, {{ user.firstName }}</div>
+            </ng-template>
+            <ng-template pTemplate="footer">
+              @if (userFilterTotal > loadMoreThreshold) {
+                <div class="p-2 text-center">
+                  <button pButton type="button" class="p-button-text"
+                    (mousedown)="$event.preventDefault()" (click)="$event.stopPropagation(); loadMoreUsers()"
+                    [disabled]="userFilterLoading || userFilterLastPage" i18n>
+                    <i class="pi pi-plus"></i>
+                    Weitere laden
+                  </button>
+                </div>
+              }
+            </ng-template>
+          </p-select>
+        }
+        <p-select [(ngModel)]="studioFilter" [options]="studioFilters" optionLabel="name" dataKey="id" appendTo="body"
+          placeholder="Cube auswählen" i18n-placeholder styleClass="w-full" (onChange)="updateFilters()">
+          <ng-template let-studio pTemplate="item">
+            <div>{{ studio.name }}</div>
+          </ng-template>
+          <ng-template pTemplate="footer">
+            @if (studioFilterTotal > loadMoreThreshold) {
+              <div class="p-2 text-center">
+                <button pButton type="button" class="p-button-text"
+                  (mousedown)="$event.preventDefault()" (click)="$event.stopPropagation(); loadMoreStudios()"
+                  [disabled]="studioFilterLoading || studioFilterLastPage" i18n>
+                  <i class="pi pi-plus"></i>
+                  Weitere laden
+                </button>
+              </div>
+            }
+          </ng-template>
+        </p-select>
+        <p-button [outlined]="true" label="Filter zurücksetzen" i18n-label styleClass="w-full" (onClick)="resetFilters()"></p-button>
+      </div>
+    </details>
+
+    @if (bookings.length === 0) {
+      <div class="m-card empty">
+        <h3 i18n>Keine Buchungen gefunden</h3>
+        @if (!isAdmin) {
+          <p-button (onClick)="navigateToBookingCreation()" i18n>Hier buchen</p-button>
+        }
+      </div>
+    }
+
+    <div class="booking-list">
+      @for (booking of bookings; track booking.id) {
+        <article class="m-card m-card-link booking" (click)="navigateToDetails(booking)">
+          <div class="booking-top">
+            <h2>
+              @if (booking.studio) { {{ booking.studio.name }} } @else { <span i18n>Cube gelöscht</span> }
+            </h2>
+            <span class="m-chip">{{ getStatusLabel(booking.status) }}</span>
+          </div>
+          <p class="when"><i class="pi pi-calendar" aria-hidden="true"></i> {{ booking.date | date: 'longDate' }}</p>
+          <p class="m-muted"><ng-container i18n>Buchungsnummer</ng-container> {{ booking.id }}</p>
+          @if (isAdmin && booking.status === bookingStatus.CONFIRMED) {
+            <app-storno-booking [booking]="booking" (click)="$event.stopPropagation()"></app-storno-booking>
+          }
+        </article>
+      }
+    </div>
+
+    @if (totalPages > 1) {
+      <app-pager [page]="bookingService.page" [totalPages]="totalPages" (pageChange)="goToPage($event)" />
+    }
+  }
+</div>

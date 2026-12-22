@@ -1,0 +1,228 @@
+// Building blocks of the phone views (see app/core/viewport and the *.mobile.component files).
+//
+// Only used by components that are rendered for phones, so nothing here needs a media query: the
+// responsive router (responsiveRoute) already decides which layout a page gets. Class names are
+// prefixed "m-" to keep them apart from the desktop patterns.
+//
+//   .m-page      a routed page: vertical stack with the phone gutter
+//   .m-title     page heading (+ optional .m-eyebrow above it)
+//   .m-card      a surface; .m-card-link makes the whole card a >=48px touch target
+//   .m-list      a list of rows (.m-row) with separators, for settings and details
+//   .m-actions   sticky bar for the page's primary action, sits above the tab bar
+//   .m-chips     a horizontally scrolling row (filters, quick facts)
+
+:root {
+  --m-gutter: var(--space-4);
+  --m-touch: 3rem; // minimum height of anything tappable
+}
+
+// A page in the phone shell is as tall as its content and the shell scrolls. If it were allowed to
+// shrink to the screen, its content would spill out and the bottom padding (the room above the tab
+// bar) would not count, so the last entries would sit under the tab bar.
+.m-content > app-responsive-view > * {
+  flex-shrink: 0;
+}
+
+// iOS zooms into inputs below 16px; phone views never let a field shrink under it.
+.m-page input,
+.m-page textarea,
+.m-page select,
+.m-page .p-inputtext,
+.m-page .p-select-label {
+  font-size: 1rem;
+}
+
+.m-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  width: 100%;
+}
+
+.m-eyebrow {
+  margin: 0;
+  color: var(--bcube-orange);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.m-title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--bcube-text);
+}
+
+.m-muted {
+  margin: 0;
+  color: var(--bcube-text-soft);
+  font-size: 0.95rem;
+}
+
+.m-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bcube-line);
+  background: var(--bcube-panel-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.m-card-link {
+  min-height: var(--m-touch);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: var(--state-hover-bg);
+    border-color: var(--state-hover-line);
+  }
+}
+
+.m-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bcube-line);
+  background: var(--bcube-panel-soft);
+  overflow: hidden;
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--m-touch);
+  padding: var(--space-3) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  & + & {
+    border-top: 1px solid var(--bcube-line-soft);
+  }
+
+  &:active {
+    background: var(--state-hover-bg);
+  }
+
+  .m-row-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .m-row-value {
+    color: var(--bcube-text-soft);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+}
+
+// The page's main action, always in reach of the thumb and clear of the tab bar.
+.m-actions {
+  position: sticky;
+  bottom: var(--tab-bar-height);
+  z-index: var(--z-sticky);
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--m-gutter));
+  padding: var(--space-3) var(--m-gutter) var(--space-3);
+  border-top: 1px solid var(--bcube-line-soft);
+  background: rgba(12, 12, 12, 0.94);
+  backdrop-filter: blur(12px);
+
+  > * {
+    flex: 1;
+    min-height: var(--m-touch);
+  }
+}
+
+.m-chips {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--m-gutter));
+  padding: 0 var(--m-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: none;
+  }
+}
+
+.m-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bcube-line-soft);
+  background: var(--bcube-panel-soft);
+  color: var(--bcube-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// The sign-in / registration / code pages project their forms into AuthContainerMobileComponent,
+// so their controls are sized from here (not with ::ng-deep from the component).
+.m-auth {
+  // The dark logo badge of the web, but only as wide as the logo (not the whole screen).
+  .auth-hero {
+    margin-bottom: var(--space-4);
+  }
+
+  .auth-brand-badge {
+    width: auto;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .auth-brand-logo {
+    height: 3.5rem;
+  }
+
+  input.p-inputtext,
+  .login-input {
+    min-height: var(--m-touch);
+    font-size: 1rem;
+  }
+
+  .auth-primary-button,
+  .auth-secondary-button,
+  .auth-primary-button .p-button,
+  .auth-secondary-button .p-button,
+  .google-btn {
+    width: 100%;
+    min-height: var(--m-touch);
+    justify-content: center;
+  }
+
+  .login-actions,
+  .auth-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+}

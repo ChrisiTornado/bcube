@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.view-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.view-header button,
+.lock-open-button,
+.lock-open-actions button {
+  width: 100%;
+  min-height: var(--m-touch);
+  justify-content: center;
+}
+
+.lock-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lock-open-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

@@ -2,15 +2,15 @@
 
 [← Übersicht](../README.md)
 
-**Kurz:** Drei Wege hinein: E-Mail mit Passwort, Google oder Apple. Wer sich per E-Mail
-registriert, gibt danach den 6-stelligen Code aus der Mail ein. Erst der Code meldet an: ohne ihn
-kommt niemand ins Konto. Fehlen Name, Telefon, Adresse oder die AGB, fragt Web oder App danach.
+**Kurz:** Drei Wege hinein: E-Mail mit Passwort, Google oder Apple. Wer sich per E-Mail oder
+neu mit Google registriert, gibt danach den 6-stelligen Code aus der Mail ein. Erst der Code meldet
+an: ohne ihn kommt niemand ins Konto. Fehlen Name, Telefon, Adresse oder die AGB, fragt Web oder App danach.
 
 ```mermaid
 flowchart TD
     A[Registrieren] --> B{Wie?}
-    B -->|E-Mail| C[Konto angelegt<br/>✉️ Code per Mail]
-    B -->|Google / Apple| D[Konto angelegt<br/>Adresse schon bestätigt]
+    B -->|E-Mail / Google neu| C[Konto angelegt<br/>✉️ Code per Mail]
+    B -->|Apple| D[Konto angelegt<br/>Adresse schon bestätigt]
     C --> E[Code eingeben]
     E -->|richtig| F[✅ bestätigt + angemeldet<br/>🎧 Willkommensmail + Gutschein]
     C -->|Zurück zur Anmeldung| G[keine Sitzung<br/>Anmelden führt wieder zum Code]
@@ -32,11 +32,16 @@ flowchart TD
 - Ein Refresh-Token eines unbestätigten Kontos wird abgelehnt, alle Sitzungen enden.
 - Neue Adresse im Profil: Sie wartet als `pendingEmail`, der Code geht an sie. Bis er eingegeben ist,
   bleibt die alte Adresse gültig. „Abbrechen“ behält die alte.
-- Ältere Konten und Google/Apple-Konten gelten als bestätigt.
+- Ältere Konten, Apple-Konten und Google-Konten, die schon einmal bestätigt wurden, gelten als bestätigt.
+- **Neues Google-Konto:** Der Server legt es unbestätigt an und schickt den Code. Der Browser kommt ohne
+  Sitzung zurück (`#verificationPending=true&email=…`) und zeigt den Code-Schritt. Wer ihn nie eingibt,
+  bekommt beim nächsten Google-Login wieder einen Code.
+- **Admin:** Das Bootstrap-Konto braucht weder Profil noch AGB; es meldet sich nur mit E-Mail und Passwort an.
 
 ## Google & Apple
 
-- **Google:** Anmeldung über den Browser, danach geht es zurück in Web oder App.
+- **Google:** Anmeldung über den Browser, danach geht es zurück in Web oder App. Neue Konten bestätigen
+  zuerst den Code aus der Mail (siehe oben).
 - **Apple:** im Web als Popup, in der App nur auf dem iPhone (Apples eigenes Fenster). Der Server
   prüft Apples Token mit Apples öffentlichen Schlüsseln.
 - Gibt es die Adresse schon als E-Mail-Konto, wird dieses Konto übernommen. Das alte Passwort gilt dann

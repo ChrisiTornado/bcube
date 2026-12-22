@@ -1,0 +1,51 @@
+@if (isLoading) {
+  <app-loading-spinner></app-loading-spinner>
+}
+
+@if (!isLoading && isGuest) {
+  <div class="m-page">
+    <h1 class="m-title" i18n>Buchungen</h1>
+    <div class="m-card guest-hint">
+      <i class="pi pi-calendar guest-calendar-icon" aria-hidden="true"></i>
+      <h2 i18n>Melde dich an, um deine Buchungen zu sehen</h2>
+      <p class="m-muted" i18n>Hier findest du nach der Anmeldung alle deine geplanten und vergangenen Cube-Sessions im Kalender.</p>
+      <div class="m-actions-inline">
+        <button pButton type="button" (click)="goToAuth('login')" i18n><i class="pi pi-sign-in"></i> Anmelden</button>
+        <button pButton type="button" class="p-button-outlined" (click)="goToAuth('register')" i18n>Registrieren</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (!isLoading && !isGuest) {
+  <div class="m-page">
+    <header class="head">
+      <h1 class="m-title" i18n>Buchungen</h1>
+      <button pButton type="button" [outlined]="true" (click)="navigateToAllBookings()" i18n>Alle Buchungen</button>
+    </header>
+
+    <div class="calendar-shell">
+      <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
+    </div>
+
+    <section class="sessions">
+      <div class="sessions-head">
+        <h2 i18n>Deine Sessions</h2>
+        <span class="m-muted">{{ getSelectedDateLabel() }}</span>
+      </div>
+      @for (booking of selectedDayBookings; track booking) {
+        <article class="m-card m-card-link session" [class.day-booking-card-done]="isDoneBooking(booking)"
+          (click)="showBookingDetails(booking)">
+          <div class="session-top">
+            <h3>@if (booking.studio?.name) { {{ booking.studio?.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</h3>
+            <span class="m-chip">{{ getStatusLabel(booking.status) }}</span>
+          </div>
+          <p class="m-muted">{{ booking.studio?.street ?? '–' }}, {{ booking.studio?.plz }} {{ booking.studio?.city }}</p>
+          <p class="time"><i class="pi pi-clock" aria-hidden="true"></i> {{ booking.date | date: 'longDate' }} · {{ formatBookingTimeRange(booking) }}</p>
+        </article>
+      } @empty {
+        <div class="m-card empty">{{ emptyStateMessage }}</div>
+      }
+    </section>
+  </div>
+}

@@ -12,6 +12,7 @@ import com.bcube.userservice.persistance.entity.AuthProvider;
 import com.bcube.userservice.persistance.entity.Role;
 import com.bcube.userservice.persistance.entity.User;
 import com.bcube.userservice.persistance.repository.UserRepository;
+import com.bcube.userservice.service.impl.EmailVerificationService;
 import com.bcube.userservice.service.impl.MailService;
 import com.bcube.userservice.service.impl.UserDetailsImpl;
 import jakarta.servlet.ServletException;
@@ -51,6 +52,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final RefreshTokenService refreshTokenService;
     private final RefreshTokenCookie refreshTokenCookie;
     private final LegalTerms legalTerms;
+    private final EmailVerificationService emailVerification;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -79,11 +81,11 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                     .role(Role.USER)
                     .authProvider(AuthProvider.GOOGLE)
                     .providerId(sub)
-                    .emailVerifiedAt(java.time.Instant.now())
+                    // Unconfirmed until the code from the mail is entered (see below); the
+                    // welcome mail follows with the confirmation.
                     .language(RequestLanguage.current().orElse(Messages.GERMAN))
                     .build();
             userRepository.save(user);
-            mailService.sendWelcomeEmail(user.getEmail(), user.getFirstName() != null ? user.getFirstName() : "");
         } else if (user.getAuthProvider() == null || user.getAuthProvider() == AuthProvider.LOCAL) {
             // An email account meets its Google owner for the first time. Registration does not
             // prove the address, so whoever set the password may not be the owner: the password
@@ -98,6 +100,24 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             }
             userRepository.save(user);
             refreshTokenService.revokeAll(user.getId());
+        }
+
+        // A new Google account (or one that never entered its code) gets no session yet: a code goes
+        // to its address first, as with an e-mail sign-up. The client shows the code page.
+        if (!user.isEmailVerified()) {
+            try {
+                emailVerification.sendSignUpCodeIfExpired(user);
+            } catch (RuntimeException e) {
+                log.warn("Bestätigungscode für Google-Konto konnte nicht gesendet werden: {}", e.getMessage());
+                response.sendRedirect(redirects.errorUrl(request, "oauth"));
+                return;
+            }
+            response.sendRedirect(UriComponentsBuilder.fromUriString(redirects.successUrl(request))
+                    .fragment("verificationPending=true&email={email}")
+                    .buildAndExpand(user.getEmail())
+                    .encode()
+                    .toUriString());
+            return;
         }
 
         UserDetailsImpl userDetails = UserDetailsImpl.build(user);

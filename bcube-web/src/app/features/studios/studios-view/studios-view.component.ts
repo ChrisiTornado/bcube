@@ -72,7 +72,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChildren('studioCard', { read: ElementRef })
   private studioCards!: QueryList<ElementRef<HTMLElement>>;
   @ViewChild(StudioMapComponent)
-  private studioMap?: StudioMapComponent;
+  protected studioMap?: StudioMapComponent;
 
   constructor(
     public studioService: StudioService,

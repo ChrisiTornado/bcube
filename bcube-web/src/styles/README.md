@@ -11,6 +11,7 @@ down) by `npm run lint:css`.
 | 2. Theme | `app/core/theme/bcube.preset.ts` | PrimeNG look (buttons, fields, dialogs, tables, menus) as design tokens. Reads layer 1. |
 | 3. Layout | `styles/_layout.scss` | The app-shell contract (`.app-shell`, `.page-content`, `.fullscreen-scroll`). |
 | 4. Shared patterns | `styles/_auth.scss`, `_list-views.scss`, ... | Cross-page building blocks that are not components. |
+| 4b. Phone building blocks | `styles/_mobile.scss` | `m-page`, `m-card`, `m-list`, `m-actions`, `m-chips` for the `*.mobile.component` views (see `docs/concepts/web-handy-ansicht.md`). |
 | 5. Shared components | `app/shared/ui/*` | Anything with behaviour or markup used in 2+ places: `app-back-button`, `app-pager`, `app-loading-spinner`. |
 | 6. Component CSS | next to each component | Only what is unique to that component. |
 
