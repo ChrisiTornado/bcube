@@ -226,3 +226,27 @@
     width: 100%;
   }
 }
+
+// The arrow of PullToRefreshDirective: follows the finger down and turns orange once letting go reloads.
+.pull-indicator {
+  --pull: 0;
+
+  position: fixed;
+  z-index: var(--z-sticky);
+  top: env(safe-area-inset-top);
+  left: 50%;
+  display: flex;
+  padding: 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bcube-line);
+  background: rgba(14, 14, 14, 0.94);
+  color: var(--bcube-text);
+  opacity: var(--pull);
+  transform: translate(-50%, calc(var(--pull) * 4rem - 3rem)) rotate(calc(var(--pull) * 270deg));
+  pointer-events: none;
+
+  &.ready {
+    background: var(--bcube-orange);
+    color: var(--bcube-on-orange);
+  }
+}

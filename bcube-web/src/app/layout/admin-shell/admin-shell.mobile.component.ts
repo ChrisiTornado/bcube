@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angu
 import { RouterModule } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
+import { PullToRefreshDirective } from '@shared/ui/pull-to-refresh/pull-to-refresh.directive';
 import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.component';
 import { AdminShellComponent } from './admin-shell.component';
 import { PATTERNS } from '@shared/util/validation-patterns';
@@ -17,7 +18,7 @@ const PRIMARY_TABS = ['calendar', 'studios', 'incidents'];
  */
 @Component({
   selector: 'app-admin-shell-mobile',
-  imports: [RouterModule, ToastModule, ConfirmDialogModule, MainNavComponent],
+  imports: [PullToRefreshDirective, RouterModule, ToastModule, ConfirmDialogModule, MainNavComponent],
   templateUrl: './admin-shell.mobile.component.html',
   styleUrl: './admin-shell.mobile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager

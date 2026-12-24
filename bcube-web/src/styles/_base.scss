@@ -55,7 +55,6 @@ app-root {
 html,
 body {
   overflow: hidden;
-  overscroll-behavior: none;
 }
 
 // The app is dark only: native controls (scrollbars, pickers, autofill) follow instead of drawing white.
