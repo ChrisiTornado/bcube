@@ -12,7 +12,7 @@
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p i18n>Die Meldungen konnten nicht geladen werden.</p>
+    <p class="error-text" i18n>Die Meldungen konnten nicht geladen werden.</p>
     <button pButton type="button" (click)="loadPage(page)" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (incidents.length === 0) {

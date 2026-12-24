@@ -1,5 +1,6 @@
 package com.bcube.userservice.service.dto.request;
 
+import com.bcube.security.util.ValidationPatterns;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -24,7 +25,7 @@ public class PaymentNotificationRequest {
 
     /** The invoice of a successful payment, attached to the receipt mail (null: no attachment). */
     @jakarta.validation.constraints.Size(max = 40)
-    @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z0-9-]*")
+    @jakarta.validation.constraints.Pattern(regexp = ValidationPatterns.INVOICE_NUMBER)
     private String invoiceNumber;
 
     /** The invoice PDF, base64; at most ~3 MB. */

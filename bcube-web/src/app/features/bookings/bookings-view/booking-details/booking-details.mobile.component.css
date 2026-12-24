@@ -37,13 +37,21 @@
   justify-content: center;
 }
 
+/* Refund (admin) and cancel: two buttons of the same size, one below the other. */
 .storno-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin-top: var(--space-2);
 }
 
-/* Quiet red text like "Account löschen" in the profile: cancelling is not the page's main action. */
-.cancel-link {
+.storno-actions > .cancel-link,
+.storno-actions ::ng-deep app-refund-payment > button {
+  width: 100%;
   min-height: var(--m-touch);
+  justify-content: center;
+}
+
+.cancel-link {
   color: var(--bcube-danger);
-  font-weight: 700;
 }

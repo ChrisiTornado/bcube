@@ -52,6 +52,6 @@ describe('UserFormFieldsComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Ungültiges E-Mail-Format');
+    expect(text).toContain('Bitte gib eine gültige E-Mail-Adresse ein');
   });
 });

@@ -1,10 +1,12 @@
 .code-input {
-    width: 54px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 54px;
+    padding: 0;
     height: 62px;
     text-align: center;
     font-size: 2rem;
     font-weight: 700;
-    margin: 0 6px;
     border: 1px solid rgba(var(--bcube-orange-rgb), 0.18);
     border-radius: 14px;
     background: rgba(42, 42, 42, 0.92);
@@ -37,13 +39,25 @@
   color: var(--bcube-text);
 }
 
-.code-actions {
-  gap: 1rem;
+/* The six boxes share the width, so they also fit a narrow phone. */
+.code-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.3rem, 2vw, 0.75rem);
 }
 
-:host ::ng-deep .code-action-button .p-button {
-  font-size: 0.86rem !important;
-  padding: 0.85rem 1.2rem !important;
-  white-space: nowrap !important;
+.code-error {
+  text-align: center;
 }
-  
+
+.code-actions {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  /* The buttons wrap into two rows on a phone: centred, so the single one is not stranded at the left. */
+  .code-actions {
+    justify-content: center !important;
+  }
+}

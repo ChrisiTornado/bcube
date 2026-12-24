@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { PATTERNS } from './validation-patterns';
 
 @Pipe({ name: 'markdown' })
 export class MarkdownPipe implements PipeTransform {
@@ -8,11 +9,11 @@ export class MarkdownPipe implements PipeTransform {
     }
 
     const escaped = markdown
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(PATTERNS.htmlAmpersand, '&amp;')
+      .replace(PATTERNS.htmlLessThan, '&lt;')
+      .replace(PATTERNS.htmlGreaterThan, '&gt;');
 
-    const lines = escaped.split(/\r?\n/);
+    const lines = escaped.split(PATTERNS.lineBreak);
     const blocks: string[] = [];
     let paragraph: string[] = [];
     let listItems: string[] = [];
@@ -38,9 +39,9 @@ export class MarkdownPipe implements PipeTransform {
         continue;
       }
 
-      if (/^[-*]\s+/.test(line)) {
+      if (PATTERNS.markdownListItem.test(line)) {
         flushParagraph();
-        listItems.push(line.replace(/^[-*]\s+/, ''));
+        listItems.push(line.replace(PATTERNS.markdownListItem, ''));
         continue;
       }
 
@@ -55,10 +56,8 @@ export class MarkdownPipe implements PipeTransform {
   }
 
   private inlineMarkdown(text: string): string {
-    return text
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/__(.+?)__/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g, '<em>$1</em>')
-      .replace(/_(.+?)_/g, '<em>$1</em>');
+    for (const bold of PATTERNS.markdownBold) text = text.replace(bold, '<strong>$1</strong>');
+    for (const italic of PATTERNS.markdownItalic) text = text.replace(italic, '<em>$1</em>');
+    return text;
   }
 }

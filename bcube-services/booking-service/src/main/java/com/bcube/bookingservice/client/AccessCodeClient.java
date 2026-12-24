@@ -61,6 +61,17 @@ public class AccessCodeClient {
         }
     }
 
+    /** When the booking's code first opened the door; null if not (yet). */
+    public java.time.Instant getFirstEntry(Long bookingId) {
+        ApiResponse<java.util.Map<String, java.time.Instant>> response = restClientBuilder.build()
+                .get()
+                .uri(accessServiceBaseUrl + "/" + bookingId + "/entry")
+                .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
+                .retrieve()
+                .body(new ParameterizedTypeReference<ApiResponse<java.util.Map<String, java.time.Instant>>>() {});
+        return response == null || response.getData() == null ? null : response.getData().get("usedAt");
+    }
+
     public void deleteAccessCode(Long bookingId) {
         try {
             restClientBuilder.build()

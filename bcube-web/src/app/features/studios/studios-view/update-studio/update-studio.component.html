@@ -4,15 +4,14 @@
       (click)="openDialog()"
       icon="pi pi-pencil"
       ariaLabel="Cube bearbeiten" i18n-ariaLabel
-    styleClass="p-button-secondary"></p-button>
+    [outlined]="true"></p-button>
   }
 
   @if (detailMode) {
     <p-button
       (click)="openDialog()"
       icon="pi pi-pencil"
-      label="Aktualisieren" i18n-label
-    severity="danger"></p-button>
+      label="Aktualisieren" i18n-label></p-button>
   }
 
   <p-dialog header="Cube aktualisieren" i18n-header [(visible)]="visible" [modal]="true" [style]="{ width: '50vw' }" [breakpoints]="{ '800px': '92vw' }"
@@ -33,7 +32,7 @@
           label="Speichern" i18n-label
           [loading]="loading"
           icon="pi pi-save"
-        styleClass="studio-update-save-button"></p-button>
+        ></p-button>
       </div>
 
     </form>

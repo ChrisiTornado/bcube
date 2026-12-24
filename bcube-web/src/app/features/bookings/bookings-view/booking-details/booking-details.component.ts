@@ -1,5 +1,5 @@
 import { formatEuro } from '@shared/util/money.util';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,12 +12,12 @@ import { BookingService } from '@features/bookings/booking.service';
 import { BookingActionService } from '@features/bookings/booking-action.service';
 import { BookingDetailsResponse } from '@models/responses/booking/booking-details-response';
 import { BookingStatus } from '@models/booking-status.model';
-import { getBookingStatusLabel } from '@shared/util/booking-status.util';
+import { getBookingStatusLabel, isActiveVisit } from '@shared/util/booking-status.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
 import { PaymentService } from '@features/payments/payment.service';
 import { PaymentResponse } from '@models/responses/payment/payment-response';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { RefundPaymentComponent, refundableCents } from '@features/payments/refund-payment/refund-payment.component';
 
 import { BackButtonComponent } from '@shared/ui/back-button/back-button.component';
@@ -39,7 +39,7 @@ import { VisitStage, checkInOpensAt, visitStage } from '@shared/util/booking-vis
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './booking-details.component.css'
 })
-export class BookingDetailsComponent implements OnInit {
+export class BookingDetailsComponent implements OnInit, OnDestroy {
   readonly bookingStatus = BookingStatus;
   isUser = false;
   booking: BookingDetailsResponse | null = null;
@@ -65,6 +65,15 @@ export class BookingDetailsComponent implements OnInit {
     const rules = this.rulesService.booking;
     if (!this.isUser || !this.booking || !rules) return 'none';
     return visitStage(this.booking, rules, new Date());
+  }
+
+  /**
+   * The check-in opens by itself once the code is entered at the door (visit gate). The button here
+   * is the way out when the lock cannot report it: ten minutes into the booking.
+   */
+  get canCheckInByHand(): boolean {
+    const b = this.booking;
+    return !!b && (!!b.doorEntryAt || Date.now() >= new Date(b.startTime).getTime() + 10 * 60_000);
   }
 
   /** Something about getting in (code, how to get in, check-in): its own card next to the details. */
@@ -122,14 +131,18 @@ export class BookingDetailsComponent implements OnInit {
     return !this.isUser && !!this.payment && refundableCents(this.payment) > 0;
   }
 
+  isActive(booking: { status: string; checkedInAt?: string | null; checkedOutAt?: string | null }): boolean {
+    return isActiveVisit(booking.status, booking);
+  }
+
   getStatusLabel(status: string): string {
-    return getBookingStatusLabel(status);
+    return getBookingStatusLabel(status, this.booking);
   }
 
   /** Base price at the studio's current rate - the historical, possibly voucher-discounted
    * amount actually charged lives in the dedicated payment history view, not here. */
   formatPrice(): string {
-    if (!this.booking || !this.booking.studio) return '–';
+    if (!this.booking || !this.booking.studio) return $localize`Keine Angabe`;
 
     const durationHours = (new Date(this.booking.endTime).getTime() - new Date(this.booking.startTime).getTime()) / 3_600_000;
     const priceCents = Math.round((this.booking.studio.hourlyRateCents ?? 0) * durationHours);
@@ -147,7 +160,17 @@ export class BookingDetailsComponent implements OnInit {
     private rulesService: RulesService
   ) { }
 
+  /** A check-in/-out made in the visit gate on top of this page. */
+  private visitSubscription?: Subscription;
+
+  ngOnDestroy(): void {
+    this.visitSubscription?.unsubscribe();
+  }
+
   ngOnInit(): void {
+    this.visitSubscription = this.bookingService.visitDone$?.subscribe(id => {
+      if (id === this.bookingId) this.loadBooking();
+    });
     this.returnUrl = history.state?.returnUrl;
     this.isUser = this.authService.isUser();
     const bookingId = this.route.snapshot.paramMap.get('id');

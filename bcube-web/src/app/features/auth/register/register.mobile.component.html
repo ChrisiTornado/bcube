@@ -14,7 +14,7 @@
           <input id="email" formControlName="email" type="email" placeholder="E-Mail-Adresse" i18n-placeholder pInputText class="w-full" autocomplete="email"
             [class.auth-invalid]="invalid('email')">
           @if (invalid('email')) {
-            <small class="auth-error">{{ errorOf('email') }}</small>
+            <small class="error-text">{{ errorOf('email') }}</small>
           }
         </div>
         <div class="auth-field">
@@ -22,7 +22,7 @@
           <input id="password" formControlName="password" type="password" placeholder="Passwort" i18n-placeholder pInputText class="w-full" autocomplete="new-password"
             [class.auth-invalid]="invalid('password')">
           @if (invalid('password')) {
-            <small class="auth-error">{{ errorOf('password') }}</small>
+            <small class="error-text">{{ errorOf('password') }}</small>
           }
         </div>
       <div class="auth-row">
@@ -31,7 +31,7 @@
             <input id="firstName" formControlName="firstName" type="text" placeholder="Vorname" i18n-placeholder pInputText class="w-full" autocomplete="given-name"
               [class.auth-invalid]="invalid('firstName')">
             @if (invalid('firstName')) {
-              <small class="auth-error">{{ errorOf('firstName') }}</small>
+              <small class="error-text">{{ errorOf('firstName') }}</small>
             }
           </div>
           <div class="auth-field">
@@ -39,7 +39,7 @@
             <input id="lastName" formControlName="lastName" type="text" placeholder="Nachname" i18n-placeholder pInputText class="w-full" autocomplete="family-name"
               [class.auth-invalid]="invalid('lastName')">
             @if (invalid('lastName')) {
-              <small class="auth-error">{{ errorOf('lastName') }}</small>
+              <small class="error-text">{{ errorOf('lastName') }}</small>
             }
           </div>
       </div>
@@ -48,7 +48,7 @@
           <input id="phone" formControlName="phone" type="tel" placeholder="Telefonnummer" i18n-placeholder pInputText class="w-full" autocomplete="tel"
             [class.auth-invalid]="invalid('phone')">
           @if (invalid('phone')) {
-            <small class="auth-error">{{ errorOf('phone') }}</small>
+            <small class="error-text">{{ errorOf('phone') }}</small>
           }
         </div>
         <div class="auth-field">
@@ -56,7 +56,7 @@
           <input id="street" formControlName="street" type="text" placeholder="Straße und Hausnummer" i18n-placeholder pInputText class="w-full" autocomplete="address-line1"
             [class.auth-invalid]="invalid('street')">
           @if (invalid('street')) {
-            <small class="auth-error">{{ errorOf('street') }}</small>
+            <small class="error-text">{{ errorOf('street') }}</small>
           }
         </div>
       <div class="auth-row auth-row-plz">
@@ -65,7 +65,7 @@
             <input id="plz" formControlName="plz" type="text" placeholder="PLZ" i18n-placeholder pInputText class="w-full" autocomplete="postal-code"
               [class.auth-invalid]="invalid('plz')">
             @if (invalid('plz')) {
-              <small class="auth-error">{{ errorOf('plz') }}</small>
+              <small class="error-text">{{ errorOf('plz') }}</small>
             }
           </div>
           <div class="auth-field">
@@ -73,7 +73,7 @@
             <input id="city" formControlName="city" type="text" placeholder="Ort" i18n-placeholder pInputText class="w-full" autocomplete="address-level2"
               [class.auth-invalid]="invalid('city')">
             @if (invalid('city')) {
-              <small class="auth-error">{{ errorOf('city') }}</small>
+              <small class="error-text">{{ errorOf('city') }}</small>
             }
           </div>
       </div>
@@ -82,7 +82,7 @@
           <input id="country" formControlName="country" type="text" placeholder="Land" i18n-placeholder pInputText class="w-full" autocomplete="country-name"
             [class.auth-invalid]="invalid('country')">
           @if (invalid('country')) {
-            <small class="auth-error">{{ errorOf('country') }}</small>
+            <small class="error-text">{{ errorOf('country') }}</small>
           }
         </div>
       <div class="register-consent">
@@ -97,14 +97,14 @@
           </span>
         </label>
         @if (invalid('acceptTerms')) {
-          <small class="auth-error">{{ errorOf('acceptTerms') }}</small>
+          <small class="error-text">{{ errorOf('acceptTerms') }}</small>
         }
         <label class="auth-check" [class.auth-invalid]="invalid('confirmAdult')">
           <input type="checkbox" formControlName="confirmAdult">
           <span i18n>Ich bin mindestens 18 Jahre alt.</span>
         </label>
         @if (invalid('confirmAdult')) {
-          <small class="auth-error">{{ errorOf('confirmAdult') }}</small>
+          <small class="error-text">{{ errorOf('confirmAdult') }}</small>
         }
       </div>
       <div class="flex gap-3 register-actions">
@@ -117,7 +117,7 @@
           iconPos="left"
           [loading]="loading"></p-button>
         <p-button
-          styleClass="auth-secondary-button register-secondary-button"
+          [outlined]="true" styleClass="auth-secondary-button register-secondary-button"
           [routerLink]="['/login']" queryParamsHandling="preserve" i18n>Einloggen</p-button>
       </div>
     </form>

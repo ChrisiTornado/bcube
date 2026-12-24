@@ -9,6 +9,7 @@ export const TEST_BOOKING_RULES: BookingRules = {
   bookingHorizonMonths: 12,
   fullRefundHoursBefore: 24,
   lateRefundPercent: 50,
+  noRefundHoursBefore: 12,
   checkInOpensMinutesBefore: 15,
   checkOutGraceMinutes: 60,
   incidentMaxImages: 3,

@@ -27,14 +27,14 @@
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-user>
-          <tr>
-            <td>{{ user.firstName }}</td>
+          <tr class="user-row" [routerLink]="[user.id]">
+            <td><a [routerLink]="[user.id]" class="user-link">{{ user.firstName }}</a></td>
             <td>{{ user.lastName }}</td>
             <td>{{ user.email }}</td>
             <td>{{ user.phone }}</td>
             <td>@if (user.isAdmin) { <ng-container i18n>Administrator</ng-container> } @else { <ng-container i18n>Benutzer</ng-container> }</td>
             <td>
-              <div class="user-action-cell">
+              <div class="user-action-cell" (click)="$event.stopPropagation()">
                 <a pButton class="p-button-text" [routerLink]="[user.id, 'payments']"
                   [state]="{ userName: user.firstName + ' ' + user.lastName }"
                   [attr.aria-label]="'Zahlungen von ' + user.firstName + ' ' + user.lastName">
@@ -43,12 +43,12 @@
               </div>
             </td>
             <td>
-              <div class="user-action-cell">
+              <div class="user-action-cell" (click)="$event.stopPropagation()">
                 <app-update-user [user]="user" (click)="$event.stopPropagation()"></app-update-user>
               </div>
             </td>
             <td>
-              <div class="user-action-cell">
+              <div class="user-action-cell" (click)="$event.stopPropagation()">
                 <app-delete-user [user]="user" (click)="$event.stopPropagation()"></app-delete-user>
               </div>
             </td>

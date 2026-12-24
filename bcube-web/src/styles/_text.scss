@@ -1,0 +1,19 @@
+// The only two kinds of small text in the app. Components add spacing, never colour or size.
+
+// Explains a field or a step.
+.hint {
+  display: block;
+  color: var(--bcube-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+// Says what is wrong.
+.error-text {
+  display: block;
+  color: var(--bcube-orange);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}

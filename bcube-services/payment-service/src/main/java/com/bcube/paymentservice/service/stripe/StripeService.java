@@ -22,6 +22,9 @@ import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
+import com.stripe.model.checkout.Session;
+import com.stripe.param.CustomerUpdateParams;
+import com.stripe.param.checkout.SessionCreateParams;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -186,6 +189,102 @@ public class StripeService {
         }
     }
 
+    // ----- Stripe's hosted payment page (Checkout) -----
+
+    /** {@code url} is null once the session is complete or expired. */
+    public record CheckoutState(String id, String url, String status, String paymentStatus,
+                                String paymentIntentId, String setupIntentId) {
+    }
+
+    /**
+     * A card payment on Stripe's page: our page never shows a card field. The customer may save the
+     * card there and sees saved ones again.
+     */
+    public CheckoutState createPaymentCheckout(long amountCents, String currency, String productName, String customerId,
+                                               Map<String, String> metadata, String successUrl, String cancelUrl, String locale) {
+        SessionCreateParams params = checkoutBase(SessionCreateParams.Mode.PAYMENT, metadata, successUrl, cancelUrl, locale)
+                .setCustomer(customerId)
+                .setSavedPaymentMethodOptions(SessionCreateParams.SavedPaymentMethodOptions.builder()
+                        .setPaymentMethodSave(SessionCreateParams.SavedPaymentMethodOptions.PaymentMethodSave.ENABLED)
+                        .build())
+                .setPaymentIntentData(SessionCreateParams.PaymentIntentData.builder().putAllMetadata(metadata).build())
+                .addLineItem(SessionCreateParams.LineItem.builder()
+                        .setQuantity(1L)
+                        .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
+                                .setCurrency(currency.toLowerCase())
+                                .setUnitAmount(amountCents)
+                                .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                        .setName(productName).build())
+                                .build())
+                        .build())
+                .build();
+        return create(params);
+    }
+
+    /** The card check of a free booking on Stripe's page: nothing is charged or saved. */
+    public CheckoutState createSetupCheckout(Map<String, String> metadata, String successUrl, String cancelUrl, String locale) {
+        return create(checkoutBase(SessionCreateParams.Mode.SETUP, metadata, successUrl, cancelUrl, locale)
+                .setSetupIntentData(SessionCreateParams.SetupIntentData.builder().putAllMetadata(metadata).build())
+                .build());
+    }
+
+    private static SessionCreateParams.Builder checkoutBase(SessionCreateParams.Mode mode, Map<String, String> metadata,
+                                                            String successUrl, String cancelUrl, String locale) {
+        return SessionCreateParams.builder()
+                .setMode(mode)
+                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
+                .setLocale("en".equals(locale) ? SessionCreateParams.Locale.EN : SessionCreateParams.Locale.DE)
+                .putAllMetadata(metadata)
+                .setSuccessUrl(successUrl)
+                .setCancelUrl(cancelUrl);
+    }
+
+    private static CheckoutState create(SessionCreateParams params) {
+        try {
+            return state(Session.create(params));
+        } catch (StripeException e) {
+            throw new StripeOperationException("Die Bezahlseite konnte nicht geöffnet werden: " + e.getMessage(), e);
+        }
+    }
+
+    public CheckoutState checkout(String sessionId) {
+        try {
+            return state(Session.retrieve(sessionId));
+        } catch (StripeException e) {
+            throw new StripeOperationException("Die Bezahlseite konnte nicht abgefragt werden: " + e.getMessage(), e);
+        }
+    }
+
+    /** Closes the page for good; false when it was already paid (the payment then decides). */
+    public boolean expireCheckout(String sessionId) {
+        try {
+            Session session = Session.retrieve(sessionId);
+            if ("complete".equals(session.getStatus())) {
+                return false;
+            }
+            if ("open".equals(session.getStatus())) {
+                session.expire();
+            }
+            return true;
+        } catch (StripeException e) {
+            throw new StripeOperationException("Zahlung konnte nicht abgebrochen werden: " + e.getMessage(), e);
+        }
+    }
+
+    private static CheckoutState state(Session session) {
+        return new CheckoutState(session.getId(), session.getUrl(), session.getStatus(), session.getPaymentStatus(),
+                session.getPaymentIntent(), session.getSetupIntent());
+    }
+
+    /** So Stripe's page does not ask for the e-mail again; only cosmetic, never fails. */
+    public void setCustomerEmail(String customerId, String email) {
+        try {
+            Customer.retrieve(customerId).update(CustomerUpdateParams.builder().setEmail(email).build());
+        } catch (StripeException e) {
+            log.warn("E-Mail für Stripe-Kunden {} nicht gesetzt: {}", customerId, e.getMessage());
+        }
+    }
+
     // ----- Saved cards: one Stripe customer per user -----
 
     /** A customer carrying only our user id (no name or email: Stripe doesn't need them here). */
@@ -221,36 +320,20 @@ public class StripeService {
     }
 
     /**
-     * Short-lived access for the payment form to the customer's saved cards: show them, save the
-     * new card (the user ticks it), remove one. [mobile]: the app's PaymentSheet, else the web's
-     * Payment Element.
+     * Short-lived access for the app's PaymentSheet to the customer's saved cards: show them, save
+     * the new card (the user ticks it), remove one.
      */
-    public String createCustomerSession(String customerId, boolean mobile) {
+    public String createCustomerSession(String customerId) {
         try {
-            CustomerSessionCreateParams.Components components = mobile
-                    ? CustomerSessionCreateParams.Components.builder()
-                        .setMobilePaymentElement(CustomerSessionCreateParams.Components.MobilePaymentElement.builder()
-                                .setEnabled(true)
-                                .setFeatures(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.builder()
-                                        .setPaymentMethodSave(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodSave.ENABLED)
-                                        .setPaymentMethodRemove(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRemove.ENABLED)
-                                        .setPaymentMethodRedisplay(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRedisplay.ENABLED)
-                                        .build())
-                                .build())
-                        .build()
-                    : CustomerSessionCreateParams.Components.builder()
-                        .setPaymentElement(CustomerSessionCreateParams.Components.PaymentElement.builder()
-                                .setEnabled(true)
-                                .setFeatures(CustomerSessionCreateParams.Components.PaymentElement.Features.builder()
-                                        .setPaymentMethodSave(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodSave.ENABLED)
-                                        // Required with saving: a ticked card is saved for payments the customer
-                                        // makes themselves (never charged without them).
-                                        .setPaymentMethodSaveUsage(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodSaveUsage.ON_SESSION)
-                                        .setPaymentMethodRemove(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodRemove.ENABLED)
-                                        .setPaymentMethodRedisplay(CustomerSessionCreateParams.Components.PaymentElement.Features.PaymentMethodRedisplay.ENABLED)
-                                        .build())
-                                .build())
-                        .build();
+            var features = CustomerSessionCreateParams.Components.MobilePaymentElement.Features.builder()
+                    .setPaymentMethodSave(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodSave.ENABLED)
+                    .setPaymentMethodRemove(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRemove.ENABLED)
+                    .setPaymentMethodRedisplay(CustomerSessionCreateParams.Components.MobilePaymentElement.Features.PaymentMethodRedisplay.ENABLED)
+                    .build();
+            var components = CustomerSessionCreateParams.Components.builder()
+                    .setMobilePaymentElement(CustomerSessionCreateParams.Components.MobilePaymentElement.builder()
+                            .setEnabled(true).setFeatures(features).build())
+                    .build();
             return CustomerSession.create(CustomerSessionCreateParams.builder()
                     .setCustomer(customerId).setComponents(components).build()).getClientSecret();
         } catch (StripeException e) {

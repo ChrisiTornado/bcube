@@ -52,7 +52,7 @@ class BookingCard extends StatelessWidget {
                       style: BcubeTextStyles.bodySecondary,
                     ),
                     const SizedBox(height: BcubeSpacing.sm),
-                    BcubeTag(label: booking.status.label(l10n), icon: Icons.circle, color: booking.status.color),
+                    BcubeTag(label: booking.statusLabel(l10n), icon: Icons.circle, color: booking.status.color),
                   ],
                 ),
               ),

@@ -9,21 +9,21 @@
       (ngModelChange)="error = ''" (keydown.enter)="confirm()" aria-label="Code" i18n-aria-label />
 
     @if (error) {
-      <p class="p-error verify-email-error" role="alert">{{ error }}</p>
+      <p class="error-text verify-email-error" role="alert">{{ error }}</p>
     }
 
     <p-button class="verify-email-confirm" label="Bestätigen" i18n-label [disabled]="!complete"
       [loading]="confirming" (onClick)="confirm()" styleClass="w-full" />
 
     <div class="verify-email-actions">
-      <p-button label="Code erneut senden" i18n-label [text]="true" [loading]="resending" (onClick)="resend()" />
+      <p-button label="Erneut senden" i18n-label icon="pi pi-refresh" [text]="true" [loading]="resending" (onClick)="resend()" />
       @if (change) {
-        <p-button class="verify-email-back" label="Abbrechen" i18n-label [text]="true" severity="secondary" (onClick)="back()" />
+        <p-button class="verify-email-back" label="Abbrechen" i18n-label [text]="true" (onClick)="back()" />
       } @else {
-        <p-button class="verify-email-back" label="Zurück zur Anmeldung" i18n-label [text]="true" severity="secondary" (onClick)="back()" />
+        <p-button class="verify-email-back" label="Zurück zur Anmeldung" i18n-label icon="pi pi-arrow-left" [text]="true" (onClick)="back()" />
       }
     </div>
 
-    <p class="verify-email-hint" i18n>Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.</p>
+    <p class="hint" i18n>Keine Mail bekommen? Schau im Spam-Ordner nach. Der Code gilt 15 Minuten.</p>
   </div>
 </app-auth-container-mobile>

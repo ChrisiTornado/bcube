@@ -68,6 +68,14 @@ public class NotificationController {
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
     }
 
+    @PostMapping("/booking-code")
+    public ResponseEntity<ApiResponse<Void>> bookingCode(
+            @Valid @RequestBody BookingNotificationRequest request
+    ) {
+        mailService.sendBookingCodeEmail(request.getEmail(), request.getFirstName(), request.getStudioName(), request.getDate(), request.getTime(), request.getCode(), request.getCodeValidFrom());
+        return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
+    }
+
     /**
      * To bcube.incidents.notify-emails (env INCIDENT_NOTIFY_EMAILS, comma-separated); when that is
      * empty, to every admin account.
@@ -90,6 +98,16 @@ public class NotificationController {
     ) {
         User user = resolveUser(request.getUserId());
         mailService.sendPaymentSucceededEmail(user.getEmail(), user.getFirstName(), request.getStudioName(), request.getDate(), request.getAmount(),
+                invoiceAttachment(request));
+        return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
+    }
+
+    @PostMapping("/invoice")
+    public ResponseEntity<ApiResponse<Void>> invoice(
+            @Valid @RequestBody PaymentNotificationRequest request
+    ) {
+        User user = resolveUser(request.getUserId());
+        mailService.sendInvoiceEmail(user.getEmail(), user.getFirstName(), request.getStudioName(), request.getDate(), request.getAmount(),
                 invoiceAttachment(request));
         return ResponseEntity.ok(new ApiResponse<>("Benachrichtigung gesendet", null));
     }

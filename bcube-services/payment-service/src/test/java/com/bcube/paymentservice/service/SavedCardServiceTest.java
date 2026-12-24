@@ -40,7 +40,7 @@ class SavedCardServiceTest {
         when(customers.findById(2L)).thenReturn(Optional.empty());
         when(stripe.createCustomer(2L)).thenReturn("cus_1");
         when(stripe.attachCustomer("pi_1", "cus_1")).thenReturn(true);
-        when(stripe.createCustomerSession("cus_1", true)).thenReturn("cuss_1");
+        when(stripe.createCustomerSession("cus_1")).thenReturn("cuss_1");
 
         SavedCardService.WalletSession session = service.sessionFor(1L, true, OWNER);
 
@@ -53,10 +53,11 @@ class SavedCardServiceTest {
         payment(PaymentStatus.REQUIRES_PAYMENT);
         when(customers.findById(2L)).thenReturn(Optional.of(StripeCustomer.builder().userId(2L).stripeCustomerId("cus_9").build()));
         when(stripe.attachCustomer("pi_1", "cus_9")).thenReturn(true);
-        when(stripe.createCustomerSession("cus_9", false)).thenReturn("cuss_9");
 
-        assertThat(service.sessionFor(1L, false, OWNER).customerId()).isEqualTo("cus_9");
+        // The web gets no form session: it pays with the saved card directly.
+        assertThat(service.sessionFor(1L, false, OWNER)).isEqualTo(new SavedCardService.WalletSession("cus_9", null));
         verify(stripe, never()).createCustomer(anyLong());
+        verify(stripe, never()).createCustomerSession(anyString());
     }
 
     @Test

@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(fieldError -> fieldError.getDefaultMessage())
-                .orElse("Ungültige Eingabe - bitte überprüfe deine Angaben");
+                .orElse("Ungültige Eingabe. Bitte überprüfe deine Angaben");
         return new ResponseEntity<>(new ApiResponse<>(message, null), HttpStatus.BAD_REQUEST);
     }
 

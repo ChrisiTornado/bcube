@@ -15,7 +15,7 @@
 
   @if (loadError) {
     <div class="booking-load-error">
-      <p i18n>Der Auftrag konnte nicht geladen werden.</p>
+      <p class="error-text" i18n>Der Auftrag konnte nicht geladen werden.</p>
       <button pButton type="button" (click)="retryLoadBooking()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
     </div>
   }
@@ -39,7 +39,7 @@
         <div class="booking-hero-copy">
           <span class="booking-eyebrow" i18n>Auftrag #{{ booking.id }}</span>
           <h1 class="booking-title">@if (booking.studio?.name) { {{ booking.studio?.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</h1>
-          <span class="status-pill" [class]="'status-pill-' + booking.status.toLowerCase()">
+          <span class="status-pill" [class]="'status-pill-' + booking.status.toLowerCase()" [class.active-badge]="isActive(booking)">
             {{ getStatusLabel(booking.status) }}
           </span>
         </div>
@@ -62,7 +62,7 @@
             </div>
             <div class="detail-row">
               <dt i18n>Zeit</dt>
-              <dd i18n>{{ booking.startTime | date: 'HH:mm' }} – {{ booking.endTime | date: 'HH:mm' }} Uhr</dd>
+              <dd i18n>{{ booking.startTime | date: 'HH:mm' }} bis {{ booking.endTime | date: 'HH:mm' }} Uhr</dd>
             </div>
             <div class="detail-row">
               <dt i18n>Buchungsdatum</dt>
@@ -74,13 +74,13 @@
                 @if (booking.studio) {
                   {{ booking.studio.street }}, {{ booking.studio.plz }} {{ booking.studio.city }}
                 } @else {
-                  –
+                  <ng-container i18n>Keine Angabe</ng-container>
                 }
               </dd>
             </div>
             <div class="detail-row">
               <dt i18n>Land</dt>
-              <dd>{{ booking.studio?.country ?? '–' }}</dd>
+              <dd>@if (booking.studio?.country) { {{ booking.studio?.country }} } @else { <ng-container i18n>Keine Angabe</ng-container> }</dd>
             </div>
             @if (booking.checkedInAt) {
               <div class="detail-row">
@@ -133,14 +133,18 @@
               @case ('upcoming') {
                 <div class="visit-block">
                   <strong i18n><i class="pi pi-clock"></i> Einchecken ab {{ checkInOpens | date: 'HH:mm' }} Uhr</strong>
-                  <p i18n>Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.</p>
+                  <p i18n>Den Zutrittscode bekommst du eine Stunde vor Beginn, hier und per E-Mail. Sobald du ihn an der Tür eingibst, checkst du ein.</p>
                 </div>
               }
               @case ('checkIn') {
                 <div class="visit-block">
                   <strong i18n><i class="pi pi-sign-in"></i> Einchecken</strong>
-                  <p i18n>Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.</p>
-                  <button pButton type="button" (click)="openReport(false)" i18n><i class="pi pi-sign-in"></i> Einchecken</button>
+                  @if (canCheckInByHand) {
+                    <p i18n>Sag uns kurz, ob im Cube alles in Ordnung ist.</p>
+                    <button pButton type="button" (click)="openReport(false)" i18n><i class="pi pi-sign-in"></i> Einchecken</button>
+                  } @else {
+                    <p i18n>Gib deinen Zutrittscode an der Tür ein, dann kannst du einchecken.</p>
+                  }
                 </div>
               }
               @case ('inSession') {
@@ -173,6 +177,16 @@
               <div class="detail-row">
                 <dt i18n>Telefon</dt>
                 <dd>{{ booking.user.phone }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt i18n>Adresse</dt>
+                <dd>
+                  @if (booking.user.street) {
+                    {{ booking.user.street }}, {{ booking.user.plz }} {{ booking.user.city }}, {{ booking.user.country }}
+                  } @else {
+                    <ng-container i18n>Keine Angabe</ng-container>
+                  }
+                </dd>
               </div>
             </dl>
           </section>

@@ -42,11 +42,6 @@
   font-size: 1rem;
 }
 
-/* Phones only: the booking card sits far below the photos there (see Responsive). */
-.mobile-book-bar {
-  display: none;
-}
-
 /* ===== Content layout (overview/calendar column + booking sidebar) ===== */
 .studio-layout {
   display: grid;
@@ -84,12 +79,10 @@
 }
 
 .address-line,
-.sidebar-note,
+.hint,
 .section-head p,
 .admin-hint p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
-  line-height: 1.55;
 }
 
 /* Guest: login prompt instead of the booking time picker */
@@ -341,19 +334,6 @@
     letter-spacing: 0.02em;
     overflow-wrap: anywhere;
   }
-
-  .mobile-book-bar {
-    display: flex;
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-  }
-
-  .mobile-book-bar button {
-    flex: 1;
-    justify-content: center;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  }
 }
 
 .studio-facts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 0.25rem; }
@@ -370,7 +350,6 @@
 .equipment-group ul { margin: 0; padding-left: 1.1rem; }
 .equipment-group li { margin: 0.15rem 0; }
 .studio-text-block { white-space: pre-line; margin: 0; }
-.admin-only-note { font-size: 0.75rem; font-weight: 400; opacity: 0.65; }
 
 .booking-head {
   display: flex;

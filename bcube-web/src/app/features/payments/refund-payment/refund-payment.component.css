@@ -9,8 +9,3 @@
   font-weight: 600;
   font-size: 1.1rem;
 }
-
-.refund-hint {
-  color: var(--text-secondary, #6b7280);
-  font-size: 0.875rem;
-}

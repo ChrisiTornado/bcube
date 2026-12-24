@@ -14,15 +14,17 @@
     </div>
   </div>
   <!-- One line always reserved, so a message never moves anything. -->
-  <p class="time-message" [class.booking-error]="!rules || chosenTimeTaken || (date && !hasFreeStart)">
+  <p class="time-message" [class.error-text]="!rules || chosenTimeTaken || (date && !hasFreeStart) || missing">
     @if (!rules) {
       <ng-container i18n>Die Buchungsregeln konnten nicht geladen werden. Bitte lade die Seite neu.</ng-container>
     } @else if (date && !hasFreeStart) {
       <ng-container i18n>An diesem Tag ist keine Zeit mehr frei.</ng-container>
     } @else if (chosenTimeTaken) {
       <ng-container i18n>Diese Zeit ist an dem Tag nicht frei. Wähle eine andere.</ng-container>
-    } @else if (!date) {
+    } @else if (showMissing && !date) {
       <ng-container i18n>Wähle noch einen Tag im Kalender.</ng-container>
+    } @else if (missing) {
+      <ng-container i18n>Wähle noch Start und Ende.</ng-container>
     }
   </p>
 </div>

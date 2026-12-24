@@ -37,8 +37,8 @@ class StudioApiTest {
         HttpResponse<byte[]> response = get("/api/studios/page?page=0&size=10");
 
         assertThat(response.statusCode()).isEqualTo(200);
-        // The seeded studio's five photos used to make this ~20 MB.
-        assertThat(response.body().length).isLessThan(500_000);
+        // Full-size photos would make this ~20 MB per studio; six studios are seeded.
+        assertThat(response.body().length).isLessThan(6 * 250_000);
         assertThat(new String(response.body())).contains("\"thumbnailUrl\":\"/api/studios/");
     }
 
@@ -48,7 +48,7 @@ class StudioApiTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         String body = new String(response.body());
-        assertThat(body).contains("\"hourlyRateCents\":1500").contains("\"imageGalleryBase64\":[]");
+        assertThat(body).contains("\"hourlyRateCents\":1800").contains("\"imageGalleryBase64\":[]");
         assertThat(response.body().length).isLessThan(100_000);
     }
 

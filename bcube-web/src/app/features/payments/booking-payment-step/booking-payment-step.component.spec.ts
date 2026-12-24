@@ -12,7 +12,11 @@ describe('BookingPaymentStepComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideTestRules()] });
-    component = TestBed.runInInjectionContext(() => new BookingPaymentStepComponent({} as BookingService, {} as PaymentService));
+    component = TestBed.runInInjectionContext(() => new BookingPaymentStepComponent({} as BookingService, {
+      // A saved card, so the card step stays on the page.
+      getSavedCards: () => of([{ id: 'pm_1', brand: 'visa', last4: '4242' }]),
+      checkoutUrl: () => of('https://checkout.stripe.test/s')
+    } as unknown as PaymentService));
     component.studio = { hourlyRateCents: 1500 } as Studio;
     component.times = {
       startTime: new Date('2026-09-01T10:00:00'),
@@ -95,7 +99,7 @@ describe('BookingPaymentStepComponent', () => {
     let confirmed = 0;
     step.paymentConfirmed.subscribe(id => confirmed = id);
 
-    step.onCardSucceeded();
+    step.onPaid();
 
     expect(calls).toEqual(['sync', 'read']);
     expect(confirmed).toBe(4);
@@ -103,5 +107,31 @@ describe('BookingPaymentStepComponent', () => {
 
   it('knows how long the time is held for the note in the card step', () => {
     expect(component.holdMinutes).toBe(15);
+  });
+
+  it('without a saved card it goes straight to the payment page', () => {
+    const left: string[] = [];
+    const payments = {
+      getSavedCards: () => of([]),
+      checkoutUrl: (id: number) => of(`https://checkout.stripe.test/${id}`)
+    } as unknown as PaymentService;
+    const step = TestBed.runInInjectionContext(() => new BookingPaymentStepComponent({} as BookingService, payments));
+    step['leaveTo'] = (url: string) => left.push(url);
+    step.booking = { id: 9, clientSecret: 'cs', amountDueCents: 2250 } as never;
+
+    step.ngOnChanges({ booking: new SimpleChange(null, step.booking, false) });
+
+    expect(left).toEqual(['https://checkout.stripe.test/9']);
+  });
+
+  it('with a saved card it offers it and stays', () => {
+    let left = false;
+    component['leaveTo'] = () => { left = true; };
+    component.booking = { id: 1, clientSecret: 'cs', amountDueCents: 2250 } as never;
+
+    component.ngOnChanges({ booking: new SimpleChange(null, component.booking, false) });
+
+    expect(component.savedCards.map(card => component.cardLabel(card))).toEqual(['Visa •••• 4242']);
+    expect(left).toBeFalse();
   });
 });

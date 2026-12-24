@@ -13,9 +13,11 @@ export interface BookingRules {
   defaultEnd: string;
   /** How many months ahead a cube can be booked. */
   bookingHorizonMonths: number;
-  /** A storno at least this many hours before the start is refunded in full, a later one with lateRefundPercent. */
+  /** A storno at least this many hours before the start is refunded in full, a later one with lateRefundPercent... */
   fullRefundHoursBefore: number;
   lateRefundPercent: number;
+  /** ...and one closer to the start than this gets nothing back. */
+  noRefundHoursBefore: number;
   /** Check-in opens this many minutes before the start (and closes at the end). */
   checkInOpensMinutesBefore: number;
   /** Check-out is possible until this many minutes after the end. */
@@ -76,7 +78,8 @@ export class RulesService {
     const rules = this.booking;
     if (!rules) return null;
     const hours = Math.floor((start.getTime() - now.getTime()) / 3_600_000);
-    return hours >= rules.fullRefundHoursBefore ? 100 : rules.lateRefundPercent;
+    if (hours >= rules.fullRefundHoursBefore) return 100;
+    return hours >= rules.noRefundHoursBefore ? rules.lateRefundPercent : 0;
   }
 
   /** A booking's range with its breaks: the time no other booking may use. */

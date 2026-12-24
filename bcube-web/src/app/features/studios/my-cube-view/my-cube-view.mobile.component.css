@@ -55,6 +55,11 @@
   min-height: 0;
 }
 
+/* Nothing follows below the controls: the room picture gets more height (the sides are cropped). */
+:host ::ng-deep .preview-open svg {
+  aspect-ratio: 4 / 3;
+}
+
 .panel > *,
 .choices {
   min-width: 0;

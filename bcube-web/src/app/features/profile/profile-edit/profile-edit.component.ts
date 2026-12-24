@@ -14,6 +14,7 @@ import { BackButtonComponent } from '@shared/ui/back-button/back-button.componen
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { formErrorMessage } from '@shared/util/form-errors.util';
+import { AppValidators } from '@shared/util/validators.util';
 
 export type ProfileSection = 'personal' | 'address';
 
@@ -48,14 +49,14 @@ export class ProfileEditComponent implements OnInit {
     this.section = route.snapshot.data['section'] === 'address' ? 'address' : 'personal';
     this.user = this.authService.resolveStoredUser();
     this.form = fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      phone: ['', Validators.required],
-      street: ['', [Validators.required, Validators.maxLength(100)]],
-      plz: ['', [Validators.required, Validators.maxLength(10)]],
-      city: ['', [Validators.required, Validators.maxLength(60)]],
-      country: [$localize`Österreich`, [Validators.required, Validators.maxLength(60)]]
+      firstName: ['', [Validators.required, AppValidators.name]],
+      lastName: ['', [Validators.required, AppValidators.name]],
+      email: ['', [Validators.required, AppValidators.email]],
+      phone: ['', [Validators.required, AppValidators.phone]],
+      street: ['', [Validators.required, AppValidators.line, Validators.maxLength(100)]],
+      plz: ['', [Validators.required, AppValidators.plz, Validators.maxLength(10)]],
+      city: ['', [Validators.required, AppValidators.name, Validators.maxLength(60)]],
+      country: [$localize`Österreich`, [Validators.required, AppValidators.name, Validators.maxLength(60)]]
     });
   }
 

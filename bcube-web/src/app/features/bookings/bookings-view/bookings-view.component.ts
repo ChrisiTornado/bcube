@@ -19,7 +19,7 @@ import { StudioNameResponse } from '@models/responses/studio/studio-name-respons
 import { StudioService } from '@features/studios/studio.service';
 import { UserNameResponse } from '@models/responses/user/user-name-response';
 import { UserService } from '@features/users/user.service';
-import { getBookingStatusLabel } from '@shared/util/booking-status.util';
+import { getBookingStatusLabel, isActiveVisit } from '@shared/util/booking-status.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
 
@@ -97,7 +97,8 @@ export class BookingsViewComponent implements OnInit {
   }
 
   get showCalendarSwitch(): boolean {
-    return !this.isAdmin && this.router.url.startsWith('/bookings');
+    const list = getDashboardPath(this.isAdmin, 'bookings');
+    return this.router.url.startsWith(list);
   }
 
   updateFilters(): void {
@@ -191,11 +192,15 @@ export class BookingsViewComponent implements OnInit {
   }
 
   navigateToCalendarView(): void {
-    this.router.navigate([getDashboardPath(false, 'calendar')]);
+    this.router.navigate([getDashboardPath(this.isAdmin, 'calendar')]);
   }
 
-  getStatusLabel(status: string): string {
-    return getBookingStatusLabel(status);
+  isActive(booking: { status: string; checkedInAt?: string | null; checkedOutAt?: string | null }): boolean {
+    return isActiveVisit(booking.status, booking);
+  }
+
+  getStatusLabel(status: string, booking?: { checkedInAt?: string | null; checkedOutAt?: string | null }): string {
+    return getBookingStatusLabel(status, booking);
   }
 
   onSort(field: string): void {

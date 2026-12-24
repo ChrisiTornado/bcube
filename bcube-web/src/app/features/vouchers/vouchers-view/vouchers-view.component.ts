@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -15,11 +16,13 @@ import { CreateVoucherRequest } from '@models/requests/payment/create-voucher-re
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
 import { PagerComponent } from '@shared/ui/pager/pager.component';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
+import { AppValidators } from '@shared/util/validators.util';
 
 /** A code is one word (it is stored in capitals). */
 function voucherCode(control: AbstractControl): ValidationErrors | null {
   const value = String(control.value ?? '').trim();
-  return value === '' || /\s/.test(value) ? { voucherCode: true } : null;
+  return PATTERNS.voucherCode.test(value) ? null : { voucherCode: true };
 }
 
 /** Optional positive whole number. */
@@ -37,12 +40,12 @@ function parseDecimal(value: unknown): number {
 
 /**
  * Admin vouchers (same as the app's Einstellungen > Gutscheine): newest first, a new voucher with
- * one discount (percent, amount or free hours), limits, an optional expiry day and the card check,
+ * one discount (percent or amount), limits and an optional expiry day,
  * and deactivation. There is no editing.
  */
 @Component({
   selector: 'app-vouchers-view',
-  imports: [ButtonModule, DialogModule, InputTextModule, TableModule, ReactiveFormsModule, DatePipe,
+  imports: [ButtonModule, DialogModule, DatePickerModule, InputTextModule, TableModule, ReactiveFormsModule, DatePipe,
     LoadingSpinnerComponent, PagerComponent],
   templateUrl: './vouchers-view.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -51,8 +54,7 @@ function parseDecimal(value: unknown): number {
 export class VouchersViewComponent implements OnInit {
   readonly types: { value: DiscountType; label: string }[] = [
     { value: 'PERCENTAGE', label: $localize`Prozent` },
-    { value: 'FIXED_AMOUNT', label: $localize`Betrag` },
-    { value: 'FREE_HOURS', label: $localize`Freistunden` }
+    { value: 'FIXED_AMOUNT', label: $localize`Betrag` }
   ];
 
   vouchers: VoucherResponse[] = [];
@@ -117,18 +119,11 @@ export class VouchersViewComponent implements OnInit {
   }
 
   get valueLabel(): string {
-    switch (this.form.value.discountType as DiscountType) {
-      case 'FIXED_AMOUNT': return $localize`Betrag in €`;
-      case 'FREE_HOURS': return $localize`Stunden`;
-      default: return $localize`Rabatt in %`;
-    }
+    return this.form.value.discountType === 'FIXED_AMOUNT' ? $localize`Betrag in €` : $localize`Rabatt in %`;
   }
 
-  /** Today in the browser, as yyyy-MM-dd for the date input's minimum. */
-  get today(): string {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }
+  /** The earliest expiry day. */
+  readonly today = new Date();
 
   openDialog(): void {
     this.form = this.newForm();
@@ -183,28 +178,29 @@ export class VouchersViewComponent implements OnInit {
       code: String(value.code).trim().toUpperCase(),
       name: String(value.name).trim(),
       discountType: value.discountType,
-      maxRedemptionsPerUser: Number(value.maxRedemptionsPerUser),
-      requiresCardVerification: !!value.requiresCardVerification
+      maxRedemptionsPerUser: Number(value.maxRedemptionsPerUser)
     };
     if (value.discountType === 'FIXED_AMOUNT') request.discountAmountCents = Math.round(amount * 100);
-    else if (value.discountType === 'FREE_HOURS') request.discountHours = amount;
     else request.discountPercentage = amount;
     if (total !== '') request.maxRedemptionsTotal = Number(total);
     // Valid through the whole chosen day (local time, i.e. Vienna for the admins).
-    if (value.expiresOn) request.expiresAt = new Date(`${value.expiresOn}T23:59:00`).toISOString();
+    if (value.expiresOn) {
+      const day = new Date(value.expiresOn);
+      day.setHours(23, 59, 0, 0);
+      request.expiresAt = day.toISOString();
+    }
     return request;
   }
 
   private newForm(): FormGroup {
     const form = this.fb.group({
       code: ['', voucherCode],
-      name: ['', [Validators.required, (c: AbstractControl) => String(c.value ?? '').trim() ? null : { required: true }]],
+      name: ['', [Validators.required, AppValidators.line, (c: AbstractControl) => String(c.value ?? '').trim() ? null : { required: true }]],
       discountType: ['PERCENTAGE' as DiscountType],
       value: [''],
-      maxRedemptionsPerUser: ['1', [Validators.required, Validators.pattern(/^\s*[1-9]\d*\s*$/)]],
+      maxRedemptionsPerUser: ['1', [Validators.required, (c: AbstractControl) => PATTERNS.positiveInteger.test(String(c.value ?? '').trim()) ? null : { pattern: true }]],
       maxRedemptionsTotal: ['', optionalCount],
-      expiresOn: [''],
-      requiresCardVerification: [false]
+      expiresOn: [null as Date | null]
     });
     // The value's rule depends on the type: 1-100 whole percent, or a positive amount / hours.
     form.controls.value.setValidators((control: AbstractControl) => {

@@ -133,7 +133,7 @@
         <button
           pButton
           type="button"
-          class="load-more-button"
+          class="p-button-outlined load-more-button"
           [disabled]="loadingMore"
           (click)="loadMoreStudios()"
         >@if (loadingMore) { <ng-container i18n>Lädt …</ng-container> } @else { <ng-container i18n>Mehr anzeigen</ng-container> }</button>
@@ -220,8 +220,9 @@
                 class="preview-button"
                 (click)="navigateToDetails(selectedStudio)" i18n>Details ansehen</button>
               <button
+                pButton
                 type="button"
-                class="preview-text-link"
+                class="p-button-outlined"
                 (click)="openDirections(selectedStudio, $event)" i18n>
                 Route
               </button>

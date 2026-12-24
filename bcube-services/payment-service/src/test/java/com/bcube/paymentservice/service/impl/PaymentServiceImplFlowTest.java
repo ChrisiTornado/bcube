@@ -94,6 +94,9 @@ class PaymentServiceImplFlowTest {
         when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
         webhook("payment_intent.succeeded");
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        // No invoice yet: it follows after the check-out.
+        assertThat(payment.getInvoiceNumber()).isNull();
+        service.issueInvoice(1L);
         assertThat(payment.getInvoiceNumber()).isNotNull();
         verify(stripeService, never()).createRefund(anyString(), anyLong(), anyString());
     }
@@ -214,6 +217,7 @@ class PaymentServiceImplFlowTest {
         when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster"));
         when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
         webhook("payment_intent.succeeded");
+        service.issueInvoice(1L);
 
         when(userClient.findUser(2L)).thenReturn(null); // account deleted since
         service.generateInvoicePdf(10L, OWNER, "jwt");
@@ -232,6 +236,7 @@ class PaymentServiceImplFlowTest {
                 "Hauptstraße 1", "1100", "Wien", "Österreich"));
         when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
         webhook("payment_intent.succeeded");
+        service.issueInvoice(1L);
 
         // Moved since: the invoice keeps the address it was issued to.
         when(userClient.findUser(2L)).thenReturn(new com.bcube.paymentservice.client.UserDto(2L, "max@bcube.at", null, "Max", "Muster",
@@ -287,25 +292,31 @@ class PaymentServiceImplFlowTest {
     }
 
     @Test
-    void theReceiptMailCarriesTheInvoice() {
+    void theInvoiceMailCarriesTheInvoiceOnce() {
         payment(PaymentStatus.REQUIRES_PAYMENT);
         when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
         byte[] pdf = "%PDF-1.4".getBytes();
         when(invoicePdfService.generate(any(), any())).thenReturn(pdf);
 
         webhook("payment_intent.succeeded");
+        verify(notificationClient).sendPaymentSucceeded(eq(2L), any(), any(), any(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull());
 
-        verify(notificationClient).sendPaymentSucceeded(eq(2L), any(), any(), any(), org.mockito.ArgumentMatchers.startsWith("RE-"), eq(pdf));
+        service.issueInvoice(1L);
+        service.issueInvoice(1L);
+
+        verify(notificationClient).sendInvoice(eq(2L), any(), any(), any(), org.mockito.ArgumentMatchers.startsWith("RE-"), eq(pdf));
     }
 
     @Test
-    void withoutThePdfTheReceiptStillGoesOut() {
+    void withoutThePdfTheInvoiceMailStillGoesOut() {
         payment(PaymentStatus.REQUIRES_PAYMENT);
         when(bookingClient.updatePaymentStatus(1L, "SUCCEEDED")).thenReturn(true);
         when(invoicePdfService.generate(any(), any())).thenThrow(new IllegalStateException("font missing"));
 
         webhook("payment_intent.succeeded");
+        service.issueInvoice(1L);
 
-        verify(notificationClient).sendPaymentSucceeded(eq(2L), any(), any(), any(), any(), org.mockito.ArgumentMatchers.isNull());
+        verify(notificationClient).sendInvoice(eq(2L), any(), any(), any(), any(), org.mockito.ArgumentMatchers.isNull());
     }
 }

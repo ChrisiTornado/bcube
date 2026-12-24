@@ -13,6 +13,7 @@ import { EmailVerificationService } from '@core/services/email-verification.serv
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 /**
  * The 6-digit code from the mail. Two cases, never skippable:
@@ -54,7 +55,7 @@ export class VerifyEmailComponent {
   }
 
   get complete(): boolean {
-    return /^\d{6}$/.test(this.code ?? '');
+    return PATTERNS.sixDigits.test(this.code ?? '');
   }
 
   confirm(): void {

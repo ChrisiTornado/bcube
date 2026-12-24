@@ -3,7 +3,10 @@
   <input id="firstName" [formControl]="firstName" type="text" placeholder="Vorname" i18n-placeholder
     pInputText class="w-full">
     @if (firstName.hasError('required') && submitted) {
-      <small style="color: var(--bcube-orange)" i18n>Vorname ist erforderlich</small>
+      <small class="error-text" i18n>Vorname ist erforderlich</small>
+    }
+    @if (submitted && formatError(firstName); as message) {
+      <small class="error-text">{{ message }}</small>
     }
   </div>
 
@@ -12,7 +15,10 @@
     <input id="lastName" [formControl]="lastName" type="text" placeholder="Nachname" i18n-placeholder
       pInputText class="w-full">
       @if (lastName.hasError('required') && submitted) {
-        <small style="color: var(--bcube-orange)" i18n>Nachname ist erforderlich</small>
+        <small class="error-text" i18n>Nachname ist erforderlich</small>
+      }
+      @if (submitted && formatError(lastName); as message) {
+        <small class="error-text">{{ message }}</small>
       }
     </div>
 
@@ -21,10 +27,10 @@
       <input id="email" [formControl]="email" type="email" placeholder="E-Mail-Adresse" i18n-placeholder
         pInputText class="w-full">
         @if (email.hasError('required') && submitted) {
-          <small style="color: var(--bcube-orange)" i18n>E-Mail ist erforderlich</small>
+          <small class="error-text" i18n>E-Mail ist erforderlich</small>
         }
-        @if (email.hasError('email') && submitted) {
-          <small style="color: var(--bcube-orange)" i18n>Ungültiges E-Mail-Format</small>
+        @if (submitted && formatError(email); as message) {
+          <small class="error-text">{{ message }}</small>
         }
       </div>
 
@@ -33,7 +39,10 @@
         <input id="phone" [formControl]="phone" type="text" placeholder="Telefonnummer" i18n-placeholder
           pInputText class="w-full">
           @if (phone.hasError('required') && submitted) {
-            <small style="color: var(--bcube-orange)" i18n>Telefonnummer ist erforderlich</small>
+            <small class="error-text" i18n>Telefonnummer ist erforderlich</small>
+          }
+          @if (submitted && formatError(phone); as message) {
+            <small class="error-text">{{ message }}</small>
           }
         </div>
 
@@ -44,6 +53,6 @@
             placeholder="Rolle auswählen" i18n-placeholder class="w-full">
           </p-select>
           @if (isAdmin.hasError('required') && submitted) {
-            <small style="color: var(--bcube-orange)" i18n>Rolle ist erforderlich</small>
+            <small class="error-text" i18n>Rolle ist erforderlich</small>
           }
         </div>

@@ -10,6 +10,36 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get bookingStatusInSession => 'In Session';
+
+  @override
+  String get visitEnterCodeFirst => 'Gib deinen Zutrittscode an der Tür ein, dann kannst du einchecken.';
+
+  @override
+  String get adminUserData => 'Kontodaten';
+
+  @override
+  String get adminUserEmailVerified => 'E-Mail bestätigt';
+
+  @override
+  String get adminUserYes => 'Ja';
+
+  @override
+  String get adminUserNo => 'Nein';
+
+  @override
+  String get adminUserSignIn => 'Anmeldung mit';
+
+  @override
+  String get adminUserLanguage => 'Sprache';
+
+  @override
+  String get adminUserBookings => 'Buchungen';
+
+  @override
+  String get adminUserNoBookings => 'Noch keine Buchungen.';
+
+  @override
   String get appTitle => 'bcube';
 
   @override
@@ -476,8 +506,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkoutVoucherInvalid => 'Der Gutschein konnte nicht angewendet werden.';
 
   @override
-  String checkoutCancellationNote(int hours, int percent) {
-    return 'Kostenlos stornierbar bis $hours Stunden vor Beginn, danach werden $percent % erstattet.';
+  String checkoutCancellationNote(int hours, int percent, int noRefundHours) {
+    return 'Kostenlos stornierbar bis $hours Stunden vor Beginn, bis $noRefundHours Stunden vorher werden $percent % erstattet, danach nichts.';
   }
 
   @override
@@ -674,7 +704,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookingCancelPolicy =>
-      'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.';
+      'Bis 48 Stunden vor Beginn wird alles erstattet, bis 24 Stunden vorher 50 %, danach nichts. Nach Beginn ist keine Stornierung mehr möglich.';
 
   @override
   String get calendarLoading => 'Kalender wird geladen …';
@@ -1148,13 +1178,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get visitCodeAfterCheckIn =>
-      'Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.';
+      'Den Zutrittscode bekommst du eine Stunde vor Beginn, hier und per E-Mail. Sobald du ihn an der Tür eingibst, checkst du ein.';
 
   @override
   String get visitCheckInTitle => 'Einchecken';
 
   @override
-  String get visitCheckInHint => 'Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.';
+  String get visitCheckInHint => 'Sag uns kurz, ob im Cube alles in Ordnung ist.';
 
   @override
   String get visitCheckIn => 'Einchecken';
@@ -1351,8 +1381,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reminderStartTitle => '🎶 Gleich geht\'s los';
 
   @override
-  String reminderStartBody(String studio, String start, String checkIn) {
-    return 'Deine Session im $studio beginnt um $start Uhr. Check-in ab $checkIn Uhr. Viel Spaß beim Spielen!';
+  String reminderStartBody(String studio, String start) {
+    return 'Deine Session im $studio beginnt um $start Uhr. Gib deinen Code an der Tür ein und checke ein. Viel Spaß beim Spielen!';
   }
 
   @override
@@ -1506,7 +1536,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsEmailReminders => 'Erinnerung per E-Mail';
 
   @override
-  String get settingsEmailRemindersHint => 'Eine E-Mail am Tag vor deiner Buchung.';
+  String get settingsEmailRemindersHint => 'Eine E-Mail am Tag vor deiner Buchung, wenn du früher gebucht hast.';
 
   @override
   String get paymentMethodsLoading => 'Karten werden geladen…';
@@ -1641,7 +1671,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNotificationsHint => 'Erinnerungen vor deinen Buchungen';
 
   @override
-  String get notificationsInfo => 'Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.';
+  String get notificationsInfo =>
+      'Buchungsbestätigungen, Türcodes, Rechnungen und Stornierungen bekommst du immer per E-Mail.';
 
   @override
   String get settingsSectionAdmin => 'Verwaltung';

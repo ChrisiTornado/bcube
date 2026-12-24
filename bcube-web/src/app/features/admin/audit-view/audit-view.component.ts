@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { finalize } from 'rxjs';
 import { AdminOpsService, AuditEntry } from '@features/admin/admin-ops.service';
@@ -9,7 +10,7 @@ import { PagerComponent } from '@shared/ui/pager/pager.component';
 /** "Protokoll": what admins changed (studios, users, refunds, vouchers, incidents, cancellations). */
 @Component({
   selector: 'app-audit-view',
-  imports: [ButtonModule, DatePipe, LoadingSpinnerComponent, PagerComponent],
+  imports: [ButtonModule, RouterLink, NgTemplateOutlet, DatePipe, LoadingSpinnerComponent, PagerComponent],
   templateUrl: './audit-view.component.html',
   styleUrl: './audit-view.component.css',
   changeDetection: ChangeDetectionStrategy.Eager
@@ -40,6 +41,22 @@ export class AuditViewComponent implements OnInit {
         },
         error: () => this.loadError = true
       });
+  }
+
+  /** Where an entry leads; null when there is nothing left to show (deleted). */
+  link(entry: AuditEntry): unknown[] | null {
+    if (entry.action.endsWith('_DELETED')) return null;
+    const page = (name: string) => ['/admin-dashboard', name];
+    const one = (name: string) => entry.targetId ? [...page(name), entry.targetId] : null;
+    switch (entry.targetType) {
+      case 'INCIDENT': return one('incidents');
+      case 'BOOKING': return one('booking-details');
+      case 'USER': return one('users');
+      case 'STUDIO': return one('studio-details');
+      case 'VOUCHER': return page('vouchers');
+      case 'LOCK': return page('locks');
+      default: return null;
+    }
   }
 
   /** The icon per kind of target. */

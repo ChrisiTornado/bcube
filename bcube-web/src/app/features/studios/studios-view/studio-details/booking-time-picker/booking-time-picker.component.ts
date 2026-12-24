@@ -28,6 +28,12 @@ export class BookingTimePickerComponent implements OnChanges {
   @Input() disabledDates: Date[] = [];
   /** Locked while a booking for the chosen range waits for its payment. */
   @Input() locked = false;
+  /** Set once someone tried to continue: only then is a missing day or time called out. */
+  @Input() showMissing = false;
+
+  get missing(): boolean {
+    return this.showMissing && !this.canBook();
+  }
 
   /** The chosen range when it can be booked, else null (the payment step below follows it). */
   @Output() rangeChange = new EventEmitter<{ startTime: Date; endTime: Date } | null>();

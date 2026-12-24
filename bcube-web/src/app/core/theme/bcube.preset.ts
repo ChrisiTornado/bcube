@@ -34,6 +34,8 @@ const field = {
   borderColor: fieldLine,
   hoverBorderColor: fieldHoverLine,
   focusBorderColor: orange,
+  invalidBorderColor: orange,
+  invalidPlaceholderColor: orange,
   color: text,
   disabledColor: textSoft,
   placeholderColor: 'rgba(255, 255, 255, 0.45)',
@@ -76,7 +78,7 @@ const toastSeverity = {
   background: panelFill,
   borderColor: panelLine,
   color: text,
-  detailColor: orange,
+  detailColor: text,
   shadow: panelShadow,
   closeButton: { hoverBackground: softHover, focusRing: { color: orange, shadow: 'none' } },
 };
@@ -133,16 +135,30 @@ export const BcubePreset = definePreset(Aura, {
       },
       css: () => `.p-card { background: ${panelGradient}; border: 1px solid ${panelLine}; }`,
     },
+    menu: {
+      colorScheme: {
+        light: {
+          root: { background: panelFill, borderColor: panelLine, color: text, shadow: panelShadow },
+          item: { color: text, focusColor: text, focusBackground: softHover, icon: { color: orange, focusColor: orange } },
+        },
+      },
+    },
     toast: {
       colorScheme: {
-        light: { info: toastSeverity, success: toastSeverity, warn: toastSeverity, error: toastSeverity },
+        light: { info: toastSeverity, success: { ...toastSeverity, color: 'var(--bcube-success)' }, warn: toastSeverity, error: { ...toastSeverity, color: orange } },
       },
       // The icon sits on the first text line (title), not above or below it: the title gets a fixed
       // line height and the icon is centred on it.
       css: () => `
         .p-toast-message { background: ${panelGradient}; }
         .p-toast-close-icon, .p-toast-close-button { color: ${orange}; }
-        .p-toast-message-text { margin-top: 0; padding-top: 0; }
+        /* Icon and title share the first line; the message below starts at the icon's left edge. */
+        .p-toast-message-content { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; row-gap: 0.4rem; }
+        .p-toast-message-text { display: contents; }
+        .p-toast-message-icon { grid-area: 1 / 1; }
+        .p-toast-summary { grid-area: 1 / 2; }
+        .p-toast-detail { grid-area: 2 / 1 / 3 / -1; }
+        .p-toast-message-content > div:last-child:not(.p-toast-message-text) { grid-area: 1 / 3; }
         .p-toast-summary { line-height: 1.5rem; margin: 0; }
         .p-toast-message-icon { width: 1.125rem; height: 1.125rem; font-size: 1.125rem; margin-top: 0.1875rem; }
       `,
@@ -172,6 +188,28 @@ export const BcubePreset = definePreset(Aura, {
         },
       },
       css: () => `.p-select-overlay { background: ${panelGradient}; }`,
+    },
+    // The calendar popup: without these it keeps Aura's light surface.
+    datepicker: {
+      colorScheme: {
+        light: {
+          panel: { background: '#121212', borderColor: panelLine, color: text, shadow: panelShadow },
+          header: { background: 'transparent', borderColor: dividerLine, color: text },
+          selectMonth: { color: text, hoverColor: text, hoverBackground: softHover },
+          selectYear: { color: text, hoverColor: text, hoverBackground: softHover },
+          weekDay: { color: textSoft },
+          date: { color: text, hoverColor: text, hoverBackground: softHover, selectedBackground: orange, selectedColor: ink },
+          today: { background: 'rgba(var(--bcube-orange-rgb), 0.18)', color: orange },
+          group: { borderColor: dividerLine },
+          buttonbar: { borderColor: dividerLine },
+          // The calendar button beside the field.
+          dropdown: {
+            background: soft, hoverBackground: softHover, activeBackground: softHover,
+            color: orange, hoverColor: orange, activeColor: orange,
+            borderColor: fieldLine, hoverBorderColor: fieldHoverLine, activeBorderColor: orange,
+          },
+        },
+      },
     },
     button: {
       root: {

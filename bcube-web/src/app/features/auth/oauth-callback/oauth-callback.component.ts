@@ -9,6 +9,7 @@ import { ApiResponse } from '@models/responses/api-response';
 import { JwtResponse } from '@models/responses/user/jwt-response';
 import { EmailVerificationService } from '@core/services/email-verification.service';
 import { handleAuthSuccess } from '@features/auth/shared/auth-success.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 /**
  * Landing spot for the Google OAuth2 redirect chain (see OAuth2LoginSuccessHandler on the
@@ -31,7 +32,7 @@ export class OauthCallbackComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const params = new URLSearchParams(window.location.hash.replace(PATTERNS.leadingHash, ''));
     history.replaceState(null, '', window.location.pathname);
 
     const error = params.get('error');

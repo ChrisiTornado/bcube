@@ -1,7 +1,10 @@
 :host { display: flex; flex-direction: column; min-height: 0; }
 .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
 .audit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.audit-entry { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.8rem 1.1rem; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-.audit-entry > i { margin-top: 0.2rem; color: #6b7280; }
+.audit-entry { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.8rem 1.1rem; border-radius: 12px; background: var(--bcube-panel-soft); border: 1px solid var(--bcube-line-soft); }
+.audit-entry > i { margin-top: 0.2rem; color: var(--bcube-text-soft); }
+.audit-text { flex: 1; min-width: 0; }
+.audit-link { color: inherit; text-decoration: none; }
+.audit-link:hover, .audit-link:active { background: var(--state-hover-bg); border-color: var(--state-hover-line); }
 .audit-summary { margin: 0; }
-.audit-meta { color: #6b7280; }
+.audit-meta { color: var(--bcube-text-soft); }

@@ -57,7 +57,7 @@ public class IncidentNotifier {
             body.put("customerName", user.getFirstName() + " " + user.getLastName());
             body.put("customerEmail", user.getEmail());
             body.put("date", DATE.format(booking.getStartTime()));
-            body.put("time", TIME.format(booking.getStartTime()) + "–" + TIME.format(booking.getEndTime()) + " Uhr");
+            body.put("time", TIME.format(booking.getStartTime()) + " bis " + TIME.format(booking.getEndTime()) + " Uhr");
             body.put("phase", incident.getPhase() == IncidentPhase.CHECK_IN ? "beim Einchecken" : "beim Auschecken");
             body.put("description", incident.getDescription());
             body.put("imageCount", incident.getImages().size());

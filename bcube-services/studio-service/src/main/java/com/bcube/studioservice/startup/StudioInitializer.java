@@ -1,17 +1,19 @@
 package com.bcube.studioservice.startup;
 
 import com.bcube.studioservice.persistance.entity.Studio;
+import com.bcube.studioservice.persistance.entity.StudioEquipment;
+import com.bcube.studioservice.persistance.repository.StudioEquipmentRepository;
 import com.bcube.studioservice.persistance.repository.StudioRepository;
 import com.bcube.studioservice.service.impl.StudioImageService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.stream.IntStream;
 
 @Slf4j
 @Component
@@ -24,35 +26,40 @@ public class StudioInitializer implements CommandLineRunner {
     @Autowired
     private StudioImageService studioImageService;
 
-    @Value("${studio.default.smartlock-id}")
-    private Long defaultSmartlockId;
+    @Autowired
+    private StudioEquipmentRepository equipmentRepository;
 
-    // Only one studio exists at launch and will for a while - see the single-studio nav/routing
-    // changes elsewhere in the app. Every studio (this one included) is required to have exactly
-    // 5 real gallery images (enforced at create/update time), never padded with stock photos.
+    /** Fills an empty database with the demo cubes of {@link StudioSeedData}; all or nothing. */
     @Override
-    public void run(String... args) throws Exception {
-        if (studioRepository.count() == 0) {
-            byte[] render1   = loadImage("logos/new_render_1.jpg");
-            byte[] interior1 = loadImage("logos/interior_1.jpeg");
-            byte[] interior2 = loadImage("logos/interior_2.jpg");
-            byte[] inside1   = loadImage("logos/inside 1.png");
-            byte[] inside2   = loadImage("logos/inside 2.png");
-
-            Studio studio = Studio.builder()
-                    .smartlockId(defaultSmartlockId)
-                    .name("bcube Studio Hauptbahnhof")
-                    .description("Unser Flaggschiff-Studio direkt am Wiener Hauptbahnhof – bestens erreichbar mit allen öffentlichen Verkehrsmitteln. Auf über 80 m² stehen dir modernste Trainingsgeräte, ein Yoga-Bereich und eine Entspannungszone zur Verfügung. Buche flexibel per App und betritt das Studio rund um die Uhr mit deinem persönlichen Zugangscode.")
-                    .street("Alfred-Adler-Straße 55").plz(1100).city("Wien").country("Österreich")
-                    .latitude(48.1851).longitude(16.3795)
-                    .isActive(true).hourlyRateCents(1500).build();
-
-            Studio saved = studioRepository.save(studio);
-            studioImageService.replaceImages(saved.getId(), List.of(render1, interior1, interior2, inside1, inside2));
-            log.info("Studio erfolgreich erstellt.");
-        } else {
+    @Transactional
+    public void run(String... args) {
+        if (studioRepository.count() > 0) {
             log.info("Studios bereits vorhanden - Initialisierung übersprungen.");
+            return;
         }
+        StudioSeedData.CUBES.forEach(this::create);
+        log.info("{} Studios erfolgreich erstellt.", StudioSeedData.CUBES.size());
+    }
+
+    private void create(StudioSeedData.Cube cube) {
+        Studio studio = studioRepository.save(Studio.builder()
+                .smartlockId(cube.smartlockId())
+                .name(cube.name())
+                .description(cube.description())
+                .street(cube.street()).plz(cube.plz()).city("Wien").country("Österreich")
+                .latitude(cube.latitude()).longitude(cube.longitude())
+                .capacity(cube.capacity()).sizeSqm(cube.sizeSqm())
+                .houseRules(cube.houseRules()).accessInstructions(cube.accessInstructions())
+                .isActive(true).hourlyRateCents(cube.hourlyRateCents()).build());
+        studioImageService.replaceImages(studio.getId(), cube.images().stream().map(file -> loadImage("logos/" + file)).toList());
+        equipmentRepository.saveAll(IntStream.range(0, cube.equipment().size())
+                .mapToObj(position -> StudioEquipment.builder()
+                        .studioId(studio.getId())
+                        .position(position)
+                        .category(cube.equipment().get(position).category())
+                        .name(cube.equipment().get(position).name())
+                        .build())
+                .toList());
     }
 
     private byte[] loadImage(String path) {

@@ -159,6 +159,10 @@ export const routes: Routes = [
             },
             {
                 // A customer's payments (from the users list), like the app's admin user details.
+                path: 'users/:userId',
+                loadComponent: () => import('@features/users/user-details/user-details.component').then(m => m.UserDetailsComponent)
+            },
+            {
                 path: 'users/:userId/payments',
                 ...responsiveRoute({
                 desktop: () => import('@features/payments/payment-history-view/payment-history-view.component').then(m => m.PaymentHistoryViewComponent),
@@ -310,6 +314,12 @@ export const routes: Routes = [
                 desktop: () => import('@features/studios/studios-view/studio-details/studio-details.component').then(m => m.StudioDetailsComponent),
                 mobile: () => import('@features/studios/studios-view/studio-details/studio-details.mobile.component').then(m => m.StudioDetailsMobileComponent)
             })
+            },
+            {
+                // Stripe's payment page sends the customer back here.
+                path: 'payment-return',
+                canActivate: [authGuard],
+                loadComponent: () => import('@features/payments/payment-return/payment-return.component').then(m => m.PaymentReturnComponent)
             },
             {
                 path: 'booking-details/:id',

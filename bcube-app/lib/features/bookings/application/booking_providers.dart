@@ -113,6 +113,12 @@ List<Booking> _calendarBookings(List<Booking> all) =>
     all.where((booking) => booking.status == BookingStatus.confirmed || booking.status == BookingStatus.done).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
 
+/// Admin user details: every booking of one account, the latest first.
+final adminUserBookingsProvider = FutureProvider.autoDispose.family<List<Booking>, int>((ref, userId) async {
+  final all = await ref.watch(bookingRepositoryProvider).getAllUserBookings(userId);
+  return all..sort((a, b) => b.start.compareTo(a.start));
+});
+
 /// One booking with its access code.
 final bookingProvider = FutureProvider.autoDispose.family<Booking, int>(
   (ref, id) => ref.watch(bookingRepositoryProvider).getBooking(id),

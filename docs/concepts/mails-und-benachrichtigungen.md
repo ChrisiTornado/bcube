@@ -40,8 +40,10 @@ Die App erinnert mit **lokalen** Benachrichtigungen. Dafür braucht es keinen Pu
 | Willkommen | nach der Bestätigung | 🎧 |
 | Gebucht | Zahlung erfolgreich | 🎸 |
 | Zahlungsbeleg | Zahlung erfolgreich | 🧾 |
+| Rechnung (PDF) | nach dem Check-out bzw. nach dem Besuch | 🧾 |
 | Zahlung fehlgeschlagen | Stripe lehnt ab | ⚠️ |
-| Erinnerung | 24 h vor Beginn (abschaltbar) | ⏰ |
+| Erinnerung | 24 h vor Beginn, nur wenn früher gebucht (abschaltbar) | ⏰ |
+| Türcode | 1 h vor Beginn, bzw. sobald der Code existiert | 🔑 |
 | Storniert | Storno durch Kund:in oder Admin | 🗓️ |
 | Rückerstattung | Geld geht zurück | 💸 |
 | Passwort-Code / geändert | Passwort vergessen | 🔐 / 🔒 |

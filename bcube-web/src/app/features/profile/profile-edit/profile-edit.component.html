@@ -7,9 +7,9 @@
       @if (section === 'personal') {
         @if (isGoogleAccount) {
           @if (user?.authProvider === 'APPLE') {
-            <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.</p>
+            <p class="hint" i18n>Vorname, Nachname und E-Mail stammen von deiner Apple-ID und können hier nicht geändert werden.</p>
           } @else {
-            <p class="edit-hint" i18n>Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
+            <p class="hint" i18n>Vorname, Nachname und E-Mail stammen von deinem Google-Konto und können hier nicht geändert werden.</p>
           }
         }
         <div class="edit-fields">
@@ -18,7 +18,7 @@
             <input id="pe-firstName" pInputText formControlName="firstName" autocomplete="given-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('firstName')" />
             @if (invalid('firstName')) {
-              <small class="auth-error">{{ errorOf('firstName') }}</small>
+              <small class="error-text">{{ errorOf('firstName') }}</small>
             }
           </div>
           <div class="edit-field">
@@ -26,7 +26,7 @@
             <input id="pe-lastName" pInputText formControlName="lastName" autocomplete="family-name" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('lastName')" />
             @if (invalid('lastName')) {
-              <small class="auth-error">{{ errorOf('lastName') }}</small>
+              <small class="error-text">{{ errorOf('lastName') }}</small>
             }
           </div>
           <div class="edit-field edit-field-wide">
@@ -34,7 +34,7 @@
             <input id="pe-email" pInputText formControlName="email" autocomplete="email" [readonly]="isGoogleAccount" [class.field-locked]="isGoogleAccount"
               class="edit-input" [class.auth-invalid]="invalid('email')" />
             @if (invalid('email')) {
-              <small class="auth-error">{{ errorOf('email') }}</small>
+              <small class="error-text">{{ errorOf('email') }}</small>
             }
           </div>
           <div class="edit-field edit-field-wide">
@@ -42,19 +42,19 @@
             <input id="pe-phone" pInputText formControlName="phone" autocomplete="tel"
               class="edit-input" [class.auth-invalid]="invalid('phone')" />
             @if (invalid('phone')) {
-              <small class="auth-error">{{ errorOf('phone') }}</small>
+              <small class="error-text">{{ errorOf('phone') }}</small>
             }
           </div>
         </div>
       } @else {
-        <p class="edit-hint" i18n>Steht auf deinen Rechnungen.</p>
+        <p class="hint" i18n>Steht auf deinen Rechnungen.</p>
         <div class="edit-fields edit-fields-address">
           <div class="edit-field edit-field-wide">
             <label for="pe-street" i18n>Straße und Hausnummer</label>
             <input id="pe-street" pInputText formControlName="street" autocomplete="address-line1"
               class="edit-input" [class.auth-invalid]="invalid('street')" />
             @if (invalid('street')) {
-              <small class="auth-error">{{ errorOf('street') }}</small>
+              <small class="error-text">{{ errorOf('street') }}</small>
             }
           </div>
           <div class="edit-field">
@@ -62,7 +62,7 @@
             <input id="pe-plz" pInputText formControlName="plz" autocomplete="postal-code"
               class="edit-input" [class.auth-invalid]="invalid('plz')" />
             @if (invalid('plz')) {
-              <small class="auth-error">{{ errorOf('plz') }}</small>
+              <small class="error-text">{{ errorOf('plz') }}</small>
             }
           </div>
           <div class="edit-field">
@@ -70,7 +70,7 @@
             <input id="pe-city" pInputText formControlName="city" autocomplete="address-level2"
               class="edit-input" [class.auth-invalid]="invalid('city')" />
             @if (invalid('city')) {
-              <small class="auth-error">{{ errorOf('city') }}</small>
+              <small class="error-text">{{ errorOf('city') }}</small>
             }
           </div>
           <div class="edit-field edit-field-wide">
@@ -78,13 +78,13 @@
             <input id="pe-country" pInputText formControlName="country" autocomplete="country-name"
               class="edit-input" [class.auth-invalid]="invalid('country')" />
             @if (invalid('country')) {
-              <small class="auth-error">{{ errorOf('country') }}</small>
+              <small class="error-text">{{ errorOf('country') }}</small>
             }
           </div>
         </div>
       }
       <div class="edit-actions">
-        <p-button label="Abbrechen" i18n-label [text]="true" (onClick)="goBack()"></p-button>
+        <p-button label="Abbrechen" i18n-label [outlined]="true" (onClick)="goBack()"></p-button>
         <p-button type="submit" label="Speichern" i18n-label icon="pi pi-check" [loading]="saving" [disabled]="loading"
           styleClass="edit-save-button"></p-button>
       </div>

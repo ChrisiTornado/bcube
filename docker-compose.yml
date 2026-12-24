@@ -156,6 +156,7 @@ services:
       SHOW_SQL: ${SHOW_SQL:-false}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
       # The company on the invoices (see .env.example).
       INVOICE_NAME: ${INVOICE_NAME:-BCUBE GmbH}
       INVOICE_STREET: ${INVOICE_STREET:-}

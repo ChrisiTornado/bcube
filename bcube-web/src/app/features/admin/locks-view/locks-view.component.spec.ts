@@ -24,7 +24,7 @@ describe('LocksViewComponent', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(LocksViewComponent);
     fixture.detectChanges();
-    http.expectOne(environment.adminStudioApiUrl + '/locks').flush({ message: 'ok', data: { mock: false, nukiReachable: true, locks: [lock] } });
+    http.expectOne(environment.adminStudioApiUrl + '/locks').flush({ message: 'ok', data: { mock: false, nukiReachable: true, locks: [lock], freeCubes: [{ id: 2, name: 'Cube Frei', active: true }] } });
     fixture.detectChanges();
     return fixture;
   }
@@ -59,5 +59,60 @@ describe('LocksViewComponent', () => {
       .flush({ message: 'Die Tür konnte nicht geöffnet werden. Ist das Schloss online?' }, { status: 502, statusText: 'Bad Gateway' });
 
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error' }));
+  });
+
+  it('adds a lock in the popup only with a number and a cube, then reloads', () => {
+    const component = render().componentInstance;
+    component.openAdd();
+    component.lockForm.setValue({ smartlockId: 'abc', studioId: null });
+    component.saveLock();
+    expect(component.submitted && component.lockForm.invalid).toBeTrue();
+
+    component.lockForm.setValue({ smartlockId: '17000000009', studioId: 2 });
+    component.saveLock();
+    const request = http.expectOne(environment.adminStudioApiUrl + '/locks');
+    expect(request.request.body).toEqual({ smartlockId: 17000000009, studioId: 2 });
+    request.flush({ message: 'Schloss hinzugefügt', data: null });
+    expect(component.dialogVisible).toBeFalse();
+    http.expectOne(environment.adminStudioApiUrl + '/locks')
+      .flush({ message: 'ok', data: { mock: false, nukiReachable: true, locks: [], freeCubes: [] } });
+  });
+
+  it('edits a lock and can take it off its cube', () => {
+    const component = render().componentInstance;
+    component.openEdit({ ...lock, cubes: [{ id: 1, name: 'Cube Neubau', active: true }] });
+    expect(component.lockForm.value).toEqual({ smartlockId: '5', studioId: 1 });
+
+    component.lockForm.setValue({ smartlockId: '6', studioId: 1 });
+    component.saveLock();
+    const request = http.expectOne(environment.adminStudioApiUrl + '/locks/5');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ smartlockId: 6, studioId: 1 });
+    request.flush({ message: 'Schloss gespeichert', data: null });
+    http.expectOne(environment.adminStudioApiUrl + '/locks')
+      .flush({ message: 'ok', data: { mock: false, nukiReachable: true, locks: [], freeCubes: [] } });
+  });
+
+  it('offers deleting only for a lock that is on no cube', () => {
+    const fixture = render();
+    const component = fixture.componentInstance;
+    const page: HTMLElement = fixture.nativeElement;
+    const card = () => page.querySelector('.lock-card')!.textContent;
+
+    component.overview!.locks = [{ ...lock, spare: false, cubes: [{ id: 1, name: 'Cube Neubau', active: true }] }];
+    fixture.detectChanges();
+    expect(card()).not.toContain('Schloss löschen');
+    expect(page.querySelector('.lock-edit')).not.toBeNull();
+
+    component.overview!.locks = [{ ...lock, spare: true }];
+    fixture.detectChanges();
+    expect(card()).toContain('Schloss löschen');
+
+    component.deleteLock(component.overview!.locks[0]);
+    const request = http.expectOne(environment.adminStudioApiUrl + '/locks/5');
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ message: 'Schloss gelöscht', data: null });
+    http.expectOne(environment.adminStudioApiUrl + '/locks')
+      .flush({ message: 'ok', data: { mock: false, nukiReachable: true, locks: [], freeCubes: [] } });
   });
 });

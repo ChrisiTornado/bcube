@@ -52,7 +52,19 @@ public class Booking {
     @Column(name = "reminder_sent_at")
     private Instant reminderSentAt;
 
-    // Set by the customer's check-in; only then is the door code shown to them.
+    // Set once the mail with the door code went out; cleared when the booking gets a new code.
+    @Column(name = "code_mail_sent_at")
+    private Instant codeMailSentAt;
+
+    // When the code was first entered at the door; asks the customer to check in.
+    @Column(name = "door_entry_at")
+    private Instant doorEntryAt;
+
+    // Set once payment-service was asked for the invoice (after check-out or a storno).
+    @Column(name = "invoiced_at")
+    private Instant invoicedAt;
+
+    // Set by the customer's check-in.
     @Column(name = "checked_in_at")
     private Instant checkedInAt;
 

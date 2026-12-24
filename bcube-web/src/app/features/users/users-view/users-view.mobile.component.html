@@ -14,14 +14,14 @@
   } @else {
     <div class="user-list">
       @for (user of users; track user.id) {
-        <article class="m-card user">
+        <article class="m-card user" [routerLink]="[user.id]">
           <div class="user-top">
-            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+            <h2><a class="user-link" [routerLink]="[user.id]">{{ user.firstName }} {{ user.lastName }}</a></h2>
             <span class="m-chip">@if (user.isAdmin) { <ng-container i18n>Administrator</ng-container> } @else { <ng-container i18n>Benutzer</ng-container> }</span>
           </div>
           <p class="m-muted">{{ user.email }}</p>
           <p class="m-muted">{{ user.phone }}</p>
-          <div class="user-actions">
+          <div class="user-actions" (click)="$event.stopPropagation()">
             <a pButton class="p-button-text" [routerLink]="[user.id, 'payments']"
               [state]="{ userName: user.firstName + ' ' + user.lastName }"
               [attr.aria-label]="'Zahlungen von ' + user.firstName + ' ' + user.lastName">

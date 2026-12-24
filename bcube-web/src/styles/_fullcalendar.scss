@@ -49,3 +49,8 @@
 .bcube-day-done::after {
   background: var(--bcube-text-soft);
 }
+
+// A session running on that day.
+.bcube-day-active.bcube-day-active::after {
+  background: var(--bcube-active);
+}

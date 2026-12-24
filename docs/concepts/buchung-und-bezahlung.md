@@ -18,7 +18,7 @@ sequenceDiagram
     K->>W: Cube, Tag, Von–Bis
     W->>B: Buchung anlegen
     B-->>W: PENDING (15 min reserviert)
-    W->>S: Karte / Apple Pay / Google Pay
+    W->>S: zahlt auf Stripes Seite oder mit gespeicherter Karte
     S-->>P: Webhook „bezahlt“
     W->>P: nachfragen (/sync): P fragt Stripe selbst
     P->>B: Zahlung ok
@@ -28,8 +28,10 @@ sequenceDiagram
 
 Im Web ist das ein Kasten: **Von** und **Bis** als Listen, die nur freie Zeiten zeigen (Buchungen
 samt Pause und die Vorlaufzeit sind schon heraus). Ein Start setzt gleich die übliche Länge, Preis
-und Gutschein stehen darunter, dann **Weiter zur Zahlung** und das Kartenformular. Nur Karte, Apple
-Pay und Google Pay, keine Fremddienste wie Link oder Klarna.
+und Gutschein stehen darunter, dann **Weiter zur Zahlung**. Die Kartendaten werden nie auf unserer
+Seite eingegeben: Beim ersten Mal geht es auf die Zahlungsseite von Stripe, dort kann man die Karte
+speichern. Danach zahlt ein Knopf direkt mit der gespeicherten Karte („Andere Karte verwenden“ führt
+wieder zu Stripe). Nur Karte, Apple Pay und Google Pay, keine Fremddienste wie Link oder Klarna.
 
 Die Bestätigung hängt nicht am Webhook allein: Nach der Kartenzahlung fragt Web/App den
 payment-service, der bei Stripe nachsieht. Ein Job prüft außerdem jede Minute die offenen Zahlungen
@@ -56,9 +58,12 @@ stateDiagram-v2
 | Wie weit im Voraus | 12 Monate |
 | Pause zwischen zwei Buchungen | 15 min (im öffentlichen Kalender geblockt, in „Meine Buchungen“ steht die echte Zeit) |
 | Unbezahlt reserviert | 15 min |
-| Storno ≥ 24 h vorher | 100 % zurück |
-| Storno später | 50 % zurück |
-| Check-in und Türcode | ab 10 min vor Beginn |
+| Storno ≥ 48 h vorher | 100 % zurück |
+| Storno 48–24 h vorher | 50 % zurück |
+| Storno unter 24 h | keine Erstattung |
+| Türcode per Mail und in Web/App | ab 60 min vor Beginn |
+| Code öffnet die Tür | ab Beginn |
+| Check-in | wird fällig, sobald der Code an der Tür eingegeben wurde |
 | Check-out | bis 60 min nach Ende |
 
 
@@ -73,20 +78,18 @@ gantt
     section Pause
     geblockt                 :crit, 16:00, 15m
     section Buchung B
-    Check-in + Code          :active, 16:05, 10m
+    Code gilt, Check-in      :active, 16:15, 10m
     Session ab 16:15         :16:15, 2h
 ```
 
-- Nach Buchung A bleiben **5 Minuten**, in denen niemand Neues hineinkommt (16:00–16:05).
-- Ab 16:05 kann B einchecken, und der Code öffnet die Tür.
-- Eine längere Pause (z. B. 30 min) kostet bei jeder Buchung verkaufbare Zeit. Für einen Proberaum
-  ist das nicht nötig. Der Server prüft beim Start, dass der Check-in-Vorlauf kürzer als die Pause ist.
+- Der Code von B öffnet die Tür erst ab Beginn (16:15). Die Pause gehört der Übergabe.
 
 ## Gutscheine & Rechnungen
 
 - **Willkommensgutschein** nach der E-Mail-Bestätigung (mit Telefonnummer, einmal pro Nummer).
-- Admins legen Gutscheine an (Betrag oder Prozent, Gültigkeit, Anzahl).
-- Jede Zahlung bekommt eine **Rechnung (PDF)** mit Nummer. Sie hängt an der Mail „Zahlungsbeleg“ (kommt zusammen mit der Buchungsbestätigung) und ist bei der Buchung abrufbar. Darauf: die
+- Admins legen Gutscheine an (Betrag oder Prozent, Gültigkeit, Anzahl). Deckt ein Gutschein die ganze
+  Buchung, wird immer eine Karte geprüft (ohne Abbuchung), gegen wiederholtes Einlösen.
+- Die **Rechnung (PDF)** mit Nummer entsteht **erst nach dem Besuch**: beim Auschecken (sonst, wenn das Check-out-Fenster zu ist) bzw. nach einem Storno mit einbehaltenem Betrag. Sie kommt per eigener Mail und ist dann bei der Buchung abrufbar. Der Zahlungsbeleg kommt weiter sofort, ohne Rechnung. Darauf: die
   Firma aus `INVOICE_*` (Name, Adresse, UID, Firmenbuch; fehlt etwas, warnt der payment-service beim
   Start), USt. mit `INVOICE_VAT_PERCENT` (20, oder 0 = Kleinunternehmerregelung mit Hinweis) und die
   echte Zahlungsart („Apple Pay (Visa •••• 4242)“).

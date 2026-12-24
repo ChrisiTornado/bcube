@@ -22,6 +22,8 @@ import { rememberReturnUrl } from '@shared/util/auth-return-url.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { EmailVerificationService } from '@core/services/email-verification.service';
 import { environment } from '@environments/environment';
+import { AppValidators } from '@shared/util/validators.util';
+import { formatErrorMessage } from '@shared/util/validators.util';
 
 @Component({
     selector: 'app-login',
@@ -46,7 +48,7 @@ export class LoginComponent implements OnInit {
     rememberReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
 
     this.loginForm = this.fb.group({
-      email: [null, [Validators.required, Validators.email]],
+      email: [null, [Validators.required, AppValidators.email]],
       password: [null, Validators.required]
     });
 
@@ -129,6 +131,10 @@ export class LoginComponent implements OnInit {
       this.appleLoading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  get emailError(): string {
+    return formatErrorMessage(this.loginForm.get('email')!) ?? $localize`E-Mail-Adresse ist erforderlich`;
   }
 
   invalid(name: string): boolean {

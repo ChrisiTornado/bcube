@@ -98,6 +98,8 @@ export class StudioDetailsComponent implements OnInit {
   pendingBookingTimes: { startTime: Date; endTime: Date } | null = null;
   pendingBooking: BookingDetailsResponse | null = null;
   creatingBooking = false;
+  /** "Weiter zur Zahlung" was pressed before a day and times were chosen. */
+  askedForTimes = false;
 
   bookings: BookedSlot[] = [];
   disabledDates: Date[] = [];
@@ -145,9 +147,10 @@ export class StudioDetailsComponent implements OnInit {
 
   /** Initialises studio details, calendar and bookings */
   ngOnInit(): void {
-    this.isUser = this.authService.isUser();
-    this.isAdmin = this.authService.isAdmin();
+    // An expired session still has its user stored: it counts as a guest, not as both.
     this.isGuest = !this.authService.isAuthenticated();
+    this.isUser = !this.isGuest && this.authService.isUser();
+    this.isAdmin = !this.isGuest && this.authService.isAdmin();
     this.returnUrl = history.state?.returnUrl;
 
     const studioId = this.route.snapshot.paramMap.get('id');
@@ -327,7 +330,7 @@ export class StudioDetailsComponent implements OnInit {
   /** `HH:mm – HH:mm` of a booking with its breaks. */
   protected blockedLabel(slot: BookedSlot): string {
     const blocked = this.rulesService.blockedRange(new Date(slot.startTime), new Date(slot.endTime));
-    return `${formatTimeOfDay(blocked.start)} – ${formatTimeOfDay(blocked.end)}`;
+    return $localize`${formatTimeOfDay(blocked.start)}:start: bis ${formatTimeOfDay(blocked.end)}:end:`;
   }
 
 

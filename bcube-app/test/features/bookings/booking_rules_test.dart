@@ -31,11 +31,12 @@ void main() {
     }
   });
 
-  test('refund (from the backend policy): 100 % from 24 h before (whole hours, like the backend), else 50 %', () {
+  test('refund (from the backend policy): 100 % from 48 h before (whole hours, like the backend), 50 % from 24 h', () {
     int refund(DateTime now) => testBookingPolicy.refundPercent(booking(BookingStatus.confirmed).start, now);
-    expect(refund(hoursBefore(24)), 100);
-    expect(refund(hoursBefore(24).add(const Duration(minutes: 1))), 50);
-    expect(refund(hoursBefore(2)), 50);
+    expect(refund(hoursBefore(48)), 100);
+    expect(refund(hoursBefore(48).add(const Duration(minutes: 1))), 50);
+    expect(refund(hoursBefore(24)), 50);
+    expect(refund(hoursBefore(24).add(const Duration(minutes: 1))), 0);
     // Another configuration.
     const strict = BookingPolicy(
       slotMinutes: 30,

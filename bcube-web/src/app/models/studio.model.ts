@@ -1,6 +1,7 @@
 export interface Studio {
     id: number;
-    smartlockId: number;
+    /** Null until a lock is added on the admin's lock page. */
+    smartlockId: number | null;
     name: string;
     description: string;
     street: string;

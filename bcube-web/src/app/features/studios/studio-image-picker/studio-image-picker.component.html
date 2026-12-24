@@ -1,7 +1,7 @@
 <div class="image-picker">
   <input #fileInput id="studio-images" aria-label="Cubebilder" i18n-aria-label type="file" accept="image/*" multiple hidden (change)="onFilesPicked($event)">
-  <button type="button" class="image-picker-choose" (click)="triggerFilePicker()" i18n>
-    <span class="pi pi-plus"></span>
+  <button pButton type="button" class="p-button-outlined image-picker-choose" (click)="triggerFilePicker()" i18n>
+    <i class="pi pi-plus"></i>
     Datei auswählen
   </button>
 
@@ -29,5 +29,5 @@
     </div>
   }
 
-  <small class="image-picker-hint" i18n>Das erste Bild wird als Titelbild verwendet.</small>
+  <small class="hint" i18n>Das erste Bild wird als Titelbild verwendet.</small>
 </div>

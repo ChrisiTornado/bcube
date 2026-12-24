@@ -15,6 +15,7 @@ import { AuthService } from '@core/services/auth.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { formErrorMessage } from '@shared/util/form-errors.util';
 import { hasAddress } from '@shared/util/profile-complete.util';
+import { AppValidators } from '@shared/util/validators.util';
 
 /**
  * Shown when required fields are missing: after a Google sign-in (Google never hands over a
@@ -66,13 +67,13 @@ export class CompleteProfileDialogComponent implements OnInit {
 
     this.form = this.fb.group({
       email: [this.user.email ?? null],
-      firstName: [this.user.firstName ?? null, this.needsFirstName ? [Validators.required] : []],
-      lastName: [this.user.lastName ?? null, this.needsLastName ? [Validators.required] : []],
-      phone: [this.user.phone ?? null, this.needsPhone ? [Validators.required] : []],
-      street: [this.user.street ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(100)] : []],
-      plz: [this.user.plz ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(10)] : []],
-      city: [this.user.city ?? null, this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
-      country: [this.user.country ?? $localize`Österreich`, this.needsAddress ? [Validators.required, Validators.maxLength(60)] : []],
+      firstName: [this.user.firstName ?? null, this.needsFirstName ? [Validators.required, AppValidators.name] : []],
+      lastName: [this.user.lastName ?? null, this.needsLastName ? [Validators.required, AppValidators.name] : []],
+      phone: [this.user.phone ?? null, this.needsPhone ? [Validators.required, AppValidators.phone] : []],
+      street: [this.user.street ?? null, this.needsAddress ? [Validators.required, AppValidators.line, Validators.maxLength(100)] : []],
+      plz: [this.user.plz ?? null, this.needsAddress ? [Validators.required, AppValidators.plz, Validators.maxLength(10)] : []],
+      city: [this.user.city ?? null, this.needsAddress ? [Validators.required, AppValidators.name, Validators.maxLength(60)] : []],
+      country: [this.user.country ?? $localize`Österreich`, this.needsAddress ? [Validators.required, AppValidators.name, Validators.maxLength(60)] : []],
       acceptTerms: [false, this.needsTerms ? [Validators.requiredTrue] : []],
       confirmAdult: [false, this.needsTerms ? [Validators.requiredTrue] : []]
     });

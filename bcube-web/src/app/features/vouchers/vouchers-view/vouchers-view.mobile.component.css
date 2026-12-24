@@ -40,3 +40,28 @@
   align-self: flex-start;
   min-height: var(--m-touch);
 }
+
+.voucher-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.voucher-status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+.voucher-status-active {
+  color: var(--bcube-success);
+}
+
+.voucher-status-inactive {
+  color: var(--bcube-text-soft);
+}

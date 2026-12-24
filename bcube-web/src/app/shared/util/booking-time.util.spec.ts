@@ -53,12 +53,12 @@ describe('formatBookingTime', () => {
 });
 
 describe('formatBookingTimeRange', () => {
-  it('joins two HH:mm times with a hyphen', () => {
-    expect(formatBookingTimeRange('09:00', '11:30')).toBe('09:00 - 11:30');
+  it('joins two HH:mm times with bis', () => {
+    expect(formatBookingTimeRange('09:00', '11:30')).toBe('09:00 bis 11:30');
   });
 
   it('applies the given timezone to both ends of the range', () => {
     const range = formatBookingTimeRange('2026-03-05T09:00:00Z', '2026-03-05T11:00:00Z', 'UTC');
-    expect(range).toBe('09:00 - 11:00');
+    expect(range).toBe('09:00 bis 11:00');
   });
 });

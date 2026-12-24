@@ -26,9 +26,10 @@ import themePlugin from '@fullcalendar/angular/themes/classic';
 import { User } from '@models/user.model';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
 import { BookingStatus } from '@models/booking-status.model';
-import { getBookingStatusLabel } from '@shared/util/booking-status.util';
+import { getBookingStatusLabel, isActiveVisit } from '@shared/util/booking-status.util';
 import { toIsoDate, formatBookingTimeRange as formatBookingTimeRangeUtil } from '@shared/util/booking-time.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { getDashboardPath } from '@shared/util/dashboard-path.util';
 import { buildBaseCalendarOptions } from '@shared/util/calendar-options.util';
 
 @Component({
@@ -52,6 +53,8 @@ export class CalendarViewComponent implements OnInit {
   private bookedDays = new Map<string, boolean>();
   isLoading = true;
   isGuest = false;
+  /** Admins see every user's sessions, with the person's name. */
+  isAdmin = false;
   emptyStateMode: 'day' | 'month' = 'day';
 
   constructor(
@@ -80,7 +83,12 @@ export class CalendarViewComponent implements OnInit {
 
     this.user = this.authService.getUser();
 
-    this.bookingService.getAllBookingsByUserId(+this.user!.id, 50).subscribe(bookings => {
+    this.isAdmin = this.authService.isAdmin(this.user);
+    const load = this.isAdmin
+      ? this.bookingService.getAllBookings()
+      : this.bookingService.getAllBookingsByUserId(+this.user!.id, 50);
+
+    load.subscribe(bookings => {
       this.bookings = bookings.filter(b => b.status === BookingStatus.CONFIRMED || b.status === BookingStatus.DONE);
       this.markCalendarDates();
 
@@ -105,7 +113,7 @@ export class CalendarViewComponent implements OnInit {
   }
 
   navigateToAllBookings(): void {
-    this.router.navigate(['/bookings'], {
+    this.router.navigate([getDashboardPath(this.isAdmin, 'bookings')], {
       state: { returnUrl: this.router.url }
     });
   }
@@ -145,16 +153,26 @@ export class CalendarViewComponent implements OnInit {
     return $localize`Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.`;
   }
 
-  getStatusLabel(status: BookingStatus): string {
-    return getBookingStatusLabel(status);
+  getStatusLabel(status: BookingStatus, booking?: Booking): string {
+    return getBookingStatusLabel(status, booking);
+  }
+
+  isActive(booking: { status: string; checkedInAt?: string | null; checkedOutAt?: string | null }): boolean {
+    return isActiveVisit(booking.status, booking);
   }
 
   isDoneBooking(booking: Booking): boolean {
     return booking.status === BookingStatus.DONE;
   }
 
+  personName(booking: Booking): string {
+    const user = booking.user;
+    if (!user) return $localize`Konto gelöscht`;
+    return [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email;
+  }
+
   showBookingDetails(booking: Booking): void {
-    this.router.navigate(['/booking-details', booking.id], {
+    this.router.navigate([getDashboardPath(this.isAdmin, 'booking-details', booking.id)], {
       state: { returnUrl: this.router.url }
     });
   }
@@ -227,6 +245,7 @@ export class CalendarViewComponent implements OnInit {
     if (this.selectedDate === day) classes.push('fc-day-selected');
     const ahead = this.bookedDays.get(day);
     if (ahead !== undefined) classes.push(ahead ? 'bcube-day-booked' : 'bcube-day-done');
+    if (this.bookings.some(b => this.isActive(b) && toIsoDate(b.date) === day)) classes.push('bcube-day-active');
     return classes.join(' ');
   }
 

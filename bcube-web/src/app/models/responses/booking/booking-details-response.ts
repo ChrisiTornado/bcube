@@ -22,6 +22,8 @@ export interface BookingDetailsResponse {
     checkInOpensAt: string | null;
     /** When the lock accepts the access code (only sent with the code). */
     accessCodeValidFrom?: string | null;
+    /** When the code was first entered at the door. */
+    doorEntryAt?: string | null;
     accessCodeValidUntil?: string | null;
     /** Paid, but the door code is not on the lock yet (Nuki unreachable); retried in the background. */
     accessCodePending?: boolean;

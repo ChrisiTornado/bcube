@@ -64,7 +64,7 @@ class BookingDetailScreen extends ConsumerWidget {
     return DetailPage(
       title: l10n.bookingDetailTitle(bookingId),
       child: AsyncValueView(
-        value: value.whenData((booking) => _withOfflineVisit(booking, pass)),
+        value: value.whenData((booking) => _withOfflineVisit(booking, pass, ref.watch(clockProvider)())),
         loadingMessage: l10n.bookingDetailLoading,
         onRetry: () => ref.invalidate(bookingProvider(bookingId)),
         data: (booking) => RefreshIndicator(
@@ -152,12 +152,15 @@ class BookingDetailScreen extends ConsumerWidget {
 }
 
 /// A check-in/-out made on this phone without signal counts here already (the server follows once
-/// it is sent): the code shows, the next step is offered.
-Booking _withOfflineVisit(Booking booking, DoorPass? pass) {
+/// it is sent): the next step is offered. A kept code shows once it is time for it.
+Booking _withOfflineVisit(Booking booking, DoorPass? pass, DateTime now) {
   if (pass == null) return booking;
   var result = booking;
+  if (booking.status == BookingStatus.confirmed && pass.showsCode(now)) {
+    result = result.copyWith(accessCode: booking.accessCode ?? pass.code);
+  }
   if (booking.checkedInAt == null && pass.checkedInAt != null) {
-    result = result.copyWith(checkedInAt: pass.checkedInAt, accessCode: booking.accessCode ?? pass.code);
+    result = result.copyWith(checkedInAt: pass.checkedInAt);
   }
   if (booking.checkedOutAt == null && pass.checkedOutAt != null) {
     result = result.copyWith(checkedOutAt: pass.checkedOutAt);
@@ -181,8 +184,8 @@ class _PendingNote extends StatelessWidget {
   }
 }
 
-/// The booking without signal: from the door pass on the phone. Check-in works here too (sent
-/// later); after it the code shows.
+/// The booking without signal: from the door pass on the phone. The code shows from an hour before
+/// the start; check-in works here too (sent later).
 class _OfflinePass extends ConsumerWidget {
   const _OfflinePass({required this.pass});
 
@@ -221,9 +224,11 @@ class _OfflinePass extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: BcubeSpacing.md),
-        if (pass.checkedInAt != null) ...[
+        if (pass.showsCode(now)) ...[
           _AccessCode(code: pass.code, validFrom: pass.validFrom, validUntil: pass.validUntil),
           const SizedBox(height: BcubeSpacing.md),
+        ],
+        if (pass.checkedInAt != null) ...[
           _PendingNote(),
           if (pass.checkedOutAt == null) ...[
             const SizedBox(height: BcubeSpacing.md),
@@ -273,7 +278,7 @@ class _Overview extends ConsumerWidget {
               children: [
                 Text(booking.studioName(l10n), style: BcubeTextStyles.title),
                 const SizedBox(height: BcubeSpacing.sm),
-                BcubeTag(label: booking.status.label(l10n), icon: Icons.circle, color: booking.status.color),
+                BcubeTag(label: booking.statusLabel(l10n), icon: Icons.circle, color: booking.status.color),
               ],
             ),
           ),
@@ -467,6 +472,11 @@ class _VisitSectionState extends ConsumerState<_VisitSection> {
         ),
         message: l10n.visitCodeAfterCheckIn,
       ),
+      // The check-in opens by itself once the code is entered at the door (visit gate); the button
+      // is the way out when the lock cannot report it, ten minutes into the booking.
+      VisitStage.checkIn
+          when booking.doorEntryAt == null && now.isBefore(booking.start.add(const Duration(minutes: 10))) =>
+        _VisitCard(icon: Icons.dialpad_rounded, title: l10n.visitCheckInTitle, message: l10n.visitEnterCodeFirst),
       VisitStage.checkIn => _VisitCard(
         icon: Icons.login_rounded,
         title: l10n.visitCheckInTitle,

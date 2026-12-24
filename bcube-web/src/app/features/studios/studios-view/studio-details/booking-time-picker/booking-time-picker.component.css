@@ -31,14 +31,8 @@
   width: 100%;
 }
 
+/* One line is kept free, so a message moves nothing; the space below keeps it off the voucher field. */
 .time-message {
-  margin: 0;
+  margin: 0 0 var(--space-3);
   min-height: 1.3em;
-  font-size: 0.82rem;
-  color: var(--bcube-text-soft, rgba(255, 255, 255, 0.72));
-}
-
-.booking-error {
-  color: var(--bcube-orange);
-  font-weight: 600;
 }

@@ -89,6 +89,66 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
 
+  /// No description provided for @bookingStatusInSession.
+  ///
+  /// In de, this message translates to:
+  /// **'In Session'**
+  String get bookingStatusInSession;
+
+  /// No description provided for @visitEnterCodeFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib deinen Zutrittscode an der Tür ein, dann kannst du einchecken.'**
+  String get visitEnterCodeFirst;
+
+  /// No description provided for @adminUserData.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontodaten'**
+  String get adminUserData;
+
+  /// No description provided for @adminUserEmailVerified.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail bestätigt'**
+  String get adminUserEmailVerified;
+
+  /// No description provided for @adminUserYes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja'**
+  String get adminUserYes;
+
+  /// No description provided for @adminUserNo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein'**
+  String get adminUserNo;
+
+  /// No description provided for @adminUserSignIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmeldung mit'**
+  String get adminUserSignIn;
+
+  /// No description provided for @adminUserLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get adminUserLanguage;
+
+  /// No description provided for @adminUserBookings.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungen'**
+  String get adminUserBookings;
+
+  /// No description provided for @adminUserNoBookings.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Buchungen.'**
+  String get adminUserNoBookings;
+
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
@@ -968,8 +1028,8 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutCancellationNote.
   ///
   /// In de, this message translates to:
-  /// **'Kostenlos stornierbar bis {hours} Stunden vor Beginn, danach werden {percent} % erstattet.'**
-  String checkoutCancellationNote(int hours, int percent);
+  /// **'Kostenlos stornierbar bis {hours} Stunden vor Beginn, bis {noRefundHours} Stunden vorher werden {percent} % erstattet, danach nichts.'**
+  String checkoutCancellationNote(int hours, int percent, int noRefundHours);
 
   /// No description provided for @checkoutHoldNote.
   ///
@@ -1316,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingCancelPolicy.
   ///
   /// In de, this message translates to:
-  /// **'Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.'**
+  /// **'Bis 48 Stunden vor Beginn wird alles erstattet, bis 24 Stunden vorher 50 %, danach nichts. Nach Beginn ist keine Stornierung mehr möglich.'**
   String get bookingCancelPolicy;
 
   /// No description provided for @calendarLoading.
@@ -2168,7 +2228,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitCodeAfterCheckIn.
   ///
   /// In de, this message translates to:
-  /// **'Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.'**
+  /// **'Den Zutrittscode bekommst du eine Stunde vor Beginn, hier und per E-Mail. Sobald du ihn an der Tür eingibst, checkst du ein.'**
   String get visitCodeAfterCheckIn;
 
   /// No description provided for @visitCheckInTitle.
@@ -2180,7 +2240,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitCheckInHint.
   ///
   /// In de, this message translates to:
-  /// **'Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.'**
+  /// **'Sag uns kurz, ob im Cube alles in Ordnung ist.'**
   String get visitCheckInHint;
 
   /// No description provided for @visitCheckIn.
@@ -2510,8 +2570,8 @@ abstract class AppLocalizations {
   /// No description provided for @reminderStartBody.
   ///
   /// In de, this message translates to:
-  /// **'Deine Session im {studio} beginnt um {start} Uhr. Check-in ab {checkIn} Uhr. Viel Spaß beim Spielen!'**
-  String reminderStartBody(String studio, String start, String checkIn);
+  /// **'Deine Session im {studio} beginnt um {start} Uhr. Gib deinen Code an der Tür ein und checke ein. Viel Spaß beim Spielen!'**
+  String reminderStartBody(String studio, String start);
 
   /// No description provided for @reminderEndTitle.
   ///
@@ -2768,7 +2828,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEmailRemindersHint.
   ///
   /// In de, this message translates to:
-  /// **'Eine E-Mail am Tag vor deiner Buchung.'**
+  /// **'Eine E-Mail am Tag vor deiner Buchung, wenn du früher gebucht hast.'**
   String get settingsEmailRemindersHint;
 
   /// No description provided for @paymentMethodsLoading.
@@ -3002,7 +3062,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsInfo.
   ///
   /// In de, this message translates to:
-  /// **'Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.'**
+  /// **'Buchungsbestätigungen, Türcodes, Rechnungen und Stornierungen bekommst du immer per E-Mail.'**
   String get notificationsInfo;
 
   /// No description provided for @settingsSectionAdmin.

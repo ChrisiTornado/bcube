@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_tab.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/bcube_background.dart';
+import '../bookings/presentation/visit_gate.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell, required this.tabs});
@@ -14,7 +15,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BcubeBackground(
+    final shell = BcubeBackground(
       child: Scaffold(
         body: navigationShell,
         bottomNavigationBar: NavigationBar(
@@ -26,5 +27,6 @@ class AppShell extends StatelessWidget {
         ),
       ),
     );
+    return VisitGate(child: shell);
   }
 }

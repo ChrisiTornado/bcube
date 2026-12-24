@@ -37,6 +37,17 @@ public class AccessClient {
         return response != null && response.getData() != null && Boolean.TRUE.equals(response.getData().get("mock"));
     }
 
+    /** Whether Nuki knows this lock; always true while Nuki is in mock mode. */
+    public boolean lockExists(Long smartlockId) {
+        ApiResponse<Map<String, Boolean>> response = restClientBuilder.build()
+                .get()
+                .uri(accessServiceUrl + "/smartlocks/" + smartlockId)
+                .headers(headers -> headers.set(InternalKeyFilter.HEADER, internalServiceKey))
+                .retrieve()
+                .body(new ParameterizedTypeReference<ApiResponse<Map<String, Boolean>>>() {});
+        return response != null && response.getData() != null && Boolean.TRUE.equals(response.getData().get("exists"));
+    }
+
     public Map<String, Object> lockOverview(Collection<Long> smartlockIds) {
         String ids = smartlockIds.stream().map(String::valueOf).collect(Collectors.joining(","));
         ApiResponse<Map<String, Object>> response = restClientBuilder.build()

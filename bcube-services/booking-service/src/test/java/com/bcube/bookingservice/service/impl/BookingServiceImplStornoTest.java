@@ -68,8 +68,8 @@ class BookingServiceImplStornoTest {
     }
 
     @Test
-    void refundsFullyWhenCancelledMoreThan24hBeforeStart() {
-        confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+    void refundsFullyWhenCancelledMoreThan48hBeforeStart() {
+        confirmedBooking(Instant.now().plusSeconds(72 * 3600));
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
@@ -77,12 +77,21 @@ class BookingServiceImplStornoTest {
     }
 
     @Test
-    void refundsHalfWhenCancelledWithin24hOfStart() {
-        confirmedBooking(Instant.now().plusSeconds(12 * 3600));
+    void refundsHalfWhenCancelledBetween48hAnd24hBeforeStart() {
+        confirmedBooking(Instant.now().plusSeconds(36 * 3600));
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
 
         verify(paymentClient).refund(1L, 50);
+    }
+
+    @Test
+    void refundsNothingWhenCancelledWithin24hOfStart() {
+        confirmedBooking(Instant.now().plusSeconds(12 * 3600));
+
+        bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);
+
+        verify(paymentClient, never()).refund(anyLong(), anyInt());
     }
 
     @Test
@@ -262,7 +271,7 @@ class BookingServiceImplStornoTest {
 
     @Test
     void aFailedRefundAlertsTheTeamButTheStornoStands() {
-        confirmedBooking(Instant.now().plusSeconds(48 * 3600));
+        confirmedBooking(Instant.now().plusSeconds(72 * 3600));
         doThrow(new RuntimeException("Stripe down")).when(paymentClient).refund(1L, 100);
 
         bookingService.stornoBooking(1L, "127.0.0.1", "token", OWNER);

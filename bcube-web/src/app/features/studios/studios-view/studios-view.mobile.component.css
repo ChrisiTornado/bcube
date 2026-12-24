@@ -155,8 +155,9 @@
   /* Clear of Mapbox's logo (left) and attribution (i) button (right) along the bottom edge. */
   bottom: 3.25rem;
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--bcube-line);
@@ -164,23 +165,38 @@
   backdrop-filter: blur(12px);
 }
 
+/* A fixed thumbnail: at height 100% the photo's own size stretched the whole card. */
 .map-sheet-image {
-  width: 100%;
-  height: 100%;
-  min-height: 5.5rem;
+  width: 4rem;
+  height: 4rem;
   object-fit: cover;
   border-radius: var(--radius-sm);
 }
 
-.map-sheet-copy h3 {
+.map-sheet-copy {
+  min-width: 0;
+}
+
+.map-sheet-copy h3,
+.map-sheet-copy p {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-sheet-copy h3 {
   font-size: 1rem;
 }
 
+.map-sheet-copy p {
+  font-size: 0.85rem;
+}
+
 .map-sheet-actions {
+  grid-column: 1 / -1;
   display: flex;
   gap: var(--space-2);
-  margin-top: var(--space-2);
 }
 
 .map-sheet-actions button {

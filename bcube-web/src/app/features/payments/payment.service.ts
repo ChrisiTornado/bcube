@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '@environments/environment';
+import { currentLanguage } from '@core/i18n/language';
 import { ApiResponse } from '@models/responses/api-response';
 import { PageResponse } from '@models/responses/page-response';
 import { PaymentResponse } from '@models/responses/payment/payment-response';
@@ -69,13 +70,16 @@ export class PaymentService {
     return this.http.get(`${environment.paymentApiUrl}/${paymentId}/invoice`, { responseType: 'blob' });
   }
 
-  /**
-   * Opens the user's saved cards in the payment form (Stripe customer session). Both fields null:
-   * the form works without them (card check, or the payment already went through).
-   */
-  walletSession(bookingId: number): Observable<WalletSession> {
-    return this.http.post<ApiResponse<WalletSession>>(`${environment.paymentApiUrl}/${bookingId}/wallet-session`, null,
+  /** Puts the user's Stripe customer on the booking's payment, so a saved card can pay it. */
+  prepareSavedCard(bookingId: number): Observable<{ customerId: string | null }> {
+    return this.http.post<ApiResponse<{ customerId: string | null }>>(`${environment.paymentApiUrl}/${bookingId}/wallet-session`, null,
       { params: { platform: 'web' } }).pipe(map(res => res.data));
+  }
+
+  /** Stripe's hosted payment page (or card check) for the booking; the browser goes there. */
+  checkoutUrl(bookingId: number): Observable<string> {
+    return this.http.post<ApiResponse<{ url: string }>>(`${environment.paymentApiUrl}/${bookingId}/checkout-session`, null,
+      { params: { lang: currentLanguage() } }).pipe(map(res => res.data.url));
   }
 
   /** The signed-in user's saved cards (stored at Stripe). */
@@ -87,11 +91,6 @@ export class PaymentService {
     return this.http.delete<ApiResponse<void>>(`${environment.paymentApiUrl}/methods/${encodeURIComponent(paymentMethodId)}`)
       .pipe(map(() => undefined));
   }
-}
-
-export interface WalletSession {
-  customerId: string | null;
-  customerSessionClientSecret: string | null;
 }
 
 /** A card saved at Stripe; `wallet` is e.g. apple_pay / google_pay when it came from there. */

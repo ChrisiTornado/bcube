@@ -13,4 +13,6 @@ export interface Booking {
     endTime: string;
     status: BookingStatus;
     createdAt: string;
+    checkedInAt?: string | null;
+    checkedOutAt?: string | null;
 }

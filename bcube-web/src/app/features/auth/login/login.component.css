@@ -176,18 +176,6 @@
   flex-wrap: wrap;
 }
 
-:host ::ng-deep .login-secondary-button .p-button {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--bcube-white);
-}
-
-:host ::ng-deep .login-secondary-button .p-button:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(var(--bcube-orange-rgb), 0.34);
-  transform: translateY(-1px);
-}
-
 /* ===== "or" divider + Google button ===== */
 .auth-divider {
   display: flex;

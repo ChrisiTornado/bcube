@@ -1,0 +1,44 @@
+<app-back-button (back)="back()" />
+
+@if (loading) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (user) {
+  <div class="view-header user-header">
+    <h1 class="m-0">{{ name }}</h1>
+    <a pButton class="p-button-outlined" [routerLink]="['payments']" [state]="{ userName: name }">
+      <i class="pi pi-receipt"></i> <ng-container i18n>Zahlungen</ng-container>
+    </a>
+  </div>
+
+  <div class="user-grid">
+    <section class="user-card">
+      <h2 i18n>Daten</h2>
+      <dl>
+        <dt i18n>Kundennummer</dt><dd>{{ user.id }}</dd>
+        <dt i18n>E-Mail</dt><dd>{{ user.email }}</dd>
+        <dt i18n>E-Mail bestätigt</dt><dd>@if (user.emailVerified) { <ng-container i18n>Ja</ng-container> } @else { <ng-container i18n>Nein</ng-container> }</dd>
+        <dt i18n>Telefon</dt><dd>@if (user.phone) { {{ user.phone }} } @else { <ng-container i18n>Keine Angabe</ng-container> }</dd>
+        <dt i18n>Adresse</dt><dd>{{ address }}</dd>
+        <dt i18n>Rolle</dt><dd>@if (user.isAdmin) { <ng-container i18n>Administrator</ng-container> } @else { <ng-container i18n>Benutzer</ng-container> }</dd>
+        <dt i18n>Anmeldung mit</dt><dd>{{ user.authProvider === 'GOOGLE' ? 'Google' : user.authProvider === 'APPLE' ? 'Apple' : 'E-Mail' }}</dd>
+        <dt i18n>Sprache</dt><dd>{{ user.language === 'en' ? 'English' : 'Deutsch' }}</dd>
+      </dl>
+    </section>
+
+    <section class="user-card">
+      <h2 i18n>Buchungen ({{ bookings.length }})</h2>
+      @for (booking of bookings; track booking.id) {
+        <a class="user-booking" [class.is-active-visit]="isActive(booking)" [routerLink]="['/admin-dashboard/booking-details', booking.id]"
+          [state]="{ returnUrl: '/admin-dashboard/users/' + user.id }">
+          <span class="user-booking-main">
+            <strong>@if (booking.studio) { {{ booking.studio.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</strong>
+            <span>{{ booking.date | date: 'mediumDate' }} · {{ formatTime(booking.startTime, booking.endTime) }}</span>
+          </span>
+          <span class="user-booking-status" [class.active-badge]="isActive(booking)">{{ status(booking) }}</span>
+        </a>
+      } @empty {
+        <p class="user-empty" i18n>Noch keine Buchungen.</p>
+      }
+    </section>
+  </div>
+}

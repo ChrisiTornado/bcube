@@ -1,21 +1,21 @@
 <div class="view-header">
   <h1 class="m-0" i18n>Schlösser</h1>
-  <button pButton type="button" class="p-button-outlined" (click)="load()" [disabled]="loading" i18n>
-    <i class="pi pi-refresh"></i> Aktualisieren
-  </button>
+  @if (overview) {
+    <button pButton type="button" (click)="openAdd()" i18n><i class="pi pi-plus"></i> Schloss hinzufügen</button>
+  }
 </div>
 
 @if (loading) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError || !overview) {
   <div class="empty-shell text-center my-6">
-    <p i18n>Die Schlösser konnten nicht geladen werden.</p>
+    <p class="error-text" i18n>Die Schlösser konnten nicht geladen werden.</p>
     <button pButton type="button" (click)="load()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else {
   @if (overview.mock) {
     <div class="lock-banner lock-banner-warn" i18n>
-      <strong>Nuki-Testmodus aktiv.</strong> Es werden keine echten Codes an Schlösser gesendet; Status und Batterie sind deshalb unbekannt.
+      <strong>Nuki-Testmodus aktiv.</strong> Es werden keine echten Codes an Schlösser gesendet. Status und Batterie sind deshalb unbekannt.
       Vor dem Start in der Produktion abschalten (NUKI_MOCK_ENABLED=false).
     </div>
   } @else if (!overview.nukiReachable) {
@@ -29,12 +29,17 @@
         <article class="lock-card" [class.lock-card-warn]="warnings(lock).length">
           <div class="lock-head">
             <div>
-              <strong>@if (lock.name) { {{ lock.name }} } @else { <ng-container i18n>Schloss {{ lock.smartlockId }}</ng-container> }</strong>
+              <strong>@if (lock.name) { {{ lock.name }} } @else { <ng-container i18n>Smartlock</ng-container> }</strong>
               <small class="lock-meta" i18n>ID {{ lock.smartlockId }}</small>
             </div>
-            @if (lock.state) {
-              <span class="lock-state">{{ lock.state }}</span>
-            }
+            <div class="lock-head-end">
+              @if (lock.state) {
+                <span class="lock-state">{{ lock.state }}</span>
+              }
+              <button type="button" class="lock-edit" (click)="openEdit(lock)" aria-label="Schloss bearbeiten" i18n-aria-label>
+                <i class="pi pi-pencil"></i>
+              </button>
+            </div>
           </div>
           <div class="lock-facts">
             @if (lock.online !== null) {
@@ -56,7 +61,7 @@
           @if (lock.cubes.length) {
             <div class="lock-cubes">
               @for (cube of lock.cubes; track cube.id) {
-                <a [routerLink]="['/admin-dashboard/studio-details', cube.id]">{{ cube.name }}@if (!cube.active) { <ng-container i18n>(nicht buchbar)</ng-container>}</a>
+                <a [routerLink]="['/admin-dashboard/studio-details', cube.id]" [state]="{ returnUrl: '/admin-dashboard/locks' }">{{ cube.name }}@if (!cube.active) { <ng-container i18n>(nicht buchbar)</ng-container>}</a>
               }
             </div>
           }
@@ -70,10 +75,10 @@
                 <input [id]="'reason-' + lock.smartlockId" name="reason" type="text" maxlength="300" [(ngModel)]="openReason"
                   placeholder="z. B. Code geht nicht, Buchung #42" i18n-placeholder autocomplete="off">
                 <div class="lock-open-actions">
-                  <button pButton type="submit" severity="danger" [disabled]="!openReason.trim() || opening" i18n>
+                  <button pButton type="submit" [disabled]="!openReason.trim() || opening" i18n>
                     <i class="pi pi-lock-open"></i> Jetzt öffnen
                   </button>
-                  <button pButton type="button" class="p-button-text" (click)="cancelOpening()" [disabled]="opening" i18n>Abbrechen</button>
+                  <button pButton type="button" class="p-button-outlined" (click)="cancelOpening()" [disabled]="opening" i18n>Abbrechen</button>
                 </div>
               </form>
             } @else {
@@ -82,8 +87,50 @@
               </button>
             }
           }
+          @if (lock.spare) {
+            @if (confirming === lock.smartlockId) {
+              <div class="lock-remove-form">
+                <p i18n>Schloss wirklich löschen?</p>
+                <div class="lock-open-actions">
+                  <button pButton type="button" (click)="deleteLock(lock)" [disabled]="busy" i18n><i class="pi pi-trash"></i> Löschen</button>
+                  <button pButton type="button" class="p-button-outlined" (click)="confirming = null" [disabled]="busy" i18n>Abbrechen</button>
+                </div>
+              </div>
+            } @else {
+              <button pButton type="button" class="p-button-outlined lock-remove-button" (click)="confirming = lock.smartlockId" i18n>
+                <i class="pi pi-trash"></i> Schloss löschen
+              </button>
+            }
+          }
         </article>
       }
     </div>
   }
 }
+
+<p-dialog [header]="editing ? editHeader : addHeader" [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+  appendTo="body" [style]="{ width: '28rem' }" [breakpoints]="{ '800px': '92vw' }">
+  <form class="lock-form" [formGroup]="lockForm" (ngSubmit)="saveLock()">
+    <label for="lockId" i18n>Smartlock ID</label>
+    <input pInputText id="lockId" formControlName="smartlockId" type="text" inputmode="numeric" maxlength="16" autocomplete="off">
+    @if (submitted && lockForm.controls.smartlockId.invalid) {
+      <small class="error-text" i18n>Bitte gib die Smartlock ID als Zahl ein</small>
+    }
+    <label for="lockCube" i18n>Cube</label>
+    <p-select inputId="lockCube" formControlName="studioId" [options]="cubeOptions" optionLabel="name" optionValue="id"
+      placeholder="Cube wählen" i18n-placeholder emptyMessage="Alle Cubes haben schon ein Schloss" i18n-emptyMessage appendTo="body" />
+    @if (submitted && lockForm.controls.studioId.invalid) {
+      <small class="error-text" i18n>Bitte wähle einen Cube</small>
+    }
+    <small class="hint" i18n>Ein Cube ohne Schloss ist für Kund:innen nicht sichtbar.</small>
+    @if (editing?.cubes?.length) {
+      <button pButton type="button" class="p-button-outlined p-button-sm lock-unassign" (click)="unassignLock(editing!)" [disabled]="busy" i18n>
+        <i class="pi pi-times"></i> Zuweisung aufheben
+      </button>
+    }
+    <div class="lock-form-actions">
+      <button pButton type="button" class="p-button-outlined" (click)="dialogVisible = false" [disabled]="busy" i18n>Abbrechen</button>
+      <button pButton type="submit" [disabled]="busy" i18n><i class="pi pi-check"></i> Speichern</button>
+    </div>
+  </form>
+</p-dialog>

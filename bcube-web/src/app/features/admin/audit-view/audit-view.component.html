@@ -1,15 +1,12 @@
 <div class="view-header">
   <h1 class="m-0" i18n>Protokoll</h1>
-  <button pButton type="button" class="p-button-outlined" (click)="loadPage(0)" [disabled]="loading" i18n>
-    <i class="pi pi-refresh"></i> Aktualisieren
-  </button>
 </div>
 
 @if (loading) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p i18n>Das Protokoll konnte nicht geladen werden.</p>
+    <p class="error-text" i18n>Das Protokoll konnte nicht geladen werden.</p>
     <button pButton type="button" (click)="loadPage(page)" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (entries.length === 0) {
@@ -17,15 +14,25 @@
 } @else {
   <ul class="audit-list">
     @for (entry of entries; track entry.id) {
-      <li class="audit-entry">
-        <i [class]="icon(entry)"></i>
-        <div>
-          <p class="audit-summary">{{ entry.summary }}</p>
-          <small class="audit-meta" i18n>
-            {{ entry.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr ·
-            {{ actorLabel(entry) }}
-          </small>
-        </div>
+      <li>
+        <ng-template #content>
+          <i [class]="icon(entry)"></i>
+          <div class="audit-text">
+            <p class="audit-summary">{{ entry.summary }}</p>
+            <small class="audit-meta" i18n>
+              {{ entry.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr ·
+              {{ actorLabel(entry) }}
+            </small>
+          </div>
+        </ng-template>
+        @if (link(entry); as target) {
+          <a class="audit-entry audit-link" [routerLink]="target" [state]="{ returnUrl: '/admin-dashboard/audit' }">
+            <ng-container [ngTemplateOutlet]="content" />
+            <i class="pi pi-chevron-right" aria-hidden="true"></i>
+          </a>
+        } @else {
+          <div class="audit-entry"><ng-container [ngTemplateOutlet]="content" /></div>
+        }
       </li>
     }
   </ul>

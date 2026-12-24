@@ -32,7 +32,9 @@ export class BookingActionService {
     const user = this.authService.getUser();
     const byAdmin = this.authService.isAdmin(user) && booking.user?.id !== user?.id;
     const refund = byAdmin ? 100 : this.rulesService.refundPercent(new Date(booking.startTime));
-    const refundNote = refund === null ? '' : $localize` Eine bezahlte Buchung wird zu ${refund}:refund: % erstattet.`;
+    const refundNote = refund === null ? ''
+      : refund === 0 ? $localize` Eine bezahlte Buchung wird nicht mehr erstattet.`
+      : $localize` Eine bezahlte Buchung wird zu ${refund}:refund: % erstattet.`;
     this.confirmationService.confirm({
       message: $localize`Möchten Sie die Buchung "${booking.id}:id:" für den Cube "${booking.studio?.name ?? 'gelöschter Cube'}:namegelöschterCube:" wirklich stornieren?${refundNote}:refundNote:`,
       header: $localize`Stornieren bestätigen`,

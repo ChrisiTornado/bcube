@@ -1,5 +1,15 @@
 {
   "@@locale": "de",
+  "bookingStatusInSession": "In Session",
+  "visitEnterCodeFirst": "Gib deinen Zutrittscode an der Tür ein, dann kannst du einchecken.",
+  "adminUserData": "Kontodaten",
+  "adminUserEmailVerified": "E-Mail bestätigt",
+  "adminUserYes": "Ja",
+  "adminUserNo": "Nein",
+  "adminUserSignIn": "Anmeldung mit",
+  "adminUserLanguage": "Sprache",
+  "adminUserBookings": "Buchungen",
+  "adminUserNoBookings": "Noch keine Buchungen.",
   "appTitle": "bcube",
   "tabStudios": "Cubes",
   "tabMap": "Karte",
@@ -239,13 +249,16 @@
     }
   },
   "checkoutVoucherInvalid": "Der Gutschein konnte nicht angewendet werden.",
-  "checkoutCancellationNote": "Kostenlos stornierbar bis {hours} Stunden vor Beginn, danach werden {percent} % erstattet.",
+  "checkoutCancellationNote": "Kostenlos stornierbar bis {hours} Stunden vor Beginn, bis {noRefundHours} Stunden vorher werden {percent} % erstattet, danach nichts.",
   "@checkoutCancellationNote": {
     "placeholders": {
       "hours": {
         "type": "int"
       },
       "percent": {
+        "type": "int"
+      },
+      "noRefundHours": {
         "type": "int"
       }
     }
@@ -379,7 +392,7 @@
   },
   "bookingCancelConfirm": "Stornieren",
   "bookingCancelKeep": "Behalten",
-  "bookingCancelPolicy": "Bis 24 Stunden vor Beginn wird alles erstattet, danach 50 %. Nach Beginn ist keine Stornierung mehr möglich.",
+  "bookingCancelPolicy": "Bis 48 Stunden vor Beginn wird alles erstattet, bis 24 Stunden vorher 50 %, danach nichts. Nach Beginn ist keine Stornierung mehr möglich.",
   "calendarLoading": "Kalender wird geladen …",
   "calendarMonthEmpty": "In diesem Monat gibt es keine geplanten oder abgeschlossenen Cube-Sessions.",
   "calendarDayEmpty": "Für diesen Tag gibt es keine geplanten oder abgeschlossenen Cube-Sessions.",
@@ -673,9 +686,9 @@
       }
     }
   },
-  "visitCodeAfterCheckIn": "Der Zutrittscode erscheint, sobald du eingecheckt hast. Dabei sagst du uns kurz, ob im Cube alles in Ordnung ist.",
+  "visitCodeAfterCheckIn": "Den Zutrittscode bekommst du eine Stunde vor Beginn, hier und per E-Mail. Sobald du ihn an der Tür eingibst, checkst du ein.",
   "visitCheckInTitle": "Einchecken",
-  "visitCheckInHint": "Sag uns kurz, ob im Cube alles in Ordnung ist. Danach siehst du deinen Zutrittscode.",
+  "visitCheckInHint": "Sag uns kurz, ob im Cube alles in Ordnung ist.",
   "visitCheckIn": "Einchecken",
   "visitCheckOutTitle": "Auschecken",
   "visitCheckOutHint": "Fertig? Checke aus und sag uns, ob du den Cube in Ordnung hinterlässt.",
@@ -796,16 +809,13 @@
   "incidentSaved": "Meldung gespeichert",
   "incidentOpenBooking": "Buchung öffnen",
   "reminderStartTitle": "🎶 Gleich geht's los",
-  "reminderStartBody": "Deine Session im {studio} beginnt um {start} Uhr. Check-in ab {checkIn} Uhr. Viel Spaß beim Spielen!",
+  "reminderStartBody": "Deine Session im {studio} beginnt um {start} Uhr. Gib deinen Code an der Tür ein und checke ein. Viel Spaß beim Spielen!",
   "@reminderStartBody": {
     "placeholders": {
       "studio": {
         "type": "String"
       },
       "start": {
-        "type": "String"
-      },
-      "checkIn": {
         "type": "String"
       }
     }
@@ -910,7 +920,7 @@
   "settingsAudit": "Protokoll",
   "settingsAuditHint": "Was Admins geändert haben",
   "settingsEmailReminders": "Erinnerung per E-Mail",
-  "settingsEmailRemindersHint": "Eine E-Mail am Tag vor deiner Buchung.",
+  "settingsEmailRemindersHint": "Eine E-Mail am Tag vor deiner Buchung, wenn du früher gebucht hast.",
   "paymentMethodsLoading": "Karten werden geladen…",
   "paymentMethodsEmpty": "Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.",
   "paymentMethodsValidUntil": "Gültig bis {expiry}",
@@ -1005,7 +1015,7 @@
   "auditSystem": "System",
   "settingsNotifications": "Benachrichtigungen",
   "settingsNotificationsHint": "Erinnerungen vor deinen Buchungen",
-  "notificationsInfo": "Buchungsbestätigungen, Rechnungen und Stornierungen bekommst du immer per E-Mail.",
+  "notificationsInfo": "Buchungsbestätigungen, Türcodes, Rechnungen und Stornierungen bekommst du immer per E-Mail.",
   "settingsSectionAdmin": "Verwaltung",
   "logoutConfirmMessage": "Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.",
   "profileAddress": "Adresse",

@@ -1,5 +1,6 @@
 package com.bcube.userservice.security;
 
+import com.bcube.security.util.TextPatterns;
 import com.bcube.security.BcubeJwt;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -69,8 +70,8 @@ public class JwtKeyConfig {
     static RSAPrivateCrtKey parsePrivateKey(String value) {
         String base64 = value
                 .replace("\\n", "")
-                .replaceAll("-----(BEGIN|END) PRIVATE KEY-----", "")
-                .replaceAll("\\s", "");
+                .replaceAll(TextPatterns.PEM_MARKERS, "")
+                .replaceAll(TextPatterns.WHITESPACE, "");
         if (value.contains("BEGIN RSA PRIVATE KEY")) {
             throw new IllegalStateException("JWT_PRIVATE_KEY is in PKCS#1 format (BEGIN RSA PRIVATE KEY); "
                     + "use PKCS#8 - generate it with openssl genpkey, or convert with openssl pkcs8 -topk8 -nocrypt");

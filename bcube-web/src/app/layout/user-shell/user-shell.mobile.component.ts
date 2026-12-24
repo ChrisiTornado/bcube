@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { VisitGateComponent } from '@features/bookings/visit-gate/visit-gate.component';
 import { RouterModule } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { MainNavComponent } from '@app/layout/main-nav/main-nav.component';
 import { UserShellComponent } from './user-shell.component';
+import { MenuModule } from 'primeng/menu';
 
 /**
  * The user area on a phone: a slim top bar (logo, sign-in or language), the page edge to edge,
@@ -12,7 +14,7 @@ import { UserShellComponent } from './user-shell.component';
  */
 @Component({
   selector: 'app-user-shell-mobile',
-  imports: [ToastModule, ConfirmDialogModule, RouterModule, MainNavComponent],
+  imports: [MenuModule, ToastModule, ConfirmDialogModule, RouterModule, MainNavComponent, VisitGateComponent],
   templateUrl: './user-shell.mobile.component.html',
   styleUrl: './user-shell.mobile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager

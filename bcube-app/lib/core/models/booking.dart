@@ -82,6 +82,8 @@ class Booking with BookingTimeRange {
     this.accessInstructions,
     this.offlineAccessCode,
     this.accessCodePending = false,
+    this.accessCodeVisibleFrom,
+    this.doorEntryAt,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
@@ -104,14 +106,22 @@ class Booking with BookingTimeRange {
     accessInstructions: _nonEmpty(json['accessInstructions']),
     offlineAccessCode: _nonEmpty(json['offlineAccessCode']),
     accessCodePending: json['accessCodePending'] == true,
+    accessCodeVisibleFrom: json['accessCodeVisibleFrom'] == null ? null : parseInstant(json['accessCodeVisibleFrom']),
+    doorEntryAt: json['doorEntryAt'] == null ? null : parseInstant(json['doorEntryAt']),
   );
 
-  /// The door code to keep on the phone before the check-in (shortly before the start), so it works
-  /// without signal at the door. Shown only after the check-in.
+  /// The door code to keep on the phone ahead of time, so it works without signal at the door.
+  /// Shown only from [accessCodeVisibleFrom] on.
   final String? offlineAccessCode;
 
   /// Paid, but the door code is not on the lock yet (Nuki unreachable); the server keeps trying.
   final bool accessCodePending;
+
+  /// From when the customer sees the door code (details only).
+  final DateTime? accessCodeVisibleFrom;
+
+  /// When the code was first entered at the door (details only).
+  final DateTime? doorEntryAt;
 
   final int id;
 
@@ -141,7 +151,7 @@ class Booking with BookingTimeRange {
 
   final DateTime? createdAt;
 
-  /// Check-in (condition report, reveals the code) and check-out; null until done.
+  /// Check-in (condition report) and check-out; null until done.
   final DateTime? checkedInAt;
   final DateTime? checkedOutAt;
 
@@ -182,6 +192,8 @@ class Booking with BookingTimeRange {
         accessInstructions: accessInstructions,
         offlineAccessCode: offlineAccessCode,
         accessCodePending: accessCodePending,
+        accessCodeVisibleFrom: accessCodeVisibleFrom,
+        doorEntryAt: doorEntryAt,
       );
 }
 

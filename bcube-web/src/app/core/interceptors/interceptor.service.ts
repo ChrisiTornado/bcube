@@ -6,10 +6,11 @@ import { Router } from '@angular/router';
 import { environment } from '@environments/environment';
 import { isJwtExpired } from '@shared/util/jwt.util';
 import { AuthService } from '@core/services/auth.service';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 // All environment.*ApiUrl values share this origin+/api prefix (absolute in dev, relative
 // same-origin in prod) - derived once so the token is only ever sent to our own backend.
-const API_BASE_URL = environment.authUrl.replace(/\/auth$/, '');
+const API_BASE_URL = environment.authUrl.replace(PATTERNS.trailingAuthPath, '');
 
 /**
  * Attaches the bearer token to our own API requests only. Access tokens last 15 minutes: an

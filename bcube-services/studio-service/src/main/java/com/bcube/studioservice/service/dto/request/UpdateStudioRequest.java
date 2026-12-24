@@ -1,5 +1,7 @@
 package com.bcube.studioservice.service.dto.request;
 
+import com.bcube.security.util.ValidationPatterns;
+import jakarta.validation.constraints.Pattern;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.DecimalMax;
@@ -18,22 +20,26 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 public class UpdateStudioRequest {
-    private Long smartlockId;
     @NotBlank(message = "Straße ist erforderlich")
     @Size(max = 50, message = "Straße darf höchstens 50 Zeichen lang sein")
+    @Pattern(regexp = ValidationPatterns.LINE, message = ValidationPatterns.LINE_MESSAGE)
     private String street;
+    @Positive(message = ValidationPatterns.PLZ_MESSAGE)
     private int plz;
     @NotBlank(message = "Stadt ist erforderlich")
     @Size(max = 50, message = "Stadt darf höchstens 50 Zeichen lang sein")
+    @Pattern(regexp = ValidationPatterns.NAME, message = ValidationPatterns.NAME_MESSAGE)
     private String city;
     @NotBlank(message = "Land ist erforderlich")
     @Size(max = 50, message = "Land darf höchstens 50 Zeichen lang sein")
+    @Pattern(regexp = ValidationPatterns.NAME, message = ValidationPatterns.NAME_MESSAGE)
     private String country;
     private byte[] image;
     // The count is checked against StudioRules (bcube.studio.rules.image-count) in AdminStudioImpl.
     private List<byte[]> images;
     @NotBlank(message = "Name ist erforderlich")
     @Size(max = 50, message = "Name darf höchstens 50 Zeichen lang sein")
+    @Pattern(regexp = ValidationPatterns.LINE, message = ValidationPatterns.LINE_MESSAGE)
     private String name;
     @NotBlank(message = "Beschreibung ist erforderlich")
     @Size(max = 1000, message = "Beschreibung darf höchstens 1000 Zeichen lang sein")

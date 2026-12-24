@@ -7,7 +7,7 @@
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p i18n>Die Gutscheine konnten nicht geladen werden.</p>
+    <p class="error-text" i18n>Die Gutscheine konnten nicht geladen werden.</p>
     <button pButton type="button" (click)="loadPage(page)" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (vouchers.length === 0) {
@@ -31,11 +31,8 @@
         <p>{{ voucher.name }}</p>
         <p class="m-muted">
           {{ discountLabel(voucher) }}
-          @if (voucher.requiresCardVerification) {
-            <span class="voucher-tag" title="Karte wird geprüft (ohne Abbuchung)" i18n-title i18n>Kartenprüfung</span>
-          }
         </p>
-        <p class="m-muted">{{ limitsLabel(voucher) }} · {{ voucher.expiresAt ? (voucher.expiresAt | date: 'dd.MM.yyyy') : '–' }}</p>
+        <p class="m-muted">{{ limitsLabel(voucher) }} · @if (voucher.expiresAt) { {{ voucher.expiresAt | date: 'dd.MM.yyyy' }} } @else { <ng-container i18n>unbegrenzt</ng-container> }</p>
         @if (voucher.active) {
           <button pButton type="button" class="p-button-text p-button-danger" (click)="confirmDeactivate(voucher)" i18n>
             Deaktivieren
@@ -52,16 +49,16 @@
   <form [formGroup]="form" class="voucher-form" (ngSubmit)="create()">
     <label for="voucher-code" i18n>Code</label>
     <input pInputText id="voucher-code" formControlName="code" autocomplete="off">
-    <small i18n>Wird in Großbuchstaben gespeichert, z. B. SOMMER25</small>
+    <small class="hint" i18n>Wird in Großbuchstaben gespeichert, z. B. SOMMER25</small>
     @if (submitted && form.controls['code'].invalid) {
-      <small class="p-error" i18n>Bitte gib einen Code ohne Leerzeichen ein.</small>
+      <small class="error-text" i18n>Bitte gib einen Code ohne Leerzeichen ein.</small>
     }
 
     <label for="voucher-name" i18n>Bezeichnung</label>
     <input pInputText id="voucher-name" formControlName="name">
-    <small i18n>Wird beim Buchen angezeigt</small>
+    <small class="hint" i18n>Wird beim Buchen angezeigt</small>
     @if (submitted && form.controls['name'].invalid) {
-      <small class="p-error" i18n>Bitte gib eine Bezeichnung ein.</small>
+      <small class="error-text" i18n>Bitte gib eine Bezeichnung ein.</small>
     }
 
     <span class="voucher-label" i18n>Art</span>
@@ -77,11 +74,11 @@
     <label for="voucher-value">{{ valueLabel }}</label>
     <input pInputText id="voucher-value" formControlName="value" inputmode="decimal">
     @if (submitted && form.controls['value'].invalid) {
-      <small class="p-error">
-        @switch (form.value.discountType) {
-          @case ('PERCENTAGE') { <ng-container i18n>Bitte gib eine ganze Zahl von 1 bis 100 ein.</ng-container> }
-          @case ('FIXED_AMOUNT') { <ng-container i18n>Bitte gib einen Betrag größer als 0 ein.</ng-container> }
-          @default { <ng-container i18n>Bitte gib eine Stundenanzahl größer als 0 ein.</ng-container> }
+      <small class="error-text">
+        @if (form.value.discountType === 'PERCENTAGE') {
+          <ng-container i18n>Bitte gib eine ganze Zahl von 1 bis 100 ein.</ng-container>
+        } @else {
+          <ng-container i18n>Bitte gib einen Betrag größer als 0 ein.</ng-container>
         }
       </small>
     }
@@ -89,25 +86,19 @@
     <label for="voucher-per-user" i18n>Einlösungen pro Person</label>
     <input pInputText id="voucher-per-user" formControlName="maxRedemptionsPerUser" inputmode="numeric">
     @if (submitted && form.controls['maxRedemptionsPerUser'].invalid) {
-      <small class="p-error" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
+      <small class="error-text" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
     }
 
     <label for="voucher-total" i18n>Einlösungen insgesamt (optional)</label>
     <input pInputText id="voucher-total" formControlName="maxRedemptionsTotal" inputmode="numeric">
     @if (submitted && form.controls['maxRedemptionsTotal'].invalid) {
-      <small class="p-error" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
+      <small class="error-text" i18n>Bitte gib eine ganze Zahl ab 1 ein.</small>
     }
 
     <label for="voucher-expiry" i18n>Ablaufdatum (optional)</label>
-    <input pInputText id="voucher-expiry" type="date" formControlName="expiresOn" [min]="today">
+    <p-datepicker inputId="voucher-expiry" formControlName="expiresOn" [minDate]="today" dateFormat="dd.mm.yy"
+      appendTo="body" [showIcon]="true" [showClear]="true" [readonlyInput]="true" />
 
-    <label class="voucher-check">
-      <input type="checkbox" formControlName="requiresCardVerification">
-      <span i18n>
-        Kartenprüfung<br>
-        <small>Bei Gutscheinen, die die ganze Buchung decken: Karte prüfen (ohne Abbuchung) gegen Mehrfachnutzung.</small>
-      </span>
-    </label>
   </form>
   <ng-template #footer>
     <button pButton type="button" class="p-button-text" (click)="dialogVisible = false" i18n>Abbrechen</button>

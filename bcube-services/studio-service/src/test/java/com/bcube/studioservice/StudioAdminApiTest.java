@@ -56,7 +56,7 @@ class StudioAdminApiTest {
     private ObjectNode updateOfSeededStudio() throws Exception {
         JsonNode studio = data(send("GET", "/api/studios/1/summary", null));
         ObjectNode update = json.createObjectNode();
-        for (String field : new String[]{"smartlockId", "name", "description", "street", "plz", "city", "country", "hourlyRateCents"}) {
+        for (String field : new String[]{"name", "description", "street", "plz", "city", "country", "hourlyRateCents"}) {
             update.set(field, studio.get(field));
         }
         return update;

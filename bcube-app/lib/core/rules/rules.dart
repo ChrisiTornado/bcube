@@ -16,6 +16,7 @@ class BookingPolicy {
     required this.bookingHorizonMonths,
     required this.fullRefundHoursBefore,
     required this.lateRefundPercent,
+    this.noRefundHoursBefore = 24,
     required this.checkInOpensMinutesBefore,
     required this.checkOutGraceMinutes,
     required this.incidentMaxImages,
@@ -34,6 +35,7 @@ class BookingPolicy {
     bookingHorizonMonths: json['bookingHorizonMonths'] as int,
     fullRefundHoursBefore: json['fullRefundHoursBefore'] as int,
     lateRefundPercent: json['lateRefundPercent'] as int,
+    noRefundHoursBefore: json['noRefundHoursBefore'] as int? ?? 24,
     checkInOpensMinutesBefore: json['checkInOpensMinutesBefore'] as int,
     checkOutGraceMinutes: json['checkOutGraceMinutes'] as int,
     incidentMaxImages: json['incidentMaxImages'] as int,
@@ -58,8 +60,11 @@ class BookingPolicy {
   /// A storno at least this many hours before the start is refunded in full ...
   final int fullRefundHoursBefore;
 
-  /// ... a later one with this share.
+  /// ... a later one with this share ...
   final int lateRefundPercent;
+
+  /// ... and one closer to the start than this with nothing.
+  final int noRefundHoursBefore;
 
   /// Check-in (which reveals the door code) opens this long before the start, until the end.
   final int checkInOpensMinutesBefore;
@@ -96,8 +101,11 @@ class BookingPolicy {
   int get lastSlot => 24 * 60 - slotMinutes;
 
   /// Share of a paid booking starting at [start] that comes back when cancelled at [now].
-  int refundPercent(DateTime start, DateTime now) =>
-      start.difference(now).inHours >= fullRefundHoursBefore ? 100 : lateRefundPercent;
+  int refundPercent(DateTime start, DateTime now) {
+    final hours = start.difference(now).inHours;
+    if (hours >= fullRefundHoursBefore) return 100;
+    return hours >= noRefundHoursBefore ? lateRefundPercent : 0;
+  }
 }
 
 /// studio-service's studio rules (`GET /api/studios/rules`, `bcube.studio.rules.*`).

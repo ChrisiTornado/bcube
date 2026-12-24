@@ -44,7 +44,8 @@ export class UpdateStudioComponent implements OnInit {
 
 ngOnInit(): void {
   this.createForm = buildStudioForm(this.fb, this.rulesService.studio?.imageCount ?? Number.NaN, this.studio, this.rulesService.studio);
-  this.details = this.studio.equipment !== undefined ? this.studio : null;
+  // The list sends equipment as null: only a loaded cube has an array.
+  this.details = this.studio.equipment ? this.studio : null;
   this.pickedImages = this.getExistingGallery().map(preview => ({ preview }));
 }
 
@@ -71,7 +72,6 @@ openDialog() {
   this.pickedImages = this.getExistingGallery().map(preview => ({ preview }));
 
   this.createForm.patchValue({
-    smartlockId: this.studio.smartlockId,
     name: this.studio.name,
     description: this.studio.description,
     city: this.studio.city,
@@ -103,7 +103,6 @@ submit() {
   void pickedImagesToByteArrays(this.pickedImages).then(galleryBytes => {
     const payload: UpdateStudioRequest = {
       id: this.studio.id,
-      smartlockId: this.smartlockId.value,
       name: this.name.value,
       description: this.description.value,
       city: this.city.value,
@@ -158,5 +157,4 @@ submit() {
   get street() { return this.createForm.get('street')!; }
   get hourlyRate() { return this.createForm.get('hourlyRate')!; }
   get images() { return this.createForm.get('images')!; }
-  get smartlockId() { return this.createForm.get('smartlockId')!; }
 }

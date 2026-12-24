@@ -118,13 +118,30 @@ public class MailService {
     public void sendBookingReminderEmail(String to, String firstName, String studioName, String date, String time) {
         String lang = languageOf(to);
         String where = studioName + ", " + date(lang, date);
-        sendHtmlEmailSafely(to, subject(lang, "⏰ Bald geht's los: " + where, "⏰ Coming up: " + where), template(lang, "booking-reminder"), Map.of(
+        // Not "safely": a failure reaches booking-service, which tries again.
+        sendHtmlEmail(to, subject(lang, "⏰ Bald geht's los: " + where, "⏰ Coming up: " + where), template(lang, "booking-reminder"), Map.of(
                 "firstName", firstName,
                 "studioName", studioName,
                 "date", date(lang, date),
                 "time", time(lang, time),
                 "appUrl", frontendUrl + "/bookings",
                 "showManage", true
+        ));
+    }
+
+    /** The door code, shortly before the start. Throws when it cannot be sent (booking-service retries). */
+    public void sendBookingCodeEmail(String to, String firstName, String studioName, String date, String time,
+                                     String code, String codeValidFrom) {
+        String lang = languageOf(to);
+        String where = studioName + ", " + date(lang, date);
+        sendHtmlEmail(to, subject(lang, "🔑 Dein Türcode: " + where, "🔑 Your door code: " + where), template(lang, "booking-code"), Map.of(
+                "firstName", firstName,
+                "studioName", studioName,
+                "date", date(lang, date),
+                "time", time(lang, time),
+                "code", code,
+                "codeValidFrom", codeValidFrom,
+                "appUrl", frontendUrl + "/bookings"
         ));
     }
 
@@ -163,7 +180,7 @@ public class MailService {
             variables.put("when", alert.getWhen() == null ? "" : alert.getWhen());
             variables.put("detail", alert.getDetail() == null ? "" : alert.getDetail());
             variables.put("appUrl", frontendUrl + "/admin-dashboard");
-            String where = alert.getStudioName() == null ? "" : " – " + alert.getStudioName();
+            String where = alert.getStudioName() == null ? "" : ", " + alert.getStudioName();
             sendHtmlEmailSafely(recipient, "⚠️ " + texts.subject() + where, template(lang, "ops-alert"), variables);
         }
     }
@@ -187,6 +204,23 @@ public class MailService {
             sendHtmlEmail(to, subject, template(lang, "payment-succeeded"), variables, invoice == null ? List.of() : List.of(invoice));
         } catch (Exception e) {
             log.error("E-Mail 'payment-succeeded' an {} konnte nicht gesendet werden: {}", to, e.getMessage(), e);
+        }
+    }
+
+    /** The invoice, after the visit (or a storno that keeps money); attached as PDF. */
+    public void sendInvoiceEmail(String to, String firstName, String studioName, String date, String amount, Attachment invoice) {
+        String lang = languageOf(to);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("firstName", firstName);
+        variables.put("studioName", studioName);
+        variables.put("date", date(lang, date));
+        variables.put("amount", amount(lang, amount));
+        variables.put("invoiceAttached", invoice != null);
+        String subject = subject(lang, "Deine Rechnung für " + studioName, "Your invoice for " + studioName);
+        try {
+            sendHtmlEmail(to, subject, template(lang, "invoice"), variables, invoice == null ? List.of() : List.of(invoice));
+        } catch (Exception e) {
+            log.error("E-Mail 'invoice' an {} konnte nicht gesendet werden: {}", to, e.getMessage(), e);
         }
     }
 

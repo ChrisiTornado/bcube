@@ -110,6 +110,15 @@ class BookingRepository {
     return envelope.data;
   }
 
+  /// The check-in (the code was entered at the door) or check-out (the time is up) due now, or null.
+  Future<DueVisit?> getDueVisit() async {
+    final envelope = await _api.get(
+      '/api/bookings/visit/pending',
+      decode: (data) => data == null ? null : DueVisit.fromJson(asJsonMap(data)),
+    );
+    return envelope.data;
+  }
+
   /// Check-in with the condition report; the returned booking carries the door code.
   Future<({Booking booking, String message})> checkIn(int id, ConditionReport report) =>
       _visit('/api/bookings/$id/check-in', report);
@@ -139,6 +148,21 @@ class BookingRepository {
     final envelope = await _api.delete('/api/bookings/$id', decode: ignoreData);
     return envelope.message;
   }
+}
+
+/// A check-in or check-out the signed-in customer has to do now.
+class DueVisit {
+  const DueVisit({required this.bookingId, required this.checkOut, required this.studioName});
+
+  factory DueVisit.fromJson(Map<String, dynamic> json) => DueVisit(
+    bookingId: (json['bookingId'] as num).toInt(),
+    checkOut: json['step'] == 'CHECK_OUT',
+    studioName: json['studioName'] as String? ?? '',
+  );
+
+  final int bookingId;
+  final bool checkOut;
+  final String studioName;
 }
 
 /// "Alles in Ordnung" ([issue] false) or "Problem melden" with a description and photos (JPEG,

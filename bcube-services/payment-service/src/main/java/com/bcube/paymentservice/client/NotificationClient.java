@@ -43,6 +43,20 @@ public class NotificationClient {
         post("/payment-succeeded", body);
     }
 
+    /** The invoice after the visit, attached as PDF (null: only the note where to find it). */
+    public void sendInvoice(Long userId, String studioName, String date, String amount, String invoiceNumber, byte[] invoicePdf) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("userId", userId);
+        body.put("studioName", studioName);
+        body.put("date", date);
+        body.put("amount", amount);
+        if (invoicePdf != null) {
+            body.put("invoiceNumber", invoiceNumber);
+            body.put("invoicePdf", java.util.Base64.getEncoder().encodeToString(invoicePdf));
+        }
+        post("/invoice", body);
+    }
+
     public void sendPaymentFailed(Long userId, String studioName, String date) {
         Map<String, Object> body = new HashMap<>();
         body.put("userId", userId);

@@ -8,4 +8,7 @@ public interface AccessService {
     AccessCodeResponse createPermission(AccessRequest accessRequest);
     StornoResponse deletePermission(Long id);
     AccessCodeResponse getAccessCode(Long id);
+
+    /** When the booking's code first opened the door; null if not (yet). */
+    java.time.Instant getFirstEntry(Long bookingId);
 }

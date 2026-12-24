@@ -1,5 +1,6 @@
 package com.bcube.userservice.security;
 
+import com.bcube.security.util.TextPatterns;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -64,7 +65,7 @@ public class AppleTokens {
         this.privateKey = privateKeyPem == null || privateKeyPem.isBlank() ? null : parse(privateKeyPem);
         this.storageKey = privateKey == null ? null : new SecretKeySpec(sha256("bcube-apple-refresh-token:" + privateKeyPem.trim()), "AES");
         // Must equal the web's redirectURI (window.location.origin + "/auth/apple") exactly.
-        this.webRedirectUri = (frontendUrl == null ? "" : frontendUrl.trim().replaceAll("/+$", "")) + "/auth/apple";
+        this.webRedirectUri = (frontendUrl == null ? "" : frontendUrl.trim().replaceAll(TextPatterns.TRAILING_SLASHES, "")) + "/auth/apple";
         this.http = http.clone().baseUrl(APPLE).build(); // clone: the builder bean is shared
         if (privateKey != null && (this.teamId.isEmpty() || this.keyId.isEmpty())) {
             log.warn("APPLE_PRIVATE_KEY ist gesetzt, aber APPLE_TEAM_ID oder APPLE_KEY_ID fehlt: Apple-Tokens werden nicht widerrufen");
@@ -172,8 +173,8 @@ public class AppleTokens {
     /** The .p8 file's content; line breaks may be written as \n in an env var. */
     private static ECPrivateKey parse(String pem) {
         String base64 = pem.replace("\\n", "\n")
-                .replaceAll("-----(BEGIN|END) PRIVATE KEY-----", "")
-                .replaceAll("\\s", "");
+                .replaceAll(TextPatterns.PEM_MARKERS, "")
+                .replaceAll(TextPatterns.WHITESPACE, "");
         try {
             return (ECPrivateKey) KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(base64)));
         } catch (GeneralSecurityException | IllegalArgumentException | ClassCastException e) {

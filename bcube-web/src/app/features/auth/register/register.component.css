@@ -60,20 +60,6 @@
   flex-wrap: wrap;
 }
 
-:host ::ng-deep .register-secondary-button .p-button {
-  background: rgba(var(--bcube-orange-rgb), 0.12);
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.3);
-  color: var(--bcube-white);
-  box-shadow: none;
-}
-
-:host ::ng-deep .register-secondary-button .p-button:hover {
-  background: rgba(var(--bcube-orange-rgb), 0.18);
-  border-color: rgba(var(--bcube-orange-rgb), 0.5);
-  color: var(--bcube-white);
-  transform: translateY(-1px);
-}
-
 /* ===== Consent ===== */
 .register-consent {
   display: flex;

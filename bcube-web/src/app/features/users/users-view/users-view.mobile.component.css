@@ -32,3 +32,5 @@
   padding-top: var(--space-2);
   border-top: 1px solid var(--bcube-line-soft);
 }
+
+.user-link { color: inherit; text-decoration: none; }

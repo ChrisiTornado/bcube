@@ -9,6 +9,9 @@ import '../../../../core/admin/admin_user_repository.dart';
 import '../../../../core/models/user.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/session/session_controller.dart';
+import '../../../../core/time/vienna_time.dart';
+import '../../../bookings/application/booking_providers.dart';
+import '../../../bookings/presentation/booking_status_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/forms/form_widgets.dart';
 import '../../../../shared/forms/submit_state.dart';
@@ -16,7 +19,9 @@ import '../../../../shared/validation/validators.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/bcube_card.dart';
 import '../../../../shared/widgets/buttons.dart';
+import '../../../../shared/widgets/detail_row.dart';
 import '../../../../shared/widgets/dialogs.dart';
+import '../../../../shared/widgets/headers.dart';
 import '../../../../shared/widgets/screens.dart';
 import '../application/admin_user_providers.dart';
 
@@ -194,6 +199,10 @@ class _AdminUserFormState extends ConsumerState<_AdminUserForm> with SubmitState
           ),
         ),
         const SizedBox(height: BcubeSpacing.md),
+        _AccountData(user: widget.user),
+        const SizedBox(height: BcubeSpacing.md),
+        _UserBookings(userId: widget.user.id),
+        const SizedBox(height: BcubeSpacing.md),
         BcubeSecondaryButton(
           label: l10n.adminUserPayments,
           icon: Icons.receipt_long_rounded,
@@ -210,6 +219,88 @@ class _AdminUserFormState extends ConsumerState<_AdminUserForm> with SubmitState
           ),
         ],
       ],
+    );
+  }
+}
+
+/// What the form above does not show.
+class _AccountData extends StatelessWidget {
+  const _AccountData({required this.user});
+
+  final User user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final town = [user.plz, user.city].whereType<String>().where((part) => part.isNotEmpty).join(' ');
+    final address = [user.street, town, user.country].whereType<String>().where((part) => part.isNotEmpty).join(', ');
+    return BcubeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionEyebrow(title: l10n.adminUserData),
+          const SizedBox(height: BcubeSpacing.xs),
+          DetailRow(label: l10n.bookingDetailAddress, value: address.isEmpty ? '–' : address),
+          DetailRow(
+            label: l10n.adminUserEmailVerified,
+            value: switch (user.emailVerified) {
+              true => l10n.adminUserYes,
+              false => l10n.adminUserNo,
+              null => '–',
+            },
+          ),
+          DetailRow(
+            label: l10n.adminUserSignIn,
+            value: user.isGoogleAccount
+                ? 'Google'
+                : user.isAppleAccount
+                ? 'Apple'
+                : l10n.emailLabel,
+          ),
+          DetailRow(label: l10n.adminUserLanguage, value: user.language == 'en' ? 'English' : 'Deutsch'),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserBookings extends ConsumerWidget {
+  const _UserBookings({required this.userId});
+
+  final int userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final bookings = ref.watch(adminUserBookingsProvider(userId));
+    return BcubeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionEyebrow(title: l10n.adminUserBookings),
+          const SizedBox(height: BcubeSpacing.xs),
+          ...switch (bookings) {
+            AsyncData(value: final all) when all.isEmpty => [
+              Text(l10n.adminUserNoBookings, style: BcubeTextStyles.bodySecondary),
+            ],
+            AsyncData(value: final all) => [
+              for (final booking in all)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(booking.studioName(l10n), style: BcubeTextStyles.body),
+                  subtitle: Text(
+                    '${ViennaTime.formatDate(booking.start)} · ${booking.timeLabel}\n${booking.statusLabel(l10n)}',
+                    style: BcubeTextStyles.caption,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: BcubeColors.textSecondary),
+                  onTap: () => context.go(AppRoutes.adminBookingDetail(booking.id)),
+                ),
+            ],
+            AsyncError(:final error) => [Text(error.describe(l10n), style: BcubeTextStyles.error)],
+            _ => [const Center(child: CircularProgressIndicator())],
+          },
+        ],
+      ),
     );
   }
 }

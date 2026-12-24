@@ -21,6 +21,9 @@ public interface PaymentService {
 
     /** Stops the payment of a booking that will not happen and gives its voucher back (booking-service). */
     void cancel(Long bookingId);
+
+    /** Issues and mails the invoice of a settled booking; nothing when nothing is billable. */
+    void issueInvoice(Long bookingId);
     void handleWebhookEvent(String payload, String sigHeader);
 
     /**

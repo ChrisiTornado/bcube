@@ -123,7 +123,7 @@ Prerequisites:
 
 - Docker and Docker Compose
 - Java 25 (`sdk env` reads `.sdkmanrc`), if services are started locally; `bcube-services/mvnw` is included, so Maven is not needed
-- Node.js 22 (`nvm use` reads `.nvmrc`), if the frontend is started locally
+- Node.js >= 22.22.3 (in `bcube-web`: `nvm install` once, then `nvm use`; both read `.nvmrc`), if the frontend is started locally. Use one OS for `node_modules` (Windows or WSL), never both
 - `.env` files as described in Environment Setup
 
 Clone and start the project:

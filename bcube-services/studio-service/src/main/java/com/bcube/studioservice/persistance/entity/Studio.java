@@ -19,7 +19,8 @@ public class Studio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="smartlock_id", nullable = false)
+    /** The one lock of this cube, managed on the admin's lock page; without it customers don't see the cube. */
+    @Column(name="smartlock_id", unique = true)
     private Long smartlockId;
 
     @Column(nullable = false, length = 50)

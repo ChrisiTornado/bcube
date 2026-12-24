@@ -62,10 +62,12 @@ class MailTemplatesTest {
         mail.sendAccountDeletedEmail(to, "Anna", language);
         mail.sendBookingConfirmedEmail(to, "Anna", "Cube Neubau", date, time);
         mail.sendBookingReminderEmail(to, "Anna", "Cube Neubau", date, time);
+        mail.sendBookingCodeEmail(to, "Anna", "Cube Neubau", date, time, "482913", "17:50");
         mail.sendBookingCancelledEmail(to, "Anna", "Cube Neubau", date, time, "Eine bereits erfolgte Zahlung wird automatisch rückerstattet.");
         mail.sendPaymentSucceededEmail(to, "Anna", "Cube Neubau", date, "€ 36,00",
                 new MailService.Attachment("Rechnung-BC-2027-0001.pdf", "%PDF-1.4 test".getBytes(), "application/pdf"));
         mail.sendPaymentFailedEmail(to, "Anna", "Cube Neubau", date);
+        mail.sendInvoiceEmail(to, "Anna", "Cube Neubau", date, "€ 36,00", null);
         mail.sendRefundProcessedEmail(to, "Anna", "Cube Neubau", "€ 36,00");
         IncidentNotificationRequest incident = new IncidentNotificationRequest();
         incident.setIncidentId(7L);
@@ -90,7 +92,7 @@ class MailTemplatesTest {
 
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(sender, atLeastOnce()).send(sent.capture());
-        assertThat(sent.getAllValues()).hasSize(12 + com.bcube.userservice.alerts.OpsAlertKind.values().length);
+        assertThat(sent.getAllValues()).hasSize(14 + com.bcube.userservice.alerts.OpsAlertKind.values().length);
 
         String preview = System.getProperty("bcube.mail.preview");
         int i = 0;
@@ -107,7 +109,7 @@ class MailTemplatesTest {
             if ("en".equals(language)) {
                 assertThat(html).contains("your time to create").doesNotContain("Hallo", "Buchung");
             } else {
-                assertThat(html).contains("kreativ zu sein");
+                assertThat(html).contains("deine Kreativzeit");
             }
             if (preview != null) {
                 Path dir = Files.createDirectories(Path.of(preview, language));

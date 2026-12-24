@@ -27,7 +27,16 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     java.util.List<Payment> findAllByUserIdOrderByCreatedAtAsc(Long userId);
 
     @org.springframework.data.jpa.repository.Query("select p.id from Payment p where p.status in :statuses"
-            + " and p.stripePaymentIntentId is not null and p.createdAt > :since")
+            + " and (p.stripePaymentIntentId is not null or p.stripeCheckoutSessionId is not null) and p.createdAt > :since")
     java.util.List<Long> findOpenCardPaymentIds(java.util.Collection<com.bcube.paymentservice.persistance.entity.PaymentStatus> statuses,
                                                 java.time.Instant since);
+
+    /**
+     * The PaymentIntent a checkout session created. Conditional, and the context is cleared, so the
+     * webhook and the sync never overwrite each other with stale state.
+     */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update Payment p set p.stripePaymentIntentId = :intentId"
+            + " where p.id = :id and p.stripePaymentIntentId is null")
+    int adoptPaymentIntent(Long id, String intentId);
 }

@@ -137,7 +137,7 @@ public class InvoicePdfService {
             items.setWidthPercentage(100);
             items.addCell(headerCell("Beschreibung"));
             items.addCell(headerCell(seller.smallBusiness() ? "Betrag" : "Betrag netto"));
-            items.addCell(cell("Erstattung nach Stornierung – Cube-Buchung "
+            items.addCell(cell("Erstattung nach Stornierung: Cube-Buchung "
                     + (payment.getStudioName() != null ? payment.getStudioName() : "Cube"), normalFont));
             items.addCell(cell("-" + formatEuro(net), normalFont));
             document.add(items);
@@ -275,7 +275,7 @@ public class InvoicePdfService {
         table.addCell(headerCell(seller.smallBusiness() ? "Einzelpreis" : "Einzelpreis netto"));
         table.addCell(headerCell(seller.smallBusiness() ? "Gesamt" : "Gesamt netto"));
 
-        String description = "Cube-Buchung – " + (payment.getStudioName() != null ? payment.getStudioName() : "Cube");
+        String description = "Cube-Buchung: " + (payment.getStudioName() != null ? payment.getStudioName() : "Cube");
         String qty = payment.getDurationHours().stripTrailingZeros().toPlainString() + " Std.";
         BigDecimal unitNet = payment.getDurationHours().compareTo(BigDecimal.ZERO) > 0
                 ? amounts.netBase().divide(payment.getDurationHours(), 2, RoundingMode.HALF_UP)
@@ -332,7 +332,7 @@ public class InvoicePdfService {
         if (seller.smallBusiness()) {
             p.add(new Chunk("Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG).\n", smallFont));
         }
-        p.add(new Chunk("Zahlungsart: " + paymentMethodText(payment) + " – Betrag wurde bereits beglichen.\n", smallFont));
+        p.add(new Chunk("Zahlungsart: " + paymentMethodText(payment) + ". Der Betrag wurde bereits beglichen.\n", smallFont));
         p.add(new Chunk("Diese Rechnung wurde elektronisch erstellt und ist auch ohne Unterschrift gültig.\n", smallFont));
         p.add(new Chunk(seller.contactLine(), smallFont));
         return p;

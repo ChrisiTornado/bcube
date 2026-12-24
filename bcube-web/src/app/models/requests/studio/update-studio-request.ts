@@ -2,7 +2,6 @@ import { EquipmentItem } from '@models/studio.model';
 
 export interface UpdateStudioRequest {
     id: number,
-    smartlockId: number;
     name: string;
     description: string;
     street: string;

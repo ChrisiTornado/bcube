@@ -16,7 +16,7 @@
     }
   </div>
   <p class="refund-amount" i18n>Erstattet werden {{ amountFor(percent) | currency: 'EUR' : 'symbol' : '1.2-2' }}.</p>
-  <p class="refund-hint" i18n>Die Buchung bleibt bestehen. Für Storno mit Erstattung „Stornieren“ verwenden.</p>
+  <p class="hint" i18n>Die Buchung bleibt bestehen. Für Storno mit Erstattung „Stornieren“ verwenden.</p>
   <ng-template #footer>
     <button pButton type="button" class="p-button-text" (click)="visible = false" i18n>Abbrechen</button>
     <button pButton type="button" [loading]="loading" [disabled]="loading" (click)="refund()" i18n>Erstatten</button>

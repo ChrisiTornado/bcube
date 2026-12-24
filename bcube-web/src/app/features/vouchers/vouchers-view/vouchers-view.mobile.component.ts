@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
@@ -14,7 +15,7 @@ import { VouchersViewComponent } from './vouchers-view.component';
  */
 @Component({
   selector: 'app-vouchers-view-mobile',
-  imports: [ButtonModule, DialogModule, InputTextModule, TableModule, ReactiveFormsModule, DatePipe,
+  imports: [ButtonModule, DialogModule, DatePickerModule, InputTextModule, TableModule, ReactiveFormsModule, DatePipe,
     LoadingSpinnerComponent, PagerComponent],
   templateUrl: './vouchers-view.mobile.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

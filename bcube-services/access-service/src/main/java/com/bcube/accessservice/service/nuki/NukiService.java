@@ -1,5 +1,10 @@
 package com.bcube.accessservice.service.nuki;
 
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.Comparator;
+import java.time.OffsetDateTime;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -68,6 +73,58 @@ public class NukiService {
         }
     }
 
+    /** Nuki smartlock log: source of an entry made with a keypad code. */
+    private static final int SOURCE_KEYPAD_CODE = 1;
+
+    /**
+     * When this code first opened the door, from the lock's activity log; empty if it has not (or
+     * the lock has not synced yet - that needs its Wi-Fi or bridge). In mock mode there is no lock:
+     * the code counts as entered from the moment it works, so the flow can be tried out.
+     */
+    public Optional<Instant> firstKeypadEntry(Long bookingId, Long permissionId, Long smartlockId, Instant validFrom) {
+        if (mockEnabled) {
+            return Instant.now().isBefore(validFrom) ? Optional.empty() : Optional.of(validFrom);
+        }
+        List<Map<String, Object>> log = nukiRestClient.get()
+                .uri("smartlock/{smartlockId}/log?fromDate={from}&limit=50", smartlockId, NUKI_FORMATTER.format(validFrom))
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        if (log == null) {
+            return Optional.empty();
+        }
+        if (log.isEmpty()) {
+            return Optional.empty();
+        }
+        // An entry names its code by authorization id; the name is the fallback.
+        String name = codeName(bookingId, permissionId);
+        Set<Object> authIds = authIds(smartlockId, name);
+        return log.stream()
+                .filter(entry -> isNumber(entry.get("source"), SOURCE_KEYPAD_CODE) && isNumber(entry.get("state"), 0))
+                // unlock or unlatch; locking behind oneself is not an entry
+                .filter(entry -> isNumber(entry.get("action"), 1) || isNumber(entry.get("action"), ACTION_UNLATCH))
+                .filter(entry -> name.equals(entry.get("name")) || authIds.contains(entry.get("authId")))
+                .map(entry -> OffsetDateTime.parse(String.valueOf(entry.get("date"))).toInstant())
+                .min(Comparator.naturalOrder());
+    }
+
+    private Set<Object> authIds(Long smartlockId, String name) {
+        List<Map<String, Object>> auths = nukiRestClient.get()
+                .uri("smartlock/{smartlockId}/auth", smartlockId)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        if (auths == null) {
+            return Set.of();
+        }
+        return auths.stream()
+                .filter(auth -> name.equals(auth.get("name")) && auth.get("id") != null)
+                .map(auth -> auth.get("id"))
+                .collect(Collectors.toSet());
+    }
+
+    private static boolean isNumber(Object value, int expected) {
+        return value instanceof Number number && number.intValue() == expected;
+    }
+
     /** Nuki Web API lock action "unlatch": opens the door like the Nuki app's "Öffnen". */
     static final int ACTION_UNLATCH = 3;
 
@@ -102,6 +159,22 @@ public class NukiService {
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
         return locks == null ? List.of() : locks;
+    }
+
+    /**
+     * Whether this Nuki account has the lock ({@code GET /smartlock/{id}}). Any other failure (token,
+     * Nuki down) is thrown: it says nothing about the lock. Not to be asked in mock mode.
+     */
+    public boolean smartlockExists(Long smartlockId) {
+        try {
+            nukiRestClient.get()
+                    .uri("smartlock/{smartlockId}", smartlockId)
+                    .retrieve()
+                    .toBodilessEntity();
+            return true;
+        } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Forbidden e) {
+            return false;
+        }
     }
 
     /**

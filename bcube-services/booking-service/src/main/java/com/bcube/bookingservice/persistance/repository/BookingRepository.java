@@ -1,5 +1,7 @@
 package com.bcube.bookingservice.persistance.repository;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.repository.Modifying;
 import com.bcube.bookingservice.persistance.entity.Booking;
 import com.bcube.bookingservice.persistance.entity.BookingStatus;
 import org.springframework.data.domain.Page;
@@ -53,6 +55,43 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             Instant from,
             Instant to
     );
+
+    /** Bookings starting until {@code startsUntil} and not over at {@code now}, still without their code mail. */
+    List<Booking> findAllByStatusAndCodeMailSentAtIsNullAndStartTimeLessThanEqualAndEndTimeAfter(
+            BookingStatus status, Instant startsUntil, Instant now);
+
+    /** Only this column, so a storno or check-in made meanwhile is never overwritten. */
+    @Transactional
+    @Modifying
+    @Query("update Booking b set b.reminderSentAt = :now where b.id = :id")
+    void markReminderSent(@Param("id") Long id, @Param("now") Instant now);
+
+    /** See {@link #markReminderSent}. */
+    @Transactional
+    @Modifying
+    @Query("update Booking b set b.codeMailSentAt = :now where b.id = :id")
+    void markCodeMailSent(@Param("id") Long id, @Param("now") Instant now);
+
+    /** Running bookings whose code has not been entered at the door yet. */
+    List<Booking> findAllByStatusAndDoorEntryAtIsNullAndCheckedInAtIsNullAndStartTimeLessThanEqualAndEndTimeAfter(
+            BookingStatus status, Instant startsUntil, Instant now);
+
+    /** A user's bookings that may be waiting for their check-in or check-out. */
+    List<Booking> findAllByUserIdAndStatusInAndStartTimeLessThanEqualAndEndTimeAfter(
+            Long userId, Collection<BookingStatus> statuses, Instant startsUntil, Instant endsAfter);
+
+    /** Over or cancelled, and no invoice asked for yet. */
+    List<Booking> findAllByStatusInAndInvoicedAtIsNull(Collection<BookingStatus> statuses);
+
+    @Transactional
+    @Modifying
+    @Query("update Booking b set b.doorEntryAt = :at where b.id = :id")
+    void markDoorEntry(@Param("id") Long id, @Param("at") Instant at);
+
+    @Transactional
+    @Modifying
+    @Query("update Booking b set b.invoicedAt = :now where b.id = :id")
+    void markInvoiced(@Param("id") Long id, @Param("now") Instant now);
 
     /** The bookings of a cube in these statuses that overlap the range from {@code from} to {@code to}. */
     List<Booking> findAllByStudioIdAndStatusInAndStartTimeBeforeAndEndTimeAfter(

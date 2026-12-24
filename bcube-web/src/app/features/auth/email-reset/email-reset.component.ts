@@ -16,6 +16,7 @@ import { ApiResponse } from '@models/responses/api-response';
 import { ResetPasswordResponse } from '@models/responses/user/reset-password-response';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { AppValidators } from '@shared/util/validators.util';
 
 @Component({
     selector: 'app-email-reset',
@@ -57,7 +58,7 @@ export class EmailResetComponent implements OnInit {
     this.emailLocked = !!loggedInEmail;
 
     this.formGroup = this.formBuilder.group({
-      email: [loggedInEmail, [Validators.required, Validators.email]]
+      email: [loggedInEmail, [Validators.required, AppValidators.email]]
     })
   }
 

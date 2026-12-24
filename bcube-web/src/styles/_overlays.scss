@@ -35,10 +35,6 @@
   margin-left: 1.1rem;
 }
 
-.p-error {
-  color: var(--bcube-orange) !important;
-}
-
 // PrimeNG's own runtime theme CSS re-declares --p-progressspinner-color-* at :root after
 // this stylesheet loads, so the token override above loses the cascade for this one case.
 // Dropping the color-cycle animation (red/blue/green/yellow) and keeping only the spin/dash
@@ -57,3 +53,77 @@
   justify-content: center;
 }
 
+// Phones: a small centred card instead of a dialog from edge to edge (overrides the 92vw breakpoint).
+@media (max-width: 800px) {
+  .p-dialog.p-confirmdialog {
+    width: min(20rem, 82vw) !important;
+  }
+
+  .p-confirmdialog .p-dialog-header,
+  .p-confirmdialog .p-dialog-content {
+    padding: 1.1rem 1.25rem;
+  }
+
+  .p-confirmdialog .p-dialog-footer {
+    padding: 0.9rem 1.25rem 1.1rem;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+
+  .p-confirmdialog .p-dialog-footer > * + * {
+    margin-left: 0;
+  }
+
+  .p-confirmdialog .p-dialog-footer .p-button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// PrimeIcons stops .pi-spin when the system has animations switched off, which leaves a loading
+// indicator looking frozen. A spinner is the one motion that carries information: keep it turning.
+@media (prefers-reduced-motion: reduce) {
+  .pi-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+// Phones: a toast is 25rem wide by default, more than the screen, and was cut off at the left edge.
+@media (max-width: 800px) {
+  .p-toast {
+    left: 1rem !important;
+    right: 1rem !important;
+    width: auto !important;
+    transform: none !important;
+  }
+}
+
+// Support dialog (profile, desktop and phone): two large links.
+.support-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.support-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bcube-line);
+  color: var(--bcube-text);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.support-option:hover {
+  border-color: var(--bcube-orange);
+}
+
+.support-option .pi {
+  color: var(--bcube-orange);
+}

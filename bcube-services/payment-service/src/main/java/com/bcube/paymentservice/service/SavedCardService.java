@@ -21,8 +21,8 @@ import java.util.Optional;
 
 /**
  * Saved cards. Stripe keeps them under one customer per user; we keep only the customer id. A card
- * is saved only when the user ticks it in the payment form (Stripe's Payment Element / PaymentSheet
- * with a customer session), and can be removed there or in the settings.
+ * is saved only when the user ticks it (on Stripe's payment page, or in the app's PaymentSheet),
+ * and can be removed in the settings.
  */
 @Slf4j
 @Service
@@ -33,7 +33,7 @@ public class SavedCardService {
     private final PaymentRepository paymentRepository;
     private final StripeService stripeService;
 
-    /** For the payment form. Both null: pay without saved cards (card check, or already paid). */
+    /** For paying with a saved card. Both null: pay without saved cards (card check, or already paid). */
     public record WalletSession(String customerId, String customerSessionClientSecret) {
         static final WalletSession NONE = new WalletSession(null, null);
     }
@@ -54,7 +54,13 @@ public class SavedCardService {
         if (!stripeService.attachCustomer(payment.getStripePaymentIntentId(), customerId)) {
             return WalletSession.NONE;
         }
-        return new WalletSession(customerId, stripeService.createCustomerSession(customerId, mobile));
+        // The web pays with the saved card directly; only the app's form needs a session.
+        return new WalletSession(customerId, mobile ? stripeService.createCustomerSession(customerId) : null);
+    }
+
+    /** The user's Stripe customer, created on the first payment. */
+    String customerFor(Long userId) {
+        return customerOf(userId, true).orElseThrow();
     }
 
     public List<SavedCard> list(Long userId) {
