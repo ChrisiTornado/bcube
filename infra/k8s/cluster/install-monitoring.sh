@@ -16,4 +16,5 @@ helm upgrade --install grafana-cloud k8s-monitoring \
   --namespace monitoring --create-namespace \
   --values "$(dirname "$0")/monitoring-values.yaml" \
   --set "cluster.name=$NAME" \
-  --set-string "collectorCommon.alloy.remoteConfig.auth.password=$GRAFANA_TOKEN"
+  --set-string "destinations.metrics.auth.password=$GRAFANA_TOKEN" \
+  --set-string "destinations.logs.auth.password=$GRAFANA_TOKEN"

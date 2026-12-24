@@ -1,22 +1,39 @@
 # Grafana Cloud monitoring (chart grafana/k8s-monitoring), installed by install-monitoring.sh.
-# What gets collected is configured in Grafana Cloud (Fleet Management), not here.
-collectorCommon:
-  alloy:
-    remoteConfig:
-      enabled: true
-      url: https://fleet-management-prod-011.grafana.net
-      auth:
-        username: "1977694"
-        # password: the Grafana token, passed in by the script - never commit it
+# What gets collected is defined here only: no remote configuration from Grafana (Fleet Management).
+# The passwords (the Grafana token) are passed in by the script - never commit them.
+destinations:
+  metrics:
+    type: prometheus
+    url: https://prometheus-prod-72-prod-eu-west-4.grafana.net/api/prom/push
+    auth: { type: basic, username: "3879599" }
+  logs:
+    type: loki
+    url: https://logs-prod-050-prod-eu-west-4.grafana.net/loki/api/v1/push
+    auth: { type: basic, username: "1935467" }
+
+clusterMetrics: # pods, deployments, restarts, memory per container
+  enabled: true
+  collector: alloy-daemon
+hostMetrics: # CPU, memory and disk of the server
+  enabled: true
+  collector: alloy-daemon
+  linuxHosts:
+    enabled: true
+clusterEvents: # OOMKilled, failed probes, image pull errors, ...
+  enabled: true
+  collector: alloy-daemon
+
+podLogsViaLoki: # the logs of the app (services, frontend, database)
+  enabled: true
+  collector: alloy-daemon
+  namespaces: [bcube]
 
 collectors:
   alloy-daemon:
-    presets: [root, host-storage, host-network, host-cgroup, clustered, service-discovery, filesystem-log-reader, daemonset]
+    presets: [clustered, filesystem-log-reader, daemonset]
 
 telemetryServices:
   node-exporter:
     deploy: true
   kube-state-metrics:
     deploy: true
-  beyla:
-    deploy: false # request tracing via eBPF: more memory and data, not needed yet
