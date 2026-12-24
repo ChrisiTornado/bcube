@@ -32,6 +32,9 @@ import { AppValidators } from '@shared/util/validators.util';
   styleUrl: './complete-profile-dialog.component.css'
 })
 export class CompleteProfileDialogComponent implements OnInit {
+  /** Size of the dialog; the phone view takes (almost) the whole screen. */
+  readonly dialogStyle: Record<string, string> = { width: '460px' };
+
   @Input({ required: true }) user!: User;
   @Output() completed = new EventEmitter<User>();
 

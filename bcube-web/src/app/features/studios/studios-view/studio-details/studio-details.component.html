@@ -90,29 +90,7 @@
             <h2 i18n>Verfügbarkeit</h2>
             <p i18n>Ein Punkt markiert Tage mit Buchungen. Klicke einen Tag an, um zu sehen, was belegt ist.</p>
           </div>
-          <div class="calendar-shell">
-            <full-calendar class="calendar-frame" [options]="calendarOptions"></full-calendar>
-          </div>
-          <!-- Always there (also without a day): choosing one doesn't push the times below down. -->
-          <div class="selected-date-note booking-date-note">
-            @if (date) {
-              <ng-container i18n>Gewähltes Datum: {{ formatSelectedDateLabel() }}</ng-container>
-            } @else {
-              <ng-container i18n>Noch kein Tag gewählt</ng-container>
-            }
-          </div>
-          @if (date) {
-            <div class="taken-times" aria-live="polite">
-              @if (takenTimes.length) {
-                <span class="taken-label" i18n>Belegt</span>
-                @for (time of takenTimes; track time) {
-                  <span class="taken-time">{{ time }}</span>
-                }
-              } @else {
-                <span class="free-label" i18n>Alle Zeiten frei</span>
-              }
-            </div>
-          }
+          <app-studio-day [options]="calendarOptions" [date]="date" [dateLabel]="date ? formatSelectedDateLabel() : ''" [times]="takenTimes" />
         </section>
         <section class="clean-card sidebar-card">
           <div class="booking-head">
@@ -122,49 +100,7 @@
           @if (!isGuest) {
             <p class="hint" i18n>Wähle Datum und Zeit. Freie Slots siehst du im Kalender darüber.</p>
           }
-          @if (isUser) {
-            <!-- One panel: times, price and voucher, then "Weiter zur Zahlung" and the card form below. -->
-            <app-booking-time-picker
-              [date]="date"
-              [bookings]="bookings"
-              [disabledDates]="disabledDates"
-              [locked]="!!pendingBooking || creatingBooking"
-              [showMissing]="askedForTimes"
-              (rangeChange)="startPaymentFlow($event)">
-            </app-booking-time-picker>
-            <app-booking-payment-step
-              [studio]="studio"
-              [times]="pendingBookingTimes"
-              [userId]="currentUserId"
-              [booking]="pendingBooking"
-              [creating]="creatingBooking"
-              (confirmClicked)="createPendingBooking($event)"
-              (paymentConfirmed)="onPaymentConfirmed($event)"
-              (paymentFailed)="onPaymentFailed($event)"
-              (cancelled)="cancelPaymentFlow()"
-              (timesMissing)="askedForTimes = true">
-            </app-booking-payment-step>
-          }
-          @if (isGuest) {
-            <div class="guest-booking-hint">
-              <i class="pi pi-lock guest-booking-icon"></i>
-              <p class="guest-booking-title" i18n>Zum Buchen bitte anmelden</p>
-              <p class="guest-booking-text" i18n>Freie und belegte Zeiten siehst du im Kalender. Um einen Slot zu buchen, melde dich an oder erstelle ein Konto.</p>
-              <div class="guest-booking-actions">
-                <button pButton type="button" class="guest-booking-login" (click)="goToAuth('login')" i18n>
-                  <i class="pi pi-sign-in"></i> Anmelden
-                </button>
-                <button pButton type="button" class="p-button-outlined guest-booking-register" (click)="goToAuth('register')" i18n>
-                  Registrieren
-                </button>
-              </div>
-            </div>
-          }
-          @if (isAdmin) {
-            <div class="admin-hint">
-              <p i18n>Als Admin kannst du Bilder und Stammdaten direkt hier aktualisieren.</p>
-            </div>
-          }
+          <app-studio-booking-panel [page]="this" />
         </section>
       </aside>
     </div>

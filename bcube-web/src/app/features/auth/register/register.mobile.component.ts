@@ -13,7 +13,7 @@ import { RegisterComponent } from './register.component';
 @Component({
     selector: 'app-register-mobile',
     imports: [InputTextModule, LoadingSpinnerComponent, RouterModule, AuthContainerMobileComponent, ButtonModule, ReactiveFormsModule],
-    templateUrl: './register.mobile.component.html',
+    templateUrl: './register.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./register.component.css', './register.mobile.component.css']
 })

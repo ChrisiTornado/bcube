@@ -13,8 +13,10 @@ import { CompleteProfileDialogComponent } from './complete-profile-dialog.compon
 @Component({
   selector: 'app-complete-profile-dialog-mobile',
   imports: [DialogModule, ReactiveFormsModule, ButtonModule, InputTextModule, RippleModule, RouterLink],
-  templateUrl: './complete-profile-dialog.mobile.component.html',
+  templateUrl: './complete-profile-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./complete-profile-dialog.component.css', './complete-profile-dialog.mobile.component.css']
 })
-export class CompleteProfileDialogMobileComponent extends CompleteProfileDialogComponent {}
+export class CompleteProfileDialogMobileComponent extends CompleteProfileDialogComponent {
+  override readonly dialogStyle = { width: '92vw', maxHeight: '90dvh' };
+}

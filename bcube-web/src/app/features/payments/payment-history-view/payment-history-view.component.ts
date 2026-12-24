@@ -108,14 +108,6 @@ export class PaymentHistoryViewComponent implements OnInit {
     this.paymentService.downloadCreditNote(payment.id, note.id)
       .pipe(finalize(() => this.downloadingCreditNoteId = null))
       .subscribe({
-        next: blob => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${note.number}.pdf`;
-          link.click();
-          URL.revokeObjectURL(url);
-        },
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             key: 'main',
@@ -131,17 +123,9 @@ export class PaymentHistoryViewComponent implements OnInit {
     if (!payment.invoiceNumber || this.downloadingInvoiceId) return;
 
     this.downloadingInvoiceId = payment.id;
-    this.paymentService.downloadInvoice(payment.id)
+    this.paymentService.saveInvoice(payment)
       .pipe(finalize(() => this.downloadingInvoiceId = null))
       .subscribe({
-        next: blob => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${payment.invoiceNumber}.pdf`;
-          link.click();
-          URL.revokeObjectURL(url);
-        },
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             key: 'main',

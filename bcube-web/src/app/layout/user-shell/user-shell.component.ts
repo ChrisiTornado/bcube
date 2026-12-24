@@ -27,8 +27,7 @@ import { PATTERNS } from '@shared/util/validation-patterns';
     styleUrl: './user-shell.component.css'
 })
 export class UserShellComponent implements OnInit {
-  // "My Cube" only makes sense while there's exactly one studio to refer to - with several
-  // studios "my cube" would be ambiguous, so the tab just doesn't appear.
+  // "My Cube" (the user's own light profile, for every cube) needs at least one cube.
   private showMyCubeTab = false;
   private menu: NavItem[] = [];
   private menuForLoggedIn: boolean | null = null;
@@ -65,7 +64,7 @@ export class UserShellComponent implements OnInit {
     }
 
     this.studioService.getStudiosPagination(0, 1).subscribe(response => {
-      this.showMyCubeTab = response.totalElements === 1;
+      this.showMyCubeTab = response.totalElements > 0;
       this.buildMenu();
     });
 

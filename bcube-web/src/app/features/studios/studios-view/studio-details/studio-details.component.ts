@@ -11,7 +11,6 @@ import { StudioService } from '@features/studios/studio.service';
 import { BookingService } from '@features/bookings/booking.service';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
-import { FullCalendarModule } from '@fullcalendar/angular';
 // v7 final moved the dayGrid/interaction plugins from standalone @fullcalendar/daygrid and
 // @fullcalendar/interaction packages to sub-path exports of @fullcalendar/angular itself.
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
@@ -35,25 +34,23 @@ import { toIsoDate, formatBookingTime, formatBookingTimeRange as formatBookingTi
 import { buildBaseCalendarOptions } from '@shared/util/calendar-options.util';
 import { MarkdownPipe } from '@shared/util/markdown.pipe';
 import { StudioGalleryComponent } from '@features/studios/studios-view/studio-details/studio-gallery/studio-gallery.component';
-import { BookingTimePickerComponent } from '@features/studios/studios-view/studio-details/booking-time-picker/booking-time-picker.component';
-import { BookingPaymentStepComponent } from '@features/payments/booking-payment-step/booking-payment-step.component';
 import { BookingDetailsResponse } from '@models/responses/booking/booking-details-response';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
 
 import { BackButtonComponent } from '@shared/ui/back-button/back-button.component';
 import { RulesService } from '@core/services/rules.service';
+import { StudioDayComponent } from './studio-day/studio-day.component';
+import { StudioBookingPanelComponent } from './studio-booking-panel/studio-booking-panel.component';
+
 @Component({
     selector: 'app-studio-details',
-    imports: [BackButtonComponent, 
+    imports: [StudioDayComponent, StudioBookingPanelComponent, BackButtonComponent, 
         CommonModule,
         ButtonModule,
         LoadingSpinnerComponent,
-        FullCalendarModule,
         UpdateStudioComponent,
         MarkdownPipe,
-        StudioGalleryComponent,
-        BookingTimePickerComponent,
-        BookingPaymentStepComponent
+        StudioGalleryComponent
     ],
     templateUrl: './studio-details.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -64,7 +61,7 @@ export class StudioDetailsComponent implements OnInit {
 
   private readonly blockingStatuses = new Set([BookingStatus.CONFIRMED, BookingStatus.PENDING, BookingStatus.DONE]);
 
-  @ViewChild(BookingTimePickerComponent) picker?: BookingTimePickerComponent;
+  @ViewChild(StudioBookingPanelComponent) bookingPanel?: StudioBookingPanelComponent;
 
   // === Properties ===
   studio: Studio | null = null;
@@ -403,7 +400,7 @@ export class StudioDetailsComponent implements OnInit {
   /** Shared completion of the instant and the card-based booking path */
   private finishBooking(bookingId: number, message: string): void {
     this.refreshCalendar();
-    this.picker?.reset();
+    this.bookingPanel?.picker?.reset();
     this.date = null;
     this.pendingBookingTimes = null;
     this.pendingBooking = null;

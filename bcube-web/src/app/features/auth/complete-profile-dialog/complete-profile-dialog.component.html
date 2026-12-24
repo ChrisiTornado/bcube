@@ -1,5 +1,5 @@
 <p-dialog [header]="needsProfile ? 'Profil vervollständigen' : 'Nutzungsbedingungen'" [visible]="true" [modal]="true" [closable]="false" [draggable]="false"
-  [resizable]="false" appendTo="body" [style]="{ width: '460px' }" styleClass="complete-profile-dialog">
+  [resizable]="false" appendTo="body" [style]="dialogStyle" styleClass="complete-profile-dialog">
   @if (needsProfile) {
     <p class="complete-profile-subtitle" i18n>
       Fast geschafft! Bitte ergänze die fehlenden Angaben.

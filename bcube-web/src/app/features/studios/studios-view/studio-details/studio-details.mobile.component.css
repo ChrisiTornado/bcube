@@ -56,12 +56,6 @@
   margin: 0;
 }
 
-.guest-booking-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .details-photos {
   border-radius: var(--radius-md);
   overflow: hidden;

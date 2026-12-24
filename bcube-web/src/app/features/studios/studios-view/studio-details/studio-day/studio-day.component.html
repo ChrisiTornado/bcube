@@ -1,0 +1,23 @@
+<div class="calendar-shell">
+  <full-calendar class="calendar-frame" [options]="options"></full-calendar>
+</div>
+<!-- Always there (also without a day): choosing one doesn't push the times below down. -->
+<div class="selected-date-note booking-date-note">
+  @if (date) {
+    <ng-container i18n>Gewähltes Datum: {{ dateLabel }}</ng-container>
+  } @else {
+    <ng-container i18n>Noch kein Tag gewählt</ng-container>
+  }
+</div>
+@if (date) {
+  <div class="taken-times" aria-live="polite">
+    @if (times.length) {
+      <span class="taken-label" i18n>Belegt</span>
+      @for (time of times; track time) {
+        <span class="taken-time">{{ time }}</span>
+      }
+    } @else {
+      <span class="free-label" i18n>Alle Zeiten frei</span>
+    }
+  </div>
+}

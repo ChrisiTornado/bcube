@@ -14,7 +14,8 @@
   justify-content: center;
 }
 
-.m-stack {
+/* One column; at the door the access code comes before the booking data. */
+.booking-detail-grid {
   display: flex;
   flex-direction: column;
   /* The desktop grid aligns to the start; here every card takes the full width. */
@@ -52,6 +53,6 @@
   justify-content: center;
 }
 
-.cancel-link {
-  color: var(--bcube-danger);
+.access-card {
+  order: -1;
 }
