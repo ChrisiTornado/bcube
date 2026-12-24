@@ -1,0 +1,22 @@
+# Grafana Cloud monitoring (chart grafana/k8s-monitoring), installed by install-monitoring.sh.
+# What gets collected is configured in Grafana Cloud (Fleet Management), not here.
+collectorCommon:
+  alloy:
+    remoteConfig:
+      enabled: true
+      url: https://fleet-management-prod-011.grafana.net
+      auth:
+        username: "1977694"
+        # password: the Grafana token, passed in by the script - never commit it
+
+collectors:
+  alloy-daemon:
+    presets: [root, host-storage, host-network, host-cgroup, clustered, service-discovery, filesystem-log-reader, daemonset]
+
+telemetryServices:
+  node-exporter:
+    deploy: true
+  kube-state-metrics:
+    deploy: true
+  beyla:
+    deploy: false # request tracing via eBPF: more memory and data, not needed yet

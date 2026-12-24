@@ -32,6 +32,7 @@
   backdrop-filter: blur(12px);
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: none; // no stretch or bounce when pulling past the top or bottom
   scrollbar-width: thin;
   scrollbar-color: rgba(var(--bcube-orange-rgb), 0.4) transparent;
 }
@@ -42,6 +43,7 @@
   height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: none;
   display: flex;
 
   > * {

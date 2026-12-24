@@ -1,5 +1,6 @@
 # Test environment: https://test.bcube.at on a single existing Hetzner server running plain k3s
 # (no backups - the data is disposable). Setup: docs/deployment-test.md.
+# Switch to cluster: export KUBECONFIG=$PWD/infra/k8s/cluster/kubeconfig-test
 # Deploy with: ./infra/k8s/deploy.sh <image-tag> test
 #
 # Differences to prod: no backup.yaml / Barman plugin (no bucket), no www redirect, the database

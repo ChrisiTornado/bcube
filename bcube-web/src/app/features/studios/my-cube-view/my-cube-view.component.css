@@ -241,15 +241,6 @@ input[type="color"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Keeps the room in sight while the controls below are scrolled. */
-  .preview {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-raised);
-    padding-bottom: var(--space-2);
-    background: #151515;
-  }
-
   figcaption small {
     display: none;
   }

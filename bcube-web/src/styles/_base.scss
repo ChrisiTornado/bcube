@@ -29,7 +29,6 @@ textarea {
 
 body {
   margin: 0;
-  min-height: 100vh;
 
   color: var(--bcube-text);
   font-family: "Avenir Next", "Montserrat", "Segoe UI", sans-serif;
@@ -43,15 +42,20 @@ body * {
   box-sizing: border-box;
 }
 
+// The document is exactly as tall as the visible page, so it can never scroll. No 100vh here: on
+// phones that includes the space behind the browser's address bar, and the header ends up off screen.
+// dvh is the same unit .app-shell and .fullscreen-scroll use; 100% is the fallback for old browsers.
 html,
 body,
 app-root {
   height: 100%;
+  height: 100dvh;
 }
 
 html,
 body {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 // The app is dark only: native controls (scrollbars, pickers, autofill) follow instead of drawing white.
