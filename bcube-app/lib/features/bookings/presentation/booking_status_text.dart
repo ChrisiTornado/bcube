@@ -23,5 +23,10 @@ extension BookingStatusText on BookingStatus {
 }
 
 extension BookingText on Booking {
+  /// A running visit (checked in, not out yet) reads "In Session".
+  String statusLabel(AppLocalizations l10n) => status == BookingStatus.confirmed && isCheckedIn && !isCheckedOut
+      ? l10n.bookingStatusInSession
+      : status.label(l10n);
+
   String studioName(AppLocalizations l10n) => studio?.name ?? l10n.bookingStudioDeleted;
 }

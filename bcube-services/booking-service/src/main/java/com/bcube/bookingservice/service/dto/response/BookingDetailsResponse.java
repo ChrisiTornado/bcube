@@ -29,7 +29,7 @@ public class BookingDetailsResponse {
     private Integer amountDueCents;
 
     /** Check-in / check-out times (null until done) and when the check-in opens. The access code
-     *  above is only filled for customers after their check-in (admins always see it). */
+     *  above is only filled for customers from {@link #accessCodeVisibleFrom} on (admins always see it). */
     private Instant checkedInAt;
     private Instant checkedOutAt;
     private Instant checkInOpensAt;
@@ -42,12 +42,18 @@ public class BookingDetailsResponse {
     private String accessInstructions;
 
     /**
-     * The door code for the app to keep on the phone before the check-in (from
+     * The door code for the app to keep on the phone before it is shown (from
      * accessCodeOfflineHoursBefore before the start), so it works without signal at the door. The
-     * app shows it only after the check-in, as {@link #accessCode}; null otherwise.
+     * app shows it only from accessCodeVisibleFrom on, like {@link #accessCode}; null otherwise.
      */
     private String offlineAccessCode;
 
     /** Paid, but the door code is not on the lock yet (retried in the background; the team is told). */
     private boolean accessCodePending;
+
+    /** From when the customer sees the door code (and gets it by mail). */
+    private Instant accessCodeVisibleFrom;
+
+    /** When the code was first entered at the door (from the lock's log); null until then. */
+    private Instant doorEntryAt;
 }

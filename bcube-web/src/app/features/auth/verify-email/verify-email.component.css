@@ -7,14 +7,8 @@
 }
 
 .verify-email-text,
-.verify-email-hint {
+.hint {
   margin: 0;
-  color: var(--bcube-muted, rgba(255, 255, 255, 0.72));
-  line-height: 1.55;
-}
-
-.verify-email-hint {
-  font-size: 0.85rem;
 }
 
 .verify-email-error {

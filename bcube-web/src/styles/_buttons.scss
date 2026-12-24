@@ -9,3 +9,9 @@ p-button.p-button-outlined:hover {
   background: transparent !important;
 }
 
+
+// A link that looks like a button is not underlined like a link.
+a.p-button,
+a.p-button:hover {
+  text-decoration: none;
+}

@@ -10,6 +10,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { filter } from 'rxjs/operators';
 import { IncidentService } from '@features/incidents/incident.service';
+import { logoutConfirmation } from '@shared/util/logout-confirmation';
 
 @Component({
     selector: 'app-admin-shell',
@@ -22,7 +23,7 @@ export class AdminShellComponent implements OnInit {
   items: NavItem[] = this.buildItems(0);
 
   constructor(
-    private router: Router,
+    protected router: Router,
     private messageService: MessageService,
     private authService: AuthService,
     private confirmationService: ConfirmationService,
@@ -53,14 +54,7 @@ export class AdminShellComponent implements OnInit {
   }
 
   confirmLogout(): void {
-    this.confirmationService.confirm({
-      message: $localize`Sind Sie sicher, dass Sie sich abmelden möchten?`,
-      header: $localize`Abmeldung bestätigen`,
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: $localize`Ja`,
-      rejectLabel: $localize`Abbrechen`,
-      accept: () => this.authService.logout()
-    });
+    this.confirmationService.confirm(logoutConfirmation(() => this.authService.logout()));
   }
 
   private loadIncidentCount(): void {
@@ -71,20 +65,20 @@ export class AdminShellComponent implements OnInit {
 
   private buildItems(unresolvedIncidents: number): NavItem[] {
     return [
+      // Calendar and list are one area, as for customers: the page has the button to switch.
+      { label: $localize`Buchungen`, icon: 'pi pi-folder-open', path: '/admin-dashboard/calendar', match: ['calendar', 'bookings', 'booking-details'] },
       { label: $localize`Cubes`, icon: 'pi pi-building', path: '/admin-dashboard/studios', match: ['studios', 'studio-details'] },
       { label: $localize`Nutzer`, icon: 'pi pi-users', path: '/admin-dashboard/users', match: ['users'] },
-      { label: $localize`Buchungen`, icon: 'pi pi-folder-open', path: '/admin-dashboard/bookings', match: ['bookings', 'booking-details'] },
-      { label: $localize`Kalender`, icon: 'pi pi-calendar', path: '/admin-dashboard/calendar', match: ['calendar'] },
       { label: $localize`Gutscheine`, icon: 'pi pi-ticket', path: '/admin-dashboard/vouchers', match: ['vouchers'] },
       {
-        label: unresolvedIncidents > 0 ? $localize`Meldungen (${unresolvedIncidents}:count:)` : $localize`Meldungen`,
+        label: $localize`Meldungen`,
+        badge: unresolvedIncidents,
         icon: 'pi pi-exclamation-triangle',
         path: '/admin-dashboard/incidents',
         match: ['incidents']
       },
       { label: $localize`Schlösser`, icon: 'pi pi-lock', path: '/admin-dashboard/locks', match: ['locks'] },
-      { label: $localize`Protokoll`, icon: 'pi pi-history', path: '/admin-dashboard/audit', match: ['audit'] },
-      { label: $localize`Profil`, icon: 'pi pi-user', path: '/admin-dashboard/profile', match: ['profile'] }
+      { label: $localize`Protokoll`, icon: 'pi pi-history', path: '/admin-dashboard/audit', match: ['audit'] }
     ];
   }
 }

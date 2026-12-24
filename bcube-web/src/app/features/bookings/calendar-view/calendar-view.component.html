@@ -38,13 +38,13 @@
     </div>
     <aside class="day-bookings-panel">
       <div class="day-bookings-header">
-        <h2 class="m-0" i18n>Deine Sessions</h2>
+        <h2 class="m-0">@if (isAdmin) { <ng-container i18n>Alle Sessions</ng-container> } @else { <ng-container i18n>Deine Sessions</ng-container> }</h2>
         <span>{{ getSelectedDateLabel() }}</span>
       </div>
       @if (selectedDayBookings.length > 0) {
         <div class="day-bookings-list">
           @for (booking of selectedDayBookings; track booking) {
-            <article class="day-booking-card" [class.day-booking-card-done]="isDoneBooking(booking)">
+            <article class="day-booking-card" [class.day-booking-card-done]="isDoneBooking(booking)" [class.is-active-visit]="isActive(booking)">
               <div class="booking-card-top">
                 <div class="booking-image-wrap">
                   @if (booking.studio) {
@@ -54,12 +54,15 @@
                 <div class="booking-card-copy">
                   <div class="booking-card-title-row">
                     <h3 class="m-0">@if (booking.studio?.name) { {{ booking.studio?.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</h3>
-                    <span class="booking-status-badge" [class.booking-status-badge-done]="isDoneBooking(booking)">
-                      {{ getStatusLabel(booking.status) }}
+                    <span class="booking-status-badge" [class.booking-status-badge-done]="isDoneBooking(booking)" [class.active-badge]="isActive(booking)">
+                      {{ getStatusLabel(booking.status, booking) }}
                     </span>
+                    @if (isAdmin) {
+                      <span class="booking-person"><i class="pi pi-user"></i> {{ personName(booking) }}</span>
+                    }
                   </div>
                   <p class="booking-location m-0">
-                    {{ booking.studio?.street ?? '–' }}, {{ booking.studio?.plz }} {{ booking.studio?.city }}
+                    @if (booking.studio) { {{ booking.studio.street }}, {{ booking.studio.plz }} {{ booking.studio.city }} }
                   </p>
                   <p class="booking-time m-0">
                     {{ booking.date | date: 'longDate' }} · {{ formatBookingTimeRange(booking) }}

@@ -30,17 +30,20 @@
 
     <section class="sessions">
       <div class="sessions-head">
-        <h2 i18n>Deine Sessions</h2>
+        <h2>@if (isAdmin) { <ng-container i18n>Alle Sessions</ng-container> } @else { <ng-container i18n>Deine Sessions</ng-container> }</h2>
         <span class="m-muted">{{ getSelectedDateLabel() }}</span>
       </div>
       @for (booking of selectedDayBookings; track booking) {
-        <article class="m-card m-card-link session" [class.day-booking-card-done]="isDoneBooking(booking)"
+        <article class="m-card m-card-link session" [class.day-booking-card-done]="isDoneBooking(booking)" [class.is-active-visit]="isActive(booking)"
           (click)="showBookingDetails(booking)">
-          <div class="session-top">
+          <div class="session-top" [class.session-top-admin]="isAdmin">
             <h3>@if (booking.studio?.name) { {{ booking.studio?.name }} } @else { <ng-container i18n>Cube gelöscht</ng-container> }</h3>
-            <span class="m-chip">{{ getStatusLabel(booking.status) }}</span>
+            <span class="m-chip" [class.active-badge]="isActive(booking)">{{ getStatusLabel(booking.status, booking) }}</span>
+            @if (isAdmin) {
+              <span class="booking-person"><i class="pi pi-user"></i> {{ personName(booking) }}</span>
+            }
           </div>
-          <p class="m-muted">{{ booking.studio?.street ?? '–' }}, {{ booking.studio?.plz }} {{ booking.studio?.city }}</p>
+          <p class="m-muted">@if (booking.studio) { {{ booking.studio.street }}, {{ booking.studio.plz }} {{ booking.studio.city }} }</p>
           <p class="time"><i class="pi pi-clock" aria-hidden="true"></i> {{ booking.date | date: 'longDate' }} · {{ formatBookingTimeRange(booking) }}</p>
         </article>
       } @empty {

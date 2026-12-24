@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
-import { MessageService } from 'primeng/api';
+import { VisitGateComponent } from '@features/bookings/visit-gate/visit-gate.component';
+import { MenuItem, MessageService } from 'primeng/api';
+import { MenuModule } from 'primeng/menu';
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@core/services/auth.service';
 import { MainNavComponent, NavItem } from '@app/layout/main-nav/main-nav.component';
@@ -8,14 +10,17 @@ import { RouterModule, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { StudioService } from '@features/studios/studio.service';
 import { chooseLanguage, currentLanguage } from '@core/i18n/language';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 @Component({
     selector: 'app-user-shell',
     imports: [
     ToastModule,
     ConfirmDialogModule,
+    MenuModule,
     RouterModule,
-    MainNavComponent
+    MainNavComponent,
+    VisitGateComponent
 ],
     templateUrl: './user-shell.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -83,17 +88,14 @@ export class UserShellComponent implements OnInit {
   }
 
   /** Guests switch between Deutsch and English here; signed in it's in the profile. */
-  get otherLanguageCode(): string {
-    return currentLanguage() === 'en' ? 'DE' : 'EN';
-  }
-
-  get otherLanguageLabel(): string {
-    return currentLanguage() === 'en' ? 'Auf Deutsch anzeigen' : 'Show in English';
-  }
-
-  switchLanguage(): void {
-    chooseLanguage(currentLanguage() === 'en' ? 'de' : 'en');
-  }
+  /** The entries of the globe menu; the language in use is ticked. Each is named in itself. */
+  readonly languageItems: MenuItem[] = (['de', 'en'] as const).map(code => ({
+    label: code === 'de' ? 'Deutsch' : 'English',
+    icon: currentLanguage() === code ? 'pi pi-check' : 'pi pi-fw',
+    command: () => {
+      if (currentLanguage() !== code) chooseLanguage(code);
+    }
+  }));
 
   /** Current page as ?returnUrl=, so signing in from here lands back on it (see authGuard). */
   get authQueryParams(): { returnUrl: string } {
@@ -105,7 +107,7 @@ export class UserShellComponent implements OnInit {
     const source = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || user?.email || 'B';
 
     return source
-      .split(/[\s@._-]+/)
+      .split(PATTERNS.nameSeparators)
       .filter(Boolean)
       .slice(0, 2)
       .map(part => part[0]?.toUpperCase() ?? '')

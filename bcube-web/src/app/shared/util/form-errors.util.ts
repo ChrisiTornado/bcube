@@ -1,4 +1,5 @@
 import { AbstractControl } from '@angular/forms';
+import { formatErrorMessage } from './validators.util';
 
 /** The field names in the messages (same wording as user-service's validation). */
 const LABELS: Record<string, string> = {
@@ -26,7 +27,8 @@ export function formErrorMessage(name: string, control: AbstractControl): string
   if (errors['required']) {
     return name === 'street' ? $localize`Straße und Hausnummer sind erforderlich` : $localize`${label}:label: ist erforderlich`;
   }
-  if (errors['email']) return $localize`Bitte gib eine gültige E-Mail-Adresse ein`;
+  const format = formatErrorMessage(control);
+  if (format) return format;
   if (errors['minlength']) return $localize`${label}:label:: mindestens ${errors['minlength'].requiredLength}:requiredLength: Zeichen`;
   if (errors['maxlength']) return $localize`${label}:label:: höchstens ${errors['maxlength'].requiredLength}:requiredLength: Zeichen`;
   return $localize`${label}:label: ist ungültig`;

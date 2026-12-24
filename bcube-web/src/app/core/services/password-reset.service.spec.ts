@@ -5,6 +5,7 @@ describe('PasswordResetService', () => {
   let service: PasswordResetService;
 
   beforeEach(() => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({});
     service = TestBed.inject(PasswordResetService);
   });
@@ -43,6 +44,11 @@ describe('PasswordResetService', () => {
     it('stores and returns the given email', () => {
       service.setEmail('test@example.com');
       expect(service.getEmail()).toBe('test@example.com');
+    });
+
+    it('survives a reload of the tab', () => {
+      service.setEmail('test@example.com');
+      expect(new PasswordResetService().getEmail()).toBe('test@example.com');
     });
 
     it('clearEmail resets back to null', () => {

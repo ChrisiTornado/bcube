@@ -16,9 +16,9 @@ public interface StudioRepository extends JpaRepository<Studio, Long> {
     Optional<Studio> findById(Long id);
 
     /** What visitors see: inactive cubes are hidden (admins list all through /api/admin/studios). */
-    Page<Studio> findAllByIsActiveTrue(Pageable pageable);
+    Page<Studio> findAllByIsActiveTrueAndSmartlockIdNotNull(Pageable pageable);
 
-    java.util.List<Studio> findAllByIsActiveTrue(org.springframework.data.domain.Sort sort);
+    java.util.List<Studio> findAllByIsActiveTrueAndSmartlockIdNotNull(org.springframework.data.domain.Sort sort);
 
     @Query("""
          select new com.bcube.studioservice.service.dto.response.StudioNameResponse(
@@ -28,4 +28,8 @@ public interface StudioRepository extends JpaRepository<Studio, Long> {
          from Studio studio
     """)
     Page<StudioNameResponse> getAllStudioNames(Pageable pageable);
+
+    boolean existsBySmartlockId(Long smartlockId);
+
+    java.util.Optional<Studio> findBySmartlockId(Long smartlockId);
 }

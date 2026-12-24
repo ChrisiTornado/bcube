@@ -4,7 +4,7 @@
 
 @if (!(loading$ | async) && loadError) {
   <div class="m-card studio-load-error">
-    <p i18n>Der Cube konnte nicht geladen werden.</p>
+    <p class="error-text" i18n>Der Cube konnte nicht geladen werden.</p>
     <button pButton type="button" (click)="retryLoadStudio()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 }
@@ -38,12 +38,12 @@
           <span class="m-chip" i18n><i class="pi pi-microphone"></i> {equipmentCount, plural, =1 {1 Gerät} other {{{ equipmentCount }} Geräte}}</span>
         }
         @if (isAdmin) {
-          <span class="m-chip" i18n><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
+          <span class="m-chip"><i class="pi pi-key"></i> @if (studio.smartlockId) { <ng-container i18n>Smartlock</ng-container> } @else { <ng-container i18n>Kein Smartlock</ng-container> }</span>
         }
       </div>
     }
 
-    <section #bookingCard class="m-card booking-card">
+    <section class="m-card booking-card">
       <div class="booking-head">
         <h2 i18n>Buchungsdetails</h2>
       </div>
@@ -83,7 +83,8 @@
           [bookings]="bookings"
           [disabledDates]="disabledDates"
           [locked]="!!pendingBooking || creatingBooking"
-          (rangeChange)="startPaymentFlow($event)">
+          [showMissing]="askedForTimes"
+              (rangeChange)="startPaymentFlow($event)">
         </app-booking-time-picker>
         <app-booking-payment-step
           [studio]="studio"
@@ -94,7 +95,8 @@
           (confirmClicked)="createPendingBooking($event)"
           (paymentConfirmed)="onPaymentConfirmed($event)"
           (paymentFailed)="onPaymentFailed($event)"
-          (cancelled)="cancelPaymentFlow()">
+          (cancelled)="cancelPaymentFlow()"
+              (timesMissing)="askedForTimes = true">
         </app-booking-payment-step>
       }
       @if (isGuest) {
@@ -158,15 +160,9 @@
 
     @if (isAdmin && studio.accessInstructions) {
       <section class="m-card clean-card">
-        <h2 i18n>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
+        <h2 i18n>Zugang <small class="hint">(nur für Admins und gebuchte Kund:innen)</small></h2>
         <p class="studio-text-block">{{ studio.accessInstructions }}</p>
       </section>
-    }
-
-    @if (!isAdmin) {
-      <div class="m-actions">
-        <button pButton type="button" (click)="bookingCard.scrollIntoView({ behavior: 'smooth' })" i18n>Jetzt buchen</button>
-      </div>
     }
   </div>
 }

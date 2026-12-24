@@ -4,7 +4,7 @@
 
 @if (!(loading$ | async) && loadError) {
   <div class="studio-load-error">
-    <p i18n>Der Cube konnte nicht geladen werden.</p>
+    <p class="error-text" i18n>Der Cube konnte nicht geladen werden.</p>
     <button pButton type="button" (click)="retryLoadStudio()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 }
@@ -41,7 +41,7 @@
                 <span class="studio-fact" i18n><i class="pi pi-microphone"></i> {equipmentCount, plural, =1 {1 Gerät} other {{{ equipmentCount }} Geräte}}</span>
               }
               @if (isAdmin) {
-                <span class="studio-fact studio-fact-muted" i18n><i class="pi pi-key"></i> Smartlock {{ studio.smartlockId }}</span>
+                <span class="studio-fact studio-fact-muted"><i class="pi pi-key"></i> @if (studio.smartlockId) { <ng-container i18n>Smartlock</ng-container> } @else { <ng-container i18n>Kein Smartlock</ng-container> }</span>
               }
             </div>
           }
@@ -79,7 +79,7 @@
         }
         @if (isAdmin && studio.accessInstructions) {
           <section class="clean-card">
-            <h2 i18n>Zugang <small class="admin-only-note">(nur für Admins und gebuchte Kund:innen)</small></h2>
+            <h2 i18n>Zugang <small class="hint">(nur für Admins und gebuchte Kund:innen)</small></h2>
             <p class="studio-text-block">{{ studio.accessInstructions }}</p>
           </section>
         }
@@ -120,7 +120,7 @@
             <span class="booking-rate" i18n><strong>{{ euro(studio.hourlyRateCents) }}</strong> / Stunde</span>
           </div>
           @if (!isGuest) {
-            <p class="sidebar-note" i18n>Wähle Datum und Zeit; freie Slots siehst du im Kalender darüber.</p>
+            <p class="hint" i18n>Wähle Datum und Zeit. Freie Slots siehst du im Kalender darüber.</p>
           }
           @if (isUser) {
             <!-- One panel: times, price and voucher, then "Weiter zur Zahlung" and the card form below. -->
@@ -129,6 +129,7 @@
               [bookings]="bookings"
               [disabledDates]="disabledDates"
               [locked]="!!pendingBooking || creatingBooking"
+              [showMissing]="askedForTimes"
               (rangeChange)="startPaymentFlow($event)">
             </app-booking-time-picker>
             <app-booking-payment-step
@@ -140,7 +141,8 @@
               (confirmClicked)="createPendingBooking($event)"
               (paymentConfirmed)="onPaymentConfirmed($event)"
               (paymentFailed)="onPaymentFailed($event)"
-              (cancelled)="cancelPaymentFlow()">
+              (cancelled)="cancelPaymentFlow()"
+              (timesMissing)="askedForTimes = true">
             </app-booking-payment-step>
           }
           @if (isGuest) {
@@ -166,10 +168,5 @@
         </section>
       </aside>
     </div>
-    @if (!isAdmin) {
-      <div class="mobile-book-bar">
-        <button pButton type="button" (click)="calendarCard.scrollIntoView({ behavior: 'smooth' })" i18n>Jetzt buchen</button>
-      </div>
-    }
   </div>
 }

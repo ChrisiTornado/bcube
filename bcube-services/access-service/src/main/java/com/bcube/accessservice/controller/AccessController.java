@@ -37,6 +37,13 @@ public class AccessController {
         return ResponseEntity.ok(new ApiResponse<>("Schlösser geladen", lockStatusService.overview(ids == null ? List.of() : ids)));
     }
 
+    /** studio-service, before a lock is added. In mock mode there is nothing to ask: every id passes. */
+    @GetMapping("/smartlocks/{smartlockId}")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> smartlock(@PathVariable Long smartlockId) {
+        boolean exists = nukiService.isMock() || nukiService.smartlockExists(smartlockId);
+        return ResponseEntity.ok(new ApiResponse<>("Schloss geprüft", Map.of("exists", exists)));
+    }
+
     /** studio-service, for an admin: opens the door of this lock now. "mock": nothing was really opened. */
     @PostMapping("/smartlocks/{smartlockId}/open")
     public ResponseEntity<ApiResponse<Map<String, Boolean>>> openLock(@PathVariable Long smartlockId) {
@@ -58,6 +65,14 @@ public class AccessController {
     ) {
         StornoResponse response = accessService.deletePermission(id);
         return ResponseEntity.ok(new ApiResponse<>("Code erfolgreich gelöscht", response));
+    }
+
+    /** booking-service asks while a booking runs: has the code been entered at the door? */
+    @GetMapping("/{id}/entry")
+    public ResponseEntity<ApiResponse<java.util.Map<String, java.time.Instant>>> entry(@PathVariable Long id) {
+        java.util.Map<String, java.time.Instant> body = new java.util.HashMap<>();
+        body.put("usedAt", accessService.getFirstEntry(id));
+        return ResponseEntity.ok(new ApiResponse<>("Zutritt geprüft", body));
     }
 
     @GetMapping("/{id}")

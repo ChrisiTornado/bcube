@@ -81,7 +81,12 @@ void main() {
     final payments = FakePaymentRepository()..wallet = (customerId: 'cus_1', sessionClientSecret: 'cuss_1');
     await openCheckout(tester, bookings: bookings, sheet: sheet, payments: payments);
 
-    expect(find.text('Kostenlos stornierbar bis 24 Stunden vor Beginn, danach werden 50 % erstattet.'), findsOneWidget);
+    expect(
+      find.text(
+        'Kostenlos stornierbar bis 48 Stunden vor Beginn, bis 24 Stunden vorher werden 50 % erstattet, danach nichts.',
+      ),
+      findsOneWidget,
+    );
     await tapButton(tester, 'Zahlungspflichtig buchen');
 
     expect(sheet.presented.single, (

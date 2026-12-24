@@ -65,11 +65,11 @@ describe('BookingDetailsComponent', () => {
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
-  it('customer, check-in open: button instead of the code; check-in shows the code and hides storno', () => {
+  it('customer, code entered at the door: button to check in; check-in shows the code and hides storno', () => {
     setUp(true);
-    respond(booking());
+    respond(booking({ doorEntryAt: minutesFromNow(0) }));
     expect(component.visit).toBe('checkIn');
-    expect(text()).toContain('Danach siehst du deinen Zutrittscode');
+    expect(text()).toContain('ob im Cube alles in Ordnung ist');
     expect(component.canStorno).toBeTrue();
 
     component.openReport(false);

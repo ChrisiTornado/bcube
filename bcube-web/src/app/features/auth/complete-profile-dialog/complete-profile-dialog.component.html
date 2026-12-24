@@ -21,7 +21,7 @@
           <input id="cp-firstName" formControlName="firstName" type="text" pInputText autocomplete="given-name"
             [readonly]="!needsFirstName" [class.field-locked]="!needsFirstName" class="w-full" [class.auth-invalid]="invalid('firstName')" />
           @if (invalid('firstName')) {
-            <small class="auth-error">{{ errorOf('firstName') }}</small>
+            <small class="error-text">{{ errorOf('firstName') }}</small>
           }
         </div>
         <div class="auth-field">
@@ -29,7 +29,7 @@
           <input id="cp-lastName" formControlName="lastName" type="text" pInputText autocomplete="family-name"
             [readonly]="!needsLastName" [class.field-locked]="!needsLastName" class="w-full" [class.auth-invalid]="invalid('lastName')" />
           @if (invalid('lastName')) {
-            <small class="auth-error">{{ errorOf('lastName') }}</small>
+            <small class="error-text">{{ errorOf('lastName') }}</small>
           }
         </div>
     </div>
@@ -38,7 +38,7 @@
         <input id="cp-phone" formControlName="phone" type="text" pInputText autocomplete="tel"
           [readonly]="!needsPhone" [class.field-locked]="!needsPhone" class="w-full" [class.auth-invalid]="invalid('phone')" />
         @if (invalid('phone')) {
-          <small class="auth-error">{{ errorOf('phone') }}</small>
+          <small class="error-text">{{ errorOf('phone') }}</small>
         }
       </div>
       @if (needsAddress) {
@@ -47,7 +47,7 @@
         <input id="cp-street" formControlName="street" type="text" pInputText autocomplete="address-line1"
           [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('street')" />
         @if (invalid('street')) {
-          <small class="auth-error">{{ errorOf('street') }}</small>
+          <small class="error-text">{{ errorOf('street') }}</small>
         }
       </div>
         <div class="auth-row auth-row-plz">
@@ -56,7 +56,7 @@
           <input id="cp-plz" formControlName="plz" type="text" pInputText autocomplete="postal-code"
             [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('plz')" />
           @if (invalid('plz')) {
-            <small class="auth-error">{{ errorOf('plz') }}</small>
+            <small class="error-text">{{ errorOf('plz') }}</small>
           }
         </div>
         <div class="auth-field">
@@ -64,7 +64,7 @@
           <input id="cp-city" formControlName="city" type="text" pInputText autocomplete="address-level2"
             [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('city')" />
           @if (invalid('city')) {
-            <small class="auth-error">{{ errorOf('city') }}</small>
+            <small class="error-text">{{ errorOf('city') }}</small>
           }
         </div>
     </div>
@@ -73,7 +73,7 @@
         <input id="cp-country" formControlName="country" type="text" pInputText autocomplete="country-name"
           [readonly]="!needsAddress" [class.field-locked]="!needsAddress" class="w-full" [class.auth-invalid]="invalid('country')" />
         @if (invalid('country')) {
-          <small class="auth-error">{{ errorOf('country') }}</small>
+          <small class="error-text">{{ errorOf('country') }}</small>
         }
       </div>
       }
@@ -89,14 +89,14 @@
         </span>
       </label>
       @if (invalid('acceptTerms')) {
-        <small class="auth-error">{{ errorOf('acceptTerms') }}</small>
+        <small class="error-text">{{ errorOf('acceptTerms') }}</small>
       }
       <label class="auth-check" [class.auth-invalid]="invalid('confirmAdult')">
         <input type="checkbox" formControlName="confirmAdult">
         <span i18n>Ich bin mindestens 18 Jahre alt.</span>
       </label>
       @if (invalid('confirmAdult')) {
-        <small class="auth-error">{{ errorOf('confirmAdult') }}</small>
+        <small class="error-text">{{ errorOf('confirmAdult') }}</small>
       }
     }
 

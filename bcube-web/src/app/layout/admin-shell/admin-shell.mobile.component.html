@@ -11,26 +11,28 @@
   </main>
 
   <app-main-nav [items]="tabs">
-    <button type="button" class="nav-entry" (click)="moreOpen.set(true)" aria-haspopup="dialog">
-      <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
+    <button type="button" class="nav-entry more-entry" [class.more-active]="moreActive" (click)="openMore()" aria-haspopup="dialog">
+      <i class="pi pi-th-large" aria-hidden="true"></i>
       <span i18n>Mehr</span>
     </button>
   </app-main-nav>
 </div>
 
-<p-drawer [visible]="moreOpen()" (visibleChange)="moreOpen.set($event)" position="bottom" styleClass="m-more-sheet"
-  [header]="moreTitle">
-  <nav class="m-list" aria-label="Weitere Bereiche" i18n-aria-label>
-    @for (item of moreItems; track item.label) {
-      <a class="m-row" [routerLink]="item.path" (click)="moreOpen.set(false)">
-        <i [class]="item.icon" aria-hidden="true"></i>
-        <span class="m-row-label">{{ item.label }}</span>
-        <i class="pi pi-angle-right" aria-hidden="true"></i>
-      </a>
-    }
-    <button type="button" class="m-row" (click)="logout()">
+<dialog #sheet class="sheet" aria-label="Weitere Bereiche" i18n-aria-label (click)="onSheetClick($event)">
+  <div class="sheet-body">
+    <button type="button" class="sheet-handle" (click)="closeMore()" aria-label="Schließen" i18n-aria-label></button>
+    <nav class="sheet-grid">
+      @for (item of moreItems; track item.path) {
+        <a class="sheet-tile" [class.current]="isCurrent(item)" [attr.aria-current]="isCurrent(item) ? 'page' : null"
+          [routerLink]="item.path" (click)="closeMore()">
+          <i [class]="item.icon" aria-hidden="true"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+    <button type="button" class="sheet-logout" (click)="logout()">
       <i class="pi pi-sign-out" aria-hidden="true"></i>
-      <span class="m-row-label" i18n>Logout</span>
+      <span i18n>Abmelden</span>
     </button>
-  </nav>
-</p-drawer>
+  </div>
+</dialog>

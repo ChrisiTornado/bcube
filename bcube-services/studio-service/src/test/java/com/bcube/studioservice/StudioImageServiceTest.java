@@ -35,7 +35,7 @@ class StudioImageServiceTest {
     @BeforeEach
     void createStudio() {
         Studio studio = studios.save(Studio.builder()
-                .smartlockId(1L).name("Test").description("Beschreibung").street("Strasse 1")
+                .name("Test").description("Beschreibung").street("Strasse 1")
                 .plz(1010).city("Wien").country("Österreich").isActive(true).hourlyRateCents(1000).build());
         studioId = studio.getId();
     }

@@ -14,7 +14,7 @@
   max-width: 28rem;
   padding:
     calc(var(--space-5) + env(safe-area-inset-top))
-    var(--m-gutter)
+    var(--space-5)
     calc(var(--space-5) + env(safe-area-inset-bottom));
 }
 

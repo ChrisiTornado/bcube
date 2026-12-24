@@ -6,6 +6,8 @@ import com.bcube.studioservice.exception.GeocodingException;
 import com.bcube.studioservice.persistance.entity.Studio;
 import com.bcube.studioservice.persistance.repository.StudioRepository;
 import com.bcube.studioservice.persistance.repository.StudioEquipmentRepository;
+import com.bcube.studioservice.persistance.repository.SpareLockRepository;
+import com.bcube.studioservice.persistance.entity.SpareLock;
 import com.bcube.studioservice.persistance.entity.StudioEquipment;
 import com.bcube.studioservice.service.dto.EquipmentItem;
 import com.bcube.studioservice.service.AdminStudioService;
@@ -46,6 +48,7 @@ public class AdminStudioImpl implements AdminStudioService {
     private final StudioRules studioRules;
     private final StudioEquipmentRepository equipmentRepository;
     private final AuditLog auditLog;
+    private final SpareLockRepository spareLocks;
 
     @Override
     @Transactional
@@ -74,7 +77,6 @@ public class AdminStudioImpl implements AdminStudioService {
 
         // 3. Studio-Entity bauen
         Studio studio = Studio.builder()
-                .smartlockId(createStudioRequest.getSmartlockId())
                 .name(createStudioRequest.getName())
                 .description(createStudioRequest.getDescription())
                 .street(createStudioRequest.getStreet())
@@ -118,6 +120,10 @@ public class AdminStudioImpl implements AdminStudioService {
         bookingClient.deleteBookingsForStudio(id, token);
 
         studioRepository.delete(deletingStudio.get());
+        // Its lock stays ours: a spare, to be put on another cube or deleted on the lock page.
+        if (deletingStudio.get().getSmartlockId() != null) {
+            spareLocks.save(new SpareLock(deletingStudio.get().getSmartlockId()));
+        }
         auditLog.record("STUDIO_DELETED", "STUDIO", id, "Cube „" + deletingStudio.get().getName() + "“ gelöscht");
         return new DeleteResponse(true);
     }
@@ -130,7 +136,6 @@ public class AdminStudioImpl implements AdminStudioService {
         Studio studio = studioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Studio nicht gefunden mit ID: " + id));
         boolean wasActive = studio.isActive();
-        Long previousLock = studio.getSmartlockId();
         Integer previousRate = studio.getHourlyRateCents();
 
         // 2. Adresse zusammensetzen für Geocoding
@@ -153,13 +158,7 @@ public class AdminStudioImpl implements AdminStudioService {
         Double latitude = position != null ? position[0] : studio.getLatitude();
         Double longitude = position != null ? position[1] : studio.getLongitude();
 
-        // 4. Felder aktualisieren. Another lock: the upcoming bookings move first (new codes on the
-        // new lock, old ones revoked); if that fails, the cube keeps its old lock.
-        // No smartlock in the request keeps the current one (a cube with bookings needs its lock).
-        if (request.getSmartlockId() != null && !Objects.equals(studio.getSmartlockId(), request.getSmartlockId())) {
-            bookingClient.moveBookingsToSmartlock(studio.getId(), request.getSmartlockId(), token);
-            studio.setSmartlockId(request.getSmartlockId());
-        }
+        // 4. Felder aktualisieren (the lock is managed on the lock page)
         studio.setName(request.getName());
         studio.setDescription(request.getDescription());
         studio.setStreet(request.getStreet());
@@ -197,7 +196,7 @@ public class AdminStudioImpl implements AdminStudioService {
 
         // 5. speichern
         Studio updated = studioRepository.save(studio);
-        auditLog.record("STUDIO_UPDATED", "STUDIO", id, "Cube „" + updated.getName() + "“ geändert" + changes(wasActive, previousLock, previousRate, updated));
+        auditLog.record("STUDIO_UPDATED", "STUDIO", id, "Cube „" + updated.getName() + "“ geändert" + changes(wasActive, previousRate, updated));
 
         // 6. Response zurückgeben
         return studioMapper.toDetail(updated, studioImageService.imagesOf(updated.getId()), true);
@@ -259,14 +258,11 @@ public class AdminStudioImpl implements AdminStudioService {
         }
     }
 
-    /** What an admin will want to find again: switched on/off, another lock, another price. */
-    private static String changes(boolean wasActive, Long previousLock, Integer previousRate, Studio now) {
+    /** What an admin will want to find again: switched on/off, another price. */
+    private static String changes(boolean wasActive, Integer previousRate, Studio now) {
         List<String> notes = new java.util.ArrayList<>();
         if (wasActive != now.isActive()) {
             notes.add(now.isActive() ? "buchbar" : "nicht buchbar");
-        }
-        if (!Objects.equals(previousLock, now.getSmartlockId())) {
-            notes.add("Schloss " + previousLock + " → " + now.getSmartlockId());
         }
         if (!Objects.equals(previousRate, now.getHourlyRateCents())) {
             notes.add("Stundensatz " + euros(previousRate) + " → " + euros(now.getHourlyRateCents()));
@@ -275,7 +271,7 @@ public class AdminStudioImpl implements AdminStudioService {
     }
 
     private static String euros(Integer cents) {
-        return cents == null ? "–" : String.format(java.util.Locale.GERMAN, "%.2f €", cents / 100.0);
+        return cents == null ? "kein Preis" : String.format(java.util.Locale.GERMAN, "%.2f €", cents / 100.0);
     }
 
     private void replaceEquipment(Long studioId, List<EquipmentItem> equipment) {

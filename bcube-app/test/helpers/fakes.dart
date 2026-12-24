@@ -149,7 +149,7 @@ const testBookingPolicy = BookingPolicy(
   defaultStart: 12 * 60,
   defaultEnd: 15 * 60,
   bookingHorizonMonths: 12,
-  fullRefundHoursBefore: 24,
+  fullRefundHoursBefore: 48,
   lateRefundPercent: 50,
   checkInOpensMinutesBefore: 15,
   checkOutGraceMinutes: 60,
@@ -303,6 +303,12 @@ class FakeBookingRepository implements BookingRepository {
 
   @override
   Future<List<Booking>> getEveryBooking() async => [...existing];
+
+  /// What the visit gate is told to show.
+  DueVisit? dueVisit;
+
+  @override
+  Future<DueVisit?> getDueVisit() async => dueVisit;
 
   @override
   Future<Booking> getBooking(int id) async {

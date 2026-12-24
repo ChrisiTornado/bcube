@@ -10,6 +10,36 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get bookingStatusInSession => 'In session';
+
+  @override
+  String get visitEnterCodeFirst => 'Enter your access code at the door, then you can check in.';
+
+  @override
+  String get adminUserData => 'Account data';
+
+  @override
+  String get adminUserEmailVerified => 'Email confirmed';
+
+  @override
+  String get adminUserYes => 'Yes';
+
+  @override
+  String get adminUserNo => 'No';
+
+  @override
+  String get adminUserSignIn => 'Signs in with';
+
+  @override
+  String get adminUserLanguage => 'Language';
+
+  @override
+  String get adminUserBookings => 'Bookings';
+
+  @override
+  String get adminUserNoBookings => 'No bookings yet.';
+
+  @override
   String get appTitle => 'bcube';
 
   @override
@@ -473,8 +503,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutVoucherInvalid => 'The voucher couldn\'t be applied.';
 
   @override
-  String checkoutCancellationNote(int hours, int percent) {
-    return 'Free cancellation up to $hours hours before the start; after that $percent % is refunded.';
+  String checkoutCancellationNote(int hours, int percent, int noRefundHours) {
+    return 'Free cancellation until $hours hours before the start, $percent % refund until $noRefundHours hours before, nothing after that.';
   }
 
   @override
@@ -671,7 +701,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingCancelPolicy =>
-      'Up to 24 hours before the start everything is refunded, after that 50 %. Once it has started, it can no longer be cancelled.';
+      'Full refund until 48 hours before the start, 50 % until 24 hours before, nothing after that. No cancellation after the start.';
 
   @override
   String get calendarLoading => 'Loading calendar …';
@@ -1143,14 +1173,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitCodeAfterCheckIn =>
-      'The access code appears once you\'ve checked in. When you do, tell us briefly whether everything in the cube is fine.';
+      'You get your access code one hour before the start, here and by email. Once you enter it at the door, you check in.';
 
   @override
   String get visitCheckInTitle => 'Check in';
 
   @override
-  String get visitCheckInHint =>
-      'Tell us briefly whether everything in the cube is fine. Then you\'ll see your access code.';
+  String get visitCheckInHint => 'Tell us briefly whether everything in the cube is fine.';
 
   @override
   String get visitCheckIn => 'Check in';
@@ -1347,8 +1376,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderStartTitle => '🎶 Almost time';
 
   @override
-  String reminderStartBody(String studio, String start, String checkIn) {
-    return 'Your session at $studio starts at $start. Check-in from $checkIn. Have fun playing!';
+  String reminderStartBody(String studio, String start) {
+    return 'Your session at $studio starts at $start. Enter your code at the door and check in. Have fun playing!';
   }
 
   @override
@@ -1501,7 +1530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEmailReminders => 'Email reminder';
 
   @override
-  String get settingsEmailRemindersHint => 'An email the day before your booking.';
+  String get settingsEmailRemindersHint => 'An email the day before your booking, if you booked earlier than that.';
 
   @override
   String get paymentMethodsLoading => 'Loading cards…';
@@ -1635,7 +1664,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotificationsHint => 'Reminders before your bookings';
 
   @override
-  String get notificationsInfo => 'You always get booking confirmations, invoices and cancellations by email.';
+  String get notificationsInfo =>
+      'You always get booking confirmations, door codes, invoices and cancellations by email.';
 
   @override
   String get settingsSectionAdmin => 'Administration';

@@ -14,7 +14,7 @@ import { StudioDetailsComponent } from './studio-details.component';
 
 /**
  * One cube on a phone: photos, price and facts first, the booking (calendar, times, payment) as
- * one block below, and "Jetzt buchen" pinned to the bottom edge to jump there. Loading,
+ * one block below. Loading,
  * calendar, booking flow and payment are the desktop view's, as are the card styles; the phone
  * stylesheet only rearranges them.
  */

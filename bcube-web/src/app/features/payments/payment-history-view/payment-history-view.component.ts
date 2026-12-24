@@ -62,7 +62,7 @@ export class PaymentHistoryViewComponent implements OnInit {
 
   goBack(): void {
     if (this.customerId !== null) {
-      this.router.navigate([getDashboardPath(true, 'users')]);
+      this.router.navigate([getDashboardPath(true, 'users'), this.customerId]);
     } else {
       this.router.navigate([getDashboardPath(this.authService.isAdmin(), 'profile')]);
     }

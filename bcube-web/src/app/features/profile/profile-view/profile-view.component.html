@@ -76,6 +76,11 @@
             <span class="settings-tile-title" i18n>Über BCube</span>
             <span class="settings-tile-text" i18n>Was hinter den Cubes steckt, Partner und Kontakt.</span>
           </a>
+          <button type="button" class="settings-tile" (click)="supportDialog = true">
+            <span class="settings-tile-icon pi pi-headphones"></span>
+            <span class="settings-tile-title" i18n>Support</span>
+            <span class="settings-tile-text" i18n>Ruf uns an oder schreib uns.</span>
+          </button>
         </div>
       </section>
 
@@ -92,9 +97,9 @@
 <p-dialog header="Zahlungsmethoden" i18n-header [(visible)]="cardsDialog" [modal]="true" [style]="{ width: '440px' }"
   [draggable]="false" [resizable]="false" appendTo="body">
   @if (cardsLoading) {
-    <p class="dialog-note" i18n><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
+    <p class="hint" i18n><span class="pi pi-spin pi-spinner"></span> Wird geladen…</p>
   } @else if (!savedCards.length) {
-    <p class="dialog-note" i18n>Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
+    <p class="hint" i18n>Keine gespeicherten Karten. Beim Bezahlen kannst du eine Karte für das nächste Mal speichern.</p>
   } @else {
     <ul class="saved-cards">
       @for (card of savedCards; track card.id) {
@@ -110,7 +115,7 @@
       }
     </ul>
   }
-  <p class="dialog-hint" i18n>Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
+  <p class="hint" i18n>Deine Karten speichert unser Zahlungsdienstleister Stripe, nicht bcube.</p>
 </p-dialog>
 
 <p-dialog header="Sprache" i18n-header [(visible)]="languageDialog" [modal]="true" [style]="{ width: '360px' }"
@@ -122,5 +127,19 @@
         @if (choice === languageChoice) { <span class="pi pi-check"></span> }
       </button>
     }
+  </div>
+</p-dialog>
+
+<p-dialog header="Support" i18n-header [(visible)]="supportDialog" [modal]="true" [style]="{ width: '360px' }"
+  [draggable]="false" [resizable]="false" appendTo="body">
+  <div class="support-options">
+    <a class="support-option" [href]="contact.phoneLink">
+      <span class="pi pi-phone" aria-hidden="true"></span>
+      <span>{{ contact.phone }}</span>
+    </a>
+    <a class="support-option" [href]="'mailto:' + contact.email">
+      <span class="pi pi-envelope" aria-hidden="true"></span>
+      <span>{{ contact.email }}</span>
+    </a>
   </div>
 </p-dialog>

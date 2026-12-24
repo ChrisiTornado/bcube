@@ -77,7 +77,7 @@ export class IncidentDetailsComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/admin-dashboard/incidents']);
+    this.router.navigateByUrl(history.state?.returnUrl ?? '/admin-dashboard/incidents');
   }
 
   private show(incident: IncidentResponse): void {

@@ -5,6 +5,9 @@
         [class.mobile-only]="item.mobileOnly" [attr.aria-current]="isActive(item) ? 'page' : null">
         <i [class]="item.icon" aria-hidden="true"></i>
         <span>{{ item.label }}</span>
+        @if (item.badge) {
+          <b class="nav-badge">{{ item.badge }}</b>
+        }
       </a>
     } @else {
       <button type="button" class="nav-entry" disabled title="Kommt bald" i18n-title>

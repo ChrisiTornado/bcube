@@ -46,7 +46,7 @@ export class CreateStudioComponent implements OnInit{
 
    ngOnInit(): void {
     this.createForm = buildStudioForm(this.fb, this.imageCount, undefined, this.rulesService.studio);
-    this.isAdmin = this.authService.isAdmin()
+    this.isAdmin = this.authService.isAuthenticated() && this.authService.isAdmin()
   }
 
   onImagesChanged(images: PickedImage[]): void {
@@ -55,7 +55,6 @@ export class CreateStudioComponent implements OnInit{
     this.createForm.get('images')?.updateValueAndValidity();
   }
 
-  get smartlockId() { return this.createForm.get('smartlockId')!; }
   get name() { return this.createForm.get('name')!; }
   get description() { return this.createForm.get('description')!; }
   get city() { return this.createForm.get('city')!; }
@@ -86,7 +85,6 @@ export class CreateStudioComponent implements OnInit{
       const imageBytes = await pickedImagesToByteArrays(this.pickedImages);
 
       const payload: CreateStudioRequest = {
-        smartlockId: this.smartlockId.value,
         name: this.name.value,
         description: this.description.value,
         city: this.city.value,

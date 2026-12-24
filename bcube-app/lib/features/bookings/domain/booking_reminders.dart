@@ -35,11 +35,7 @@ List<ScheduledReminder> plannedReminders(
             bookingId: booking.id,
             at: at,
             title: l10n.reminderStartTitle,
-            body: l10n.reminderStartBody(
-              studio,
-              ViennaTime.formatTime(booking.start),
-              ViennaTime.formatTime(booking.checkInOpensAt ?? policy.checkInOpensAt(booking.start)),
-            ),
+            body: l10n.reminderStartBody(studio, ViennaTime.formatTime(booking.start)),
           ),
         );
       }

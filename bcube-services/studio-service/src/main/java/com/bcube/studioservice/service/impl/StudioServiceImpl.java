@@ -33,7 +33,7 @@ public class StudioServiceImpl implements StudioService {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
         Page<Studio> studios = includeInactive
                 ? studioRepository.findAll(pageable)
-                : studioRepository.findAllByIsActiveTrue(pageable);
+                : studioRepository.findAllByIsActiveTrueAndSmartlockIdNotNull(pageable);
         return new PageImpl<>(studioMapper.toList(studios.getContent()), pageable, studios.getTotalElements());
     }
 
@@ -71,7 +71,7 @@ public class StudioServiceImpl implements StudioService {
     @Transactional(readOnly = true)
     @Override
     public StudioResponse[] getAllStudios() {
-        return studioMapper.toList(studioRepository.findAllByIsActiveTrue(Sort.by(Sort.Direction.ASC, "id")))
+        return studioMapper.toList(studioRepository.findAllByIsActiveTrueAndSmartlockIdNotNull(Sort.by(Sort.Direction.ASC, "id")))
                 .toArray(new StudioResponse[0]);
     }
 }

@@ -97,9 +97,9 @@
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-booking>
-          <tr (click)="navigateToDetails(booking)" style="cursor: pointer;">
+          <tr (click)="navigateToDetails(booking)" style="cursor: pointer;" [class.is-active-visit]="isActive(booking)">
             <td>{{ booking.id }}</td>
-            <td>{{ getStatusLabel(booking.status) }}</td>
+            <td>@if (isActive(booking)) { <span class="m-chip active-badge">{{ getStatusLabel(booking.status, booking) }}</span> } @else { {{ getStatusLabel(booking.status, booking) }} }</td>
             <td>{{ booking.date | date: 'longDate' }}</td>
             <td>{{ booking.createdAt | date: 'longDate' }}</td>
             <td>

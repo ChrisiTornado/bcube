@@ -71,12 +71,12 @@
 
     <div class="booking-list">
       @for (booking of bookings; track booking.id) {
-        <article class="m-card m-card-link booking" (click)="navigateToDetails(booking)">
+        <article class="m-card m-card-link booking" [class.is-active-visit]="isActive(booking)" (click)="navigateToDetails(booking)">
           <div class="booking-top">
             <h2>
               @if (booking.studio) { {{ booking.studio.name }} } @else { <span i18n>Cube gelöscht</span> }
             </h2>
-            <span class="m-chip">{{ getStatusLabel(booking.status) }}</span>
+            <span class="m-chip" [class.active-badge]="isActive(booking)">{{ getStatusLabel(booking.status, booking) }}</span>
           </div>
           <p class="when"><i class="pi pi-calendar" aria-hidden="true"></i> {{ booking.date | date: 'longDate' }}</p>
           <p class="m-muted"><ng-container i18n>Buchungsnummer</ng-container> {{ booking.id }}</p>

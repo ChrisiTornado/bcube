@@ -1,5 +1,8 @@
 # bcube app (Flutter)
 
+> **Vorerst nicht in Verwendung.** KI-Agenten ändern hier nichts, auch nicht beim Nachziehen von
+> Änderungen aus Web oder Backend (siehe [`AGENTS.md`](../AGENTS.md)).
+
 The bcube mobile app for iOS and Android, with user and admin screens, in German. It replaced the
 earlier SwiftUI app (`bcube-ios/`, removed; it is in the git history). The plan and the phases are in
 [`docs/flutter-migration-strategy.md`](../docs/flutter-migration-strategy.md).

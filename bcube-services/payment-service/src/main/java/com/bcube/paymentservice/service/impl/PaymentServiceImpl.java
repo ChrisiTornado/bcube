@@ -236,11 +236,21 @@ public class PaymentServiceImpl implements PaymentService {
 
         switch (payment.getStatus()) {
             case REQUIRES_PAYMENT -> {
-                if (!stripeService.cancelPaymentIntent(payment.getStripePaymentIntentId())) {
+                if (payment.getStripeCheckoutSessionId() != null
+                        && !stripeService.expireCheckout(payment.getStripeCheckoutSessionId())) {
+                    return;
+                }
+                if (payment.getStripePaymentIntentId() != null
+                        && !stripeService.cancelPaymentIntent(payment.getStripePaymentIntentId())) {
                     return;
                 }
             }
-            case REQUIRES_CARD_VERIFICATION -> stripeService.cancelSetupIntent(payment.getStripeSetupIntentId());
+            case REQUIRES_CARD_VERIFICATION -> {
+                if (payment.getStripeCheckoutSessionId() != null) {
+                    stripeService.expireCheckout(payment.getStripeCheckoutSessionId());
+                }
+                stripeService.cancelSetupIntent(payment.getStripeSetupIntentId());
+            }
             case FREE, PENDING -> { }
             default -> { return; }
         }
@@ -268,6 +278,15 @@ public class PaymentServiceImpl implements PaymentService {
         if (payment.getStatus() != PaymentStatus.REQUIRES_CARD_VERIFICATION) {
             // Already finalized (duplicate confirm call) - avoid double-processing.
             return;
+        }
+
+        // Checked on Stripe's page: the session knows its card check.
+        if (payment.getStripeCheckoutSessionId() != null) {
+            String setupIntentId = stripeService.checkout(payment.getStripeCheckoutSessionId()).setupIntentId();
+            if (setupIntentId == null) {
+                throw new IllegalArgumentException("Die Kartenprüfung ist nicht abgeschlossen");
+            }
+            payment.setStripeSetupIntentId(setupIntentId);
         }
 
         String fingerprint = stripeService.getSetupIntentCardFingerprint(payment.getStripeSetupIntentId());
@@ -301,7 +320,6 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         payment.setStatus(PaymentStatus.FREE);
-        assignInvoiceNumberIfNeeded(payment);
         paymentRepository.save(payment);
     }
 
@@ -311,7 +329,11 @@ public class PaymentServiceImpl implements PaymentService {
         Event event = stripeService.constructWebhookEvent(payload, sigHeader);
 
         switch (event.getType()) {
-            case "payment_intent.succeeded" -> handlePaymentSucceeded(extractPaymentIntentId(payload));
+            case "payment_intent.succeeded" -> {
+                String intentId = extractPaymentIntentId(payload);
+                adoptCheckoutIntent(payload, intentId);
+                handlePaymentSucceeded(intentId);
+            }
             // A declined card ends nothing: the customer may try another card while the booking
             // holds its time; an unpaid booking expires in booking-service.
             case "payment_intent.payment_failed" -> log.info("Zahlung abgelehnt (PaymentIntent {})", extractPaymentIntentId(payload));
@@ -343,7 +365,19 @@ public class PaymentServiceImpl implements PaymentService {
     private void confirmIfPaidAtStripe(Payment payment) {
         String intentId = payment.getStripePaymentIntentId();
         boolean open = payment.getStatus() == PaymentStatus.REQUIRES_PAYMENT || payment.getStatus() == PaymentStatus.FAILED;
-        if (intentId == null || !open) {
+        if (!open) {
+            return;
+        }
+        if (intentId == null) {
+            // Paid on Stripe's page: the session names the PaymentIntent it created.
+            if (payment.getStripeCheckoutSessionId() == null) {
+                return;
+            }
+            StripeService.CheckoutState session = stripeService.checkout(payment.getStripeCheckoutSessionId());
+            if ("paid".equals(session.paymentStatus()) && session.paymentIntentId() != null) {
+                paymentRepository.adoptPaymentIntent(payment.getId(), session.paymentIntentId());
+                handlePaymentSucceeded(session.paymentIntentId());
+            }
             return;
         }
         if ("succeeded".equals(stripeService.paymentIntentStatus(intentId))) {
@@ -368,10 +402,10 @@ public class PaymentServiceImpl implements PaymentService {
         if (bookingClient.updatePaymentStatus(payment.getBookingId(), "SUCCEEDED")) {
             payment.setStatus(PaymentStatus.SUCCEEDED);
             payment.setPaymentMethodLabel(stripeService.describePaymentMethod(paymentIntentId));
-            assignInvoiceNumberIfNeeded(payment);
             paymentRepository.save(payment);
+            // The receipt only: the invoice follows after the check-out (issueInvoice).
             notificationClient.sendPaymentSucceeded(payment.getUserId(), payment.getStudioName(), date, formatAmount(payment.getFinalAmountCents()),
-                    payment.getInvoiceNumber(), invoiceForMail(payment));
+                    null, null);
             return;
         }
 
@@ -383,6 +417,36 @@ public class PaymentServiceImpl implements PaymentService {
         releaseVoucher(payment);
         log.warn("Zahlung für Buchung {} kam an, als die Buchung nicht mehr darauf wartete - voll erstattet", payment.getBookingId());
         notificationClient.sendRefundProcessed(payment.getUserId(), payment.getStudioName(), formatAmount(payment.getFinalAmountCents()));
+    }
+
+    /**
+     * The booking is settled (checked out, over, or cancelled): issues the invoice for what was paid
+     * and mails it, with a credit note for anything already refunded. Nothing when nothing was kept.
+     * Idempotent.
+     */
+    @Override
+    @Transactional
+    public void issueInvoice(Long bookingId) {
+        Payment payment = paymentRepository.findFirstForUpdateByBookingIdOrderByIdDesc(bookingId)
+                .orElseThrow(() -> new PaymentNotFoundException("Zahlung nicht gefunden"));
+        if (payment.getInvoiceNumber() != null || !isBillable(payment)) {
+            return;
+        }
+        assignInvoiceNumberIfNeeded(payment);
+        paymentRepository.save(payment);
+        if (payment.getRefundedAmountCents() != null) {
+            issueCreditNoteIfInvoiced(payment, payment.getRefundedAmountCents(), payment.getStripeRefundId());
+        }
+        String date = payment.getBookingDate() != null ? EMAIL_DATE_FMT.format(payment.getBookingDate()) : "";
+        notificationClient.sendInvoice(payment.getUserId(), payment.getStudioName(), date,
+                formatAmount(payment.getFinalAmountCents()), payment.getInvoiceNumber(), invoiceForMail(payment));
+    }
+
+    /** Money was paid and not all of it went back, or a voucher covered it after a card check. */
+    private boolean isBillable(Payment payment) {
+        return payment.getStatus() == PaymentStatus.SUCCEEDED
+                || payment.getStatus() == PaymentStatus.PARTIALLY_REFUNDED
+                || (payment.getStatus() == PaymentStatus.FREE && payment.getStripeSetupIntentId() != null);
     }
 
     /** Assigns a stable, sequential invoice number the first time a payment becomes
@@ -454,7 +518,8 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public void keepBuyerForInvoices(Long userId) {
         for (Payment payment : paymentRepository.findAllByUserIdOrderByCreatedAtAsc(userId)) {
-            if (payment.getInvoiceNumber() != null && !hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
+            // Also the ones still waiting for their invoice: the account is gone by then.
+            if ((payment.getInvoiceNumber() != null || isBillable(payment)) && !hasBuyerSnapshot(payment) && snapshotBuyer(payment)) {
                 paymentRepository.save(payment);
             }
         }
@@ -501,6 +566,22 @@ public class PaymentServiceImpl implements PaymentService {
             payment.setBuyerCountry(user.getCountry());
         }
         return true;
+    }
+
+    /** A webhook for an intent made by Stripe's page arrives before we know it: found by its booking. */
+    private void adoptCheckoutIntent(String payload, String intentId) {
+        long bookingId;
+        try {
+            bookingId = objectMapper.readTree(payload).path("data").path("object").path("metadata").path("bookingId").asLong(0);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Konnte Stripe-Ereignisdaten nicht lesen", e);
+        }
+        if (bookingId == 0) {
+            return;
+        }
+        paymentRepository.findFirstByBookingIdOrderByIdDesc(bookingId)
+                .filter(payment -> payment.getStripeCheckoutSessionId() != null && payment.getStripePaymentIntentId() == null)
+                .ifPresent(payment -> paymentRepository.adoptPaymentIntent(payment.getId(), intentId));
     }
 
     /**

@@ -82,6 +82,20 @@ public class PaymentClient {
         }
     }
 
+    /** The booking is settled: issue (and mail) its invoice. Idempotent. */
+    public void issueInvoice(Long bookingId) {
+        try {
+            restClientBuilder.build()
+                    .post()
+                    .uri(paymentServiceInternalUrl + "/" + bookingId + "/invoice")
+                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound ignored) {
+            // No payment for this booking: nothing to invoice.
+        }
+    }
+
     /**
      * Stops the payment of a booking that will not happen (hold expired, left the payment step,
      * rolled back) and gives its voucher back. No payment for the booking: nothing to do.

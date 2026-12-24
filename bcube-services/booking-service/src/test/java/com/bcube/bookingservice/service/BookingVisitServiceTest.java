@@ -1,5 +1,6 @@
 package com.bcube.bookingservice.service;
 
+import com.bcube.bookingservice.service.dto.response.PendingVisitResponse;
 import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.persistance.entity.*;
 import com.bcube.bookingservice.persistance.repository.BookingRepository;
@@ -56,11 +57,11 @@ class BookingVisitServiceTest {
     }
 
     @Test
-    void checkInOpensTenMinutesBeforeTheStartAndClosesAtTheEnd() {
+    void checkInOpensAtTheStartAndClosesAtTheEnd() {
         booking(BookingStatus.CONFIRMED);
-        assertThatThrownBy(() -> at(START.minusSeconds(11 * 60)).checkIn(1L, ok(), OWNER))
+        assertThatThrownBy(() -> at(START.minusSeconds(60)).checkIn(1L, ok(), OWNER))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Einchecken ist ab 11:50 Uhr möglich");
+                .hasMessage("Einchecken ist ab 12:00 Uhr möglich");
 
         assertThatThrownBy(() -> at(END).checkIn(1L, ok(), OWNER))
                 .hasMessage("Diese Buchung ist bereits vorbei");
@@ -69,7 +70,7 @@ class BookingVisitServiceTest {
     @Test
     void everythingFineChecksInWithoutAnIncident() {
         Booking booking = booking(BookingStatus.CONFIRMED);
-        Instant now = START.minusSeconds(10 * 60);
+        Instant now = START;
 
         at(now).checkIn(1L, ok(), OWNER);
 
@@ -160,7 +161,7 @@ class BookingVisitServiceTest {
     @Test
     void aCheckInWithoutSignalIsSentLaterWithItsTime() {
         Booking booking = booking(BookingStatus.CONFIRMED);
-        Instant atTheDoor = START.minusSeconds(5 * 60);
+        Instant atTheDoor = START.plusSeconds(5 * 60);
         ConditionReportRequest report = ok();
         report.setReportedAt(atTheDoor);
 
@@ -182,5 +183,25 @@ class BookingVisitServiceTest {
         old.setReportedAt(START);
         assertThatThrownBy(() -> at(START.plus(java.time.Duration.ofHours(30))).checkIn(1L, old, OWNER))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theCheckInIsDueOnceTheCodeWasEnteredAndTheCheckOutOnceTheTimeIsUp() {
+        Booking booking = booking(BookingStatus.CONFIRMED);
+        when(bookings.findAllByUserIdAndStatusInAndStartTimeLessThanEqualAndEndTimeAfter(any(), any(), any(), any()))
+                .thenReturn(List.of(booking));
+        assertThat(at(START).pending(2L)).isEmpty();
+
+        booking.setDoorEntryAt(START);
+        assertThat(at(START).pending(2L)).map(BookingVisitService.Pending::step)
+                .contains(PendingVisitResponse.Step.CHECK_IN);
+
+        booking.setCheckedInAt(START);
+        assertThat(at(START.plusSeconds(60)).pending(2L)).isEmpty();
+        assertThat(at(END).pending(2L)).map(BookingVisitService.Pending::step)
+                .contains(PendingVisitResponse.Step.CHECK_OUT);
+
+        booking.setCheckedOutAt(END);
+        assertThat(at(END).pending(2L)).isEmpty();
     }
 }

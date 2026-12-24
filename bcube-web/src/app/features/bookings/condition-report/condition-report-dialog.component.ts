@@ -23,6 +23,10 @@ export class ConditionReportDialogComponent {
   @Input() checkOut = false;
   @Input() maxImages = 0;
   @Input() saving = false;
+  /** The dialog cannot be closed; only sending the report gets rid of it (the visit gate). */
+  @Input() locked = false;
+  /** The cube's name, when the dialog appears on its own. */
+  @Input() subtitle = '';
   @Output() submitted = new EventEmitter<ConditionReport>();
 
   problem: boolean | null = null;

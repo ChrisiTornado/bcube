@@ -25,6 +25,7 @@ import { UpdateStudioComponent } from '@features/studios/studios-view/update-stu
 import { DeleteStudioComponent } from '@features/studios/studios-view/delete-studio/delete-studio.component';
 import { StudioMapComponent } from '@features/studios/studios-view/studio-map/studio-map.component';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 type StudioViewModel = Studio & { gallery: string[] };
 
@@ -81,7 +82,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.isAdmin = this.authService.isAdmin();
+    this.isAdmin = this.authService.isAuthenticated() && this.authService.isAdmin();
     this.loadStudiosPage(0, false);
   }
 
@@ -393,7 +394,7 @@ export class StudiosViewComponent implements OnInit, AfterViewInit, OnDestroy {
       return value;
     }
 
-    const normalized = value.replace(/\s+/g, '');
+    const normalized = value.replace(PATTERNS.allWhitespace, '');
     const mimeType = this.detectMimeType(normalized);
 
     return `data:${mimeType};base64,${normalized}`;

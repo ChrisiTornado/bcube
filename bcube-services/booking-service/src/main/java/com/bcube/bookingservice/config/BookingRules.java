@@ -18,9 +18,10 @@ import java.util.List;
  * @param defaultEnd            see defaultStart
  * @param bookingHorizonMonths  how far ahead a cube can be booked
  * @param fullRefundHoursBefore a storno at least this many hours before the start is refunded in full
- * @param lateRefundPercent     the refund for a later storno
- * @param checkInOpensMinutesBefore     check-in (which reveals the door code) opens this long before the start; the door
- *                                      code works from then too. Must be shorter than breakMinutes, so the previous
+ * @param lateRefundPercent     the refund for a later storno, down to noRefundHoursBefore
+ * @param noRefundHoursBefore   a storno closer to the start than this gets nothing back
+ * @param checkInOpensMinutesBefore     check-in opens this long before the start; the door
+ *                                      code opens the lock from then too. Must be shorter than breakMinutes, so the previous
  *                                      session has a few minutes to leave before the next one can open the door
  * @param checkOutGraceMinutes          check-out stays possible this long after the end
  * @param incidentMaxImages             photos per incident report
@@ -33,6 +34,8 @@ import java.util.List;
  * @param accessCodeOfflineHoursBefore  the app may download the door code this long before the start and keep it
  *                                      on the phone, so it works without signal at the door (shown only after the check-in)
  * @param offlineReportHours            a check-in/-out made without signal may be sent this long afterwards
+ * @param accessCodeMinutesBefore       the customer gets the door code (by mail and in web/app) this long before the
+ *                                      start; the lock accepts it from {@link #accessValidFrom}
  */
 @ConfigurationProperties("bcube.booking.rules")
 public record BookingRules(
@@ -40,9 +43,9 @@ public record BookingRules(
         @DefaultValue("12:00") LocalTime defaultStart,
         @DefaultValue("15:00") LocalTime defaultEnd,
         @DefaultValue("12") int bookingHorizonMonths,
-        @DefaultValue("24") int fullRefundHoursBefore,
+        @DefaultValue("48") int fullRefundHoursBefore,
         @DefaultValue("50") int lateRefundPercent,
-        @DefaultValue("10") int checkInOpensMinutesBefore,
+        @DefaultValue("0") int checkInOpensMinutesBefore,
         @DefaultValue("60") int checkOutGraceMinutes,
         @DefaultValue("3") int incidentMaxImages,
         @DefaultValue("60") int reminderMinutesBeforeStart,
@@ -52,10 +55,12 @@ public record BookingRules(
         @DefaultValue("15") int paymentHoldMinutes,
         @DefaultValue("15") int breakMinutes,
         @DefaultValue("12") int accessCodeOfflineHoursBefore,
-        @DefaultValue("24") int offlineReportHours
+        @DefaultValue("24") int offlineReportHours,
+        @DefaultValue("60") int accessCodeMinutesBefore,
+        @DefaultValue("24") int noRefundHoursBefore
 ) {
     public static final BookingRules DEFAULTS =
-            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 24, 50, 10, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24);
+            new BookingRules(15, LocalTime.NOON, LocalTime.of(15, 0), 12, 48, 50, 0, 60, 3, 60, List.of(30, 15, 5), 24, 60, 15, 15, 12, 24, 60, 24);
 
     public BookingRules {
         if (slotMinutes <= 0 || 60 % slotMinutes != 0) {
@@ -97,6 +102,11 @@ public record BookingRules(
         return checkInOpensAt(start);
     }
 
+    /** From when the customer sees the door code of a booking starting at {@code start} and gets it by mail. */
+    public Instant accessCodeVisibleFrom(Instant start) {
+        return start.minus(Duration.ofMinutes(accessCodeMinutesBefore));
+    }
+
     /** From when the app may keep the door code of a booking starting at {@code start} on the phone. */
     public Instant accessCodeOfflineFrom(Instant start) {
         return start.minus(Duration.ofHours(accessCodeOfflineHoursBefore));
@@ -104,7 +114,11 @@ public record BookingRules(
 
     /** Percent of the payment refunded when a booking starting at {@code start} is cancelled at {@code now}. */
     public int refundPercent(Instant start, Instant now) {
-        return Duration.between(now, start).toHours() >= fullRefundHoursBefore ? 100 : lateRefundPercent;
+        long hours = Duration.between(now, start).toHours();
+        if (hours >= fullRefundHoursBefore) {
+            return 100;
+        }
+        return hours >= noRefundHoursBefore ? lateRefundPercent : 0;
     }
 
     public boolean isOnGrid(LocalTime time) {

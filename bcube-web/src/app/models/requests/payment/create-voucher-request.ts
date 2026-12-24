@@ -7,9 +7,7 @@ export interface CreateVoucherRequest {
     discountType: DiscountType;
     discountPercentage?: number;
     discountAmountCents?: number;
-    discountHours?: number;
     maxRedemptionsPerUser: number;
     maxRedemptionsTotal?: number;
     expiresAt?: string;
-    requiresCardVerification: boolean;
 }

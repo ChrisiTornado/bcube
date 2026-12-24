@@ -1,5 +1,7 @@
 package com.bcube.bookingservice.service;
 
+import java.util.Optional;
+import com.bcube.bookingservice.service.dto.response.PendingVisitResponse;
 import com.bcube.bookingservice.config.BookingRules;
 import com.bcube.bookingservice.exception.BookingNotFoundException;
 import com.bcube.bookingservice.persistance.entity.*;
@@ -46,6 +48,31 @@ public class BookingVisitService {
 
     /** Published after an incident is saved; {@link IncidentNotifier} mails it after the commit. */
     public record IncidentReported(Long incidentId) { }
+
+    /** A booking of this user that waits for its check-in or check-out, with the step. */
+    public record Pending(Booking booking, PendingVisitResponse.Step step) { }
+
+    /**
+     * Check-in: from the moment the code was entered at the door until the end. Check-out: once the
+     * time is up, as long as it is still possible.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Pending> pending(Long userId) {
+        Instant now = Instant.now(bookingClock);
+        Instant graceStart = now.minus(java.time.Duration.ofMinutes(bookingRules.checkOutGraceMinutes()));
+        for (Booking booking : bookingRepository.findAllByUserIdAndStatusInAndStartTimeLessThanEqualAndEndTimeAfter(
+                userId, List.of(BookingStatus.CONFIRMED, BookingStatus.DONE), now, graceStart)) {
+            boolean ended = !now.isBefore(booking.getEndTime());
+            if (booking.getCheckedInAt() != null) {
+                if (ended && booking.getCheckedOutAt() == null) {
+                    return Optional.of(new Pending(booking, PendingVisitResponse.Step.CHECK_OUT));
+                }
+            } else if (!ended && booking.getStatus() == BookingStatus.CONFIRMED && booking.getDoorEntryAt() != null) {
+                return Optional.of(new Pending(booking, PendingVisitResponse.Step.CHECK_IN));
+            }
+        }
+        return Optional.empty();
+    }
 
     @Transactional
     public void checkIn(Long bookingId, ConditionReportRequest report, RequestingUser requester) {

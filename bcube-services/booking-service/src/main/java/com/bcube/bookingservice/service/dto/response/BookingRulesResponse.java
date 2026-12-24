@@ -21,7 +21,9 @@ public record BookingRulesResponse(
         int bookingLeadMinutes,
         int paymentHoldMinutes,
         int breakMinutes,
-        int accessCodeOfflineHoursBefore
+        int accessCodeOfflineHoursBefore,
+        int accessCodeMinutesBefore,
+        int noRefundHoursBefore
 ) {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -41,7 +43,9 @@ public record BookingRulesResponse(
                 rules.bookingLeadMinutes(),
                 rules.paymentHoldMinutes(),
                 rules.breakMinutes(),
-                rules.accessCodeOfflineHoursBefore()
+                rules.accessCodeOfflineHoursBefore(),
+                rules.accessCodeMinutesBefore(),
+                rules.noRefundHoursBefore()
         );
     }
 }

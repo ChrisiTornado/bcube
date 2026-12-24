@@ -15,6 +15,9 @@ import { UserService } from '@features/users/user.service';
 import { User } from '@models/user.model';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { getDashboardPath } from '@shared/util/dashboard-path.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
+import { logoutConfirmation } from '@shared/util/logout-confirmation';
+import { CONTACT } from '@shared/config/contact';
 
 @Component({
     selector: 'app-profile-view',
@@ -40,6 +43,10 @@ export class ProfileViewComponent implements OnInit {
 
   // Saved cards (stored at Stripe)
   cardsDialog = false;
+
+  // Support: phone and e-mail
+  supportDialog = false;
+  readonly contact = CONTACT;
 
   // Language (same choices as the app: system, Deutsch, English)
   languageDialog = false;
@@ -179,14 +186,7 @@ export class ProfileViewComponent implements OnInit {
 
   /** Signing out ends the sessions on every device (user-service revokes all of them). */
   openLogoutDialog(): void {
-    this.confirmationService.confirm({
-      message: $localize`Du wirst auf allen Geräten abgemeldet, auf denen du angemeldet bist.`,
-      header: $localize`Abmelden`,
-      icon: 'pi pi-sign-out',
-      acceptLabel: $localize`Abmelden`,
-      rejectLabel: $localize`Abbrechen`,
-      accept: () => this.authService.logout()
-    });
+    this.confirmationService.confirm(logoutConfirmation(() => this.authService.logout()));
   }
 
   private deleteAccount(): void {
@@ -285,7 +285,7 @@ export class ProfileViewComponent implements OnInit {
   private buildInitials(user: User | null): string {
     const nameSource = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || user?.email || 'B';
     return nameSource
-      .split(/[\s@._-]+/)
+      .split(PATTERNS.nameSeparators)
       .filter(Boolean)
       .slice(0, 2)
       .map(part => part[0]?.toUpperCase() ?? '')

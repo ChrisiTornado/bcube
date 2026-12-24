@@ -27,6 +27,7 @@ class DoorPass {
     this.validFrom,
     this.validUntil,
     this.checkInOpensAt,
+    this.codeVisibleFrom,
     this.checkedInAt,
     this.checkedOutAt,
   });
@@ -42,6 +43,14 @@ class DoorPass {
   /// When check-in opens, as the server's rules said when the pass was kept (no signal later).
   final DateTime? checkInOpensAt;
 
+  /// From when the code is shown, as the server said when the pass was kept.
+  final DateTime? codeVisibleFrom;
+
+  /// Whether the code may be shown: from an hour before the start (or once checked in) until the end.
+  bool showsCode(DateTime now) =>
+      checkedInAt != null ||
+      (!now.isBefore(codeVisibleFrom ?? start.subtract(const Duration(hours: 1))) && now.isBefore(end));
+
   /// Checked in/out on this phone (also without signal); the server may not know yet.
   final DateTime? checkedInAt;
   final DateTime? checkedOutAt;
@@ -55,6 +64,7 @@ class DoorPass {
     validFrom: validFrom,
     validUntil: validUntil,
     checkInOpensAt: checkInOpensAt,
+    codeVisibleFrom: codeVisibleFrom,
     checkedInAt: checkedInAt ?? this.checkedInAt,
     checkedOutAt: checkedOutAt ?? this.checkedOutAt,
   );
@@ -68,6 +78,7 @@ class DoorPass {
     'validFrom': validFrom?.toUtc().toIso8601String(),
     'validUntil': validUntil?.toUtc().toIso8601String(),
     'checkInOpensAt': checkInOpensAt?.toUtc().toIso8601String(),
+    'codeVisibleFrom': codeVisibleFrom?.toUtc().toIso8601String(),
     'checkedInAt': checkedInAt?.toUtc().toIso8601String(),
     'checkedOutAt': checkedOutAt?.toUtc().toIso8601String(),
   };
@@ -83,6 +94,7 @@ class DoorPass {
       validFrom: time('validFrom'),
       validUntil: time('validUntil'),
       checkInOpensAt: time('checkInOpensAt'),
+      codeVisibleFrom: time('codeVisibleFrom'),
       checkedInAt: time('checkedInAt'),
       checkedOutAt: time('checkedOutAt'),
     );
@@ -208,6 +220,7 @@ class OfflineAccessController extends AsyncNotifier<OfflineAccess> {
           booking.checkInOpensAt ??
           ref.read(bookingPolicyProvider).value?.checkInOpensAt(booking.start) ??
           old?.checkInOpensAt,
+      codeVisibleFrom: booking.accessCodeVisibleFrom ?? old?.codeVisibleFrom,
       checkedInAt: booking.checkedInAt ?? old?.checkedInAt,
       checkedOutAt: booking.checkedOutAt ?? old?.checkedOutAt,
     );

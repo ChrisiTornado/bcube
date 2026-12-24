@@ -2,7 +2,7 @@
   <header>
     <h1 i18n>Mein Cube</h1>
     <p i18n>Stell dein Licht einmal ein. Später wird es beim Betreten des Studios angewendet.</p>
-    <p class="prototype-note" i18n>Noch ist kein Studio angebunden: Dein Profil ist gespeichert und wird später beim Betreten angewendet.</p>
+    <p class="hint" i18n>Noch ist kein Studio angebunden: Dein Profil ist gespeichert und wird später beim Betreten angewendet.</p>
   </header>
 
   @if (suggestion(); as proposed) {
@@ -23,7 +23,11 @@
   } @else {
   <div class="layout">
     <figure class="preview" [style.--light-color]="lightColor()">
-      <app-studio-preview [color]="lightColor()" [level]="level()" [fadeMs]="fadeMs()" />
+      <button type="button" class="preview-open" (click)="fullscreen.showModal()"
+        aria-label="Vorschau im Vollbild zeigen" i18n-aria-label>
+        <app-studio-preview [color]="lightColor()" [level]="level()" [fadeMs]="fadeMs()" />
+        <i class="pi pi-window-maximize" aria-hidden="true"></i>
+      </button>
       <figcaption>
         @if (!isOff()) {
           <span class="swatch" aria-hidden="true"></span>
@@ -99,3 +103,13 @@
   </div>
   }
 </div>
+
+<!-- The preview over the whole screen: a tap anywhere or Escape closes it. -->
+<dialog #fullscreen class="fullscreen" aria-label="Vorschau im Vollbild" i18n-aria-label (click)="fullscreen.close()">
+  @if (!loading()) {
+    <app-studio-preview [color]="lightColor()" [level]="level()" [fadeMs]="fadeMs()" />
+  }
+  <button type="button" class="fullscreen-close" aria-label="Schließen" i18n-aria-label>
+    <i class="pi pi-times" aria-hidden="true"></i>
+  </button>
+</dialog>

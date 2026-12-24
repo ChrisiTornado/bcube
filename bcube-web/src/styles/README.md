@@ -32,6 +32,20 @@ Rule of thumb: **look -> theme, structure -> layout, repeated markup -> shared c
 6. **Reuse before copy.** Seeing the same block in a second component means extracting it (shared component or
    partial), not copying it.
 
+## Buttons and small text
+
+Only these; no component styles their colour, radius or font.
+
+| What | Use |
+|---|---|
+| Main action of a view or dialog | `<button pButton>` / `<p-button>` (orange) |
+| Every other action, incl. file and map pickers | `class="p-button-outlined"` / `[outlined]="true"` |
+| Explanation below a field or step | `class="hint"` |
+| Validation or action error | `class="error-text"` |
+
+Not buttons in this sense (own look): navigation, tabs, tiles and list rows, gallery arrows and close
+crosses, sign-in buttons of other providers.
+
 ## Adding things
 
 - New colour/size -> `_tokens.scss`, then use `var(--...)`.

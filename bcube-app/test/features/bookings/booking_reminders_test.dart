@@ -47,7 +47,7 @@ void main() {
       expect([for (final r in reminders) r.id], [70, 71, 72, 73]);
       expect(
         reminders.first.body,
-        'Deine Session im bcube Hauptbahnhof beginnt um 12:00 Uhr. Check-in ab 11:45 Uhr. Viel Spaß beim Spielen!',
+        'Deine Session im bcube Hauptbahnhof beginnt um 12:00 Uhr. Gib deinen Code an der Tür ein und checke ein. Viel Spaß beim Spielen!',
       );
       expect(reminders[1].title, 'Noch 30 Minuten');
       expect(

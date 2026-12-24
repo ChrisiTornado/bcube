@@ -120,7 +120,11 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
                 if (baseCents > 0 && policy != null) ...[
                   const SizedBox(height: BcubeSpacing.sm),
                   Text(
-                    l10n.checkoutCancellationNote(policy.fullRefundHoursBefore, policy.lateRefundPercent),
+                    l10n.checkoutCancellationNote(
+                      policy.fullRefundHoursBefore,
+                      policy.lateRefundPercent,
+                      policy.noRefundHoursBefore,
+                    ),
                     style: BcubeTextStyles.caption,
                     textAlign: TextAlign.center,
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/core/bookings/booking_repository.dart';
 import 'package:app/features/bookings/application/offline_access.dart';
 import 'package:app/core/models/booking.dart';
 import 'package:app/core/models/payment.dart';
@@ -122,15 +123,15 @@ void main() {
     expect(find.text('Buchung #77'), findsOneWidget);
     expect(find.text('482913'), findsOneWidget);
     expect(find.text('Gültig von 10.12.2026, 12:00 bis 10.12.2026, 15:00'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Am Hbf 1, 1100 Wien'), 200, scrollable: _pageScroll);
-    expect(find.text('Am Hbf 1, 1100 Wien'), findsOneWidget);
-    expect(find.text(formatEuro(4500)), findsOneWidget);
-    expect(find.text('Bezahlt'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Code kopieren'));
     await tester.pumpAndSettle();
     expect(clipboard, ['482913']);
     expect(find.text('Zutrittscode kopiert'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Am Hbf 1, 1100 Wien'), 200, scrollable: _pageScroll);
+    expect(find.text('Am Hbf 1, 1100 Wien'), findsOneWidget);
+    expect(find.text(formatEuro(4500)), findsOneWidget);
+    expect(find.text('Bezahlt'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Rechnung'), 200, scrollable: _pageScroll);
     await tapButton(tester, 'Rechnung');
@@ -178,13 +179,13 @@ void main() {
     expect(find.text('Storniert'), findsOneWidget, reason: 'the list was reloaded');
   });
 
-  testWidgets('cancel paid booking < 24 h ahead: half refund; "Behalten" keeps it', (tester) async {
+  testWidgets('cancel paid booking < 48 h ahead: half refund; "Behalten" keeps it', (tester) async {
     final bookings = FakeBookingRepository(existing: [_tomorrow]);
     await openBookings(
       tester,
       bookings: bookings,
       payments: FakePaymentRepository(byBooking: {78: _paid}),
-      at: CalendarDate(2026, 12, 8).atMinutes(14 * 60), // 22 h before
+      at: CalendarDate(2026, 12, 8).atMinutes(6 * 60), // 30 h before
     );
     await openDetail(tester, 'Mittwoch, 09. Dezember 2026');
     await tester.scrollUntilVisible(find.text('Buchung stornieren'), 200, scrollable: _pageScroll);
@@ -272,6 +273,38 @@ void main() {
     // 10.12., 12:00–15:00; the check-in opens at 11:45.
     late final noCode = _booking(77, CalendarDate(2026, 12, 10), BookingStatus.confirmed);
 
+    // The same once the code was entered at the door: the details offer the check-in.
+    late final atDoor = Booking(
+      id: 77,
+      studio: _studio,
+      date: noCode.date,
+      start: noCode.start,
+      end: noCode.end,
+      status: BookingStatus.confirmed,
+      doorEntryAt: noCode.start,
+    );
+
+    testWidgets('code entered at the door: the check-in covers the app until it is sent', (tester) async {
+      final bookings = FakeBookingRepository(existing: [atDoor])
+        ..dueVisit = const DueVisit(bookingId: 77, checkOut: false, studioName: 'bcube Hauptbahnhof');
+      await openBookings(tester, bookings: bookings, at: CalendarDate(2026, 12, 10).atMinutes(12 * 60));
+
+      expect(find.text('Ist im Cube alles in Ordnung?'), findsOneWidget);
+      expect(find.byType(NavigationBar).hitTestable(), findsNothing, reason: 'covered');
+      expect(find.byType(BackButton), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Ist im Cube alles in Ordnung?'), findsOneWidget, reason: 'back does not close it');
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Alles in Ordnung')));
+      await tester.pumpAndSettle();
+      bookings.dueVisit = null;
+      await submitOn(tester, 'Einchecken');
+
+      expect((bookings.visits.single.id, bookings.visits.single.checkOut), (77, false));
+      expect(find.text('Ist im Cube alles in Ordnung?'), findsNothing);
+    });
+
     testWidgets('before the window: when it opens, no code yet', (tester) async {
       await openBookings(
         tester,
@@ -281,12 +314,12 @@ void main() {
       await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
 
       expect(find.text('Einchecken ab 11:45 Uhr'), findsOneWidget);
-      expect(find.textContaining('Der Zutrittscode erscheint'), findsOneWidget);
+      expect(find.textContaining('Den Zutrittscode bekommst du'), findsOneWidget);
       expect(find.bySemanticsLabel('Einchecken'), findsNothing);
     });
 
     testWidgets('reporting a problem checks in and shows the code; no storno afterwards', (tester) async {
-      final bookings = FakeBookingRepository(existing: [noCode]);
+      final bookings = FakeBookingRepository(existing: [atDoor]);
       final picker = FakePhotoPicker();
       await openBookings(
         tester,
@@ -333,7 +366,9 @@ void main() {
       expect(find.bySemanticsLabel('Buchung stornieren'), findsNothing);
     });
 
-    testWidgets('no signal at the door: checks in on the phone, shows the kept code, sends it later', (tester) async {
+    testWidgets('no signal at the door: checks in on the phone, keeps showing the code, sends it later', (
+      tester,
+    ) async {
       // The app got the code shortly before (offlineAccessCode) and keeps it.
       final soon = Booking(
         id: 77,
@@ -343,12 +378,13 @@ void main() {
         end: noCode.end,
         status: BookingStatus.confirmed,
         offlineAccessCode: '482913',
+        doorEntryAt: noCode.start,
       );
       final bookings = FakeBookingRepository(existing: [soon]);
       await openBookings(tester, bookings: bookings, at: CalendarDate(2026, 12, 10).atMinutes(11 * 60 + 50));
       expect(find.textContaining('dein Zutritt ist auf dem Handy'), findsOneWidget, reason: 'kept by the sync');
       await openDetail(tester, 'Donnerstag, 10. Dezember 2026');
-      expect(find.text('482913'), findsNothing, reason: 'hidden until the check-in');
+      expect(find.text('482913'), findsOneWidget, reason: 'shown from an hour before the start');
 
       bookings.visitError = const ApiException(ApiErrorKind.network);
       await tester.scrollUntilVisible(find.bySemanticsLabel('Einchecken'), 200, scrollable: _pageScroll);
@@ -359,6 +395,8 @@ void main() {
 
       expect(find.textContaining('Eingecheckt, auch ohne Netz'), findsOneWidget);
       expect(find.text('482913'), findsOneWidget, reason: 'the code from the phone');
+      // At the top of the page, which the code card pushed out of view.
+      await tester.scrollUntilVisible(find.textContaining('Noch nicht gesendet'), -200, scrollable: _pageScroll);
       expect(find.textContaining('Noch nicht gesendet'), findsOneWidget);
 
       // Signal again: the check-in goes out with the time it happened.

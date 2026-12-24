@@ -60,6 +60,10 @@ public class Payment {
     @Column(name = "stripe_setup_intent_id")
     private String stripeSetupIntentId;
 
+    /** Set once the customer went to Stripe's hosted page; the intent ids follow from the session. */
+    @Column(name = "stripe_checkout_session_id")
+    private String stripeCheckoutSessionId;
+
     @Column(name = "stripe_refund_id")
     private String stripeRefundId;
 

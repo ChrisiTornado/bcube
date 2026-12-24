@@ -1,8 +1,11 @@
 import { Injectable } from '@angular/core';
 
+const EMAIL_KEY = 'password_reset_email';
+
 /**
  * Encapsulates the state that needs to travel across the multi-step (email → code →
- * password) reset flow, since each step is its own routed page. In-memory rather than
+ * password) reset flow, since each step is its own routed page. The e-mail address is also kept for
+ * the tab (sessionStorage), so a reload on the code page does not lose it. Nothing goes into
  * localStorage: the flow only makes sense within one browser session anyway, and this
  * avoids leaking a stale email/return-url into localStorage if the flow is abandoned.
  */
@@ -27,14 +30,16 @@ export class PasswordResetService {
 
   setEmail(email: string): void {
     this.email = email;
+    sessionStorage.setItem(EMAIL_KEY, email);
   }
 
   getEmail(): string | null {
-    return this.email;
+    return this.email ?? sessionStorage.getItem(EMAIL_KEY);
   }
 
   clearEmail(): void {
     this.email = null;
+    sessionStorage.removeItem(EMAIL_KEY);
     this.resetToken = null;
   }
 

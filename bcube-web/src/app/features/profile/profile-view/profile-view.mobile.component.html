@@ -70,6 +70,11 @@
           <span class="entry"><span class="m-row-label" i18n>Über BCube</span><small i18n>Was hinter den Cubes steckt, Partner und Kontakt.</small></span>
           <i class="pi pi-angle-right" aria-hidden="true"></i>
         </a>
+        <button type="button" class="m-row" (click)="supportDialog = true">
+          <i class="pi pi-headphones" aria-hidden="true"></i>
+          <span class="entry"><span class="m-row-label" i18n>Support</span><small i18n>Ruf uns an oder schreib uns.</small></span>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        </button>
       </nav>
     </section>
 
@@ -113,5 +118,19 @@
         @if (choice === languageChoice) { <span class="pi pi-check"></span> }
       </button>
     }
+  </div>
+</p-dialog>
+
+<p-dialog header="Support" i18n-header [(visible)]="supportDialog" [modal]="true" position="bottom"
+  [style]="{ width: '92vw', margin: '0 0 1rem' }" [draggable]="false" [resizable]="false" appendTo="body">
+  <div class="support-options">
+    <a class="support-option" [href]="contact.phoneLink">
+      <span class="pi pi-phone" aria-hidden="true"></span>
+      <span>{{ contact.phone }}</span>
+    </a>
+    <a class="support-option" [href]="'mailto:' + contact.email">
+      <span class="pi pi-envelope" aria-hidden="true"></span>
+      <span>{{ contact.email }}</span>
+    </a>
   </div>
 </p-dialog>

@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LoadingSpinnerComponent } from '@shared/ui/loading-spinner/loading-spinner.component';
@@ -10,7 +13,7 @@ import { LocksViewComponent } from './locks-view.component';
  */
 @Component({
   selector: 'app-locks-view-mobile',
-  imports: [ButtonModule, FormsModule, RouterLink, LoadingSpinnerComponent],
+  imports: [ButtonModule, DialogModule, InputTextModule, SelectModule, FormsModule, ReactiveFormsModule, RouterLink, LoadingSpinnerComponent],
   templateUrl: './locks-view.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./locks-view.component.css', './locks-view.mobile.component.css']

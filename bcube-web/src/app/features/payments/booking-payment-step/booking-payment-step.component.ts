@@ -4,14 +4,15 @@ import { RulesService } from '@core/services/rules.service';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { catchError, finalize, of, switchMap } from 'rxjs';
+import { catchError, finalize, firstValueFrom, of, switchMap } from 'rxjs';
+import { loadStripe } from '@stripe/stripe-js';
+import { environment } from '@environments/environment';
 import { Studio } from '@models/studio.model';
 import { BookingDetailsResponse } from '@models/responses/booking/booking-details-response';
 import { VoucherPreviewResponse } from '@models/responses/payment/voucher-preview-response';
 import { VoucherResponse } from '@models/responses/payment/voucher-response';
 import { BookingService } from '@features/bookings/booking.service';
-import { PaymentService } from '@features/payments/payment.service';
-import { StripeCardComponent } from '@features/payments/stripe-card/stripe-card.component';
+import { PaymentService, SavedCard } from '@features/payments/payment.service';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 
 type PaymentStepState = 'confirm' | 'card' | 'polling';
@@ -21,7 +22,7 @@ const POLL_TIMEOUT_MS = 30000;
 
 @Component({
     selector: 'app-booking-payment-step',
-    imports: [ButtonModule, InputTextModule, FormsModule, StripeCardComponent],
+    imports: [ButtonModule, InputTextModule, FormsModule],
     templateUrl: './booking-payment-step.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './booking-payment-step.component.css'
@@ -38,12 +39,21 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   @Output() paymentConfirmed = new EventEmitter<number>();
   @Output() paymentFailed = new EventEmitter<string>();
   @Output() cancelled = new EventEmitter<void>();
+  /** "Weiter" was pressed without a day and times. */
+  @Output() timesMissing = new EventEmitter<void>();
 
   state: PaymentStepState = 'confirm';
   pollError: string | null = null;
   /** The unpaid booking was already cancelled (Abbrechen). */
   private withdrawn = false;
   cancelling = false;
+
+  /** Saved at Stripe: paid with one click, without leaving the page. */
+  savedCards: SavedCard[] = [];
+  loadingCards = false;
+  /** On the way to Stripe's page, or charging a saved card. */
+  paying = false;
+  payError: string | null = null;
 
   voucherCode = '';
   voucherPreview: VoucherPreviewResponse | null = null;
@@ -68,6 +78,7 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
     if (changes['booking']) {
       if (this.booking?.clientSecret) {
         this.state = 'card';
+        this.preparePayment();
       } else if (!this.booking && this.state === 'card') {
         this.state = 'confirm';
       }
@@ -139,7 +150,10 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
   }
 
   confirmBooking(): void {
-    if (!this.times) return;
+    if (!this.times) {
+      this.timesMissing.emit();
+      return;
+    }
     this.confirmClicked.emit(this.voucherPreview ? this.voucherCode.trim() : undefined);
   }
 
@@ -176,30 +190,77 @@ export class BookingPaymentStepComponent implements OnInit, OnChanges, OnDestroy
     }
   }
 
-  onCardSucceeded(): void {
-    if (!this.isSetupVerification) {
-      this.state = 'polling';
-      this.pollError = null;
-      this.pollBookingStatus(Date.now());
+  /** Without a saved card (and for the card check) it goes straight to Stripe's page. */
+  private preparePayment(): void {
+    this.savedCards = [];
+    this.payError = null;
+    this.paying = false;
+    if (this.isSetupVerification) {
+      this.openStripePage();
       return;
     }
+    this.loadingCards = true;
+    this.paymentService.getSavedCards().pipe(catchError(() => of([] as SavedCard[]))).subscribe(cards => {
+      this.loadingCards = false;
+      this.savedCards = cards;
+      if (!cards.length) this.openStripePage();
+    });
+  }
 
-    // SetupIntent succeeded client-side - now ask payment-service to fingerprint-check the
-    // card server-side and grant access if it hasn't already been used for this voucher.
-    this.state = 'polling';
-    this.pollError = null;
-
-    this.paymentService.confirmCardVerification(this.booking!.id).subscribe({
-      next: () => this.pollBookingStatus(Date.now()),
+  openStripePage(): void {
+    if (!this.booking) return;
+    this.paying = true;
+    this.payError = null;
+    this.paymentService.checkoutUrl(this.booking.id).subscribe({
+      next: url => this.leaveTo(url),
       error: err => {
-        this.pollError = extractErrorMessage(err, $localize`Kartenprüfung fehlgeschlagen.`);
-        this.paymentFailed.emit(this.pollError);
+        this.paying = false;
+        this.payError = extractErrorMessage(err, $localize`Die Bezahlseite konnte nicht geöffnet werden.`);
+        this.paymentFailed.emit(this.payError);
       }
     });
   }
 
-  onCardFailed(message: string): void {
-    this.paymentFailed.emit(message);
+  /** The bank's 3-D Secure check, if it wants one, opens on top of the page (Stripe's own frame). */
+  async payWithSavedCard(card: SavedCard): Promise<void> {
+    if (!this.booking?.clientSecret || this.paying) return;
+    this.paying = true;
+    this.payError = null;
+    try {
+      // No payment left to put the card on (the visit to Stripe's page replaced it): that page again.
+      const session = await firstValueFrom(this.paymentService.prepareSavedCard(this.booking.id));
+      const stripe = session.customerId ? await loadStripe(environment.stripePublishableKey) : null;
+      if (!stripe) {
+        this.openStripePage();
+        return;
+      }
+      const result = await stripe.confirmCardPayment(this.booking.clientSecret, { payment_method: card.id });
+      const status = result.paymentIntent?.status;
+      if (status === 'succeeded' || status === 'processing') {
+        this.onPaid();
+        return;
+      }
+      this.payError = result.error?.message ?? $localize`Zahlung konnte nicht bestätigt werden.`;
+    } catch {
+      this.payError = $localize`Zahlung fehlgeschlagen.`;
+    }
+    this.paying = false;
+    this.paymentFailed.emit(this.payError!);
+  }
+
+  cardLabel(card: SavedCard): string {
+    return `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •••• ${card.last4}`;
+  }
+
+  /** A full page change: the pending booking stays and is confirmed (or withdrawn) on the way back. */
+  protected leaveTo(url: string): void {
+    window.location.assign(url);
+  }
+
+  onPaid(): void {
+    this.state = 'polling';
+    this.pollError = null;
+    this.pollBookingStatus(Date.now());
   }
 
   private pollBookingStatus(startedAt: number): void {

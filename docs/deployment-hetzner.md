@@ -318,8 +318,9 @@ Mit Stripe noch im **Testmodus** einmal alles durchklicken:
 - [ ] Mit **Google** anmelden (und mit **Apple**, falls 8b eingerichtet ist).
 - [ ] **Mein Cube**: Lichtprofil speichern, in der App öffnen: gleiche Werte.
 - [ ] Einen Slot buchen und mit der Stripe-Testkarte `4242 4242 4242 4242` bezahlen: Buchung
-  erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, die Rechnung hängt als PDF am Zahlungsbeleg
-  (mit euren Firmendaten aus 8e) und lässt sich auch herunterladen.
+  erscheint, Bestätigungsmail und Zahlungsbeleg kommen an, die Rechnung kommt noch nicht.
+- [ ] Nach dem Check-out: Mail mit der Rechnung als PDF (mit euren Firmendaten aus 8e), auch bei der
+  Buchung herunterladbar.
 - [ ] Buchung stornieren: Stornomail und Erstattung kommen an.
 - [ ] Sprache auf **English** stellen (Profil → Sprache): Seite, Fehlermeldungen und die nächste
   Mail sind Englisch.
@@ -353,7 +354,9 @@ Erst wenn der Rauchtest durch ist:
    - [ ] Der API-Token darf Codes anlegen und löschen und das Schloss öffnen (Nuki Web →
      API → Token mit allen Smartlock-Rechten).
    - [ ] Bezahlen → der Code taucht in der Nuki-App beim Keypad auf und öffnet die Tür **ab
-     10 min vor Beginn**, vorher nicht.
+     Beginn**, vorher nicht.
+   - [ ] Code am Keypad eingeben → innerhalb einer Minute erscheint in Web/App der Check-in (nicht
+     schließbar). Kommt er nicht: Schloss ohne WLAN/Bridge, oder der Name im Nuki-Protokoll weicht ab.
    - [ ] Stornieren → der Code verschwindet aus der Nuki-App (spätestens nach 5 min).
    - [ ] Nach dem Ende ist der Code weg.
    - [ ] **Fernöffnung:** Schlösser → „Tür aus der Ferne öffnen“ öffnet wirklich. Das braucht eine

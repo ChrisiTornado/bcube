@@ -15,7 +15,7 @@
           <input id="email" formControlName="email" type="text" placeholder="E-Mail-Adresse" i18n-placeholder pInputText pAutoFocus
             autocomplete="username" class="w-full login-input" [class.auth-invalid]="invalid('email')" />
           @if (invalid('email')) {
-            <small class="auth-error" i18n>E-Mail-Adresse ist erforderlich</small>
+            <small class="error-text">{{ emailError }}</small>
           }
         </div>
         <div class="auth-field">
@@ -23,7 +23,7 @@
           <input id="password" formControlName="password" type="password" placeholder="Passwort" i18n-placeholder pInputText
             autocomplete="current-password" class="w-full login-input" [class.auth-invalid]="invalid('password')" />
           @if (invalid('password')) {
-            <small class="auth-error" i18n>Passwort ist erforderlich</small>
+            <small class="error-text" i18n>Passwort ist erforderlich</small>
           }
         </div>
       </div>
@@ -36,7 +36,7 @@
           <p-button styleClass="auth-primary-button" pRipple
             label="Einloggen" i18n-label icon="pi pi-sign-in" iconPos="left" [loading]="loading" (click)="login()">
           </p-button>
-          <p-button severity="danger" styleClass="auth-secondary-button login-secondary-button" [routerLink]="['/register']" queryParamsHandling="preserve" i18n>
+          <p-button [outlined]="true" styleClass="auth-secondary-button login-secondary-button" [routerLink]="['/register']" queryParamsHandling="preserve" i18n>
             Registrieren
           </p-button>
         </div>

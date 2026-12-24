@@ -15,6 +15,7 @@ import { ApiResponse } from '@models/responses/api-response';
 import { ResetPasswordResponse } from '@models/responses/user/reset-password-response';
 import { VerifyCodeResponse } from '@models/responses/user/verify-code-response';
 import { extractErrorMessage } from '@shared/util/error-message.util';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 @Component({
     selector: 'app-enter-code',
@@ -60,12 +61,12 @@ export class EnterCodeComponent implements OnInit {
 
     this.email = this.passwordResetService.getEmail();
     this.formGroup = this.fb.group({
-      digit1: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
-      digit2: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
-      digit3: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
-      digit4: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
-      digit5: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
-      digit6: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern('^[0-9]$')]],
+      digit1: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
+      digit2: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
+      digit3: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
+      digit4: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
+      digit5: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
+      digit6: [{ value: '', disabled: this.loading }, [Validators.required, Validators.pattern(PATTERNS.digit)]],
     });
   }
 
@@ -97,7 +98,7 @@ export class EnterCodeComponent implements OnInit {
 
   /** Lets the whole 6-digit code be pasted into any box instead of typed one field at a time. */
   handlePaste(event: ClipboardEvent): void {
-    const pasted = event.clipboardData?.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pasted = event.clipboardData?.getData('text').replace(PATTERNS.nonDigits, '').slice(0, 6);
     if (!pasted) {
       return;
     }

@@ -7,7 +7,7 @@
     </p>
   }
   <form [formGroup]="formGroup" class="enter-code-form">
-    <div class="flex justify-content-center mb-3">
+    <div class="code-row mb-3">
       <input id="digit1" aria-label="Ziffer 1" i18n-aria-label type="text" inputmode="numeric" formControlName="digit1" maxlength="1" class="code-input"
         (input)="moveFocus($event, 'digit2')" (keydown)="handleBackspace($event, null)" (paste)="handlePaste($event)" />
 
@@ -28,7 +28,7 @@
               </div>
 
               @if (submitted && formGroup.invalid) {
-                <div class="p-error mb-3 justify-content-center" i18n>
+                <div class="error-text code-error mb-3" i18n>
                   Bitte geben Sie alle 6 Ziffern des Codes ein.
                 </div>
               }
@@ -36,12 +36,10 @@
               <div class="card flex justify-content-between align-items-center mt-4 code-actions">
                 <p-button pRipple label="Zurück" i18n-label icon="pi pi-arrow-left" class="p-button-text text-900" (click)="goBack()"></p-button>
 
-                <p-button pRipple label="Code erneut senden" i18n-label [disabled]="resendCodeLoading" [loading]="resendCodeLoading" class="p-button-text text-900 code-action-button"
+                <p-button pRipple label="Erneut senden" i18n-label icon="pi pi-refresh" [disabled]="resendCodeLoading" [loading]="resendCodeLoading" class="p-button-text text-900"
                   (click)="resendCode()"></p-button>
 
-                <p-button pRipple type="button" [disabled]="loading" label="Code verifizieren" i18n-label [loading]="loading" (click)="submit()"
-                  class="code-action-button"></p-button>
+                <p-button pRipple type="button" [disabled]="loading" label="Verifizieren" i18n-label icon="pi pi-arrow-right" iconPos="right" [loading]="loading" (click)="submit()"></p-button>
               </div>
             </form>
           </app-auth-container-mobile>
-          <p-toast></p-toast>

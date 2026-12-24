@@ -1,6 +1,7 @@
 package com.bcube.paymentservice.service.voucher;
 
 import com.bcube.paymentservice.exception.VoucherNotFoundException;
+import com.bcube.paymentservice.persistance.entity.DiscountType;
 import com.bcube.paymentservice.persistance.entity.RedemptionStatus;
 import com.bcube.paymentservice.persistance.entity.Voucher;
 import com.bcube.paymentservice.persistance.entity.VoucherRedemption;
@@ -149,17 +150,21 @@ public class VoucherService {
     }
 
     public Voucher create(CreateVoucherRequest request) {
+        // Free hours only exist for the built-in welcome voucher (WelcomeVoucherInitializer).
+        if (request.getDiscountType() == DiscountType.FREE_HOURS) {
+            throw new IllegalArgumentException("Gutscheine gibt es nur in Prozent oder als Betrag");
+        }
         Voucher voucher = Voucher.builder()
                 .code(request.getCode())
                 .name(request.getName())
                 .discountType(request.getDiscountType())
                 .discountPercentage(request.getDiscountPercentage())
                 .discountAmountCents(request.getDiscountAmountCents())
-                .discountHours(request.getDiscountHours())
                 .maxRedemptionsPerUser(request.getMaxRedemptionsPerUser())
                 .maxRedemptionsTotal(request.getMaxRedemptionsTotal())
                 .expiresAt(request.getExpiresAt())
-                .requiresCardVerification(request.getRequiresCardVerification())
+                // Every voucher that covers a whole booking checks a card, against repeated use.
+                .requiresCardVerification(true)
                 .active(true)
                 .build();
         return voucherRepository.save(voucher);

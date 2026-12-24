@@ -113,6 +113,14 @@ public class AccessServiceImpl implements AccessService {
         return new AccessCodeResponse(Integer.parseInt(decryptedPin), permission.getValidFrom(), permission.getValidUntil());
     }
 
+    @Override
+    public Instant getFirstEntry(Long bookingId) {
+        return accessRepository.findFirstByBookingIdAndRevokeRequestedAtIsNullOrderByIdDesc(bookingId)
+                .flatMap(permission -> nukiService.firstKeypadEntry(bookingId, permission.getId(),
+                        permission.getSmartLockId(), permission.getValidFrom()))
+                .orElse(null);
+    }
+
     private int generateAccessCode() {
         int code;
         do {

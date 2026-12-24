@@ -1,7 +1,9 @@
 <div class="m-page studios">
   <header class="studios-head">
-    <p class="m-eyebrow" i18n>Over {{ totalStudios || studios.length }} Bcube spots in Vienna</p>
-    <h1 class="m-title" i18n>Cubes in Wien entdecken</h1>
+    @if (!isAdmin) {
+      <p class="m-eyebrow" i18n>Over {{ totalStudios || studios.length }} Bcube spots in Vienna</p>
+      <h1 class="m-title" i18n>Cubes in Wien entdecken</h1>
+    }
     @if (isAdmin) {
       <app-create-studio></app-create-studio>
     }
@@ -53,7 +55,7 @@
     }
 
     @if (canLoadMore) {
-      <button pButton type="button" class="load-more" [disabled]="loadingMore" (click)="loadMoreStudios()">
+      <button pButton type="button" class="p-button-outlined load-more" [disabled]="loadingMore" (click)="loadMoreStudios()">
         @if (loadingMore) { <ng-container i18n>Lädt …</ng-container> } @else { <ng-container i18n>Mehr anzeigen</ng-container> }
       </button>
     }
@@ -69,10 +71,10 @@
         <div class="map-sheet-copy">
           <h3>{{ selected.name }}</h3>
           <p class="m-muted">{{ selected.street }}, {{ selected.plz }} {{ selected.city }}</p>
-          <div class="map-sheet-actions">
-            <button pButton type="button" (click)="navigateToDetails(selected)" i18n>Details ansehen</button>
-            <button pButton type="button" [outlined]="true" (click)="openDirections(selected, $event)" i18n>Route</button>
-          </div>
+        </div>
+        <div class="map-sheet-actions">
+          <button pButton type="button" (click)="navigateToDetails(selected)" i18n>Details ansehen</button>
+          <button pButton type="button" [outlined]="true" (click)="openDirections(selected, $event)" i18n>Route</button>
         </div>
       </article>
     }

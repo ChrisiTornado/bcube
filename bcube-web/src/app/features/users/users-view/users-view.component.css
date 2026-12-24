@@ -16,3 +16,6 @@
   align-items: center;
   justify-content: center;
 }
+
+.user-row { cursor: pointer; }
+.user-link { color: inherit; text-decoration: none; }

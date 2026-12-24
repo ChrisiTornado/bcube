@@ -1,0 +1,16 @@
+:host { display: block; }
+.user-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 0.75rem 0 1.25rem; }
+.user-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); align-items: start; }
+.user-card { padding: 1.25rem; border-radius: 16px; background: var(--bcube-panel); border: 1px solid var(--bcube-line-soft); min-width: 0; }
+.user-card h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; margin: 0; }
+dt { color: var(--bcube-text-soft); }
+dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.user-booking {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0;
+  border-top: 1px solid var(--bcube-line-soft); color: var(--bcube-text); text-decoration: none;
+}
+.user-booking-main { display: flex; flex-direction: column; min-width: 0; }
+.user-booking-main span, .user-empty { color: var(--bcube-text-soft); }
+.user-booking-status { color: var(--bcube-orange); font-weight: 600; white-space: nowrap; }
+.user-booking-status.active-badge { padding: 0.15rem 0.6rem; border: 1px solid; border-radius: var(--radius-pill); }

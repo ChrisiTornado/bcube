@@ -49,7 +49,7 @@ describe('VouchersViewComponent', () => {
     expect(component.form.valid).toBeTrue();
     expect(component.toRequest()).toEqual({
       code: 'WINTER10', name: 'Winter', discountType: 'FIXED_AMOUNT', discountAmountCents: 1250,
-      maxRedemptionsPerUser: 2, requiresCardVerification: false
+      maxRedemptionsPerUser: 2
     });
   });
 
@@ -66,12 +66,11 @@ describe('VouchersViewComponent', () => {
 
   it('creates a valid voucher and reloads the list', () => {
     component.openDialog();
-    component.form.patchValue({ code: 'FREI2', name: 'Zwei Stunden', value: '2', expiresOn: '2027-01-31' });
-    component.setType('FREE_HOURS');
+    component.form.patchValue({ code: 'ZEHN', name: 'Zehn Prozent', value: '10', expiresOn: new Date(2027, 0, 31) });
     component.create();
 
     const request = service.create.calls.mostRecent().args[0];
-    expect(request.discountHours).toBe(2);
+    expect(request.discountPercentage).toBe(10);
     expect(new Date(request.expiresAt!).getDate()).toBe(31);
     expect(service.getPage).toHaveBeenCalledTimes(2);
     expect(component.dialogVisible).toBeFalse();

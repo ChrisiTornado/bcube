@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .map(this::toGermanValidationMessage)
-                .orElse("Ungültige Eingabe – bitte überprüfe deine Angaben");
+                .orElse("Ungültige Eingabe. Bitte überprüfe deine Angaben");
         return new ResponseEntity<>(new ApiResponse<>(firstErrorMessage, null), HttpStatus.BAD_REQUEST);
     }
 
@@ -102,7 +102,7 @@ public class GlobalExceptionHandler {
 
     private String toGermanValidationMessage(String message) {
         if (message == null || message.isBlank()) {
-            return "Ungültige Eingabe – bitte überprüfe deine Angaben";
+            return "Ungültige Eingabe. Bitte überprüfe deine Angaben";
         }
 
         return switch (message.trim()) {

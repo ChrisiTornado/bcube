@@ -1,6 +1,7 @@
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { EquipmentItem, Studio } from '@models/studio.model';
 import { StudioRules } from '@core/services/rules.service';
+import { AppValidators } from '@shared/util/validators.util';
 
 /** Every studio must show exactly `imageCount` images (studio-service's rule, GET /api/studios/rules) everywhere (list, map preview, detail
  * gallery) - enforcing an exact count here at the source (instead of padding a shorter gallery
@@ -18,7 +19,7 @@ function exactImageCountValidator(count: number): ValidatorFn {
 export function equipmentRow(fb: FormBuilder, item?: EquipmentItem): FormGroup {
   return fb.group({
     category: [item?.category ?? null, Validators.required],
-    name: [item?.name ?? '', [Validators.required, Validators.maxLength(100)]]
+    name: [item?.name ?? '', [Validators.required, AppValidators.line, Validators.maxLength(100)]]
   });
 }
 
@@ -32,13 +33,12 @@ export function buildStudioForm(fb: FormBuilder, imageCount: number, studio?: St
     accessInstructions: [studio?.accessInstructions ?? '', Validators.maxLength(maxText)],
     equipment: fb.array((studio?.equipment ?? []).map(item => equipmentRow(fb, item)),
       Validators.maxLength(rules?.maxEquipment ?? 1000)),
-    smartlockId: [studio?.smartlockId ?? null, Validators.required],
-    name: [studio?.name ?? null, Validators.required],
+    name: [studio?.name ?? null, [Validators.required, AppValidators.line]],
     description: [studio?.description ?? null, Validators.required],
-    city: [studio?.city ?? null, Validators.required],
-    country: [studio?.country ?? null, Validators.required],
-    plz: [studio?.plz ?? null, studio ? [Validators.required, Validators.minLength(4)] : Validators.required],
-    street: [studio?.street ?? null, Validators.required],
+    city: [studio?.city ?? null, [Validators.required, AppValidators.name]],
+    country: [studio?.country ?? null, [Validators.required, AppValidators.name]],
+    plz: [studio?.plz ?? null, [Validators.required, AppValidators.plz]],
+    street: [studio?.street ?? null, [Validators.required, AppValidators.line]],
     // Held in euros (not cents) since that's what the admin sees/enters via p-inputNumber's
     // currency mode - converted to hourlyRateCents only at submit time.
     hourlyRate: [studio ? studio.hourlyRateCents / 100 : null, [Validators.required, Validators.min(0.01)]],

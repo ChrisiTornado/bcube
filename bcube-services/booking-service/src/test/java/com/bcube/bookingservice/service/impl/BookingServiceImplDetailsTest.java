@@ -22,7 +22,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/** The door code is the customer's after the check-in (the condition report comes first). */
+/** The door code is the customer's from an hour before the start. */
 class BookingServiceImplDetailsTest {
     private final BookingRepository bookingRepository = mock(BookingRepository.class);
     private final UserClient userClient = mock(UserClient.class);
@@ -54,13 +54,24 @@ class BookingServiceImplDetailsTest {
     }
 
     @Test
-    void theCustomerSeesNoCodeBeforeTheCheckInButWhenItOpens() {
+    void anHourBeforeTheStartTheCustomerSeesTheCodeWithoutCheckIn() {
+        booking(Instant.now().plus(java.time.Duration.ofMinutes(59)));
+
+        BookingDetailsResponse details = bookingService.getBookingById(1L, "t", new RequestingUser(2L, false));
+
+        assertThat(details.getAccessCode()).isEqualTo("482913");
+        assertThat(details.getOfflineAccessCode()).isNull();
+    }
+
+    @Test
+    void theCustomerSeesNoCodeDaysBeforeButWhenItComes() {
         booking();
 
         BookingDetailsResponse details = bookingService.getBookingById(1L, "t", new RequestingUser(2L, false));
 
         assertThat(details.getAccessCode()).isNull();
-        assertThat(details.getCheckInOpensAt()).isEqualTo(START.minusSeconds(10 * 60));
+        assertThat(details.getCheckInOpensAt()).isEqualTo(START);
+        assertThat(details.getAccessCodeVisibleFrom()).isEqualTo(START.minusSeconds(60 * 60));
         verify(accessCodeClient, never()).getAccessCode(anyLong());
     }
 

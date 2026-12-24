@@ -56,6 +56,13 @@ public class InternalPaymentController {
         return ResponseEntity.ok(new ApiResponse<>("Rückerstattung erfolgreich verarbeitet", response));
     }
 
+    /** booking-service: checked out, over or cancelled - time for the invoice. */
+    @PostMapping("/{bookingId}/invoice")
+    public ResponseEntity<ApiResponse<Void>> invoice(@PathVariable Long bookingId) {
+        paymentService.issueInvoice(bookingId);
+        return ResponseEntity.ok(new ApiResponse<>("Rechnung erstellt", null));
+    }
+
     /** booking-service: the booking expired unpaid, was left in the payment step, or failed to be created. */
     @PostMapping("/{bookingId}/cancel")
     public ResponseEntity<ApiResponse<Void>> cancel(@PathVariable Long bookingId) {

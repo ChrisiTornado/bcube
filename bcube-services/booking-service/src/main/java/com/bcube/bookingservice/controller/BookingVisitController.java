@@ -1,5 +1,7 @@
 package com.bcube.bookingservice.controller;
 
+import com.bcube.bookingservice.service.dto.response.PendingVisitResponse;
+import com.bcube.bookingservice.client.StudioClient;
 import com.bcube.bookingservice.persistance.entity.IncidentStatus;
 import com.bcube.bookingservice.service.BookingService;
 import com.bcube.bookingservice.service.BookingVisitService;
@@ -33,6 +35,7 @@ public class BookingVisitController {
     private final BookingVisitService visitService;
     private final IncidentService incidentService;
     private final BookingService bookingService;
+    private final StudioClient studioClient;
 
     /** Returns the booking as after the check-in, i.e. with the door code. */
     @PostMapping("/{bookingId}/check-in")
@@ -45,7 +48,7 @@ public class BookingVisitController {
         RequestingUser requester = RequestingUser.from(jwt);
         visitService.checkIn(bookingId, report, requester);
         BookingDetailsResponse booking = bookingService.getBookingById(bookingId, token(authorizationHeader), requester);
-        return ResponseEntity.ok(new ApiResponse<>(message(report, "Eingecheckt"), booking));
+        return ResponseEntity.ok(new ApiResponse<>(message(report, "Eingecheckt", "Viel Spaß im Cube!"), booking));
     }
 
     @PostMapping("/{bookingId}/check-out")
@@ -58,7 +61,26 @@ public class BookingVisitController {
         RequestingUser requester = RequestingUser.from(jwt);
         visitService.checkOut(bookingId, report, requester);
         BookingDetailsResponse booking = bookingService.getBookingById(bookingId, token(authorizationHeader), requester);
-        return ResponseEntity.ok(new ApiResponse<>(message(report, "Ausgecheckt"), booking));
+        return ResponseEntity.ok(new ApiResponse<>(message(report, "Ausgecheckt", "Vielen Dank und bis zum nächsten Mal!"), booking));
+    }
+
+    /** The check-in or check-out the signed-in user has to do now; data is null when there is none. */
+    @GetMapping("/visit/pending")
+    public ResponseEntity<ApiResponse<PendingVisitResponse>> pendingVisit(@AuthenticationPrincipal Jwt jwt) {
+        PendingVisitResponse pending = visitService.pending(RequestingUser.from(jwt).userId())
+                .map(found -> new PendingVisitResponse(found.booking().getId(), found.step(),
+                        studioName(found.booking().getStudioId()),
+                        found.booking().getStartTime(), found.booking().getEndTime()))
+                .orElse(null);
+        return ResponseEntity.ok(new ApiResponse<>("Ein- und Auschecken geprüft", pending));
+    }
+
+    private String studioName(Long studioId) {
+        try {
+            return studioClient.getStudioById(studioId).getName();
+        } catch (RuntimeException e) {
+            return ""; // the dialog must come up even without the cube's name
+        }
     }
 
     @GetMapping("/incidents")
@@ -93,9 +115,9 @@ public class BookingVisitController {
         return authorizationHeader.replace("Bearer ", "");
     }
 
-    private static String message(ConditionReportRequest report, String action) {
+    private static String message(ConditionReportRequest report, String action, String farewell) {
         return report.getCondition() == ConditionReportRequest.Condition.ISSUE
                 ? action + ". Danke für deine Meldung, wir kümmern uns darum."
-                : action + ". Viel Spaß im Cube!";
+                : action + ". " + farewell;
     }
 }

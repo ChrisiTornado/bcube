@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
+import { PATTERNS } from '@shared/util/validation-patterns';
 
 export interface NavItem {
   label: string;
@@ -10,6 +11,8 @@ export interface NavItem {
   path?: string;
   /** URL segments that keep this entry highlighted, including its sub pages. */
   match?: string[];
+  /** A count shown on the entry (open incidents); 0 or unset shows nothing. */
+  badge?: number;
   /** Only shown in the phone tab bar (the desktop header covers it differently). */
   mobileOnly?: boolean;
 }
@@ -41,7 +44,7 @@ export class MainNavComponent {
     { initialValue: this.router.url }
   );
 
-  private readonly segments = computed(() => this.url().split(/[?#]/)[0].split('/'));
+  private readonly segments = computed(() => this.url().split(PATTERNS.queryOrHash)[0].split('/'));
 
   isActive(item: NavItem): boolean {
     return !!item.match?.some(segment => this.segments().includes(segment));

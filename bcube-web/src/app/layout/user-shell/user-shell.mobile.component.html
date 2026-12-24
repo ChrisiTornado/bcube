@@ -1,6 +1,8 @@
 <p-toast key="main" position="top-center"></p-toast>
 <p-confirmDialog [breakpoints]="{ '800px': '92vw' }"></p-confirmDialog>
 
+<app-visit-gate />
+
 <div class="app-shell">
   <header class="m-header">
     <a class="m-brand" routerLink="/" aria-label="Zur Startseite" i18n-aria-label>
@@ -11,8 +13,9 @@
       <a class="m-avatar" routerLink="/profile" aria-label="Zum Profil" i18n-aria-label>{{ avatarLabel }}</a>
     } @else {
       <div class="m-guest">
-        <button type="button" class="m-language" (click)="switchLanguage()"
-          [attr.aria-label]="otherLanguageLabel">{{ otherLanguageCode }}</button>
+        <button type="button" class="m-language" (click)="languageMenu.toggle($event)" aria-haspopup="menu"
+          aria-label="Sprache wählen" i18n-aria-label><i class="pi pi-globe" aria-hidden="true"></i></button>
+        <p-menu #languageMenu [model]="languageItems" [popup]="true" appendTo="body" />
         <a class="m-signin" routerLink="/login" [queryParams]="authQueryParams" i18n>Anmelden</a>
       </div>
     }

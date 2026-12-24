@@ -16,7 +16,8 @@ import java.util.Map;
  * JWT - the CONFIRMED path can run from an async Stripe-webhook callback with only a system JWT
  * in scope, so this mirrors the same shared-secret pattern already used for the payment-status
  * callback into this service, instead of juggling two different token shapes.
- * Best-effort: a failure here is logged and never blocks the booking operation it's attached to.
+ * Best-effort: a failure here is logged and never blocks the booking operation it's attached to -
+ * except for the reminder and door-code mails, which throw so that their job tries again.
  */
 @Slf4j
 @Service
@@ -39,7 +40,15 @@ public class NotificationClient {
     }
 
     public void sendBookingReminder(String email, String firstName, String studioName, String date, String time) {
-        post("/booking-reminder", bookingBody(email, firstName, studioName, date, time, null));
+        send("/booking-reminder", bookingBody(email, firstName, studioName, date, time, null));
+    }
+
+    public void sendBookingCode(String email, String firstName, String studioName, String date, String time,
+                                String code, String codeValidFrom) {
+        Map<String, String> body = bookingBody(email, firstName, studioName, date, time, null);
+        body.put("code", code);
+        body.put("codeValidFrom", codeValidFrom);
+        send("/booking-code", body);
     }
 
     /** A customer reported a problem with a cube; user-service mails the configured admins. */
@@ -74,15 +83,19 @@ public class NotificationClient {
         return body;
     }
 
+    private void send(String path, Object body) {
+        restClientBuilder.build()
+                .post()
+                .uri(notificationServiceBaseUrl + path)
+                .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
     private void post(String path, Object body) {
         try {
-            restClientBuilder.build()
-                    .post()
-                    .uri(notificationServiceBaseUrl + path)
-                    .headers(headers -> headers.set("X-Internal-Key", internalServiceKey))
-                    .body(body)
-                    .retrieve()
-                    .toBodilessEntity();
+            send(path, body);
         } catch (RestClientResponseException e) {
             log.error("Benachrichtigung ({}) konnte nicht gesendet werden: {}", path, e.getMessage(), e);
         } catch (Exception e) {

@@ -127,7 +127,7 @@ public class BookingServiceImpl implements BookingService {
     }
 
     private String formatEmailTime(Booking booking) {
-        return EMAIL_TIME_FMT.format(booking.getStartTime()) + "–" + EMAIL_TIME_FMT.format(booking.getEndTime()) + " Uhr";
+        return EMAIL_TIME_FMT.format(booking.getStartTime()) + " bis " + EMAIL_TIME_FMT.format(booking.getEndTime()) + " Uhr";
     }
 
     /**
@@ -268,15 +268,17 @@ public class BookingServiceImpl implements BookingService {
         StudioDto studio = getStudioOrNull(booking.getStudioId());
 
         // A PENDING (awaiting payment) or FAILED booking has no access code yet - only
-        // CONFIRMED/DONE bookings actually had Nuki access granted. Customers see it only after
-        // their check-in (the condition report comes first); admins always.
-        // The app may keep it on the phone shortly before (no signal at the door), still showing it
-        // only after the check-in.
+        // CONFIRMED/DONE bookings actually had Nuki access granted. Customers see it from
+        // accessCodeVisibleFrom on (or once checked in); admins always.
+        // The app may keep it on the phone earlier (no signal at the door), still showing it
+        // only from then on.
         String accessCode = null;
         String offlineAccessCode = null;
         Instant codeValidFrom = null;
         Instant codeValidUntil = null;
-        boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null;
+        boolean codeVisible = requester.admin() || booking.getCheckedInAt() != null
+                || (booking.getStatus() == BookingStatus.CONFIRMED
+                && !Instant.now().isBefore(bookingRules.accessCodeVisibleFrom(booking.getStartTime())));
         boolean accessPending = booking.getAccessPendingSince() != null;
         boolean codeNeededSoon = codeVisible || (booking.getStatus() == BookingStatus.CONFIRMED
                 && !Instant.now().isBefore(bookingRules.accessCodeOfflineFrom(booking.getStartTime())));
@@ -322,7 +324,9 @@ public class BookingServiceImpl implements BookingService {
                 booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.DONE
                         ? studioClient.getAccessInstructions(booking.getStudioId()) : null,
                 offlineAccessCode,
-                accessPending
+                accessPending,
+                bookingRules.accessCodeVisibleFrom(booking.getStartTime()),
+                booking.getDoorEntryAt()
         );
     }
 
@@ -387,14 +391,18 @@ public class BookingServiceImpl implements BookingService {
             }
             accessCodeClient.deleteAccessCode(bookingId);
             int refundPercent = byAdmin ? 100 : bookingRules.refundPercent(booking.getStartTime(), Instant.now());
-            refundIfPaid(booking, refundPercent);
+            if (refundPercent > 0) {
+                refundIfPaid(booking, refundPercent);
+            }
 
             // The mail must not promise a full refund when only part goes back (AGB §4).
             String refundNote = byAdmin
                     ? "Die Buchung wurde von bcube storniert. Eine bereits erfolgte Zahlung wird vollständig rückerstattet."
                     : refundPercent >= 100
                     ? "Eine bereits erfolgte Zahlung wird automatisch rückerstattet."
-                    : "Wegen der kurzfristigen Stornierung wird eine bereits erfolgte Zahlung nur anteilig rückerstattet. Den Betrag findest du in der Rückerstattungs-Mail.";
+                    : refundPercent > 0
+                    ? "Wegen der kurzfristigen Stornierung wird eine bereits erfolgte Zahlung nur anteilig rückerstattet. Den Betrag findest du in der Rückerstattungs-Mail."
+                    : "Wegen der sehr kurzfristigen Stornierung wird nichts rückerstattet.";
             notificationClient.sendBookingCancelled(
                     user.getEmail(), user.getFirstName(), studio.getName(),
                     formatEmailDate(booking), formatEmailTime(booking), refundNote
@@ -518,6 +526,11 @@ public class BookingServiceImpl implements BookingService {
                 booking.setAccessPendingSince(now);
                 bookingRepository.save(booking);
             }
+            // The mailed code no longer works: mail the new one (AccessCodeMail job).
+            if (booking.getCodeMailSentAt() != null) {
+                booking.setCodeMailSentAt(null);
+                bookingRepository.save(booking);
+            }
         }
     }
 
@@ -541,6 +554,9 @@ public class BookingServiceImpl implements BookingService {
         }
 
         StudioDto studio = studioClient.getStudioById(bookStudioRequest.getStudioID());
+        if (studio != null && studio.getSmartlockId() == null) {
+            throw new IllegalArgumentException("Dieser Cube ist noch nicht buchbar");
+        }
         if (!studio.isActive()) {
             throw new IllegalArgumentException("Dieser Cube ist derzeit nicht buchbar");
         }
@@ -585,7 +601,7 @@ public class BookingServiceImpl implements BookingService {
 
         if ("FREE".equals(paymentIntent.getStatus())) {
             grantAccessAndConfirm(booking);
-            // The code is shown at the check-in, not right after booking.
+            // The code follows by mail shortly before the start, not right after booking.
             return new BookingDetailsResponse(
                     booking.getId(),
                     user,
@@ -605,7 +621,9 @@ public class BookingServiceImpl implements BookingService {
                     null,
                     studioClient.getAccessInstructions(booking.getStudioId()),
                     null,
-                    booking.getAccessPendingSince() != null
+                    booking.getAccessPendingSince() != null,
+                    bookingRules.accessCodeVisibleFrom(booking.getStartTime()),
+                booking.getDoorEntryAt()
             );
         }
 
@@ -628,7 +646,9 @@ public class BookingServiceImpl implements BookingService {
                 null,
                 null,
                 null,
-                booking.getAccessPendingSince() != null
+                booking.getAccessPendingSince() != null,
+                bookingRules.accessCodeVisibleFrom(booking.getStartTime()),
+            booking.getDoorEntryAt()
         );
     }
 

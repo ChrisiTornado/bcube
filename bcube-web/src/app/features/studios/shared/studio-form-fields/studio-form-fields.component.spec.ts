@@ -33,7 +33,6 @@ describe('StudioFormFieldsComponent', () => {
     expect(component.country).toBe(component.form.get('country') as FormControl);
     expect(component.plz).toBe(component.form.get('plz') as FormControl);
     expect(component.street).toBe(component.form.get('street') as FormControl);
-    expect(component.smartlockId).toBe(component.form.get('smartlockId') as FormControl);
     expect(component.hourlyRate).toBe(component.form.get('hourlyRate') as FormControl);
     expect(component.images).toBe(component.form.get('images')!);
   });
@@ -42,7 +41,7 @@ describe('StudioFormFieldsComponent', () => {
     component.submitted = false;
     fixture.detectChanges();
 
-    const errors = fixture.nativeElement.querySelectorAll('.field-error');
+    const errors = fixture.nativeElement.querySelectorAll('.error-text');
     expect(errors.length).toBe(0);
   });
 
@@ -50,7 +49,7 @@ describe('StudioFormFieldsComponent', () => {
     component.submitted = true;
     fixture.detectChanges();
 
-    const errors = fixture.nativeElement.querySelectorAll('.field-error');
+    const errors = fixture.nativeElement.querySelectorAll('.error-text');
     expect(errors.length).toBeGreaterThan(0);
   });
 

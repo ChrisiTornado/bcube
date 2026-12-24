@@ -15,3 +15,21 @@
     color: var(--bcube-text);
   }
 }
+
+// A visit running right now, set apart from upcoming (orange) and finished (green).
+// Doubled class names: these win over each list's own card and badge colours.
+.is-active-visit.is-active-visit {
+  border-color: var(--bcube-active);
+  background: rgba(var(--bcube-active-rgb), 0.12);
+}
+
+.active-badge.active-badge {
+  background: rgba(var(--bcube-active-rgb), 0.2);
+  border-color: var(--bcube-active);
+  color: var(--bcube-active);
+  font-weight: 700;
+}
+
+tr.is-active-visit.is-active-visit > td {
+  background: rgba(var(--bcube-active-rgb), 0.12);
+}

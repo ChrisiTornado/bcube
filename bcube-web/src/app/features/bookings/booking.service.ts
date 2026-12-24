@@ -1,8 +1,9 @@
 import { ConditionReport } from '@models/requests/booking/condition-report';
+import { PendingVisit } from '@models/responses/booking/pending-visit';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '@environments/environment';
-import { EMPTY, expand, map, Observable, reduce } from 'rxjs';
+import { EMPTY, expand, map, Observable, reduce, Subject } from 'rxjs';
 import { ApiResponse } from '@models/responses/api-response';
 import { finalize } from 'rxjs/operators';
 import { Booking } from '@models/booking.model';
@@ -20,6 +21,9 @@ import { extractErrorMessage } from '@shared/util/error-message.util';
 export class BookingService extends CollectionStore<Booking> {
   public readonly bookings$ = this.items$;
   public readonly size = 10;
+
+  /** A booking was checked in or out by the visit gate: open views reload it. */
+  readonly visitDone$ = new Subject<number>();
 
   private viewModeValue: 'ADMIN' | 'USER' = 'ADMIN';
   private pageValue = 0;
@@ -205,6 +209,21 @@ export class BookingService extends CollectionStore<Booking> {
   create(payload: CreateBookingRequest): Observable<ApiResponse<BookingDetailsResponse>> {
     return this.http.post<ApiResponse<BookingDetailsResponse>>(
       environment.bookingApiUrl, payload);
+  }
+
+  /** The check-in or check-out the signed-in customer has to do now, or null. */
+  getPendingVisit(): Observable<PendingVisit | null> {
+    return this.http.get<ApiResponse<PendingVisit | null>>(`${environment.bookingApiUrl}/visit/pending`)
+      .pipe(map(res => res.data));
+  }
+
+  /** Every booking of every user (admin), page by page. */
+  getAllBookings(size: number = 100): Observable<Booking[]> {
+    return this.getBookings(0, size).pipe(
+      expand(response => response.last || response.number >= response.totalPages - 1
+        ? EMPTY : this.getBookings(response.number + 1, size)),
+      reduce((all, response) => [...all, ...response.content], [] as Booking[])
+    );
   }
 
   /** Check-in with a condition report; the response carries the access code. */

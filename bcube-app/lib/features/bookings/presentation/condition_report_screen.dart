@@ -35,26 +35,44 @@ class ConditionReportScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return DetailPage(
       title: checkOut ? l10n.visitCheckOutTitle : l10n.visitCheckInTitle,
-      // Without signal the rules may not load: three photos, as booking-service allows by default.
-      child: switch (ref.watch(bookingPolicyProvider)) {
-        AsyncData(:final value) => _ReportForm(
-          bookingId: bookingId,
-          checkOut: checkOut,
-          maxPhotos: value.incidentMaxImages,
-        ),
-        AsyncError() => _ReportForm(bookingId: bookingId, checkOut: checkOut, maxPhotos: 3),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      child: ConditionReportBody(bookingId: bookingId, checkOut: checkOut, onDone: () => context.pop()),
     );
   }
 }
 
+/// The report itself, without a way out of its own: also used by the visit gate.
+class ConditionReportBody extends ConsumerWidget {
+  const ConditionReportBody({super.key, required this.bookingId, required this.checkOut, required this.onDone});
+
+  final int bookingId;
+  final bool checkOut;
+
+  /// Called after the report was sent (or kept for later).
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Without signal the rules may not load: three photos, as booking-service allows by default.
+    return switch (ref.watch(bookingPolicyProvider)) {
+      AsyncData(:final value) => _ReportForm(
+        bookingId: bookingId,
+        checkOut: checkOut,
+        maxPhotos: value.incidentMaxImages,
+        onDone: onDone,
+      ),
+      AsyncError() => _ReportForm(bookingId: bookingId, checkOut: checkOut, maxPhotos: 3, onDone: onDone),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
 class _ReportForm extends ConsumerStatefulWidget {
-  const _ReportForm({required this.bookingId, required this.checkOut, required this.maxPhotos});
+  const _ReportForm({required this.bookingId, required this.checkOut, required this.maxPhotos, required this.onDone});
 
   final int bookingId;
   final bool checkOut;
   final int maxPhotos;
+  final VoidCallback onDone;
 
   @override
   ConsumerState<_ReportForm> createState() => _ReportFormState();
@@ -140,7 +158,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> with SubmitState {
     if (!ok || !mounted) return;
     showAppMessage(ref, message!);
     refreshBookings(ref);
-    context.pop();
+    widget.onDone();
   }
 
   @override

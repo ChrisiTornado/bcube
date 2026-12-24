@@ -2,6 +2,8 @@
 <p-confirmDialog></p-confirmDialog>
 
 <!-- Title bar -->
+<app-visit-gate />
+
 <div class="app-shell">
 <header class="user-header">
   <a class="header-brand" routerLink="/" aria-label="Zur Startseite" i18n-aria-label>
@@ -16,8 +18,9 @@
     </a>
   } @else {
     <div class="guest-auth-actions">
-      <button type="button" class="guest-language" (click)="switchLanguage()"
-        [attr.aria-label]="otherLanguageLabel">{{ otherLanguageCode }}</button>
+      <button type="button" class="guest-language" (click)="languageMenu.toggle($event)" aria-haspopup="menu"
+        aria-label="Sprache wählen" i18n-aria-label><i class="pi pi-globe" aria-hidden="true"></i></button>
+      <p-menu #languageMenu [model]="languageItems" [popup]="true" appendTo="body" />
       <a class="guest-auth-button guest-auth-button-secondary" routerLink="/register" [queryParams]="authQueryParams" i18n>
         Registrieren
       </a>

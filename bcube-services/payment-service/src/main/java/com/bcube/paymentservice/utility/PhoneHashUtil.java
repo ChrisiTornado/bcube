@@ -1,5 +1,6 @@
 package com.bcube.paymentservice.utility;
 
+import com.bcube.security.util.TextPatterns;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -14,7 +15,7 @@ public final class PhoneHashUtil {
     private PhoneHashUtil() {}
 
     public static String hash(String phone) {
-        String normalized = phone.replaceAll("[^0-9]", "");
+        String normalized = phone.replaceAll(TextPatterns.NON_DIGITS, "");
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashed = digest.digest(normalized.getBytes(StandardCharsets.UTF_8));

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PATTERNS } from '@shared/util/validation-patterns';
+import { CONTACT } from '@shared/config/contact';
 
 interface Partner {
   name: string;
@@ -30,7 +32,7 @@ interface SocialLink {
   styleUrl: './landing.component.css'
 })
 export class LandingComponent {
-  readonly contactEmail = 'office@bcube.at';
+  readonly contactEmail = CONTACT.email;
 
   readonly problems = [
     { title: $localize`Hohe Kosten`, value: '€60-100', text: $localize`pro Stunde in Studios` },
@@ -80,7 +82,7 @@ export class LandingComponent {
 
   initials(name: string): string {
     // First and last name: "Fabien Damböck" → "FD".
-    const parts = name.trim().split(/\s+/);
+    const parts = name.trim().split(PATTERNS.whitespace);
     return (parts[0].slice(0, 1) + (parts.length > 1 ? parts[parts.length - 1].slice(0, 1) : '')).toUpperCase();
   }
 

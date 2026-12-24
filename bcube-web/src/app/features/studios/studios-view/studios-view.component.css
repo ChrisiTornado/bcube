@@ -93,14 +93,6 @@
   padding: 1.35rem 0 0.65rem;
 }
 
-.load-more-button {
-  border-radius: var(--radius-pill) !important;
-  border: 1px solid rgba(255, 252, 247, 0.18) !important;
-  background: rgba(255, 252, 247, 0.1) !important;
-  color: var(--bcube-text) !important;
-  box-shadow: none !important;
-}
-
 /* ===== Studio card + image carousel ===== */
 .studio-card {
   cursor: pointer;
@@ -138,6 +130,9 @@
   min-width: 100%;
   object-fit: cover;
   display: block;
+  /* The slides sit side by side; at fractional widths (Windows scaling) a pixel column of the next
+     photo showed at the right edge. A transparent pixel on each side covers it. */
+  padding-inline: 1px;
 }
 
 .media-nav {
@@ -297,16 +292,6 @@
   gap: 0.85rem;
 }
 
-.preview-text-link {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--bcube-orange);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .admin-actions {
   justify-content: flex-start;
   margin-top: 0.9rem;
@@ -372,10 +357,11 @@
   bottom: 1rem;
   transform: translateX(-50%);
   z-index: 2;
-  width: min(17.6rem, calc(100% - 2rem));
+  width: min(23rem, calc(100% - 2rem));
   overflow: hidden;
   border-radius: 1.1rem;
-  background: rgba(255, 255, 255, 0.98);
+  background: #121212;
+  border: 1px solid var(--bcube-line);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.26);
 }
 
@@ -422,7 +408,7 @@
 
 .map-preview-copy {
   padding: 0.8rem 0.85rem 0.85rem;
-  color: var(--bcube-on-orange);
+  color: var(--bcube-text);
 }
 
 .map-preview-copy h3,
@@ -431,7 +417,7 @@
 }
 
 .map-preview-copy p {
-  color: rgba(17, 17, 17, 0.7);
+  color: var(--bcube-text-soft);
   font-size: 0.86rem;
   line-height: 1.35;
   margin: 0.4rem 0 0;
@@ -440,7 +426,7 @@
 .map-preview-copy h3 {
   font-size: 1rem;
   line-height: 1.25;
-  color: var(--bcube-on-orange);
+  color: var(--bcube-text);
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
@@ -455,15 +441,6 @@
 
 .map-preview-actions {
   margin-top: 0.15rem;
-}
-
-.preview-button {
-  border-radius: var(--radius-pill) !important;
-  border: 0 !important;
-  background: #111111 !important;
-  color: var(--bcube-text) !important;
-  min-height: 2rem !important;
-  font-size: 0.78rem !important;
 }
 
 .empty-state {

@@ -34,14 +34,14 @@
             <td>{{ getStatusLabel(payment.status) }}</td>
             <td>
               @if (payment.invoiceNumber) {
-                <button pButton type="button" class="p-button-text p-button-sm invoice-download-button"
+                <button pButton type="button" class="p-button-text invoice-download-button"
                   [disabled]="downloadingInvoiceId === payment.id"
                   (click)="downloadInvoice(payment)" i18n>
                   <i class="pi pi-download"></i>
                   Rechnung
                 </button>
                 @for (note of payment.creditNotes ?? []; track note.id) {
-                  <button pButton type="button" class="p-button-text p-button-sm invoice-download-button"
+                  <button pButton type="button" class="p-button-text invoice-download-button"
                     [disabled]="downloadingCreditNoteId === note.id"
                     (click)="downloadCreditNote(payment, note)" i18n>
                     <i class="pi pi-download"></i>
@@ -49,7 +49,7 @@
                   </button>
                 }
               } @else {
-                <span class="invoice-unavailable">–</span>
+                <span class="invoice-unavailable" i18n>Keine</span>
               }
             </td>
           </tr>

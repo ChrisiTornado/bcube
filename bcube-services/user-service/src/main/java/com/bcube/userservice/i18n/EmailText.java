@@ -1,5 +1,7 @@
 package com.bcube.userservice.i18n;
 
+import com.bcube.security.util.TextPatterns;
+import com.bcube.userservice.util.EmailPatterns;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -17,9 +19,7 @@ public final class EmailText {
             Map.entry("Mai", "May"), Map.entry("Juni", "June"), Map.entry("Juli", "July"),
             Map.entry("August", "August"), Map.entry("September", "September"), Map.entry("Oktober", "October"),
             Map.entry("November", "November"), Map.entry("Dezember", "December"));
-    private static final Pattern MONTH = Pattern.compile("\\b(" + String.join("|", MONTHS.keySet()) + ")\\b");
-    private static final Pattern DAY_DOT = Pattern.compile("\\b(\\d{1,2})\\. (?=[A-Z])");
-    private static final Pattern EURO = Pattern.compile("€\\s?(\\d{1,3}(?:\\.\\d{3})*),(\\d{2})");
+    private static final Pattern MONTH = EmailPatterns.anyWholeWord(MONTHS.keySet());
 
     private EmailText() {
     }
@@ -28,7 +28,7 @@ public final class EmailText {
         if (german == null) return null;
         Matcher month = MONTH.matcher(german);
         String withMonth = month.replaceAll(m -> MONTHS.get(m.group(1)));
-        return DAY_DOT.matcher(withMonth).replaceAll("$1 ").replace(",", "");
+        return EmailPatterns.DAY_DOT.matcher(withMonth).replaceAll("$1 ").replace(",", "");
     }
 
     public static String time(String german) {
@@ -37,15 +37,10 @@ public final class EmailText {
 
     public static String amount(String german) {
         if (german == null) return null;
-        Matcher euro = EURO.matcher(german);
+        Matcher euro = EmailPatterns.EURO.matcher(german);
         return euro.replaceAll(m -> Matcher.quoteReplacement("€" + m.group(1).replace('.', ',') + "." + m.group(2)));
     }
 
-    private static final Pattern HIDDEN = Pattern.compile("(?is)<head.*?</head>|<div style=\"display:none[^>]*>.*?</div>");
-    private static final Pattern LINK = Pattern.compile("(?is)<a [^>]*href=\"([^\"]+)\"[^>]*>(.*?)</a>");
-    private static final Pattern BREAK = Pattern.compile("(?i)</(p|h1|h2|tr|table|div)>|<br\\s*/?>");
-    private static final Pattern CELL = Pattern.compile("(?i)</td>");
-    private static final Pattern TAG = Pattern.compile("<[^>]+>");
 
     /**
      * The plain-text version of an HTML mail: the visible text, table cells side by side, links as
@@ -53,19 +48,19 @@ public final class EmailText {
      * filters and text-only clients; the HTML part is what people see.
      */
     public static String plain(String html) {
-        String text = HIDDEN.matcher(html).replaceAll("");
-        text = LINK.matcher(text).replaceAll(match -> {
-            String label = TAG.matcher(match.group(2)).replaceAll("").strip();
+        String text = EmailPatterns.HIDDEN.matcher(html).replaceAll("");
+        text = EmailPatterns.LINK.matcher(text).replaceAll(match -> {
+            String label = EmailPatterns.TAG.matcher(match.group(2)).replaceAll("").strip();
             return java.util.regex.Matcher.quoteReplacement(label.isEmpty() ? "" : label + ": " + match.group(1));
         });
-        text = BREAK.matcher(text).replaceAll("\n");
-        text = CELL.matcher(text).replaceAll("  ");
-        text = TAG.matcher(text).replaceAll("");
+        text = EmailPatterns.BREAK.matcher(text).replaceAll("\n");
+        text = EmailPatterns.CELL.matcher(text).replaceAll("  ");
+        text = EmailPatterns.TAG.matcher(text).replaceAll("");
         text = text.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
                 .replace("&quot;", "\"").replace("&#39;", "'");
         StringBuilder out = new StringBuilder();
         for (String line : text.split("\n")) {
-            String trimmed = line.replaceAll("\\s+", " ").strip();
+            String trimmed = line.replaceAll(TextPatterns.WHITESPACE_RUN, " ").strip();
             if (trimmed.isEmpty()) {
                 if (!out.isEmpty() && !out.toString().endsWith("\n\n")) out.append('\n');
             } else {

@@ -1,7 +1,8 @@
+import { PATTERNS } from './validation-patterns';
+
 const RETURN_URL_KEY = 'authReturnUrl';
 
 // First path segments of the user area (see the root shell in app.routes.ts).
-const USER_AREA_PATH = /^\/(studios|studio-details|my-cube|calendar|bookings|booking-details|profile)(?:[/?#]|$)/;
 
 /**
  * Only in-app user-area paths are accepted - anything else (absolute URLs, protocol-relative
@@ -9,7 +10,7 @@ const USER_AREA_PATH = /^\/(studios|studio-details|my-cube|calendar|bookings|boo
  * an open redirect or a loop back to /login.
  */
 function isSafeReturnUrl(url: string | null | undefined): url is string {
-  return !!url && USER_AREA_PATH.test(url);
+  return !!url && PATTERNS.userAreaPath.test(url);
 }
 
 /**

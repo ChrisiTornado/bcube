@@ -8,6 +8,16 @@
   gap: var(--space-3);
 }
 
+/* Closed it is just one row: the card's usual padding is for content. */
+.m-card.filters {
+  gap: 0;
+  padding-block: 0;
+}
+
+.filters[open] {
+  padding-bottom: var(--space-4);
+}
+
 .filters summary {
   display: flex;
   align-items: center;

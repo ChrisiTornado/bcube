@@ -17,6 +17,7 @@ import { EmailVerificationService } from '@core/services/email-verification.serv
 import { rememberReturnUrl } from '@shared/util/auth-return-url.util';
 import { extractErrorMessage } from '@shared/util/error-message.util';
 import { formErrorMessage } from '@shared/util/form-errors.util';
+import { AppValidators } from '@shared/util/validators.util';
 
 @Component({
     selector: 'app-register',
@@ -38,15 +39,15 @@ export class RegisterComponent implements OnInit {
     rememberReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
 
     this.registerForm = this.fb.group({
-      email: [null, [Validators.required, Validators.email]],
+      email: [null, [Validators.required, AppValidators.email]],
       password: [null, [Validators.required, Validators.minLength(8)]],
-      firstName: [null, Validators.required],
-      lastName: [null, Validators.required],
-      phone: [null, Validators.required],
-      street: [null, [Validators.required, Validators.maxLength(100)]],
-      plz: [null, [Validators.required, Validators.maxLength(10)]],
-      city: [null, [Validators.required, Validators.maxLength(60)]],
-      country: [$localize`Österreich`, [Validators.required, Validators.maxLength(60)]],
+      firstName: [null, [Validators.required, AppValidators.name]],
+      lastName: [null, [Validators.required, AppValidators.name]],
+      phone: [null, [Validators.required, AppValidators.phone]],
+      street: [null, [Validators.required, AppValidators.line, Validators.maxLength(100)]],
+      plz: [null, [Validators.required, AppValidators.plz, Validators.maxLength(10)]],
+      city: [null, [Validators.required, AppValidators.name, Validators.maxLength(60)]],
+      country: [$localize`Österreich`, [Validators.required, AppValidators.name, Validators.maxLength(60)]],
       acceptTerms: [false, Validators.requiredTrue],
       confirmAdult: [false, Validators.requiredTrue]
     })

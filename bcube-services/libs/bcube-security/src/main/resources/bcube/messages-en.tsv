@@ -15,8 +15,6 @@ Dieses Format wird nicht unterstützt	This format isn't supported
 Sitzung ist veraltet, bitte erneut anmelden	Your session is out of date, please sign in again
 Ein Fehler ist aufgetreten	An error occurred
 Ein unerwarteter Fehler ist aufgetreten	An unexpected error occurred
-Ungültige Eingabe - bitte überprüfe deine Angaben	Invalid input - please check your details
-Ungültige Eingabe – bitte überprüfe deine Angaben	Invalid input – please check your details
 Dieses Feld ist erforderlich	This field is required
 Kein Zugriff auf diese Ressource	No access to this resource
 Zu viele Versuche. Bitte warte einige Minuten und versuche es erneut.	Too many attempts. Please wait a few minutes and try again.
@@ -142,7 +140,7 @@ Meldung mit ID {} nicht gefunden	Report with ID {} not found
 Eingecheckt. Danke für deine Meldung, wir kümmern uns darum.	Checked in. Thanks for your report, we'll take care of it.
 Ausgecheckt. Danke für deine Meldung, wir kümmern uns darum.	Checked out. Thanks for your report, we'll take care of it.
 Eingecheckt. Viel Spaß im Cube!	Checked in. Have fun in the cube!
-Ausgecheckt. Viel Spaß im Cube!	Checked out. Have fun in the cube!
+Ausgecheckt. Vielen Dank und bis zum nächsten Mal!	Checked out. Thank you and see you next time!
 Aufgrund verdächtiger Aktivität vorübergehend gesperrt bis {} Uhr.	Temporarily blocked because of suspicious activity until {}.
 Du wurdest aufgrund wiederholten Buchens und Stornierens vorübergehend gesperrt bis {} Uhr.	You've been temporarily blocked for repeatedly booking and cancelling until {}.
 Achtung: Du hast bereits {} Stornierungen in dieser Stunde. Bei {} weiteren wirst du vorübergehend gesperrt.	Note: you've already cancelled {} times this hour. After {} more you'll be temporarily blocked.
@@ -274,3 +272,10 @@ Es wartet keine neue E-Mail-Adresse auf Bestätigung	No new email address is wai
 E-Mail-Adresse geändert	Email address changed
 Die E-Mail-Adresse bleibt unverändert	The email address stays as it was
 E-Mail-Adresse bestätigt, willkommen {}!	Email address confirmed, welcome {}!
+Wegen der sehr kurzfristigen Stornierung wird nichts rückerstattet.	Because the booking was cancelled at very short notice, nothing is refunded.
+Bitte gib eine gültige Telefonnummer ein	Please enter a valid phone number
+PLZ: nur Ziffern	Postcode: digits only
+Bitte verwende einen Namen ohne die Zeichen < und >	Please use a name without the characters < and >
+Die Zeichen < und > sind nicht erlaubt	The characters < and > are not allowed
+Gutscheincode: nur Buchstaben, Ziffern, - und _	Voucher code: only letters, digits, - and _
+Ungültige Eingabe. Bitte überprüfe deine Angaben	Invalid input. Please check your details

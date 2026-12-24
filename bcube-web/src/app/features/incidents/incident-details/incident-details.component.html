@@ -4,7 +4,7 @@
   <app-loading-spinner></app-loading-spinner>
 } @else if (loadError) {
   <div class="empty-shell text-center my-6">
-    <p i18n>Die Meldung konnte nicht geladen werden.</p>
+    <p class="error-text" i18n>Die Meldung konnte nicht geladen werden.</p>
     <button pButton type="button" (click)="load()" i18n><i class="pi pi-refresh"></i> Erneut versuchen</button>
   </div>
 } @else if (incident) {
@@ -12,9 +12,12 @@
     <span class="incident-eyebrow" i18n>Meldung #{{ incident.id }}</span>
     <h1>{{ incident.studioName }}</h1>
     <span [class]="'incident-status incident-status-' + incident.status.toLowerCase()">{{ labels[incident.status] }}</span>
-    <small class="incident-meta" i18n>
-      {{ incident.phase === 'CHECK_OUT' ? 'Beim Auschecken' : 'Beim Einchecken' }} gemeldet am
-      {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr
+    <small class="incident-meta">
+      @if (incident.phase === 'CHECK_OUT') {
+        <ng-container i18n>Beim Auschecken gemeldet am {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr</ng-container>
+      } @else {
+        <ng-container i18n>Beim Einchecken gemeldet am {{ incident.createdAt | date: 'dd.MM.yyyy, HH:mm' }} Uhr</ng-container>
+      }
     </small>
   </header>
 
@@ -40,23 +43,25 @@
       @if (incident.customerPhone) { <p class="incident-line">{{ incident.customerPhone }}</p> }
       @if (incident.bookingStart) {
         <p class="incident-line" i18n>
-          Buchung #{{ incident.bookingId }}, {{ incident.bookingStart | date: 'dd.MM.yyyy, HH:mm' }} –
+          Buchung #{{ incident.bookingId }}, {{ incident.bookingStart | date: 'dd.MM.yyyy, HH:mm' }} bis
           {{ incident.bookingEnd | date: 'HH:mm' }} Uhr
         </p>
       }
-      <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', incident.bookingId]" i18n>Buchung öffnen</a>
+      <a pButton class="p-button-outlined incident-open" [routerLink]="['/admin-dashboard/booking-details', incident.bookingId]"
+        [state]="{ returnUrl: '/admin-dashboard/incidents/' + incident.id }" i18n>Buchung öffnen</a>
 
       <h2 class="incident-subhead" i18n>Vorherige Buchung im Cube</h2>
       @if (incident.previousBooking; as previous) {
         <p class="incident-line">{{ previous.customerName }}@if (previous.customerEmail) { · {{ previous.customerEmail }} }</p>
         <p class="incident-line" i18n>
-          Buchung #{{ previous.bookingId }}, {{ previous.start | date: 'dd.MM.yyyy, HH:mm' }} –
+          Buchung #{{ previous.bookingId }}, {{ previous.start | date: 'dd.MM.yyyy, HH:mm' }} bis
           {{ previous.end | date: 'HH:mm' }} Uhr
         </p>
         <p class="incident-meta">
           @if (previous.checkedOutAt) { <ng-container i18n>Ausgecheckt um {{ previous.checkedOutAt | date: 'HH:mm' }} Uhr</ng-container> } @else { <ng-container i18n>Nicht ausgecheckt</ng-container> }
         </p>
-        <a pButton class="p-button-outlined" [routerLink]="['/admin-dashboard/booking-details', previous.bookingId]" i18n>Buchung öffnen</a>
+        <a pButton class="p-button-outlined incident-open" [routerLink]="['/admin-dashboard/booking-details', previous.bookingId]"
+        [state]="{ returnUrl: '/admin-dashboard/incidents/' + incident.id }" i18n>Buchung öffnen</a>
       } @else {
         <p class="incident-meta" i18n>Keine vorherige Buchung.</p>
       }
