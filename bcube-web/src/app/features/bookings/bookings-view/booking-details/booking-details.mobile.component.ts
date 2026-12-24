@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +22,7 @@ import { BookingDetailsComponent } from './booking-details.component';
     CommonModule,
     FormsModule,
     ButtonModule,
+    RouterLink,
     LoadingSpinnerComponent,
     RefundPaymentComponent,
     ConditionReportDialogComponent

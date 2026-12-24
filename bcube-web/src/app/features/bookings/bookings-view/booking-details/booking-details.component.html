@@ -5,6 +5,12 @@
 @if (!(loading$ | async)) {
   <div class="top-actions">
     <app-back-button (back)="goBack()" />
+    @if (booking?.studio) {
+      <a pButton class="p-button-outlined studio-link" [routerLink]="[isUser ? '/studio-details' : '/admin-dashboard/studio-details', booking!.studio!.id]"
+        [state]="{ fromBooking: true }" i18n>
+        <i class="pi pi-building"></i> Ausstattung &amp; Infos
+      </a>
+    }
     @if (payment?.invoiceNumber) {
       <button pButton type="button" class="p-button-outlined invoice-download-button"
         [disabled]="downloadingInvoice" (click)="downloadInvoice()" i18n>
