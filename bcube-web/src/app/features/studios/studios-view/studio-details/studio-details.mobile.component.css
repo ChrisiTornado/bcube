@@ -44,7 +44,7 @@
 
 .m-fold summary::after {
   content: '\e902'; /* pi-chevron-down */
-  font-family: primeicons;
+  font-family: primeicons, sans-serif;
   color: var(--bcube-text-soft);
 }
 

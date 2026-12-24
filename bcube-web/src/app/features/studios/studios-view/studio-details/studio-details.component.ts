@@ -260,7 +260,7 @@ export class StudioDetailsComponent implements OnInit {
     return this.bookings
       .filter(booking => toIsoDate(new Date(booking.date)) === day)
       .map(booking => this.blockedLabel(booking))
-      .sort();
+      .sort((a, b) => a.localeCompare(b));
   }
 
   /** Called when a date in the calendar is clicked */
