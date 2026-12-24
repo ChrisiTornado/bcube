@@ -8,6 +8,11 @@
   margin-bottom: var(--space-3);
 }
 
+/* Right edge: the same distance to the screen as "Zurück" has on the left. */
+.studio-link {
+  margin-left: auto;
+}
+
 .invoice-download-button {
   width: 100%;
   min-height: var(--m-touch);

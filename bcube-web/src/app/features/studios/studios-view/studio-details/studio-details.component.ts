@@ -1,6 +1,7 @@
+import { Location } from '@angular/common';
 import { appLocale } from '@core/i18n/language';
 import { formatEuro } from '@shared/util/money.util';
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
@@ -58,6 +59,7 @@ import { StudioBookingPanelComponent } from './studio-booking-panel/studio-booki
 })
 export class StudioDetailsComponent implements OnInit {
   readonly euro = formatEuro;
+  private readonly location = inject(Location);
 
   private readonly blockingStatuses = new Set([BookingStatus.CONFIRMED, BookingStatus.PENDING, BookingStatus.DONE]);
 
@@ -432,6 +434,12 @@ export class StudioDetailsComponent implements OnInit {
 
   /** Navigates back to the previous page */
   goBack(): void {
+    // Opened from a booking: the browser's way back keeps where that booking was opened from.
+    if (history.state?.fromBooking) {
+      this.location.back();
+      return;
+    }
+
     if (this.returnUrl) {
       this.router.navigateByUrl(this.returnUrl);
       return;

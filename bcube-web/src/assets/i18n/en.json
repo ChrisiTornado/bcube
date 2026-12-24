@@ -742,6 +742,7 @@
   "4985663708411283613": "Edit lock",
   "7990731040206460270": "No cube",
   "6405698678997854614": "All cubes already have a lock",
-  "6291124670470098162": "The lock could not be saved."
+  "6291124670470098162": "The lock could not be saved.",
+  "6254767127002952704": "{$START_ITALIC_TEXT}{$CLOSE_ITALIC_TEXT} Equipment & info "
  }
 }

@@ -1,6 +1,6 @@
 import { formatEuro } from '@shared/util/money.util';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -31,6 +31,7 @@ import { VisitStage, checkInOpensAt, visitStage } from '@shared/util/booking-vis
         CommonModule,
         FormsModule,
         ButtonModule,
+        RouterLink,
         LoadingSpinnerComponent,
         RefundPaymentComponent,
         ConditionReportDialogComponent

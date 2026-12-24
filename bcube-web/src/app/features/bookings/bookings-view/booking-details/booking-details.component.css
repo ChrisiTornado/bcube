@@ -1,6 +1,7 @@
 .top-actions {
   display: flex;
   align-items: center;
+  gap: 1.25rem;
   margin-bottom: 1.25rem;
 }
 
@@ -316,6 +317,7 @@
   font-size: 0.9rem;
 }
 
-.cancel-link {
+/* Beats the preset's outlined text colour. */
+.p-button.cancel-link {
   color: var(--bcube-danger);
 }
