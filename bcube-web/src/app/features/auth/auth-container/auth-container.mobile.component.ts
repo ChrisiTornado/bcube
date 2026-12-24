@@ -7,7 +7,7 @@ import { ToastModule } from 'primeng/toast';
  * form into it like into the desktop container.
  */
 @Component({
-  selector: 'app-auth-container-mobile',
+  selector: 'app-auth-container',
   imports: [ToastModule],
   templateUrl: './auth-container.mobile.component.html',
   styleUrl: './auth-container.mobile.component.css',

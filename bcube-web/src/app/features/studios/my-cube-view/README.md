@@ -60,7 +60,7 @@ come straight from `LIGHT_LIMITS`. Colour mode uses the native colour picker.
 - Where does the suggestion come from, and is a rejection remembered?
 
 **Frontend**
-- The tab only appears if there is exactly one cube. With several, a selection is needed.
+- The tab appears as soon as there is a cube. The one profile applies to every cube.
 - Guests see the tab and the preview, saving requires signing in. Is that intended?
 - The preview is not calibrated. Compare with the real cube and adjust opacity or the brightness curve.
 

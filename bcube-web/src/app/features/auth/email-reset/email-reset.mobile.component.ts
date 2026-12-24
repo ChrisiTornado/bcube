@@ -22,7 +22,7 @@ import { EmailResetComponent } from './email-reset.component';
     InputTextModule,
     ConfirmDialogModule
 ],
-    templateUrl: './email-reset.mobile.component.html',
+    templateUrl: './email-reset.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./email-reset.component.css', './email-reset.mobile.component.css']
 })

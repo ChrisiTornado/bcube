@@ -21,7 +21,7 @@ import { ChangePasswordComponent } from './change-password.component';
     ButtonModule,
     AuthContainerMobileComponent
 ],
-    templateUrl: './change-password.mobile.component.html',
+    templateUrl: './change-password.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [MessageService],
   styleUrls: ['./change-password.component.css', './change-password.mobile.component.css']

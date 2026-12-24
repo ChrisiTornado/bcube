@@ -18,7 +18,7 @@ import { EnterCodeComponent } from './enter-code.component';
     ButtonModule,
     ConfirmDialogModule
 ],
-    templateUrl: './enter-code.mobile.component.html',
+    templateUrl: './enter-code.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./enter-code.component.css', './enter-code.mobile.component.css']
 })

@@ -14,7 +14,7 @@ import { LoginComponent } from './login.component';
 @Component({
     selector: 'app-login-mobile',
     imports: [LoadingSpinnerComponent, RouterModule, ButtonModule, AuthContainerMobileComponent, ReactiveFormsModule, ToastModule, InputTextModule],
-    templateUrl: './login.mobile.component.html',
+    templateUrl: './login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.component.css', './login.mobile.component.css']
 })

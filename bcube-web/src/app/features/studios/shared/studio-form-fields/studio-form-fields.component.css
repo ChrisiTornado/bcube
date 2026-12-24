@@ -26,17 +26,6 @@
   color: var(--bcube-orange);
 }
 
-.active-switch {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.active-switch input {
-  margin-top: 0.3rem;
-}
-
 .equipment-editor { display: flex; flex-direction: column; gap: 0.5rem; }
 .equipment-row { display: flex; gap: 0.5rem; align-items: center; }
 .equipment-category { flex: 0 0 11rem; }

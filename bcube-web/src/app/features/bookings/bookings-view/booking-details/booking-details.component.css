@@ -315,3 +315,7 @@
   margin: 0.4rem 0 0;
   font-size: 0.9rem;
 }
+
+.cancel-link {
+  color: var(--bcube-danger);
+}

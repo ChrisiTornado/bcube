@@ -25,8 +25,10 @@ import { BookingDetailsComponent } from './booking-details.component';
     RefundPaymentComponent,
     ConditionReportDialogComponent
   ],
-  templateUrl: './booking-details.mobile.component.html',
+  templateUrl: './booking-details.component.html',
   styleUrls: ['./booking-details.component.css', './booking-details.mobile.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager
 })
-export class BookingDetailsMobileComponent extends BookingDetailsComponent {}
+export class BookingDetailsMobileComponent extends BookingDetailsComponent {
+  override readonly phone: boolean = true;
+}

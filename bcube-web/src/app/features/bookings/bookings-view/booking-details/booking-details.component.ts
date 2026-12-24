@@ -40,6 +40,9 @@ import { VisitStage, checkInOpensAt, visitStage } from '@shared/util/booking-vis
     styleUrl: './booking-details.component.css'
 })
 export class BookingDetailsComponent implements OnInit, OnDestroy {
+  /** True in the phone view, which shares this template. */
+  readonly phone: boolean = false;
+
   readonly bookingStatus = BookingStatus;
   isUser = false;
   booking: BookingDetailsResponse | null = null;
@@ -195,17 +198,9 @@ export class BookingDetailsComponent implements OnInit, OnDestroy {
 
     const payment = this.payment;
     this.downloadingInvoice = true;
-    this.paymentService.downloadInvoice(payment.id)
+    this.paymentService.saveInvoice(payment)
       .pipe(finalize(() => this.downloadingInvoice = false))
       .subscribe({
-        next: blob => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${payment.invoiceNumber}.pdf`;
-          link.click();
-          URL.revokeObjectURL(url);
-        },
         error: (err: HttpErrorResponse) => {
           this.messageService.add({
             key: 'main',

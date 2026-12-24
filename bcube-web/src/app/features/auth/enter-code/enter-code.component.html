@@ -1,5 +1,5 @@
 <p-toast position="top-right"></p-toast>
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog [breakpoints]="{ '800px': '92vw' }"></p-confirmDialog>
 <app-auth-container [title]="'Geben Sie den 6-stelligen Code ein'">
   @if (email) {
     <p class="enter-code-subtitle" i18n>

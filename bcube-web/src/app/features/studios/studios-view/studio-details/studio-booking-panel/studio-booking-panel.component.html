@@ -1,0 +1,43 @@
+@if (page.isUser) {
+  <!-- One panel: times, price and voucher, then "Weiter zur Zahlung" and the card form below. -->
+  <app-booking-time-picker
+    [date]="page.date"
+    [bookings]="page.bookings"
+    [disabledDates]="page.disabledDates"
+    [locked]="!!page.pendingBooking || page.creatingBooking"
+    [showMissing]="page.askedForTimes"
+    (rangeChange)="page.startPaymentFlow($event)">
+  </app-booking-time-picker>
+  <app-booking-payment-step
+    [studio]="page.studio!"
+    [times]="page.pendingBookingTimes"
+    [userId]="page.currentUserId"
+    [booking]="page.pendingBooking"
+    [creating]="page.creatingBooking"
+    (confirmClicked)="page.createPendingBooking($event)"
+    (paymentConfirmed)="page.onPaymentConfirmed($event)"
+    (paymentFailed)="page.onPaymentFailed($event)"
+    (cancelled)="page.cancelPaymentFlow()"
+    (timesMissing)="page.askedForTimes = true">
+  </app-booking-payment-step>
+}
+@if (page.isGuest) {
+  <div class="guest-booking-hint">
+    <i class="pi pi-lock guest-booking-icon"></i>
+    <p class="guest-booking-title" i18n>Zum Buchen bitte anmelden</p>
+    <p class="guest-booking-text" i18n>Freie und belegte Zeiten siehst du im Kalender. Um einen Slot zu buchen, melde dich an oder erstelle ein Konto.</p>
+    <div class="guest-booking-actions">
+      <button pButton type="button" class="guest-booking-login" (click)="page.goToAuth('login')" i18n>
+        <i class="pi pi-sign-in"></i> Anmelden
+      </button>
+      <button pButton type="button" class="p-button-outlined guest-booking-register" (click)="page.goToAuth('register')" i18n>
+        Registrieren
+      </button>
+    </div>
+  </div>
+}
+@if (page.isAdmin) {
+  <div class="admin-hint">
+    <p i18n>Als Admin kannst du Bilder und Stammdaten direkt hier aktualisieren.</p>
+  </div>
+}

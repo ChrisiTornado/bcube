@@ -1,0 +1,41 @@
+:host {
+  display: contents;
+}
+
+.calendar-shell {
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.selected-date-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* What is taken on the chosen day (the calendar only shows a dot), or that the whole day is free. */
+.taken-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.taken-label,
+.free-label {
+  font-weight: 700;
+}
+
+.free-label {
+  color: var(--bcube-success);
+}
+
+.taken-time {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.85rem;
+  font-weight: 700;
+}

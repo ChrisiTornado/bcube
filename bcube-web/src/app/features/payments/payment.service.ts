@@ -91,6 +91,18 @@ export class PaymentService {
     return this.http.delete<ApiResponse<void>>(`${environment.paymentApiUrl}/methods/${encodeURIComponent(paymentMethodId)}`)
       .pipe(map(() => undefined));
   }
+
+  /** Downloads the invoice and saves it under its number. */
+  saveInvoice(payment: { id: number; invoiceNumber?: string | null }): Observable<void> {
+    return this.downloadInvoice(payment.id).pipe(map(blob => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${payment.invoiceNumber}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }));
+  }
 }
 
 /** A card saved at Stripe; `wallet` is e.g. apple_pay / google_pay when it came from there. */

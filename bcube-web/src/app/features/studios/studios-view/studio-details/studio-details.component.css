@@ -85,47 +85,6 @@
   margin: 0;
 }
 
-/* Guest: login prompt instead of the booking time picker */
-.guest-booking-hint {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.1rem;
-  border-radius: 18px;
-  border: 1px solid rgba(var(--bcube-orange-rgb), 0.24);
-  background: rgba(var(--bcube-orange-rgb), 0.06);
-}
-
-.guest-booking-icon {
-  font-size: 1.4rem;
-  color: var(--bcube-orange);
-}
-
-.guest-booking-title {
-  margin: 0;
-  font-weight: 800;
-  font-size: 1.05rem;
-  color: var(--bcube-text);
-}
-
-.guest-booking-text {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.7);
-  line-height: 1.55;
-}
-
-.guest-booking-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.guest-booking-actions button {
-  flex: 1 1 auto;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
 .studio-description-content {
   margin-top: 1rem;
   line-height: 1.7;
@@ -137,12 +96,6 @@
 
 .studio-description-content ul {
   padding-left: 1.2rem;
-}
-
-.calendar-shell {
-  margin-top: 0.75rem;
-  border-radius: 1rem;
-  overflow: hidden;
 }
 
 /* Compact month view for the sidebar. */
@@ -168,12 +121,6 @@
 
 .calendar-card .section-head h2 {
   margin-bottom: 0.3rem;
-}
-
-.selected-date-note {
-  margin: 0.75rem 0 0;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.65);
 }
 
 .calendar-card .section-head p {
@@ -367,30 +314,4 @@
 .booking-rate strong {
   color: var(--bcube-orange);
   font-size: 1.15rem;
-}
-
-/* What is taken on the chosen day (the calendar only shows a dot), or that the whole day is free. */
-.taken-times {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.taken-label,
-.free-label {
-  font-weight: 700;
-}
-
-.free-label {
-  color: var(--bcube-success);
-}
-
-.taken-time {
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 0.85rem;
-  font-weight: 700;
 }
